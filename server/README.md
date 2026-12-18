@@ -159,7 +159,8 @@ Requests on that hostname must start with the token (or carry it after the `.wel
 discovery does). Everything else on it (the web app, the sync API, photos) and any request without the token is a
 404. The one exception is the signed upload URL that MCP's `create_upload` hands out in local storage mode
 (`<token>/v1/uploads/<id>/data`), so a cloud client can send photos and exports; each URL is valid for 15 minutes and
-only for one file of the declared size and type. The rest of the server keeps working on `PUBLIC_URL` as before. Generate the token with e.g. `openssl rand -hex 24`.
+only for one file of the declared size and type. `/favicon.ico` is served without the token (Panko's icon), so
+clients that show the host's favicon don't fall back to the parent domain's. The rest of the server keeps working on `PUBLIC_URL` as before. Generate the token with e.g. `openssl rand -hex 24`.
 
 The connector URL is then `https://mcp.example.com/<token>/mcp`. Signing in on the connector shows Panko's login and
 consent page on that address; you choose which spaces the client may use, and you can revoke it from any app.
@@ -184,7 +185,7 @@ on a domain managed by Cloudflare:
    Security → WAF → Custom rules, add a **Block** rule with the expression
 
    ```
-   (http.host eq "mcp.example.com" and not http.request.uri.path contains "/<token>")
+   (http.host eq "mcp.example.com" and not http.request.uri.path contains "/<token>" and http.request.uri.path ne "/favicon.ico")
    ```
 
 Keep the token out of shared screenshots and logs: whoever has it can reach the login page (but still needs an account).

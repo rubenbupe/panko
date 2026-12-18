@@ -8,7 +8,8 @@
  *     (RFC 9728 / RFC 8414 insert the resource's or issuer's path after the well-known segment);
  *   - may only reach MCP (and its icon), the OAuth endpoints and their metadata, plus `<path>/v1/uploads/<id>/data`: the presigned
  *     upload URL MCP's `create_upload` hands out (local storage mode), authorized by its own signature. Anything else
- *     (the web app, the sync API, photos) is a plain 404, as is a wrong or missing token.
+ *     (the web app, the sync API, photos) is a plain 404, as is a wrong or missing token. `/favicon.ico` is the one
+ *     path served without the token: Panko's icon.
  * The path is stripped before routing, so the rest of the server sees the usual `/mcp`, `/oauth/…` and
  * `/.well-known/…` routes. Requests on any other host (PUBLIC_URL, localhost) pass through untouched.
  */
@@ -57,7 +58,9 @@ export function mcpGate(req: Request, config: Pick<Config, "mcpPublicUrl">): Req
   const url = new URL(req.url);
   const host = (req.headers.get("host") ?? url.host).toLowerCase();
   if (host !== new URL(config.mcpPublicUrl).host.toLowerCase()) return req;
-  const p = gatePath(url.pathname, mcpBasePath(config));
+  // The favicon is public (no token): clients that show the host's favicon (and favicon services) get Panko's icon
+  // instead of falling back to the parent domain's.
+  const p = url.pathname === "/favicon.ico" ? "/mcp/icon.png" : gatePath(url.pathname, mcpBasePath(config));
   if (!p) return notFound();
   url.pathname = p;
   return new Request(url, req);

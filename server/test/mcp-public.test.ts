@@ -49,6 +49,10 @@ describe("public MCP host", () => {
   test("everything but MCP and OAuth, and anything without the token, is a 404; the private host is untouched", async () => {
     setup();
     for (const p of ["/", "/v1/meta", "/mcp", "/oauth/register", `${TOKEN}/v1/meta`, `${TOKEN}/`, "/other/mcp"]) expect((await get(`${PUB}${p}`)).status).toBe(404);
+    const fav = await get(`${PUB}/favicon.ico`);
+    expect(fav.status).toBe(200);
+    expect(fav.headers.get("content-type")).toBe("image/png");
+    expect((await get(`${PUB}/favicon.ico/x`)).status).toBe(404);
     expect((await get("http://localhost:8080/v1/meta")).status).toBe(200);
     expect((await get("http://localhost:8080/.well-known/oauth-protected-resource")).status).toBe(200);
   });
