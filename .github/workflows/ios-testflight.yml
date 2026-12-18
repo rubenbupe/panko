@@ -3,14 +3,15 @@
 # hand from the Actions tab. Does nothing on forks that haven't set the secrets below.
 #
 # Secrets live in the `testflight` environment (Settings → Environments), limited to `main` and `v*` tags, so no
-# other branch, fork or pull request can read them. Logs of a public repo are public: the steps print only a summary,
-# and anything listed in LOG_MASK (one value per line, e.g. the team's name) is masked as *** if it ever shows up.
+# other branch, fork or pull request can read them. Logs of a public repo are public: only one step receives the
+# secrets, Xcode's output goes to files, and the summaries printed replace the deployment's values (and anything in
+# LOG_MASK, one value per line, e.g. the team's name) with placeholders such as <bundle id>.
 #
 # Environment secrets:
 #   ASC_KEY_ID         App Store Connect API key ID (Users and Access → Integrations → App Store Connect API)
 #   ASC_ISSUER_ID      that page's Issuer ID
-#   ASC_KEY_P8         the key's .p8 file contents. Use the least role that works: App Manager with access to
-#                      Certificates, Identifiers & Profiles (Xcode creates the signing certificate and profiles).
+#   ASC_KEY_P8         the key's .p8 file contents. Role Admin: uploading signs with Apple's cloud-managed
+#                      distribution certificate, which API keys can only use with that role.
 #   IOS_TEAM_ID        Apple team ID (paid team)
 #   IOS_BUNDLE_ID      the app's bundle ID (ios/Config/Local.xcconfig.example → PANKO_BUNDLE_ID)
 # Optional: IOS_APP_GROUP, IOS_ASSOCIATED_DOMAIN (same as PANKO_APP_GROUP / PANKO_ASSOCIATED_DOMAIN), LOG_MASK.
@@ -39,21 +40,14 @@ jobs:
     env:
       HAS_SECRETS: ${{ secrets.ASC_KEY_P8 != '' }}
     steps:
-      - name: Mask sensitive values
-        env:
-          LOG_MASK: ${{ secrets.LOG_MASK }}
-        run: |
-          while IFS= read -r v; do [ -n "$v" ] && echo "::add-mask::$v"; done <<< "$LOG_MASK"
-          true
-
       - name: Skip without secrets
         if: env.HAS_SECRETS != 'true'
         run: echo "::notice::App Store Connect secrets not set; nothing to upload."
 
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: env.HAS_SECRETS == 'true'
         with:
           persist-credentials: false
-        if: env.HAS_SECRETS == 'true'
 
       - name: Select Xcode
         if: env.HAS_SECRETS == 'true'
@@ -61,7 +55,10 @@ jobs:
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           xcodebuild -version
 
-      - name: Signing configuration
+      # The only step that receives secrets: it writes them to files in the runner's temp folder, so later steps
+      # don't list them (GitHub prints each step's environment, masked). Outputs are shown with the deployment's own
+      # values replaced by placeholders instead of being masked.
+      - name: Prepare signing
         if: env.HAS_SECRETS == 'true'
         env:
           TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
@@ -70,6 +67,8 @@ jobs:
           ASSOCIATED_DOMAIN: ${{ secrets.IOS_ASSOCIATED_DOMAIN }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          LOG_MASK: ${{ secrets.LOG_MASK }}
         run: |
           {
             echo "PANKO_BUNDLE_ID = $BUNDLE_ID"
@@ -79,9 +78,20 @@ jobs:
             [ -n "$ASSOCIATED_DOMAIN" ] && echo "PANKO_ASSOCIATED_DOMAIN = $ASSOCIATED_DOMAIN"
             true
           } > ios/Config/Local.xcconfig
-          mkdir -p "$RUNNER_TEMP/asc"
-          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
-          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          S="$RUNNER_TEMP/ci"; mkdir -p "$S"; chmod 700 "$S"
+          printf '%s' "$ASC_KEY_P8" > "$S/key.p8"
+          printf '%s' "$ASC_KEY_ID" > "$S/key_id"
+          printf '%s' "$ASC_ISSUER_ID" > "$S/issuer_id"
+          # value<TAB>placeholder, longest values first so a bundle ID is replaced before its prefix
+          {
+            for v in "$BUNDLE_ID.widgets" "$BUNDLE_ID.share"; do printf '%s\t<bundle id>%s\n' "$v" "${v#"$BUNDLE_ID"}"; done
+            printf '%s\t<bundle id>\n%s\t<team id>\n%s\t<key id>\n%s\t<issuer id>\n' "$BUNDLE_ID" "$TEAM_ID" "$ASC_KEY_ID" "$ASC_ISSUER_ID"
+            [ -n "$APP_GROUP" ] && printf '%s\t<app group>\n' "$APP_GROUP"
+            [ -n "$ASSOCIATED_DOMAIN" ] && printf '%s\t<domain>\n' "$ASSOCIATED_DOMAIN"
+            while IFS= read -r v; do [ -n "$v" ] && printf '%s\t<redacted>\n' "$v"; done <<< "$LOG_MASK"
+            true
+          } > "$S/redact"
+          cat > "$S/export.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
@@ -92,38 +102,41 @@ jobs:
             <key>manageAppVersionAndBuildNumber</key><true/>
           </dict></plist>
           EOF
+          # prints a log's matching lines with the deployment's values replaced
+          cat > "$S/summary" <<'EOF'
+          #!/bin/bash
+          grep -E "$1" "$2" | head -40 | perl -e '
+            open(my $f, "<", $ARGV[0]) or die; my @r = map { chomp; [split /\t/, $_, 2] } <$f>; shift @ARGV;
+            while (my $l = <STDIN>) { for (@r) { my ($v, $p) = @$_; $l =~ s/\Q$v\E/$p/gi if length $v } print $l }
+          ' "$(dirname "$0")/redact" || true
+          EOF
+          chmod +x "$S/summary"
 
       - name: Archive
         if: env.HAS_SECRETS == 'true'
         working-directory: ios
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          S="$RUNNER_TEMP/ci"
           xcodebuild archive -project Panko.xcodeproj -scheme Panko -configuration Release \
             -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Panko.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            > "$RUNNER_TEMP/archive.log" 2>&1 && status=0 || status=$?
-          grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" "$RUNNER_TEMP/archive.log" | head -40 || true
+            -allowProvisioningUpdates -authenticationKeyPath "$S/key.p8" \
+            -authenticationKeyID "$(cat "$S/key_id")" -authenticationKeyIssuerID "$(cat "$S/issuer_id")" \
+            > "$S/archive.log" 2>&1 && status=0 || status=$?
+          "$S/summary" "error:|ARCHIVE (SUCCEEDED|FAILED)" "$S/archive.log"
           exit $status
 
       - name: Upload to App Store Connect
         if: env.HAS_SECRETS == 'true'
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          S="$RUNNER_TEMP/ci"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Panko.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            > "$RUNNER_TEMP/export.log" 2>&1 && status=0 || status=$?
-          grep -E "error:|Upload succeeded|EXPORT (SUCCEEDED|FAILED)" "$RUNNER_TEMP/export.log" | head -40 || true
+            -exportOptionsPlist "$S/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$S/key.p8" \
+            -authenticationKeyID "$(cat "$S/key_id")" -authenticationKeyIssuerID "$(cat "$S/issuer_id")" \
+            > "$S/export.log" 2>&1 && status=0 || status=$?
+          "$S/summary" "error:|Upload succeeded|EXPORT (SUCCEEDED|FAILED)" "$S/export.log"
           exit $status
 
-      - name: Clean up the key
+      - name: Clean up
         if: always()
-        run: rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP"/*.log "$RUNNER_TEMP/export.plist"
+        run: rm -rf "$RUNNER_TEMP/ci" "$RUNNER_TEMP/Panko.xcarchive" "$RUNNER_TEMP/export" ios/Config/Local.xcconfig

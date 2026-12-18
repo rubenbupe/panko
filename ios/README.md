@@ -100,10 +100,11 @@ Apple processes the build in 5–30 minutes. Builds expire after 90 days.
 `macos-26` runner every two months (so a build is always valid), on each published release and by hand from the
 Actions tab. It does nothing until its secrets exist, so forks are unaffected.
 
-1. **API key.** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → `+`. Use the
-   least role that works: **App Manager** with access to Certificates, Identifiers & Profiles (Xcode creates the
-   signing certificate and profiles itself). A team key reaches every app of the team, so don't use Admin. Download
-   the `.p8` (only possible once) and note its Key ID and the Issuer ID.
+1. **API key.** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → `+`, role
+   **Admin**. Uploading signs with Apple's cloud-managed distribution certificate, which API keys can only use with
+   that role (App Manager archives fine but fails at upload with "Cloud signing permission error"); in exchange there
+   are no certificates to export or renew. A team key reaches every app of the team, so protect it as described below.
+   Download the `.p8` (only possible once) and note its Key ID and the Issuer ID.
 2. **Environment.** Repository → Settings → Environments → new environment `testflight`, with *Deployment branches and
    tags* limited to `main` and the tag pattern `v*`. Secrets stored there can't be read from any other branch, fork or
    pull request.
@@ -121,11 +122,13 @@ Actions tab. It does nothing until its secrets exist, so forks are unaffected.
    have those values masked as `***` if they ever reach the log.
 4. **Run it** once from Actions → iOS TestFlight → Run workflow.
 
-Logs of a public repository are public, so the workflow writes Xcode's output to files and prints only errors and the
-result; the key is written to the runner's temp folder and deleted at the end. Also worth setting on a public
+Logs of a public repository are public, so only one step receives the secrets (GitHub lists that step's variables as
+`***`; no other step does), Xcode's output goes to files, and the workflow prints only errors and the result with your
+values replaced by placeholders such as `<bundle id>` or `<team id>`. The key is written to the runner's temp folder
+and deleted at the end. Also worth setting on a public
 repository: Settings → Actions → General → allow only GitHub-owned and verified actions, and require approval for
-workflows from all outside contributors. Keep the `.p8` in a password manager rather than on disk, and revoke the key
-if it may have leaked.
+workflows from all outside contributors. Keep the `.p8` in a password manager rather than on disk, use two-factor authentication
+on the GitHub account (it is now the key to the key), and revoke the key in App Store Connect if it may have leaked.
 
 ### Mac
 
