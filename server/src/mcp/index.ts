@@ -12,8 +12,12 @@ import { HttpError } from "../util";
 import { OAuth, oauthRoutes } from "./oauth";
 import { INSTRUCTIONS, McpTools, requiredScopes, ToolError, toolDefs, type ToolName } from "./tools";
 
-function buildServer(tools: McpTools, auth: AuthInfo, log: Services["log"]): Server {
-  const server = new Server({ name: "panko", version: SERVER_VERSION }, { capabilities: { tools: {} }, instructions: INSTRUCTIONS });
+/** Panko's icon, served at `/mcp/icon.png` and announced in serverInfo so clients don't fall back to the domain's favicon. */
+const ICON = Bun.file(new URL("./icon.png", import.meta.url));
+
+function buildServer(tools: McpTools, auth: AuthInfo, log: Services["log"], base: string): Server {
+  const icons = [{ src: `${base}/mcp/icon.png`, mimeType: "image/png", sizes: ["256x256"] }];
+  const server = new Server({ name: "panko", title: "Panko", version: SERVER_VERSION, icons }, { capabilities: { tools: {} }, instructions: INSTRUCTIONS });
   const defs = toolDefs();
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: defs.map((d) => ({ name: d.name, description: d.description, inputSchema: d.inputSchema as never, outputSchema: d.outputSchema as never, annotations: d.annotations })),
@@ -53,6 +57,7 @@ export function mcpModule(imports: ImportService | null, opts: ConstructorParame
         headers: { "Content-Type": "application/json", "WWW-Authenticate": oauth.wwwAuthenticate(desc ? `, error="invalid_token", error_description="${desc}"` : "") },
       });
 
+    app.get("/mcp/icon.png", () => new Response(ICON, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } }));
     app.get("/mcp", () => new Response(null, { status: 405, headers: { Allow: "POST" } }));
     app.delete("/mcp", () => new Response(null, { status: 405, headers: { Allow: "POST" } }));
 
@@ -89,7 +94,7 @@ export function mcpModule(imports: ImportService | null, opts: ConstructorParame
         }
       }
 
-      const server = buildServer(tools, auth, s.log);
+      const server = buildServer(tools, auth, s.log, oauth.base);
       const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
       await server.connect(transport);
       try {

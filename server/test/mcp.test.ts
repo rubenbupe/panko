@@ -264,7 +264,7 @@ describe("MCP", () => {
   test("initialize, instructions and 40 tools with the exact descriptions from AR §12.3", async () => {
     const { tokens } = await fullSetup();
     const client = await connect(tokens.access_token);
-    expect(client.getServerVersion()).toEqual({ name: "panko", version: "1.0.0" });
+    expect(client.getServerVersion()).toEqual({ name: "panko", title: "Panko", version: "1.0.0", icons: [{ src: `${BASE}/mcp/icon.png`, mimeType: "image/png", sizes: ["256x256"] }] });
     expect(client.getInstructions()).toStartWith("Panko is the user's recipe book.");
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name).sort();

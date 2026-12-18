@@ -110,12 +110,19 @@ describe("public MCP host", () => {
     });
     await client.connect(transport);
     expect((await client.listTools()).tools.length).toBeGreaterThan(30);
+    // Icon announced on the public base (not the domain's favicon) and served through the gate.
+    const icon = client.getServerVersion()!.icons![0]!;
+    expect(icon.src).toBe(`${BASE}/mcp/icon.png`);
+    const png = await get(icon.src);
+    expect(png.status).toBe(200);
+    expect(png.headers.get("content-type")).toBe("image/png");
+    expect((await png.arrayBuffer()).byteLength).toBeGreaterThan(1000);
 
     // A photo uploaded from the client's sandbox: the PUT URL is on the public base and passes the gate.
-    const png = pngBytes(7);
-    const up = (await client.callTool({ name: "create_upload", arguments: { kind: "image", content_type: "image/png", size: png.length } })).structuredContent as any;
+    const photo = pngBytes(7);
+    const up = (await client.callTool({ name: "create_upload", arguments: { kind: "image", content_type: "image/png", size: photo.length } })).structuredContent as any;
     expect(up.put_url).toStartWith(`${BASE}/v1/uploads/${up.upload_id}/data?`);
-    expect((await get(up.put_url, { method: "PUT", body: png as BodyInit, headers: { "Content-Type": "image/png" } })).status).toBe(200);
+    expect((await get(up.put_url, { method: "PUT", body: photo as BodyInit, headers: { "Content-Type": "image/png" } })).status).toBe(200);
     const created = await client.callTool({ name: "create_recipe", arguments: { recipe: { title: "Photo test", ingredients: [{ name: null, items: [{ text: "1 egg" }] }], steps: [{ name: null, items: [{ text: "Cook it." }] }] }, image_upload_ids: [up.upload_id] } });
     expect(created.isError).toBeFalsy();
     const rid = (created.structuredContent as any).recipe_id;

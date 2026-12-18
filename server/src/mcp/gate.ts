@@ -6,7 +6,7 @@
  *       <path>/mcp, <path>/oauth/…, <path>/.well-known/oauth-…,
  *       /.well-known/oauth-protected-resource<path>[/mcp] and /.well-known/oauth-authorization-server<path>[/mcp]
  *     (RFC 9728 / RFC 8414 insert the resource's or issuer's path after the well-known segment);
- *   - may only reach MCP, the OAuth endpoints and their metadata, plus `<path>/v1/uploads/<id>/data`: the presigned
+ *   - may only reach MCP (and its icon), the OAuth endpoints and their metadata, plus `<path>/v1/uploads/<id>/data`: the presigned
  *     upload URL MCP's `create_upload` hands out (local storage mode), authorized by its own signature. Anything else
  *     (the web app, the sync API, photos) is a plain 404, as is a wrong or missing token.
  * The path is stripped before routing, so the rest of the server sees the usual `/mcp`, `/oauth/…` and
@@ -16,6 +16,7 @@ import type { Config } from "../config";
 
 const ROUTES = new Set([
   "/mcp",
+  "/mcp/icon.png",
   "/oauth/register",
   "/oauth/authorize",
   "/oauth/login",
