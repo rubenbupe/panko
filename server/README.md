@@ -44,32 +44,184 @@ docker compose run --rm cli backup --out /data/backup.sqlite
 docker compose run --rm cli gc
 ```
 
-## Production (VPS)
+## Deployment
 
-```sh
-docker build -t panko-server .                 # at the repo root: builds the web and packages API + web
-cp deploy/.env.example deploy/.env              # PUBLIC_URL required; optional keys
-docker compose -f deploy/docker-compose.yml up -d
-docker compose -f deploy/docker-compose.yml exec panko bun server/src/cli.ts create-admin --email you@example.com
+One Docker image (`Dockerfile` at the repo root) holds the API and the built web app and listens on port 8080. Any
+machine with Docker Compose works: a VPS, a home server, a NAS with a container manager. Every value below is a
+placeholder: keep your real ones in `.env` and `secrets/`, never in git.
+
+### 1. Folder and compose file
+
+Use the prebuilt image (see [Publishing the image](#publishing-the-image)) or [build it yourself](#building-from-source).
+Create a folder with this layout:
+
+```
+panko/
+├─ docker-compose.yml
+├─ .env
+├─ data/        database, photos and thumbnails
+└─ secrets/     optional: the APNs key for iOS push
 ```
 
-Listens on `127.0.0.1:8080`; put a TLS proxy in front (Caddy, nginx) and set `TRUST_PROXY=true`. Data lives in the
-`panko_data` volume (`/data`).
+```yaml
+services:
+  panko:
+    image: ghcr.io/<owner>/<repo>:latest
+    container_name: panko
+    # user: "<uid>:<gid>"        # see "Data folder permissions"
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PANKO_DATA_DIR: /data
+      PORT: "8080"
+    volumes:
+      - ./data:/data
+      # - ./secrets:/secrets:ro  # APNs key, see "iOS push"
+    ports:
+      - "127.0.0.1:8080:8080"    # only the reverse proxy on this machine reaches it
+```
 
-### iOS push (APNs, optional)
+Pick any free host port if 8080 is taken (`"127.0.0.1:<port>:8080"`) and point the proxy at it.
 
-Paid-team iOS builds register for silent push; the server sends one `content-available` push per device a few seconds
-after a space changes (coalesced: `PUSH_DEBOUNCE_SEC`, `PUSH_MIN_INTERVAL_SEC`), so closed apps sync and reload their
-widgets. No visible notifications. Setup:
+### 2. `.env`
 
-1. developer.apple.com → Keys → new key with *Apple Push Notifications service (APNs)*; download `AuthKey_<KEY_ID>.p8`.
-2. Put it in `deploy/secrets/` (gitignored) and uncomment the `./secrets:/secrets:ro` mount in `deploy/docker-compose.yml`.
-3. In `deploy/.env`: `APNS_KEY_FILE=/secrets/AuthKey_<KEY_ID>.p8`, `APNS_KEY_ID=<KEY_ID>`, `APNS_TEAM_ID=<TEAM_ID>`,
-   `APNS_TOPIC=<your bundle ID>`.
+| Variable | Value |
+|---|---|
+| `PUBLIC_URL` | **Required.** The HTTPS URL apps and browsers use, e.g. `https://panko.example.com`. OAuth (MCP), upload URLs and links are built from it. |
+| `TRUST_PROXY` | `true` behind a reverse proxy that terminates HTTPS (the usual case). |
+| `PANKO_OPEN_SIGNUP` | `false` so only people you invite can create accounts. |
+| `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` | Optional AI import (see [AI import](#ai-import)). |
+| `AI_ACCESS_DEFAULT` | `deny` (default): AI only for admins and people you allow. `allow`: everyone on the server. |
 
-`GET /v1/me/capabilities` reports `push.apns: true` once the key loads (an unreadable key logs an error and leaves APNs
-off). Debug builds register as `sandbox`, TestFlight/App Store builds as `production`; the server picks the APNs host
-per device. There is no FCM (no Firebase) and no Web Push sender.
+Every other option (email, quotas, S3/R2 storage, app links, push) is documented in
+[`deploy/.env.example`](../deploy/.env.example).
+
+### 3. Data folder permissions
+
+The image runs as uid 1000. `./data` must be writable by that user, or the server stops at start-up with
+`SQLITE_CANTOPEN`. Either give the folder to it:
+
+```sh
+sudo chown -R 1000:1000 data
+```
+
+or run the container as the folder's owner by uncommenting `user:` with that account's `uid:gid` (`id <user>` shows
+them). Avoid making the folder writable by everyone.
+
+### 4. Start it and create your account
+
+```sh
+docker compose up -d
+docker compose logs -f panko        # "Panko listening on :8080 (<PUBLIC_URL>); AI: …; data: /data"
+docker compose exec -e PANKO_ADMIN_PASSWORD='<password>' panko \
+  bun server/src/cli.ts create-admin --email you@example.com --name "Your name"
+```
+
+Without `PANKO_ADMIN_PASSWORD` a random password is printed. Alternatively, skip the CLI: the first account created on
+an empty server (from the web or an app) becomes admin, even with sign-up closed. `PANKO_ADMIN_EMAILS` (comma-separated)
+also makes those addresses admins.
+
+Then add people, with sign-up closed:
+
+- **Space invite** (Account → your space → Invite, in the apps or the web): its link lets the person create an account and
+  join that space with your recipes, plan and shopping list. Best for family.
+- **Sign-up invite** (web → Account → Admin → Sign-up invites): an account of their own, without sharing a space.
+
+In each app: Settings → Account → server URL (`PUBLIC_URL`), then sign in or create the account.
+
+### 5. HTTPS
+
+The iOS and Mac apps only talk to `https://` servers, so put HTTPS in front of the container. Two common setups:
+
+- **Public:** a reverse proxy with a TLS certificate (Caddy, Traefik, nginx, a NAS's built-in reverse proxy) for
+  `panko.example.com` forwarding to `http://127.0.0.1:8080`, with `TRUST_PROXY=true`. Live sync uses server-sent events
+  on `/v1/events`: the proxy must not buffer it (the server sends `X-Accel-Buffering: no`) and its read timeout must be
+  above 25 s (the server pings every 25 s; the usual 60 s is fine).
+- **Private:** a VPN such as [Tailscale](https://tailscale.com) on the server and every device, with HTTPS inside it
+  (e.g. `tailscale serve --bg --https=443 http://127.0.0.1:8080` and `PUBLIC_URL=https://<machine>.<tailnet>.ts.net`).
+  Apps sync only while the VPN is on, and Universal Links can't work (Apple must reach the server).
+
+The MCP endpoint (`<PUBLIC_URL>/mcp`) works with clients that run on your devices in both setups. Connectors run from
+an AI provider's cloud need the public setup.
+
+### AI import
+
+Without a key, imports use the recipe data each website publishes and the on-device parsers. With
+`GEMINI_API_KEY` alone, every AI feature works (pages, text, photos, PDFs, videos captured by the phones, YouTube links,
+transcription); `ANTHROPIC_API_KEY` can do the extraction instead, with Gemini still needed for YouTube links and
+transcription. Calls are billed to your key; daily per-person quotas: `IMPORT_QUOTA_AI_DAILY` (50) and
+`IMPORT_QUOTA_VIDEO_DAILY` (15). The server never downloads videos: the apps capture and upload what's needed.
+
+### iOS push
+
+Paid-team iOS builds (`ios/README.md`) register for silent push: a few seconds after a space changes the server sends
+one `content-available` push per device (coalesced: `PUSH_DEBOUNCE_SEC`, `PUSH_MIN_INTERVAL_SEC`), so closed apps sync
+and reload their widgets. No visible notifications. Without it, apps sync when opened and in the background now and
+then.
+
+1. developer.apple.com → Certificates, IDs & Profiles → Keys → new key with *Apple Push Notifications service (APNs)*,
+   environment *Sandbox & Production*. Download `AuthKey_<KEY_ID>.p8` (only possible once).
+2. Put it in `secrets/` and uncomment the `./secrets:/secrets:ro` mount.
+3. In `.env`:
+
+   ```
+   APNS_KEY_FILE=/secrets/AuthKey_<KEY_ID>.p8
+   APNS_KEY_ID=<KEY_ID>
+   APNS_TEAM_ID=<TEAM_ID>
+   APNS_TOPIC=<the app's bundle ID>
+   ```
+
+4. `docker compose up -d`. `GET /v1/me/capabilities` reports `push.apns: true` once the key loads (an unreadable key
+   logs an error and leaves push off). Debug builds register as `sandbox` and TestFlight/App Store builds as
+   `production`; the server picks the APNs host per device. Android has no push (no Firebase) and browsers get none.
+
+### Email (optional)
+
+With `SMTP_*` set the server verifies new accounts' email addresses and sends "forgot password" emails. Without it,
+accounts are trusted as created and admins make password-reset links from the admin screen. Invitations are links you
+share yourself either way.
+
+### Updates
+
+```sh
+docker compose pull && docker compose up -d && docker image prune -f
+```
+
+The container is only recreated when the image changed, and `data/` is kept. To update unattended, run that line daily
+from cron (or the host's task scheduler) as a user that can run Docker. With `:latest`, the server moves only when a
+new release is published; pin `:X.Y.Z` to update by hand.
+
+### Backups
+
+Back up the whole `data/` folder (database, `blobs/` with the photos unless you use S3/R2) with your usual tool, plus
+`secrets/` if you use push. For a consistent copy of the database while the server runs:
+
+```sh
+docker compose exec panko bun server/src/cli.ts backup --out /data/backup-$(date +%F).sqlite
+```
+
+People can also export their own `.panko` copy from Settings.
+
+### Publishing the image
+
+[`.github/workflows/server-image.yml`](../.github/workflows/server-image.yml) builds the image for amd64 and arm64 and
+publishes it to GitHub Container Registry each time a release is published (tag `vX.Y.Z`):
+`ghcr.io/<owner>/<repo>:X.Y.Z`, `:X.Y` and `:latest`. It can also be run by hand from the Actions tab. Layers are
+cached between runs (the cache expires after 7 days without use). Make the package public (Packages → the package →
+Package settings → Change visibility) so servers can pull it without logging in; otherwise run
+`docker login ghcr.io` on the server with a token that has `read:packages`.
+
+### Building from source
+
+```sh
+git clone <repo> panko && cd panko
+cp deploy/.env.example deploy/.env      # edit it
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+```
+
+[`deploy/docker-compose.yml`](../deploy/docker-compose.yml) builds the image and keeps the data in the `panko_data`
+volume. Update with `git pull` and the same command. Building needs network access: the web build downloads and
+checks the MediaPipe models and OCR language data (`shared/models/README.md`).
 
 ## Modules
 

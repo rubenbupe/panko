@@ -81,9 +81,14 @@ The full, per-platform list is in [`docs/FEATURES.md`](docs/FEATURES.md).
 
 ## Self-hosting
 
-One Docker image serves the API and the web app. Run it privately on your own network (for example with
-Tailscale) or behind a public HTTPS proxy. Step-by-step guide, including TestFlight and push notifications:
-[`docs/DEPLOY.md`](docs/DEPLOY.md).
+One Docker image serves the API and the web app; the apps point at it. Each part has its own guide:
+
+| Part | Guide |
+|---|---|
+| Server and web app | [`server/README.md`](server/README.md#deployment): Docker Compose, HTTPS, AI keys, push, updates, backups, published image. |
+| iOS and Mac | [`ios/README.md`](ios/README.md): signing, TestFlight by hand or automatically from GitHub Actions. |
+| Android | [`android/README.md`](android/README.md): release build and signing. |
+| Web | [`web/README.md`](web/README.md): built and served by the server image. |
 
 ## Built with AI
 
@@ -140,8 +145,8 @@ docker compose run --rm cli seed-dev     # test accounts admin@ / ana@ / luis@pa
 docker compose run --rm test             # core and server tests
 ```
 
-In the apps: Settings → Account → server URL, then sign in or create an account (email and password). To deploy
-your own server and apps (Docker, private network or public, TestFlight, push) see [`docs/DEPLOY.md`](docs/DEPLOY.md).
+In the apps: Settings → Account → server URL, then sign in or create an account (email and password). To run your
+own, see [Self-hosting](#self-hosting).
 
 ## License
 

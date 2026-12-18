@@ -52,3 +52,82 @@ The code feature-detects all of this at runtime (`PankoAppGroup` in Info.plist i
 sources build in every mode. Changing `PANKO_BUNDLE_ID` gives a separate app with its own local data.
 
 Development launch arguments: `-seedSampleData`, `-startTab plan|shopping|settings`, `-openRecipe <n>`.
+
+## Releasing to TestFlight
+
+Needs a paid Apple Developer team and `Config/Local.xcconfig` with `PANKO_BUNDLE_ID`, `DEVELOPMENT_TEAM` and
+`PANKO_PAID_TEAM = YES`. The server side of push is in [`server/README.md`](../server/README.md#ios-push).
+
+### First time
+
+1. In [App Store Connect](https://appstoreconnect.apple.com) → Apps → `+`, create the app with your bundle ID. If you
+   might move it to another team later, use a provisional name and bundle ID: an app that has only been on TestFlight
+   can't be transferred, and its name and bundle ID stay taken in that team.
+2. The version is `MARKETING_VERSION` in the project (all targets share it). The build number doesn't need bumping:
+   App Store Connect sets it at upload (`manageAppVersionAndBuildNumber`).
+3. `ITSAppUsesNonExemptEncryption = NO` is already in `Panko-Info.plist` (the app only uses HTTPS), so uploads skip
+   the export-compliance question.
+
+### Uploading by hand
+
+From Xcode: scheme **Panko** → *Any iOS Device* → Product → Archive → Distribute App → App Store Connect → Upload.
+Automatic signing registers the App Group, Push and (if set) Associated Domains capabilities. From the command line:
+
+```sh
+cd ios
+xcodebuild archive -project Panko.xcodeproj -scheme Panko -configuration Release \
+  -destination generic/platform=iOS -archivePath build/Panko.xcarchive -allowProvisioningUpdates
+xcodebuild -exportArchive -archivePath build/Panko.xcarchive -exportOptionsPlist export.plist \
+  -exportPath build/export -allowProvisioningUpdates
+```
+
+with an `export.plist` (keep it out of git) containing `method` = `app-store-connect`, `destination` = `upload`,
+`teamID` = your team, `signingStyle` = `automatic` and `manageAppVersionAndBuildNumber` = `true`.
+
+Apple processes the build in 5–30 minutes. Builds expire after 90 days.
+
+### Testers
+
+- **Internal** (members of your App Store Connect team, up to 100): no review, the build is available once processed.
+- **External** (anyone, by email or public link): the first build of each version goes through Beta App Review (a few
+  hours to a day or two). Panko works fully without an account, so mark *Sign-in required* off and say so in the
+  review notes, e.g. "Works fully offline without an account; syncing needs a self-hosted server, optional." People who
+  should sync need to reach your server (`server/README.md`, HTTPS).
+
+### Automatic uploads (GitHub Actions)
+
+[`.github/workflows/ios-testflight.yml`](../.github/workflows/ios-testflight.yml) archives and uploads on a
+`macos-26` runner every two months (so a build is always valid), on each published release and by hand from the
+Actions tab. It does nothing until its secrets exist, so forks are unaffected.
+
+1. **API key.** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → `+`. Use the
+   least role that works: **App Manager** with access to Certificates, Identifiers & Profiles (Xcode creates the
+   signing certificate and profiles itself). A team key reaches every app of the team, so don't use Admin. Download
+   the `.p8` (only possible once) and note its Key ID and the Issuer ID.
+2. **Environment.** Repository → Settings → Environments → new environment `testflight`, with *Deployment branches and
+   tags* limited to `main` and the tag pattern `v*`. Secrets stored there can't be read from any other branch, fork or
+   pull request.
+3. **Secrets** in that environment (with the GitHub CLI, the key goes straight from the file):
+
+   ```sh
+   gh secret set ASC_KEY_P8 --env testflight < AuthKey_<KEY_ID>.p8
+   gh secret set ASC_KEY_ID --env testflight -b <KEY_ID>
+   gh secret set ASC_ISSUER_ID --env testflight -b <ISSUER_ID>
+   gh secret set IOS_TEAM_ID --env testflight -b <TEAM_ID>
+   gh secret set IOS_BUNDLE_ID --env testflight -b <bundle ID>
+   ```
+
+   Optional: `IOS_APP_GROUP`, `IOS_ASSOCIATED_DOMAIN`, and `LOG_MASK` (one value per line, e.g. your team's name) to
+   have those values masked as `***` if they ever reach the log.
+4. **Run it** once from Actions → iOS TestFlight → Run workflow.
+
+Logs of a public repository are public, so the workflow writes Xcode's output to files and prints only errors and the
+result; the key is written to the runner's temp folder and deleted at the end. Also worth setting on a public
+repository: Settings → Actions → General → allow only GitHub-owned and verified actions, and require approval for
+workflows from all outside contributors. Keep the `.p8` in a password manager rather than on disk, and revoke the key
+if it may have leaked.
+
+### Mac
+
+The same project builds for Mac Catalyst (scheme **Panko**, destination *My Mac (Mac Catalyst)*), signed with the same
+team. It isn't uploaded by the workflow.

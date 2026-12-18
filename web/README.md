@@ -35,3 +35,11 @@ The illustrations in `apps/web/public/img/` come from `apps/web/scripts/illustra
 ## Languages
 
 Strings live in `apps/web/src/i18n/messages/<area>.ts` (`es` + `en`, same keys; checked by `i18n.test.ts`). Use `t("key", { count })` while rendering, `tr()` for sentences with JSX, `i18n/ds.ts` for @panko/ui's `labels`, and `formatDate`/`formatNumber`/`compareText` instead of `"es-ES"`. Conventions and glossary: `docs/I18N.md`. `?lang=en|es` forces a language without saving it.
+
+## Deployment
+
+Nothing to deploy separately: the server's Docker image builds this app and serves it at the server's `PUBLIC_URL`
+(see [`server/README.md`](../server/README.md#deployment)). The build self-hosts MediaPipe (hands-free) and the
+tesseract.js OCR data under `mediapipe/<version>/` and `tesseract/<version>/`, downloaded and checksum-verified at
+build time (`shared/models/README.md`). People can install it as an app from the browser (PWA); a toast offers
+reloading when a new version is deployed.
