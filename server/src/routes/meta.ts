@@ -40,12 +40,14 @@ export function metaRoutes() {
   r.get("/v1/health", (c) => c.json({ ok: true }));
 
   r.get("/v1/meta", (c) => {
-    const s = c.get("services").config;
+    const services = c.get("services");
+    const s = services.config;
     return c.json({
       apiVersion: 1,
       schemaVersion: 1,
       serverVersion: SERVER_VERSION,
-      openSignup: s.openSignup,
+      // an empty server always accepts the first account (it becomes the admin), so clients don't ask for an invite
+      openSignup: s.openSignup || services.accounts.userCount() === 0,
       emailVerification: !s.smtp ? "off" : s.requireEmailVerification ? "required" : "optional",
       minClientVersion: { ios: null, android: null, web: null },
     });

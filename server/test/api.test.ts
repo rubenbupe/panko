@@ -21,7 +21,10 @@ describe("meta and links", () => {
     srv = makeServer({ ANDROID_CERT_SHA256: "AA:BB", APPLE_APP_ID: "ABCDE12345.com.example.panko" });
     expect((await srv.req("GET", "/v1/health")).body).toEqual({ ok: true });
     const meta = await srv.req("GET", "/v1/meta");
-    expect(meta.body).toMatchObject({ apiVersion: 1, openSignup: false, emailVerification: "off" });
+    // empty server: the first account needs no invite, so sign-up reports open even with PANKO_OPEN_SIGNUP off
+    expect(meta.body).toMatchObject({ apiVersion: 1, openSignup: true, emailVerification: "off" });
+    await srv.register("first@panko.test");
+    expect((await srv.req("GET", "/v1/meta")).body).toMatchObject({ openSignup: false });
     const aasa = await srv.req("GET", "/.well-known/apple-app-site-association");
     expect(aasa.body.applinks.details[0].appIDs).toEqual(["ABCDE12345.com.example.panko"]);
     const al = await srv.req("GET", "/.well-known/assetlinks.json");

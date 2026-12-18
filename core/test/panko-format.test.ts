@@ -154,7 +154,7 @@ describe("panko.export round trip", () => {
   test("single recipe export: a one-recipe archive, valid and readable back with its photo", async () => {
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 7]);
     const hash = new Bun.CryptoHasher("sha256").update(png).digest("hex");
-    const recipe = { ...doc.records.recipe![0]!, images: [{ hash }] } as Record<string, unknown> & { id: string };
+    const recipe = { ...doc.records.recipe![0]!, images: [{ hash }] } as unknown as Record<string, unknown> & { id: string };
     const ids = (k: string) => new Set(((recipe[k] as string[] | undefined) ?? []).map((s) => s.toLowerCase()));
     const folders = ids("collectionIds"), tags = ids("tagIds");
     const single = buildPankoExport({

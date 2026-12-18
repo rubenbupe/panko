@@ -9,7 +9,7 @@ Legend: ✅ done · 🟡 partial (Notes say what is missing) · ❌ missing · �
 - **Mac** is the Mac Catalyst build of the iOS app. It shares the iOS code, so a Mac cell differs from iOS only where the code hides, compiles out or doesn't ship something.
 - **Web** is local-first: IndexedDB plus a PWA. It works signed out except where Notes say an account is needed. It only talks to a server on its own origin.
 
-_Snapshot: 2026-12-16, read from the working tree (uncommitted changes included)._
+_Snapshot: 2026-12-18, read from the working tree (uncommitted changes included)._
 
 ## Recipes / library
 
@@ -152,7 +152,7 @@ _Snapshot: 2026-12-16, read from the working tree (uncommitted changes included)
 
 | Feature | iOS | Mac | Android | Web | Notes |
 |---|---|---|---|---|---|
-| Register, sign in, sign out | ✅ | ✅ | ✅ | ✅ | Signing out offers to keep or delete local data. |
+| Register, sign in, sign out | ✅ | ✅ | ✅ | ✅ | Signing out offers to keep or delete local data. With sign-up closed, registering needs a space or sign-up invite, except the first account on an empty server, which becomes the admin (`/v1/meta` reports sign-up open until then, so clients don't ask for an invite). |
 | Forgot / reset password | ✅ | ✅ | ✅ | ✅ | |
 | Email verification and resend | ✅ | ✅ | ✅ | ✅ | Android: verifies from the link (`panko://verify-email?token=` and the `/verify-email` App Link) or by pasting the link or code in Account. |
 | Change password | ✅ | ✅ | ✅ | ✅ | Android: Account › Profile › Change password. |
