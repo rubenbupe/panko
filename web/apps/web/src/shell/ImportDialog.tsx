@@ -60,7 +60,6 @@ import { openEditorWith } from "../state/draft";
 import { go } from "../router";
 import { feedOfferFor, subscribe } from "../data/discover";
 import { formatTime, getLang, t } from "../i18n";
-import { tr } from "../i18n/rich";
 
 export type ImportKind = "menu" | "text" | "app" | "backup" | "url" | "photo" | "pdf";
 
@@ -705,13 +704,13 @@ function ImportSummaryView({ summary }: { summary: ImportSummary }) {
 		<Stack gap="item">
 			<ul className="grid gap-1 text-body">
 				<li>
-					{tr("importer.summary.imported", { count: <strong className="text-navy">{summary.imported.length}</strong> })}
+					{t("importer.summary.imported", { count: summary.imported.length })}
 				</li>
 				<li>
-					{tr("importer.summary.skipped", { count: <strong className="text-navy">{summary.skipped.length}</strong> })}
+					{t("importer.summary.skipped", { count: summary.skipped.length })}
 				</li>
 				<li>
-					{tr("importer.summary.failed", { count: <strong className="text-navy">{summary.failed.length}</strong> })}
+					{t("importer.summary.failed", { count: summary.failed.length })}
 				</li>
 			</ul>
 			{summary.failed.length > 0 && (
