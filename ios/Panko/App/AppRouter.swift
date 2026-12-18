@@ -95,6 +95,9 @@ final class AppRouter {
         pending = route
     }
 
+    /// Short confirmation to show over the root (consumed by `RouteHost`), e.g. after moving recipes to another space.
+    var toast: String?
+
     /// Recipe to push as a page on the visible tab's navigation stack (consumed by `handlesRecipePush`).
     var pushRecipe: UUID?
     /// Sections whose stack can push recipes; others switch to Recipes first.
@@ -159,6 +162,11 @@ struct RouteHost: ViewModifier {
                 guard let route else { return }
                 router.pending = nil
                 handle(route)
+            }
+            .onChange(of: router.toast) { _, text in
+                guard let text else { return }
+                router.toast = nil
+                flash(text)
             }
             .sheet(item: $recipeSheet) { ref in
                 RecipeModalSheet(recipe: ref.recipe)

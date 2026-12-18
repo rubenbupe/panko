@@ -47,4 +47,32 @@
     <string name="import_media_gallery">Choisir des photos</string>
     <string name="import_media_pdf">Choisir un PDF</string>
     <string name="import_no_camera">Aucune app d’appareil photo</string>
+    <string name="actions_move_to">Déplacer vers…</string>
+    <string name="actions_copy_to">Copier vers…</string>
+    <string name="transfer_move_title">Déplacer vers un autre espace</string>
+    <string name="transfer_copy_title">Copier vers un autre espace</string>
+    <string name="transfer_move_hint_one">La recette part dans l’espace choisi, avec ses photos, dossiers et étiquettes, et quitte celui-ci. Son historique de cuisine et son planning restent ici.</string>
+    <plurals name="transfer_move_hint">
+        <item quantity="one">Les %1$d recettes partent dans l’espace choisi, avec leurs photos, dossiers et étiquettes, et quittent celui-ci. Leur historique de cuisine et leur planning restent ici.</item>
+        <item quantity="many">Les %1$d recettes partent dans l’espace choisi, avec leurs photos, dossiers et étiquettes, et quittent celui-ci. Leur historique de cuisine et leur planning restent ici.</item>
+        <item quantity="other">Les %1$d recettes partent dans l’espace choisi, avec leurs photos, dossiers et étiquettes, et quittent celui-ci. Leur historique de cuisine et leur planning restent ici.</item>
+    </plurals>
+    <string name="transfer_copy_hint_one">Une copie est créée dans l’espace choisi, avec ses photos, dossiers et étiquettes. La recette reste ici telle quelle.</string>
+    <plurals name="transfer_copy_hint">
+        <item quantity="one">Une copie de chacune des %1$d recettes est créée dans l’espace choisi, avec leurs photos, dossiers et étiquettes. Les recettes restent ici telles quelles.</item>
+        <item quantity="many">Une copie de chacune des %1$d recettes est créée dans l’espace choisi, avec leurs photos, dossiers et étiquettes. Les recettes restent ici telles quelles.</item>
+        <item quantity="other">Une copie de chacune des %1$d recettes est créée dans l’espace choisi, avec leurs photos, dossiers et étiquettes. Les recettes restent ici telles quelles.</item>
+    </plurals>
+    <string name="transfer_move">Déplacer</string>
+    <string name="transfer_copy">Copier</string>
+    <plurals name="transfer_moved">
+        <item quantity="one">%1$d recette déplacée vers « %2$s »</item>
+        <item quantity="many">%1$d recettes déplacées vers « %2$s »</item>
+        <item quantity="other">%1$d recettes déplacées vers « %2$s »</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">%1$d recette copiée vers « %2$s »</item>
+        <item quantity="many">%1$d recettes copiées vers « %2$s »</item>
+        <item quantity="other">%1$d recettes copiées vers « %2$s »</item>
+    </plurals>
 </resources>

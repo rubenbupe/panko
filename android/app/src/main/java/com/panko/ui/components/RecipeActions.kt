@@ -10,6 +10,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.FileCopy
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.AddShoppingCart
@@ -106,6 +108,15 @@ class RecipeActionsState(
         }
     }
     fun delete(list: List<RecipeEntity>, after: (() -> Unit)? = null) { afterDelete = after; deleteFor = list }
+
+    /** «Move to…» / «Copy to…» another space: open picker ([TransferDialog]). */
+    var transferFor by mutableStateOf<TransferRequest?>(null)
+    internal var afterTransfer: (() -> Unit)? = null
+    fun transfer(mode: com.panko.sync.TransferMode, list: List<RecipeEntity>, after: (() -> Unit)? = null) {
+        if (list.isEmpty()) return
+        afterTransfer = after
+        transferFor = TransferRequest(mode, list)
+    }
 
     fun share(context: Context, r: RecipeEntity) {
         RecipeShare.send(context, r, RecipeShare.plainText(r, tags.filter { it.id in r.tagIds }))
@@ -274,6 +285,21 @@ fun RecipeActionsHost(state: RecipeActionsState) {
             },
         )
     }
+    state.transferFor?.let { request ->
+        TransferDialog(
+            request = request,
+            onDismiss = { state.transferFor = null },
+            onDone = { message ->
+                state.transferFor = null
+                state.afterTransfer?.invoke()
+                scope.launch { state.snackbar?.showSnackbar(message) }
+            },
+            onError = { message ->
+                state.transferFor = null
+                scope.launch { state.snackbar?.showSnackbar(message) }
+            },
+        )
+    }
     state.deleteFor?.let { list ->
         val single = list.singleOrNull()
         ConfirmDeleteDialog(
@@ -295,7 +321,7 @@ fun RecipeActionsHost(state: RecipeActionsState) {
 
 /**
  * Context menu of a recipe card: quick actions (Cook · To plan · To shopping), then Edit · Folders & tags ·
- * Duplicate · Share, and Delete.
+ * Duplicate · Move to… · Copy to… (only with another space to go to) · Share, and Delete.
  */
 @Composable
 fun RecipeContextMenu(expanded: Boolean, r: RecipeEntity, actions: RecipeActionsState, onDismiss: () -> Unit) {
@@ -317,6 +343,9 @@ fun RecipeContextMenu(expanded: Boolean, r: RecipeEntity, actions: RecipeActions
     val deleteLabel = stringResource(R.string.actions_delete_recipe)
     val historyLabel = stringResource(R.string.revisions_title)
     val showHistory = actions.onHistory != null && com.panko.ui.revisions.rememberHistoryAvailable(r)
+    val canTransfer = rememberTransferTargets(listOf(r)).isNotEmpty()
+    val moveToLabel = stringResource(R.string.actions_move_to)
+    val copyToLabel = stringResource(R.string.actions_copy_to)
     val hasIngredients = r.ingredientsText.isNotBlank()
     PankoMenu(expanded, onDismiss) {
         group {
@@ -331,6 +360,10 @@ fun RecipeContextMenu(expanded: Boolean, r: RecipeEntity, actions: RecipeActions
             if (showHistory) item(historyLabel, Icons.Outlined.History) { onDismiss(); actions.history(r) }
             item(foldersTagsLabel, Icons.Outlined.Sell) { onDismiss(); actions.editFoldersTags(r) }
             item(duplicateLabel, Icons.Outlined.ContentCopy) { onDismiss(); actions.duplicate(r) }
+            if (canTransfer) {
+                item(moveToLabel, Icons.AutoMirrored.Outlined.DriveFileMove) { onDismiss(); actions.transfer(com.panko.sync.TransferMode.MOVE, listOf(r)) }
+                item(copyToLabel, Icons.Outlined.FileCopy) { onDismiss(); actions.transfer(com.panko.sync.TransferMode.COPY, listOf(r)) }
+            }
             // the same choices as the share button on the recipe's page
             submenu(shareLabel, Icons.Outlined.Share) {
                 group {

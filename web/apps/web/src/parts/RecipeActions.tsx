@@ -5,6 +5,8 @@ import {
 	IconChefHat,
 	IconCopy,
 	IconCopyPlus,
+	IconFolderShare,
+	IconFolderSymlink,
 	IconFileZip,
 	IconMarkdown,
 	IconPrinter,
@@ -30,6 +32,9 @@ import { t } from "../i18n";
 import { PlanEntryDialog } from "./PlanEntryDialog";
 import { OrganizeDialog } from "./OrganizeDialog";
 import { ShoppingPickDialog, type ShoppingPick } from "./ShoppingPickDialog";
+import { TransferDialog, type TransferRequest } from "./TransferDialog";
+import { transferTargets } from "../data/transfer";
+import { COPIED_FIELDS } from "../data/transferPlan";
 
 export type RecipeActionOptions = {
 	/** also offer Open, Open in new tab and Cook (a card or a row; the recipe's own page has them already) */
@@ -54,6 +59,8 @@ export function useRecipeActions() {
 	const [organize, setOrganize] = React.useState<{ open: boolean; recipe: Recipe } | null>(null);
 	// Add to shopping list: the ingredient picker, as from the plan (untick what you have)
 	const [shopping, setShopping] = React.useState<ShoppingPick[] | null>(null);
+	// Move to… / Copy to… another space (and whether to leave the page of a recipe that was moved away)
+	const [transfer, setTransfer] = React.useState<(TransferRequest & { leave: boolean }) | null>(null);
 
 	const actionsFor = React.useCallback((recipe: Recipe, opts: RecipeActionOptions = {}): MenuActionList => {
 		const link = href(`recipe/${recipe.id}`);
@@ -73,6 +80,8 @@ export function useRecipeActions() {
 			// the edit history lives on the server: signed in, and the recipe in one of the account's spaces
 			historyAvailable(recipe) && { label: t("history.title"), icon: <IconHistory />, onSelect: () => go(`recipe/${recipe.id}/history`) },
 			{ label: t("recipe.foldersAndTags"), icon: <IconFolder />, onSelect: () => setOrganize({ open: true, recipe }) },
+			canTransfer(recipe) && { label: t("recipe.moveTo"), icon: <IconFolderSymlink />, onSelect: () => setTransfer({ mode: "move", recipes: [recipe], leave: !!opts.leaveOnDelete }) },
+			canTransfer(recipe) && { label: t("recipe.copyTo"), icon: <IconFolderShare />, onSelect: () => setTransfer({ mode: "copy", recipes: [recipe], leave: false }) },
 			{ label: t("recipe.addToPlan"), icon: <IconCalendarPlus />, onSelect: () => setPlan({ open: true, recipe: { id: recipe.id, title: recipe.title, servings } }) },
 			{ label: t("recipe.addToShopping"), icon: <IconShoppingCartPlus />, onSelect: () => setShopping([{ key: recipe.id, recipe, factor: opts.factor ?? 1 }]) },
 			{ type: "separator" },
@@ -101,6 +110,7 @@ export function useRecipeActions() {
 			{plan && <PlanEntryDialog open={plan.open} onOpenChange={(open) => setPlan((p) => p && { ...p, open })} recipe={plan.recipe} />}
 			{organize && <OrganizeDialog recipe={organize.recipe} open={organize.open} onOpenChange={(open) => setOrganize((o) => o && { ...o, open })} />}
 			<ShoppingPickDialog picks={shopping} onClose={() => setShopping(null)} />
+			<TransferDialog request={transfer} onClose={() => setTransfer(null)} onDone={(r) => r.mode === "move" && transfer?.leave && go("recipes")} />
 		</>
 	);
 
@@ -128,6 +138,11 @@ export function historyAvailable(recipe: Pick<Recipe, "spaceId">): boolean {
 	return isOnlineSession(getSession()) && !!recipe.spaceId && getSpaces().some((s) => s.id === recipe.spaceId);
 }
 
+/** a recipe can be moved or copied when signed in and the account has another space where the user can write */
+export function canTransfer(recipe: Pick<Recipe, "spaceId">): boolean {
+	return isOnlineSession(getSession()) && transferTargets(recipe.spaceId).length > 0;
+}
+
 /** adds `lines` (scaled by `factor`) to the shopping list and says how many went in */
 export async function addRecipeToShopping(recipe: Recipe, lines: string[], factor: number) {
 	const n = await addLinesToShopping(lines, factor, recipe);
@@ -137,8 +152,8 @@ export async function addRecipeToShopping(recipe: Recipe, lines: string[], facto
 	});
 }
 
-/** the fields a copy keeps: everything the recipe is (not its id, dates or trash state) */
-const COPIED = ["summary", "language", "source", "author", "yield", "prepTime", "cookTime", "totalTime", "ingredients", "steps", "notes", "nutrition", "images", "video", "categories", "cuisines", "rating", "isFavorite", "collectionIds", "tagIds"] as const;
+/** the fields a copy keeps: everything the recipe is (not its id, dates or trash state); in the same space, its folders and tags too */
+const COPIED = [...COPIED_FIELDS, "collectionIds", "tagIds"] as const;
 
 /**
  * Duplicate: a full copy with a new id, «<title> (copy)», in the same space, folders and tags. Photos are shared by

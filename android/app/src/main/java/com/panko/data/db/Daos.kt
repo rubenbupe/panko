@@ -27,6 +27,10 @@ interface RecipeDao {
     @Query("SELECT * FROM recipes WHERE deleted = 0 AND $IN_ACTIVE_SPACE")
     suspend fun getAll(): List<RecipeEntity>
 
+    /** Live recipes of every space (e.g. which local photos are still in use anywhere). */
+    @Query("SELECT * FROM recipes WHERE deleted = 0")
+    suspend fun getAllSpaces(): List<RecipeEntity>
+
     @Query("SELECT * FROM recipes WHERE dirty = 1")
     suspend fun getDirty(): List<RecipeEntity>
 
@@ -58,6 +62,10 @@ interface CollectionDao {
     @Query("SELECT * FROM collections WHERE deleted = 0 AND $IN_ACTIVE_SPACE")
     suspend fun getAll(): List<CollectionEntity>
 
+    /** Live folders of one space (active or not). */
+    @Query("SELECT * FROM collections WHERE deleted = 0 AND spaceId = :spaceId")
+    suspend fun inSpace(spaceId: String): List<CollectionEntity>
+
     @Query("SELECT * FROM collections WHERE id = :id")
     suspend fun getAny(id: String): CollectionEntity?
 
@@ -84,6 +92,10 @@ interface TagDao {
 
     @Query("SELECT * FROM tags WHERE deleted = 0 AND $IN_ACTIVE_SPACE")
     suspend fun getAll(): List<TagEntity>
+
+    /** Live tags of one space (active or not). */
+    @Query("SELECT * FROM tags WHERE deleted = 0 AND spaceId = :spaceId")
+    suspend fun inSpace(spaceId: String): List<TagEntity>
 
     @Query("SELECT * FROM tags WHERE id = :id")
     suspend fun getAny(id: String): TagEntity?

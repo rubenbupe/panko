@@ -4,7 +4,7 @@
  * At the bottom, a floating bar with actions on the selected ones.
  */
 import * as React from "react";
-import { IconCalendarPlus, IconCheck, IconDots, IconDownload, IconPrinter, IconShoppingCartPlus, IconTag, IconTrash, IconX } from "@tabler/icons-react";
+import { IconCalendarPlus, IconCheck, IconDots, IconDownload, IconFolderShare, IconFolderSymlink, IconPrinter, IconShoppingCartPlus, IconTag, IconTrash, IconX } from "@tabler/icons-react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -30,6 +30,7 @@ import { go } from "../router";
 import { BulkPrint } from "./BulkPrint";
 import { OrganizeDialog } from "./OrganizeDialog";
 import { PlanEntryDialog } from "./PlanEntryDialog";
+import { TransferDialog, useTransferTargets, type TransferRequest } from "./TransferDialog";
 import { t } from "../i18n";
 
 const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -128,6 +129,9 @@ export function SelectionBar({ sel }: { sel: RecipeSelection }) {
 	const [deleting, setDeleting] = React.useState(false);
 	const [exporting, setExporting] = React.useState(false);
 	const [printing, setPrinting] = React.useState<Recipe[] | null>(null);
+	const [transfer, setTransfer] = React.useState<TransferRequest | null>(null);
+	// the selection is all from the active space: where it can go (none: no Move to… / Copy to…)
+	const targets = useTransferTargets(sel.chosen);
 	if (!sel.selecting) return null;
 	const chosen = sel.chosen;
 	const count = chosen.length;
@@ -202,6 +206,19 @@ export function SelectionBar({ sel }: { sel: RecipeSelection }) {
 								<IconPrinter />
 								{t("recipe.print")}
 							</DropdownMenuItem>
+							{targets.length > 0 && (
+								<>
+									<DropdownMenuSeparator />
+									<DropdownMenuItem onSelect={() => setTransfer({ mode: "move", recipes: chosen })} data-testid="bulk-move">
+										<IconFolderSymlink />
+										{t("recipe.moveTo")}
+									</DropdownMenuItem>
+									<DropdownMenuItem onSelect={() => setTransfer({ mode: "copy", recipes: chosen })} data-testid="bulk-copy">
+										<IconFolderShare />
+										{t("recipe.copyTo")}
+									</DropdownMenuItem>
+								</>
+							)}
 							<DropdownMenuSeparator />
 							<DropdownMenuItem onSelect={sel.exit}>
 								<IconX />
@@ -215,6 +232,7 @@ export function SelectionBar({ sel }: { sel: RecipeSelection }) {
 			<BulkPrint recipes={printing} onDone={() => setPrinting(null)} />
 			<OrganizeDialog recipes={chosen} open={organizing} onOpenChange={setOrganizing} />
 			<PlanEntryDialog open={planning} onOpenChange={setPlanning} many={chosen} />
+			<TransferDialog request={transfer} onClose={() => setTransfer(null)} onDone={sel.exit} />
 			<AlertDialog open={deleting} onOpenChange={setDeleting}>
 				<AlertDialogContent>
 					<AlertDialogHeader>

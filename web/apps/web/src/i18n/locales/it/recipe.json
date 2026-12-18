@@ -154,5 +154,16 @@
 	"recipe.copiedAsMarkdown": "Ricetta copiata come Markdown",
 	"recipe.exportPanko": "File .panko",
 	"recipe.exported": "Ricetta esportata",
-	"recipe.source": "Fonte"
+	"recipe.source": "Fonte",
+	"recipe.moveTo": "Sposta in…",
+	"recipe.copyTo": "Copia in…",
+	"recipe.transfer.moveTitle": "Sposta in un altro spazio",
+	"recipe.transfer.copyTitle": "Copia in un altro spazio",
+	"recipe.transfer.moveHint": "{count, plural, one {La ricetta passa nello spazio che scegli, con foto, cartelle e tag, ed esce da questo. Lo storico di cucina e il piano restano qui.} other {Le # ricette passano nello spazio che scegli, con foto, cartelle e tag, ed escono da questo. Lo storico di cucina e il piano restano qui.}}",
+	"recipe.transfer.copyHint": "{count, plural, one {Nello spazio che scegli viene creata una copia, con foto, cartelle e tag. La ricetta resta qui così com’è.} other {Nello spazio che scegli viene creata una copia di ciascuna delle # ricette, con foto, cartelle e tag. Le ricette restano qui così come sono.}}",
+	"recipe.transfer.space": "Spazio",
+	"recipe.transfer.move": "Sposta",
+	"recipe.transfer.copy": "Copia",
+	"recipe.transfer.moved": "{count, plural, one {# ricetta spostata in «{space}»} other {# ricette spostate in «{space}»}}",
+	"recipe.transfer.copied": "{count, plural, one {# ricetta copiata in «{space}»} other {# ricette copiate in «{space}»}}"
 }

@@ -1,5 +1,8 @@
 package com.panko.ui.recipes
 
+import androidx.compose.material.icons.outlined.FileCopy
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
+
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.AddShoppingCart
@@ -380,7 +383,7 @@ fun LibraryOptionsMenu(
 /** Multi-select actions in an M3 Expressive floating toolbar (vibrant). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun SelectionBar(selected: List<RecipeEntity>, actions: RecipeActionsState, onDelete: () -> Unit) {
+fun SelectionBar(selected: List<RecipeEntity>, actions: RecipeActionsState, onDelete: () -> Unit, onTransferred: () -> Unit = {}) {
     val count = selected.size
     val context = androidx.compose.ui.platform.LocalContext.current
     val accentArgb = MaterialTheme.colorScheme.primaryContainer.toArgb()
@@ -390,6 +393,9 @@ fun SelectionBar(selected: List<RecipeEntity>, actions: RecipeActionsState, onDe
     val toShopping = stringResource(R.string.bulk_add_to_shopping)
     val pdf = stringResource(R.string.detail_export_pdf)
     val panko = stringResource(R.string.bulk_export_panko)
+    val moveTo = stringResource(R.string.actions_move_to)
+    val copyTo = stringResource(R.string.actions_copy_to)
+    val canTransfer = com.panko.ui.components.rememberTransferTargets(selected).isNotEmpty()
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp), contentAlignment = Alignment.Center) {
         HorizontalFloatingToolbar(
             expanded = true,
@@ -412,6 +418,10 @@ fun SelectionBar(selected: List<RecipeEntity>, actions: RecipeActionsState, onDe
                     group {
                         item(pdf, Icons.Outlined.PictureAsPdf) { more = false; actions.exportPdf(context, selected, accentArgb, ingredientFormat) }
                         item(panko, Icons.Outlined.FileDownload) { more = false; actions.exportPanko(selected) }
+                    }
+                    if (canTransfer) group {
+                        item(moveTo, Icons.AutoMirrored.Outlined.DriveFileMove) { more = false; actions.transfer(com.panko.sync.TransferMode.MOVE, selected, onTransferred) }
+                        item(copyTo, Icons.Outlined.FileCopy) { more = false; actions.transfer(com.panko.sync.TransferMode.COPY, selected, onTransferred) }
                     }
                 }
             }

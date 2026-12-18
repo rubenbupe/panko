@@ -43,4 +43,28 @@
     <string name="import_media_gallery">Foto’s kiezen</string>
     <string name="import_media_pdf">PDF kiezen</string>
     <string name="import_no_camera">Er is geen camera-app</string>
+    <string name="actions_move_to">Verplaatsen naar…</string>
+    <string name="actions_copy_to">Kopiëren naar…</string>
+    <string name="transfer_move_title">Naar een andere ruimte verplaatsen</string>
+    <string name="transfer_copy_title">Naar een andere ruimte kopiëren</string>
+    <string name="transfer_move_hint_one">Het recept gaat met zijn foto’s, mappen en labels naar de gekozen ruimte en verdwijnt uit deze. De kookgeschiedenis en het plan blijven hier.</string>
+    <plurals name="transfer_move_hint">
+        <item quantity="one">De %1$d recepten gaan met hun foto’s, mappen en labels naar de gekozen ruimte en verdwijnen uit deze. De kookgeschiedenis en het plan blijven hier.</item>
+        <item quantity="other">De %1$d recepten gaan met hun foto’s, mappen en labels naar de gekozen ruimte en verdwijnen uit deze. De kookgeschiedenis en het plan blijven hier.</item>
+    </plurals>
+    <string name="transfer_copy_hint_one">In de gekozen ruimte komt een kopie met foto’s, mappen en labels. Het recept blijft hier zoals het is.</string>
+    <plurals name="transfer_copy_hint">
+        <item quantity="one">In de gekozen ruimte komt van elk van de %1$d recepten een kopie met foto’s, mappen en labels. De recepten blijven hier zoals ze zijn.</item>
+        <item quantity="other">In de gekozen ruimte komt van elk van de %1$d recepten een kopie met foto’s, mappen en labels. De recepten blijven hier zoals ze zijn.</item>
+    </plurals>
+    <string name="transfer_move">Verplaatsen</string>
+    <string name="transfer_copy">Kopiëren</string>
+    <plurals name="transfer_moved">
+        <item quantity="one">%1$d recept verplaatst naar “%2$s”</item>
+        <item quantity="other">%1$d recepten verplaatst naar “%2$s”</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">%1$d recept gekopieerd naar “%2$s”</item>
+        <item quantity="other">%1$d recepten gekopieerd naar “%2$s”</item>
+    </plurals>
 </resources>

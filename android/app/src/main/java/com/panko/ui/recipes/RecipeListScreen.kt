@@ -239,6 +239,7 @@ fun RecipeListScreen(
                     onDelete = {
                         actions.delete(recipes.filter { it.id in selection.ids }) { selection.end() }
                     },
+                    onTransferred = { selection.end() },
                 )
             }
         },

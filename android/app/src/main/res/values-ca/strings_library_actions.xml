@@ -47,4 +47,32 @@
     <string name="import_media_gallery">Triar fotos</string>
     <string name="import_media_pdf">Triar un PDF</string>
     <string name="import_no_camera">No hi ha cap app de càmera</string>
+    <string name="actions_move_to">Mou a…</string>
+    <string name="actions_copy_to">Copia a…</string>
+    <string name="transfer_move_title">Mou a un altre espai</string>
+    <string name="transfer_copy_title">Copia a un altre espai</string>
+    <string name="transfer_move_hint_one">La recepta passa a l’espai que triïs, amb les fotos, carpetes i etiquetes, i surt d’aquest. L’historial de cuina i el pla es queden aquí.</string>
+    <plurals name="transfer_move_hint">
+        <item quantity="one">Les %1$d receptes passen a l’espai que triïs, amb les fotos, carpetes i etiquetes, i surten d’aquest. L’historial de cuina i el pla es queden aquí.</item>
+        <item quantity="many">Les %1$d receptes passen a l’espai que triïs, amb les fotos, carpetes i etiquetes, i surten d’aquest. L’historial de cuina i el pla es queden aquí.</item>
+        <item quantity="other">Les %1$d receptes passen a l’espai que triïs, amb les fotos, carpetes i etiquetes, i surten d’aquest. L’historial de cuina i el pla es queden aquí.</item>
+    </plurals>
+    <string name="transfer_copy_hint_one">Es crea una còpia a l’espai que triïs, amb les fotos, carpetes i etiquetes. La recepta es queda aquí tal com és.</string>
+    <plurals name="transfer_copy_hint">
+        <item quantity="one">Es crea una còpia de cadascuna de les %1$d receptes a l’espai que triïs, amb les fotos, carpetes i etiquetes. Les receptes es queden aquí tal com són.</item>
+        <item quantity="many">Es crea una còpia de cadascuna de les %1$d receptes a l’espai que triïs, amb les fotos, carpetes i etiquetes. Les receptes es queden aquí tal com són.</item>
+        <item quantity="other">Es crea una còpia de cadascuna de les %1$d receptes a l’espai que triïs, amb les fotos, carpetes i etiquetes. Les receptes es queden aquí tal com són.</item>
+    </plurals>
+    <string name="transfer_move">Mou</string>
+    <string name="transfer_copy">Copia</string>
+    <plurals name="transfer_moved">
+        <item quantity="one">S’ha mogut %1$d recepta a «%2$s»</item>
+        <item quantity="many">S’han mogut %1$d receptes a «%2$s»</item>
+        <item quantity="other">S’han mogut %1$d receptes a «%2$s»</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">S’ha copiat %1$d recepta a «%2$s»</item>
+        <item quantity="many">S’han copiat %1$d receptes a «%2$s»</item>
+        <item quantity="other">S’han copiat %1$d receptes a «%2$s»</item>
+    </plurals>
 </resources>

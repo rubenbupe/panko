@@ -473,6 +473,56 @@ class SyncEngine(
         }
     }
 
+    // ------------------------------------------------------------------ records in another space (move/copy, AR §5.10)
+
+    /**
+     * The record values of the recipes [ids] as they are now (pending local edits sealed first): everything the record
+     * holds, also what the flat UI entity doesn't represent (structured ingredients, step photos, language, author,
+     * video…). A recipe without a record yet falls back to its entity's values.
+     */
+    suspend fun recipeValues(ids: List<String>): Map<String, Values> = localMutex.withLock {
+        db.withWriteTransaction {
+            reconcileLocked()
+            ids.associateWith { id ->
+                dao.get(RecordTypes.RECIPE, id)?.let { rec -> decodeFields(rec.fields).mapValues { it.value.v } }
+                    ?: db.recipeDao().getAny(id)?.let { RecordCodec.toValues(RecordTypes.RECIPE, it, null) }
+                    ?: emptyMap()
+            }
+        }.also { persistClock() }
+    }
+
+    /** true if sync could upload the photo [hash] from this device (as a blob, or as the cover of one of [recipeIds]). */
+    fun hasLocalBlob(hash: String, recipeIds: Collection<String>): Boolean =
+        localBlob(hash, null) != null || recipeIds.any { localBlob(hash, it) != null }
+
+    /** A new record for [insertRecords]: [values] are the record's full values; [spaceId] may be any synced space. */
+    class NewRecord(val type: String, val id: String, val spaceId: String, val values: Values)
+
+    /**
+     * Inserts new records into any space of the account (every space is kept locally; the UI only shows the active
+     * one): fresh HLCs for every field, all of them dirty, and the UI row projected with the same `updatedAt` and
+     * space, so reconcile leaves them alone and the next sync of that space uploads them like any other create.
+     * Everything goes in one transaction.
+     */
+    suspend fun insertRecords(records: List<NewRecord>) {
+        if (records.isEmpty()) return
+        localMutex.withLock {
+            db.withWriteTransaction {
+                val now = System.currentTimeMillis()
+                for (r in records) {
+                    val t = stamp()
+                    val fields = r.values.mapValues { (_, v) -> FieldValue(v, t) }
+                    val entity = RecordCodec.project(r.type, r.id, r.values, null, now, r.spaceId)
+                    putEntity(r.type, entity)
+                    dao.upsert(SyncRecordEntity(r.type, r.id, r.spaceId, encodeFields(fields), encodeList(fields.keys.sorted()), true, null, null, now))
+                }
+            }
+            persistClock()
+        }
+        // Pre-stamped records don't go through reconcile: sync explicitly.
+        requestSync(0)
+    }
+
     // ------------------------------------------------------------------ session: assign / release spaces
 
     /**

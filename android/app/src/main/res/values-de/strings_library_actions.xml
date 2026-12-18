@@ -43,4 +43,28 @@
     <string name="import_media_gallery">Fotos auswählen</string>
     <string name="import_media_pdf">PDF auswählen</string>
     <string name="import_no_camera">Keine Kamera-App vorhanden</string>
+    <string name="actions_move_to">Verschieben nach…</string>
+    <string name="actions_copy_to">Kopieren nach…</string>
+    <string name="transfer_move_title">In einen anderen Bereich verschieben</string>
+    <string name="transfer_copy_title">In einen anderen Bereich kopieren</string>
+    <string name="transfer_move_hint_one">Das Rezept kommt mit seinen Fotos, Ordnern und Tags in den gewählten Bereich und verlässt diesen. Kochverlauf und Plan bleiben hier.</string>
+    <plurals name="transfer_move_hint">
+        <item quantity="one">Die %1$d Rezepte kommen mit ihren Fotos, Ordnern und Tags in den gewählten Bereich und verlassen diesen. Kochverlauf und Plan bleiben hier.</item>
+        <item quantity="other">Die %1$d Rezepte kommen mit ihren Fotos, Ordnern und Tags in den gewählten Bereich und verlassen diesen. Kochverlauf und Plan bleiben hier.</item>
+    </plurals>
+    <string name="transfer_copy_hint_one">Im gewählten Bereich entsteht eine Kopie mit Fotos, Ordnern und Tags. Das Rezept bleibt hier unverändert.</string>
+    <plurals name="transfer_copy_hint">
+        <item quantity="one">Im gewählten Bereich entsteht von jedem der %1$d Rezepte eine Kopie mit Fotos, Ordnern und Tags. Die Rezepte bleiben hier unverändert.</item>
+        <item quantity="other">Im gewählten Bereich entsteht von jedem der %1$d Rezepte eine Kopie mit Fotos, Ordnern und Tags. Die Rezepte bleiben hier unverändert.</item>
+    </plurals>
+    <string name="transfer_move">Verschieben</string>
+    <string name="transfer_copy">Kopieren</string>
+    <plurals name="transfer_moved">
+        <item quantity="one">%1$d Rezept nach „%2$s“ verschoben</item>
+        <item quantity="other">%1$d Rezepte nach „%2$s“ verschoben</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">%1$d Rezept nach „%2$s“ kopiert</item>
+        <item quantity="other">%1$d Rezepte nach „%2$s“ kopiert</item>
+    </plurals>
 </resources>

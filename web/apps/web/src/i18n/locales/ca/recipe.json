@@ -154,5 +154,16 @@
 	"recipe.copiedAsMarkdown": "S’ha copiat la recepta com a Markdown",
 	"recipe.exportPanko": "Fitxer .panko",
 	"recipe.exported": "S’ha exportat la recepta",
-	"recipe.source": "Font"
+	"recipe.source": "Font",
+	"recipe.moveTo": "Mou a…",
+	"recipe.copyTo": "Copia a…",
+	"recipe.transfer.moveTitle": "Mou a un altre espai",
+	"recipe.transfer.copyTitle": "Copia a un altre espai",
+	"recipe.transfer.moveHint": "{count, plural, one {La recepta passa a l’espai que triïs, amb les fotos, carpetes i etiquetes, i surt d’aquest. L’historial de cuina i el pla es queden aquí.} other {Les # receptes passen a l’espai que triïs, amb les fotos, carpetes i etiquetes, i surten d’aquest. L’historial de cuina i el pla es queden aquí.}}",
+	"recipe.transfer.copyHint": "{count, plural, one {Es crea una còpia a l’espai que triïs, amb les fotos, carpetes i etiquetes. La recepta es queda aquí tal com és.} other {Es crea una còpia de cadascuna de les # receptes a l’espai que triïs, amb les fotos, carpetes i etiquetes. Les receptes es queden aquí tal com són.}}",
+	"recipe.transfer.space": "Espai",
+	"recipe.transfer.move": "Mou",
+	"recipe.transfer.copy": "Copia",
+	"recipe.transfer.moved": "{count, plural, one {S’ha mogut # recepta a «{space}»} other {S’han mogut # receptes a «{space}»}}",
+	"recipe.transfer.copied": "{count, plural, one {S’ha copiat # recepta a «{space}»} other {S’han copiat # receptes a «{space}»}}"
 }

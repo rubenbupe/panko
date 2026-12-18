@@ -39,6 +39,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.FileCopy
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Explore
@@ -441,6 +443,9 @@ fun RecipeDetailScreen(
                 val showRevisions = onHistory != null && com.panko.ui.revisions.rememberHistoryAvailable(recipe)
                 val openWebLabel = stringResource(R.string.detail_open_web)
                 val duplicateLabel = stringResource(R.string.detail_duplicate)
+                val moveToLabel = stringResource(R.string.actions_move_to)
+                val copyToLabel = stringResource(R.string.actions_copy_to)
+                val canTransfer = com.panko.ui.components.rememberTransferTargets(listOf(recipe)).isNotEmpty()
                 val deleteLabel = stringResource(R.string.common_delete)
                 val screenLabel = stringResource(R.string.cook_screen)
                 val textSizeLabel = stringResource(R.string.cook_text_size)
@@ -482,7 +487,13 @@ fun RecipeDetailScreen(
                             }
                         }
                     }
-                    group { item(duplicateLabel, Icons.Outlined.ContentCopy) { close(); actions.duplicate(recipe, openAfter = true) } }
+                    group {
+                        item(duplicateLabel, Icons.Outlined.ContentCopy) { close(); actions.duplicate(recipe, openAfter = true) }
+                        if (canTransfer) {
+                            item(moveToLabel, Icons.AutoMirrored.Outlined.DriveFileMove) { close(); actions.transfer(com.panko.sync.TransferMode.MOVE, listOf(recipe)) }
+                            item(copyToLabel, Icons.Outlined.FileCopy) { close(); actions.transfer(com.panko.sync.TransferMode.COPY, listOf(recipe)) }
+                        }
+                    }
                     group { destructiveItem(deleteLabel, Icons.Outlined.Delete) { close(); actions.delete(listOf(recipe)) } }
                 }
               }

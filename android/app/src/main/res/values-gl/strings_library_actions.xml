@@ -43,4 +43,28 @@
     <string name="import_media_gallery">Escoller fotos</string>
     <string name="import_media_pdf">Escoller un PDF</string>
     <string name="import_no_camera">Non hai ningunha app de cámara</string>
+    <string name="actions_move_to">Mover a…</string>
+    <string name="actions_copy_to">Copiar a…</string>
+    <string name="transfer_move_title">Mover a outro espazo</string>
+    <string name="transfer_copy_title">Copiar a outro espazo</string>
+    <string name="transfer_move_hint_one">A receita pasa ao espazo que escollas, coas súas fotos, cartafoles e etiquetas, e sae deste. O seu historial de cociña e o seu plan quedan aquí.</string>
+    <plurals name="transfer_move_hint">
+        <item quantity="one">As %1$d receitas pasan ao espazo que escollas, coas súas fotos, cartafoles e etiquetas, e saen deste. O seu historial de cociña e o seu plan quedan aquí.</item>
+        <item quantity="other">As %1$d receitas pasan ao espazo que escollas, coas súas fotos, cartafoles e etiquetas, e saen deste. O seu historial de cociña e o seu plan quedan aquí.</item>
+    </plurals>
+    <string name="transfer_copy_hint_one">Créase unha copia no espazo que escollas, coas súas fotos, cartafoles e etiquetas. A receita segue aquí tal cal.</string>
+    <plurals name="transfer_copy_hint">
+        <item quantity="one">Créase unha copia de cada unha das %1$d receitas no espazo que escollas, coas súas fotos, cartafoles e etiquetas. As receitas seguen aquí tal cal.</item>
+        <item quantity="other">Créase unha copia de cada unha das %1$d receitas no espazo que escollas, coas súas fotos, cartafoles e etiquetas. As receitas seguen aquí tal cal.</item>
+    </plurals>
+    <string name="transfer_move">Mover</string>
+    <string name="transfer_copy">Copiar</string>
+    <plurals name="transfer_moved">
+        <item quantity="one">Moveuse %1$d receita a «%2$s»</item>
+        <item quantity="other">Movéronse %1$d receitas a «%2$s»</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">Copiouse %1$d receita a «%2$s»</item>
+        <item quantity="other">Copiáronse %1$d receitas a «%2$s»</item>
+    </plurals>
 </resources>

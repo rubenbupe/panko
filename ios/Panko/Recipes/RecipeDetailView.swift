@@ -127,7 +127,8 @@ struct RecipeDetailView: View {
             withoutAnimation { photoIndex = 0 }
         }
         #endif
-        .recipeActionHost(sheet: $sheet, deleting: .constant(nil))
+        // a recipe moved to another space leaves this one: close its page
+        .recipeActionHost(sheet: $sheet, deleting: .constant(nil)) { dismiss() }
         .pdfExport($pdfExport)
         .ingredientAdjustAlert(recipe: recipe, index: $adjusting, factor: $factor) {
             withAnimation(.snappy) { showScale = true }
@@ -767,6 +768,7 @@ struct RecipeDetailView: View {
                 flash(String(localized: "Receta duplicada"))
                 openRecipe(copy)
             } label: { Label("Duplicar", systemImage: "plus.square.on.square") }
+            RecipeTransferMenuItems(recipes: [recipe], sheet: $sheet)
         }
         Section {
             DestructiveMenuButton("Eliminar", systemImage: "trash") { confirmDelete = true }

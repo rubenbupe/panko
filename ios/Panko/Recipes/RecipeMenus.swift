@@ -10,6 +10,8 @@ enum RecipeSheet: Identifiable {
     /// Several recipes to the same day (multi-select).
     case planMany([Recipe])
     case organize([Recipe])
+    /// «Move to…» / «Copy to…» another space.
+    case transfer(TransferMode, [Recipe])
     case newRecipe(folder: UUID?, tag: UUID?)
     case importWeb(folder: UUID?)
     case importText(folder: UUID?)
@@ -30,6 +32,7 @@ enum RecipeSheet: Identifiable {
         case .plan(let r, _): "plan-\(r.id)"
         case .planMany(let rs): "planmany-" + rs.map(\.id.uuidString).joined()
         case .organize(let rs): "organize-" + rs.map(\.id.uuidString).joined()
+        case .transfer(let mode, let rs): "transfer-\(mode)-" + rs.map(\.id.uuidString).joined()
         case .newRecipe: "new"
         case .importWeb: "web"
         case .importText: "text"
@@ -89,6 +92,7 @@ struct RecipeContextMenuItems: View {
             Button { RecipeActions.duplicate(recipe, in: context) } label: {
                 Label("Duplicar", systemImage: "plus.square.on.square")
             }
+            RecipeTransferMenuItems(recipes: [recipe], sheet: $sheet)
             // the same submenu as the recipe's share button
             Menu {
                 RecipeShareItems(recipe: recipe, units: units, exportPanko: { sheet = .exportPanko(recipe) }) {
@@ -142,6 +146,8 @@ private struct RecipeActionHost: ViewModifier {
     @Binding var sheet: RecipeSheet?
     @Binding var deleting: [Recipe]?
     var onDeleted: () -> Void
+    /// After moving or copying recipes to another space (default: `onDeleted` after a move, as they left).
+    var onTransferred: ((TransferMode) -> Void)?
     @State private var pdfExport: RecipePDFExport?
     @State private var pankoFile: PankoFile?
     @State private var pankoName = ""
@@ -189,6 +195,10 @@ private struct RecipeActionHost: ViewModifier {
                 case .newTag: TagEditorSheet(tag: nil)
                 case .editTag(let t): TagEditorSheet(tag: t)
                 case .shopping(let picks): AddToShoppingSheet(picks: picks)
+                case .transfer(let mode, let rs):
+                    RecipeTransferSheet(mode: mode, recipes: rs) { done in
+                        if let onTransferred { onTransferred(done) } else if done == .move { onDeleted() }
+                    }
                 case .cook, .exportPDF, .exportPanko: EmptyView()
                 }
             }
@@ -229,8 +239,22 @@ private struct RecipeActionHost: ViewModifier {
 }
 
 extension View {
-    func recipeActionHost(sheet: Binding<RecipeSheet?>, deleting: Binding<[Recipe]?>, onDeleted: @escaping () -> Void = {}) -> some View {
-        modifier(RecipeActionHost(sheet: sheet, deleting: deleting, onDeleted: onDeleted))
+    func recipeActionHost(sheet: Binding<RecipeSheet?>, deleting: Binding<[Recipe]?>, onDeleted: @escaping () -> Void = {},
+                          onTransferred: ((TransferMode) -> Void)? = nil) -> some View {
+        modifier(RecipeActionHost(sheet: sheet, deleting: deleting, onDeleted: onDeleted, onTransferred: onTransferred))
+    }
+}
+
+/// «Move to…» and «Copy to…» another space, only when signed in and there is a space the recipes can go to.
+struct RecipeTransferMenuItems: View {
+    let recipes: [Recipe]
+    @Binding var sheet: RecipeSheet?
+
+    var body: some View {
+        if !RecipeTransfer.targets(for: recipes).isEmpty {
+            Button { sheet = .transfer(.move, recipes) } label: { Label("Mover a…", systemImage: "rectangle.portrait.and.arrow.forward") }
+            Button { sheet = .transfer(.copy, recipes) } label: { Label("Copiar a…", systemImage: "doc.on.doc") }
+        }
     }
 }
 

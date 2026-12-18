@@ -154,5 +154,16 @@
   "recipe.copiedAsMarkdown": "Errezeta Markdown gisa kopiatu da",
   "recipe.exportPanko": ".panko fitxategia",
   "recipe.exported": "Errezeta esportatu da",
-  "recipe.source": "Iturria"
+  "recipe.source": "Iturria",
+  "recipe.moveTo": "Eraman gune batera…",
+  "recipe.copyTo": "Kopiatu gune batera…",
+  "recipe.transfer.moveTitle": "Eraman beste gune batera",
+  "recipe.transfer.copyTitle": "Kopiatu beste gune batera",
+  "recipe.transfer.moveHint": "{count, plural, one {Errezeta aukeratzen duzun gunera doa, bere argazki, karpeta eta etiketekin, eta honetatik ateratzen da. Sukaldaritza-historia eta plana hemen geratzen dira.} other {# errezetak aukeratzen duzun gunera doaz, beren argazki, karpeta eta etiketekin, eta honetatik ateratzen dira. Sukaldaritza-historia eta plana hemen geratzen dira.}}",
+  "recipe.transfer.copyHint": "{count, plural, one {Kopia bat sortzen da aukeratzen duzun gunean, argazki, karpeta eta etiketekin. Errezeta hemen geratzen da dagoen bezala.} other {# errezeta bakoitzaren kopia bat sortzen da aukeratzen duzun gunean, argazki, karpeta eta etiketekin. Errezetak hemen geratzen dira dauden bezala.}}",
+  "recipe.transfer.space": "Gunea",
+  "recipe.transfer.move": "Eraman",
+  "recipe.transfer.copy": "Kopiatu",
+  "recipe.transfer.moved": "{count, plural, one {Errezeta # «{space}» gunera eraman da} other {# errezeta «{space}» gunera eraman dira}}",
+  "recipe.transfer.copied": "{count, plural, one {Errezeta # «{space}» gunera kopiatu da} other {# errezeta «{space}» gunera kopiatu dira}}"
 }

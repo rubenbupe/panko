@@ -47,4 +47,32 @@
     <string name="import_media_gallery">Scegli foto</string>
     <string name="import_media_pdf">Scegli un PDF</string>
     <string name="import_no_camera">Nessuna app fotocamera disponibile</string>
+    <string name="actions_move_to">Sposta in…</string>
+    <string name="actions_copy_to">Copia in…</string>
+    <string name="transfer_move_title">Sposta in un altro spazio</string>
+    <string name="transfer_copy_title">Copia in un altro spazio</string>
+    <string name="transfer_move_hint_one">La ricetta passa nello spazio che scegli, con foto, cartelle e tag, ed esce da questo. Lo storico di cucina e il piano restano qui.</string>
+    <plurals name="transfer_move_hint">
+        <item quantity="one">Le %1$d ricette passano nello spazio che scegli, con foto, cartelle e tag, ed escono da questo. Lo storico di cucina e il piano restano qui.</item>
+        <item quantity="many">Le %1$d ricette passano nello spazio che scegli, con foto, cartelle e tag, ed escono da questo. Lo storico di cucina e il piano restano qui.</item>
+        <item quantity="other">Le %1$d ricette passano nello spazio che scegli, con foto, cartelle e tag, ed escono da questo. Lo storico di cucina e il piano restano qui.</item>
+    </plurals>
+    <string name="transfer_copy_hint_one">Nello spazio che scegli viene creata una copia, con foto, cartelle e tag. La ricetta resta qui così com’è.</string>
+    <plurals name="transfer_copy_hint">
+        <item quantity="one">Nello spazio che scegli viene creata una copia di ciascuna delle %1$d ricette, con foto, cartelle e tag. Le ricette restano qui così come sono.</item>
+        <item quantity="many">Nello spazio che scegli viene creata una copia di ciascuna delle %1$d ricette, con foto, cartelle e tag. Le ricette restano qui così come sono.</item>
+        <item quantity="other">Nello spazio che scegli viene creata una copia di ciascuna delle %1$d ricette, con foto, cartelle e tag. Le ricette restano qui così come sono.</item>
+    </plurals>
+    <string name="transfer_move">Sposta</string>
+    <string name="transfer_copy">Copia</string>
+    <plurals name="transfer_moved">
+        <item quantity="one">%1$d ricetta spostata in «%2$s»</item>
+        <item quantity="many">%1$d ricette spostate in «%2$s»</item>
+        <item quantity="other">%1$d ricette spostate in «%2$s»</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">%1$d ricetta copiata in «%2$s»</item>
+        <item quantity="many">%1$d ricette copiate in «%2$s»</item>
+        <item quantity="other">%1$d ricette copiate in «%2$s»</item>
+    </plurals>
 </resources>

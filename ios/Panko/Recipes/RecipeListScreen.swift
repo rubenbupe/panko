@@ -124,6 +124,7 @@ struct RecipeListScreen: View {
             TagFilterSheet(tags: tags, selection: $tagFilter)
         }
         .recipeActionHost(sheet: $sheet, deleting: $deleting) { selection.removeAll(); selecting = false }
+            onTransferred: { _ in selection.removeAll(); selecting = false }
         .folderRenameAlert(collection: $renaming)
         .folderDeleteDialog(collection: $deletingFolder) { dismiss() }
         .confirmationDialog("¿Eliminar la etiqueta «\(tag?.name ?? "")»?", isPresented: $deletingTag, titleVisibility: .visible) {
@@ -325,6 +326,7 @@ struct RecipeListScreen: View {
                         pankoFile = PankoFile(data: BackupService.exportArchive(recipes: chosen, context: context))
                     } label: { Label("Exportar archivo .panko", systemImage: "doc.zipper") }
                 }
+                Section { RecipeTransferMenuItems(recipes: chosen, sheet: $sheet) }
             } label: {
                 Image(systemName: "ellipsis.circle")
             }

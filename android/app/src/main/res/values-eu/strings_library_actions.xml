@@ -43,4 +43,28 @@
     <string name="import_media_gallery">Aukeratu argazkiak</string>
     <string name="import_media_pdf">Aukeratu PDF bat</string>
     <string name="import_no_camera">Ez dago kamera-aplikaziorik</string>
+    <string name="actions_move_to">Eraman gune batera…</string>
+    <string name="actions_copy_to">Kopiatu gune batera…</string>
+    <string name="transfer_move_title">Eraman beste gune batera</string>
+    <string name="transfer_copy_title">Kopiatu beste gune batera</string>
+    <string name="transfer_move_hint_one">Errezeta aukeratzen duzun gunera doa, bere argazki, karpeta eta etiketekin, eta honetatik ateratzen da. Sukaldaritza-historia eta plana hemen geratzen dira.</string>
+    <plurals name="transfer_move_hint">
+        <item quantity="one">%1$d errezetak aukeratzen duzun gunera doaz, beren argazki, karpeta eta etiketekin, eta honetatik ateratzen dira. Sukaldaritza-historia eta plana hemen geratzen dira.</item>
+        <item quantity="other">%1$d errezetak aukeratzen duzun gunera doaz, beren argazki, karpeta eta etiketekin, eta honetatik ateratzen dira. Sukaldaritza-historia eta plana hemen geratzen dira.</item>
+    </plurals>
+    <string name="transfer_copy_hint_one">Kopia bat sortzen da aukeratzen duzun gunean, argazki, karpeta eta etiketekin. Errezeta hemen geratzen da dagoen bezala.</string>
+    <plurals name="transfer_copy_hint">
+        <item quantity="one">%1$d errezeta bakoitzaren kopia bat sortzen da aukeratzen duzun gunean, argazki, karpeta eta etiketekin. Errezetak hemen geratzen dira dauden bezala.</item>
+        <item quantity="other">%1$d errezeta bakoitzaren kopia bat sortzen da aukeratzen duzun gunean, argazki, karpeta eta etiketekin. Errezetak hemen geratzen dira dauden bezala.</item>
+    </plurals>
+    <string name="transfer_move">Eraman</string>
+    <string name="transfer_copy">Kopiatu</string>
+    <plurals name="transfer_moved">
+        <item quantity="one">Errezeta %1$d «%2$s» gunera eraman da</item>
+        <item quantity="other">%1$d errezeta «%2$s» gunera eraman dira</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">Errezeta %1$d «%2$s» gunera kopiatu da</item>
+        <item quantity="other">%1$d errezeta «%2$s» gunera kopiatu dira</item>
+    </plurals>
 </resources>

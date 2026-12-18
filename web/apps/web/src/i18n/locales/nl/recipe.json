@@ -154,5 +154,16 @@
 	"recipe.copiedAsMarkdown": "Recept als Markdown gekopieerd",
 	"recipe.exportPanko": ".panko-bestand",
 	"recipe.exported": "Recept geëxporteerd",
-	"recipe.source": "Bron"
+	"recipe.source": "Bron",
+	"recipe.moveTo": "Verplaatsen naar…",
+	"recipe.copyTo": "Kopiëren naar…",
+	"recipe.transfer.moveTitle": "Naar een andere ruimte verplaatsen",
+	"recipe.transfer.copyTitle": "Naar een andere ruimte kopiëren",
+	"recipe.transfer.moveHint": "{count, plural, one {Het recept gaat met zijn foto’s, mappen en labels naar de gekozen ruimte en verdwijnt uit deze. De kookgeschiedenis en het plan blijven hier.} other {De # recepten gaan met hun foto’s, mappen en labels naar de gekozen ruimte en verdwijnen uit deze. De kookgeschiedenis en het plan blijven hier.}}",
+	"recipe.transfer.copyHint": "{count, plural, one {In de gekozen ruimte komt een kopie met foto’s, mappen en labels. Het recept blijft hier zoals het is.} other {In de gekozen ruimte komt van elk van de # recepten een kopie met foto’s, mappen en labels. De recepten blijven hier zoals ze zijn.}}",
+	"recipe.transfer.space": "Ruimte",
+	"recipe.transfer.move": "Verplaatsen",
+	"recipe.transfer.copy": "Kopiëren",
+	"recipe.transfer.moved": "{count, plural, one {# recept verplaatst naar “{space}”} other {# recepten verplaatst naar “{space}”}}",
+	"recipe.transfer.copied": "{count, plural, one {# recept gekopieerd naar “{space}”} other {# recepten gekopieerd naar “{space}”}}"
 }

@@ -43,4 +43,28 @@
     <string name="import_media_gallery">Choose photos</string>
     <string name="import_media_pdf">Choose a PDF</string>
     <string name="import_no_camera">No camera app available</string>
+    <string name="actions_move_to">Move to…</string>
+    <string name="actions_copy_to">Copy to…</string>
+    <string name="transfer_move_title">Move to another space</string>
+    <string name="transfer_copy_title">Copy to another space</string>
+    <string name="transfer_move_hint_one">The recipe goes to the space you pick, with its photos, folders and tags, and leaves this one. Its cook history and plan stay here.</string>
+    <plurals name="transfer_move_hint">
+        <item quantity="one">The %1$d recipes go to the space you pick, with their photos, folders and tags, and leave this one. Their cook history and plan stay here.</item>
+        <item quantity="other">The %1$d recipes go to the space you pick, with their photos, folders and tags, and leave this one. Their cook history and plan stay here.</item>
+    </plurals>
+    <string name="transfer_copy_hint_one">A copy goes to the space you pick, with its photos, folders and tags. The recipe stays here as it is.</string>
+    <plurals name="transfer_copy_hint">
+        <item quantity="one">A copy of each of the %1$d recipes goes to the space you pick, with their photos, folders and tags. The recipes stay here as they are.</item>
+        <item quantity="other">A copy of each of the %1$d recipes goes to the space you pick, with their photos, folders and tags. The recipes stay here as they are.</item>
+    </plurals>
+    <string name="transfer_move">Move</string>
+    <string name="transfer_copy">Copy</string>
+    <plurals name="transfer_moved">
+        <item quantity="one">Moved %1$d recipe to “%2$s”</item>
+        <item quantity="other">Moved %1$d recipes to “%2$s”</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">Copied %1$d recipe to “%2$s”</item>
+        <item quantity="other">Copied %1$d recipes to “%2$s”</item>
+    </plurals>
 </resources>

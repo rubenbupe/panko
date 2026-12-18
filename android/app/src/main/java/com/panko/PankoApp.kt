@@ -63,6 +63,7 @@ class AppContainer(context: Context) {
     val account by lazy { com.panko.account.AccountService(context.applicationContext, database, accountStore, syncEngine, appScope) }
     /** Server edit history of recipes (read-only; restores go through [syncEngine]). */
     val revisions by lazy { com.panko.account.RecipeRevisions(account) }
+    val transfer by lazy { com.panko.data.RecipeTransfer(database, imageStore, recipes, syncEngine, account) }
     val cookNotifier by lazy {
         CookNotifier(context.applicationContext, cookSession, recipes, timers, preferences, appScope) { cooked ->
             val now = System.currentTimeMillis()

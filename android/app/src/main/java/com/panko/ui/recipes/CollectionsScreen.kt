@@ -234,6 +234,7 @@ fun CollectionsScreen(
                     selected = recipes.filter { it.id in selection.ids },
                     actions = actions,
                     onDelete = { actions.delete(recipes.filter { it.id in selection.ids }) { selection.end() } },
+                    onTransferred = { selection.end() },
                 )
             }
         },

@@ -279,6 +279,7 @@ struct MacRecipeList: View {
                 Label("Exportar", systemImage: "square.and.arrow.up")
             }
             .help("Exportar")
+            RecipeTransferMenuItems(recipes: chosen, sheet: $sheet)
             Button(role: .destructive) { deleting = chosen } label: { Label("Eliminar", systemImage: "trash") }
                 .help("Eliminar")
             }

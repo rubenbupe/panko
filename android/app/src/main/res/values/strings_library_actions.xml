@@ -43,4 +43,29 @@
     <string name="import_media_gallery">Elegir fotos</string>
     <string name="import_media_pdf">Elegir un PDF</string>
     <string name="import_no_camera">No hay ninguna app de cámara</string>
+    <string name="actions_move_to">Mover a…</string>
+    <string name="actions_copy_to">Copiar a…</string>
+    <string name="transfer_move_title">Mover a otro espacio</string>
+    <string name="transfer_copy_title">Copiar a otro espacio</string>
+    <!-- Move/copy to another space: *_hint_one for one recipe; the plurals only for 2 or more. -->
+    <string name="transfer_move_hint_one">La receta pasa al espacio que elijas, con sus fotos, carpetas y etiquetas, y sale de este. Su historial de cocina y su plan se quedan aquí.</string>
+    <plurals name="transfer_move_hint">
+        <item quantity="one">Las %1$d recetas pasan al espacio que elijas, con sus fotos, carpetas y etiquetas, y salen de este. Su historial de cocina y su plan se quedan aquí.</item>
+        <item quantity="other">Las %1$d recetas pasan al espacio que elijas, con sus fotos, carpetas y etiquetas, y salen de este. Su historial de cocina y su plan se quedan aquí.</item>
+    </plurals>
+    <string name="transfer_copy_hint_one">Se crea una copia en el espacio que elijas, con sus fotos, carpetas y etiquetas. La receta sigue aquí tal cual.</string>
+    <plurals name="transfer_copy_hint">
+        <item quantity="one">Se crea una copia de cada una de las %1$d recetas en el espacio que elijas, con sus fotos, carpetas y etiquetas. Las recetas siguen aquí tal cual.</item>
+        <item quantity="other">Se crea una copia de cada una de las %1$d recetas en el espacio que elijas, con sus fotos, carpetas y etiquetas. Las recetas siguen aquí tal cual.</item>
+    </plurals>
+    <string name="transfer_move">Mover</string>
+    <string name="transfer_copy">Copiar</string>
+    <plurals name="transfer_moved">
+        <item quantity="one">%1$d receta movida a «%2$s»</item>
+        <item quantity="other">%1$d recetas movidas a «%2$s»</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">%1$d receta copiada a «%2$s»</item>
+        <item quantity="other">%1$d recetas copiadas a «%2$s»</item>
+    </plurals>
 </resources>

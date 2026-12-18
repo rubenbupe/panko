@@ -171,7 +171,8 @@ class RecipeRepository(private val db: PankoDatabase, private val images: ImageS
             }
         }
         withContext(Dispatchers.IO) {
-            val stillUsed = recipes.getAll().flatMap { it.extraImageHashes }.toSet()
+            // Any space: a copy in another space (moved or copied there) may share the photo.
+            val stillUsed = recipes.getAllSpaces().flatMap { it.extraImageHashes }.toSet()
             removed.forEach { r ->
                 images.delete(r.id)
                 r.extraImageHashes.filter { it !in stillUsed }.forEach(images::deleteBlob)

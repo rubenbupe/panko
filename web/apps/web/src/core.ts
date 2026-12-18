@@ -33,7 +33,7 @@ import type {
 
 export * from "@panko/core/domain";
 export { RECORD_INFO, RECORD_TYPES, type RecordType };
-export { Hlc, HLC_ZERO, canon, feedItemStateId, isHlc, mergeRecord, randomNodeId, uuidv4, uuidv5, NS_PANKO, SyncEngine, SyncHttpError } from "@panko/core/sync";
+export { Hlc, HLC_ZERO, canon, feedItemStateId, isHlc, mergeRecord, randomNodeId, uuidv4, uuidv5, uuidv7, NS_PANKO, SyncEngine, SyncHttpError } from "@panko/core/sync";
 export type { FieldMap, FieldValue, HttpTransport, LocalRecord, LocalStore, LocalTx, SpaceSyncState, SyncIssue, SyncOutcome } from "@panko/core/sync";
 export { convertDraftUnits, defaultUnitsForLocale, normalizeUrl, recipeToRecord, type MeasureSystem } from "@panko/core/recipe";
 export {

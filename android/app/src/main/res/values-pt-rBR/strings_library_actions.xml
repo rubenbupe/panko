@@ -47,4 +47,32 @@
     <string name="import_media_gallery">Escolher fotos</string>
     <string name="import_media_pdf">Escolher um PDF</string>
     <string name="import_no_camera">Nenhum app de câmera disponível</string>
+    <string name="actions_move_to">Mover para…</string>
+    <string name="actions_copy_to">Copiar para…</string>
+    <string name="transfer_move_title">Mover para outro espaço</string>
+    <string name="transfer_copy_title">Copiar para outro espaço</string>
+    <string name="transfer_move_hint_one">A receita vai para o espaço que você escolher, com fotos, pastas e tags, e sai deste. O histórico de preparo e o plano ficam aqui.</string>
+    <plurals name="transfer_move_hint">
+        <item quantity="one">As %1$d receitas vão para o espaço que você escolher, com fotos, pastas e tags, e saem deste. O histórico de preparo e o plano ficam aqui.</item>
+        <item quantity="many">As %1$d receitas vão para o espaço que você escolher, com fotos, pastas e tags, e saem deste. O histórico de preparo e o plano ficam aqui.</item>
+        <item quantity="other">As %1$d receitas vão para o espaço que você escolher, com fotos, pastas e tags, e saem deste. O histórico de preparo e o plano ficam aqui.</item>
+    </plurals>
+    <string name="transfer_copy_hint_one">Uma cópia é criada no espaço que você escolher, com fotos, pastas e tags. A receita continua aqui como está.</string>
+    <plurals name="transfer_copy_hint">
+        <item quantity="one">Uma cópia de cada uma das %1$d receitas é criada no espaço que você escolher, com fotos, pastas e tags. As receitas continuam aqui como estão.</item>
+        <item quantity="many">Uma cópia de cada uma das %1$d receitas é criada no espaço que você escolher, com fotos, pastas e tags. As receitas continuam aqui como estão.</item>
+        <item quantity="other">Uma cópia de cada uma das %1$d receitas é criada no espaço que você escolher, com fotos, pastas e tags. As receitas continuam aqui como estão.</item>
+    </plurals>
+    <string name="transfer_move">Mover</string>
+    <string name="transfer_copy">Copiar</string>
+    <plurals name="transfer_moved">
+        <item quantity="one">%1$d receita movida para “%2$s”</item>
+        <item quantity="many">%1$d receitas movidas para “%2$s”</item>
+        <item quantity="other">%1$d receitas movidas para “%2$s”</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">%1$d receita copiada para “%2$s”</item>
+        <item quantity="many">%1$d receitas copiadas para “%2$s”</item>
+        <item quantity="other">%1$d receitas copiadas para “%2$s”</item>
+    </plurals>
 </resources>
