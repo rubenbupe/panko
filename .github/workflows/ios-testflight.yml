@@ -2,14 +2,18 @@
 # the previous one expires (TestFlight builds last 90 days). Runs every two months, on each published release, and by
 # hand from the Actions tab. Does nothing on forks that haven't set the secrets below.
 #
-# Repository secrets (Settings → Secrets and variables → Actions):
+# Secrets live in the `testflight` environment (Settings → Environments), limited to `main` and `v*` tags, so no
+# other branch, fork or pull request can read them. Logs of a public repo are public: the steps print only a summary,
+# and anything listed in LOG_MASK (one value per line, e.g. the team's name) is masked as *** if it ever shows up.
+#
+# Environment secrets:
 #   ASC_KEY_ID         App Store Connect API key ID (Users and Access → Integrations → App Store Connect API)
 #   ASC_ISSUER_ID      that page's Issuer ID
-#   ASC_KEY_P8         the key's .p8 file contents. Role Admin, or App Manager with access to cloud-managed
-#                      certificates, so Xcode can create the signing certificate and profiles by itself.
+#   ASC_KEY_P8         the key's .p8 file contents. Use the least role that works: App Manager with access to
+#                      Certificates, Identifiers & Profiles (Xcode creates the signing certificate and profiles).
 #   IOS_TEAM_ID        Apple team ID (paid team)
 #   IOS_BUNDLE_ID      the app's bundle ID (ios/Config/Local.xcconfig.example → PANKO_BUNDLE_ID)
-# Optional: IOS_APP_GROUP, IOS_ASSOCIATED_DOMAIN (same as PANKO_APP_GROUP / PANKO_ASSOCIATED_DOMAIN).
+# Optional: IOS_APP_GROUP, IOS_ASSOCIATED_DOMAIN (same as PANKO_APP_GROUP / PANKO_ASSOCIATED_DOMAIN), LOG_MASK.
 # The build number is set by App Store Connect at upload (always one above the last).
 name: iOS TestFlight
 
@@ -20,6 +24,9 @@ on:
     types: [published]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ios-testflight
   cancel-in-progress: false
@@ -28,14 +35,24 @@ jobs:
   testflight:
     runs-on: macos-26
     timeout-minutes: 60
+    environment: testflight
     env:
       HAS_SECRETS: ${{ secrets.ASC_KEY_P8 != '' }}
     steps:
+      - name: Mask sensitive values
+        env:
+          LOG_MASK: ${{ secrets.LOG_MASK }}
+        run: |
+          while IFS= read -r v; do [ -n "$v" ] && echo "::add-mask::$v"; done <<< "$LOG_MASK"
+          true
+
       - name: Skip without secrets
         if: env.HAS_SECRETS != 'true'
         run: echo "::notice::App Store Connect secrets not set; nothing to upload."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
         if: env.HAS_SECRETS == 'true'
 
       - name: Select Xcode
@@ -88,7 +105,9 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            | grep -E "error:|warning: .*(sign|provision)|ARCHIVE (SUCCEEDED|FAILED)" ; exit ${PIPESTATUS[0]}
+            > "$RUNNER_TEMP/archive.log" 2>&1 && status=0 || status=$?
+          grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" "$RUNNER_TEMP/archive.log" | head -40 || true
+          exit $status
 
       - name: Upload to App Store Connect
         if: env.HAS_SECRETS == 'true'
@@ -100,8 +119,11 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$RUNNER_TEMP/export.log" 2>&1 && status=0 || status=$?
+          grep -E "error:|Upload succeeded|EXPORT (SUCCEEDED|FAILED)" "$RUNNER_TEMP/export.log" | head -40 || true
+          exit $status
 
       - name: Clean up the key
         if: always()
-        run: rm -rf "$RUNNER_TEMP/asc"
+        run: rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP"/*.log "$RUNNER_TEMP/export.plist"
