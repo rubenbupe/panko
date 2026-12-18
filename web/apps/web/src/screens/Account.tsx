@@ -557,7 +557,8 @@ type SpaceFull = Space & { members: Member[] };
 
 function SpaceDetail({ space, session }: { space: Space; session: Session }) {
 	const detail = useLoad(() => api<SpaceFull>(`/v1/spaces/${space.id}`), [space.id, space.seq, space.memberCount]);
-	const canInvite = space.role !== "viewer";
+	// personal spaces can't be shared (the server refuses invites to them)
+	const canInvite = space.kind !== "personal" && space.role !== "viewer";
 	const invites = useLoad(() => (canInvite ? api<{ items: Invite[] }>(`/v1/spaces/${space.id}/invites`) : Promise.resolve({ items: [] })), [space.id]);
 	const [inviting, setInviting] = React.useState(false);
 	const [rename, setRename] = React.useState(space.name);

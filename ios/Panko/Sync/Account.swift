@@ -26,7 +26,8 @@ struct SpaceInfo: Codable, Identifiable, Hashable {
 
     var isPersonal: Bool { kind == "personal" }
     var canWrite: Bool { role != "viewer" }
-    var canInvite: Bool { role != "viewer" }
+    /// Personal spaces can't be shared (the server refuses invites to them).
+    var canInvite: Bool { !isPersonal && role != "viewer" }
     var isOwner: Bool { role == "owner" }
     var displayName: String { isPersonal ? String(localized: "Mis recetas", comment: "nombre del espacio personal") : name }
     var roleTitle: String { AccountStore.roleTitle(role) }
