@@ -13,15 +13,38 @@
   <img src="docs/images/hero.jpg" alt="Panko on a Mac, an iPhone and an Android phone">
 </p>
 
+### iPhone and iPad
+
 <p align="center">
-  <img src="docs/images/screen-1-library.jpg" width="32%" alt="Recipe library">
-  <img src="docs/images/screen-2-recipe.jpg" width="32%" alt="Recipe page">
-  <img src="docs/images/screen-3-cook.jpg" width="32%" alt="Cook mode">
+  <img src="docs/images/screen-1-library.jpg" width="32%" alt="Recipe library on iPhone">
+  <img src="docs/images/screen-2-recipe.jpg" width="32%" alt="Recipe page on iPhone">
+  <img src="docs/images/screen-3-cook.jpg" width="32%" alt="Cook mode on iPhone">
 </p>
 <p align="center">
-  <img src="docs/images/screen-4-plan.jpg" width="32%" alt="Meal plan">
-  <img src="docs/images/screen-5-shopping.jpg" width="32%" alt="Shopping list">
+  <img src="docs/images/screen-4-plan.jpg" width="32%" alt="Meal plan on iPhone">
+  <img src="docs/images/screen-5-shopping.jpg" width="32%" alt="Shopping list on iPhone">
   <img src="docs/images/screen-6-everywhere.jpg" width="32%" alt="Panko on iPhone and Android">
+</p>
+
+### Android
+
+<p align="center">
+  <img src="docs/images/android-02-recipes.webp" width="19%" alt="Recipes on Android">
+  <img src="docs/images/android-03-recipe.webp" width="19%" alt="Recipe page on Android">
+  <img src="docs/images/android-04-cook.webp" width="19%" alt="Cook mode on Android">
+  <img src="docs/images/android-05-plan.webp" width="19%" alt="Meal plan on Android">
+  <img src="docs/images/android-06-shopping.webp" width="19%" alt="Shopping list on Android">
+</p>
+
+### Web
+
+<p align="center">
+  <img src="docs/images/web-02-recipe.webp" width="49%" alt="Recipe page on the web">
+  <img src="docs/images/web-04-plan.webp" width="49%" alt="Weekly meal plan on the web">
+</p>
+<p align="center">
+  <img src="docs/images/web-05-shopping.webp" width="49%" alt="Shopping list on the web">
+  <img src="docs/images/web-01-library-dark.webp" width="49%" alt="Recipe library on the web, dark theme">
 </p>
 
 ## Why Panko
