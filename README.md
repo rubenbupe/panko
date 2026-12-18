@@ -1,38 +1,84 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<p align="center">
+  <img src="docs/images/icon.png" width="96" height="96" alt="Panko icon">
+</p>
 
-# Panko
+<h1 align="center">Panko</h1>
 
-Private, offline-first recipe app with its own sync (no iCloud).
+<p align="center">
+  <b>Your recipe book, beautifully kept. On iPhone, iPad, Mac, Android and the web, synced through your own server.</b><br>
+  Private, offline-first, no ads, no lock-in.
+</p>
 
-| Folder | What it is |
-|---|---|
-| `ios/` | Native iOS app: SwiftUI + SwiftData. Domain logic in the `ios/PankoKit` package. |
-| `android/` | Native Android app: Kotlin + Jetpack Compose + Material 3 + Room. |
-| `server/` | Server (sync, accounts, import, MCP): Bun + Hono + SQLite, Docker-ready. See `server/README.md`. |
-| `shared/fixtures/` | Shared test cases that both platforms must pass. |
-| `shared/data/` | Shared data used by every platform: the shopping-aisle dictionary (`aisles.json`, see `shared/aisles/`), the per-language text-detection lexicons (`lexicon/`, docs/I18N.md §7), units (`units.json`, docs/UNITS.md) and the supported UI languages (`languages.json`). |
-| `docs/` | Specifications (architecture, domain logic and UI, file formats, importers, i18n, feature status); start at `docs/README.md`. |
+<p align="center">
+  <img src="docs/images/hero.jpg" alt="Panko on a Mac, an iPhone and an Android phone">
+</p>
+
+<p align="center">
+  <img src="docs/images/screen-1-library.jpg" width="32%" alt="Recipe library">
+  <img src="docs/images/screen-2-recipe.jpg" width="32%" alt="Recipe page">
+  <img src="docs/images/screen-3-cook.jpg" width="32%" alt="Cook mode">
+</p>
+<p align="center">
+  <img src="docs/images/screen-4-plan.jpg" width="32%" alt="Meal plan">
+  <img src="docs/images/screen-5-shopping.jpg" width="32%" alt="Shopping list">
+  <img src="docs/images/screen-6-everywhere.jpg" width="32%" alt="Panko on iPhone and Android">
+</p>
+
+## Why Panko
+
+- **Just the recipe.** Save from any website and keep only the ingredients, steps and times: no ads, no life story.
+- **Yours, on your hardware.** Everything works on the device without an account. Sync is optional and runs on a
+  small server you host yourself (Docker, a NAS, a VPS), so your recipes never live in someone else's cloud.
+- **Native everywhere.** SwiftUI on iPhone, iPad and Mac, Jetpack Compose on Android, and an installable web app
+  (PWA). Same features on every platform.
+- **Made for sharing a kitchen.** Shared spaces for family or friends, with the same recipes, meal plan and shopping
+  list, updated live.
 
 ## Features
 
-Recipe app with its own sync:
+- **Import from anywhere**: a link, shared text, a photo or a scanned page (on-device OCR), a PDF, and short videos
+  from social networks (the phone captures them, the server only sees what's needed). Brings in backups from popular
+  recipe apps too. Optional AI import through your server (Gemini or Claude), never with keys in the apps.
+- **Recipes**: folders, coloured tags, favourites, recently viewed and cooked, search by title or ingredient, scaling
+  by servings or per ingredient, metric/imperial conversion, nutrition, several photos, version history.
+- **Cook mode**: one step at a time with the ingredients at hand, timers started from the text that keep running in
+  the background (system alarms on iOS 26, Live Activities, ongoing notifications on Android), several recipes at
+  once, and **hands-free control** with face or hand gestures, analysed on the device.
+- **Meal plan**: a continuous list of days with breakfast, lunch, dinner and more; generate a week, move and swap
+  meals, send a day or a week to the shopping list.
+- **Shopping list** that sorts itself by aisle (a ~7,400-term dictionary in several languages), merges repeated
+  ingredients and keeps what you've bought out of the way.
+- **Discover**: follow recipe blogs through their feeds and save recipes with one tap.
+- **Everywhere you are**: widgets, share extension, Shortcuts and App Actions, Control Center controls and
+  quick-settings tiles, light and dark themes, app colours and alternate icons, 11 languages.
+- **For tinkerers**: a remote MCP server so AI assistants can search your recipes, plan meals and fill your shopping
+  list; open `.panko` format for backups and single recipes.
 
-- **Plan** (initial tab): continuous list of days with optional sections (breakfast, lunch, dinner, dessert, snack),
-  notes, random recipe, generate week, move/swap recipes, add a day or week to the shopping list, cook the day.
-- **Recipes**: folders and colored tags, recently viewed, favorites, grid or list, sorting, search
-  (title and ingredients), multiple selection, duplicate.
-- **Recipe page**: scaling (servings, multiplier or per ingredient), metric/imperial conversion, highlighting of
-  ingredients, times (tap for a timer) and temperatures, nutrition, several photos, two columns on tablets.
-- **Cook mode**: step by step, ingredient panel with a checklist, timers, text size, several recipes at once.
-- Row-based **editor** (reorder, sections, bulk editing). **Import** from a link, text, photo/scanner
-  (OCR, iOS only), JSON file or by sharing a link (Android).
-- **Shopping** by aisle (a ~7,400-term Spanish/English dictionary derived from the
-  [Open Food Facts](https://world.openfoodfacts.org) ingredients taxonomy, ODbL; regenerate it with
-  `python3 shared/aisles/build_aisles.py`, see `shared/aisles/README.md`), merges repeated ingredients, bought
-  section, copy/share.
-- **Discover**: RSS/Atom feeds from recipe blogs, built-in browser with "Save recipe".
-- **Settings**: general, sync, app color, `.panko` export/import, feeds.
-- iPhone/phone with 5 tabs; iPad/tablet with a sidebar. Liquid Glass on iOS 26+.
+The full, per-platform list is in [`docs/FEATURES.md`](docs/FEATURES.md).
+
+## Self-hosting
+
+One Docker image serves the API and the web app. Run it privately on your own network (for example with
+Tailscale) or behind a public HTTPS proxy. Step-by-step guide, including TestFlight and push notifications:
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+## Built with AI
+
+Panko is a personal project developed with heavy use of AI coding assistants. Most of the code, tests and docs were
+written by AI agents (mainly Claude) under the author's direction, then reviewed, tested on real devices and iterated
+on by hand. Expect the occasional rough edge, and please report anything that looks wrong.
+
+## Repository
+
+| Folder | What it is |
+|---|---|
+| `ios/` | Native iOS, iPadOS and Mac (Catalyst) app: SwiftUI + SwiftData, with widgets and a share extension. Domain logic in the `ios/PankoKit` package. |
+| `android/` | Native Android app: Kotlin + Jetpack Compose + Material 3 + Room. |
+| `web/` | Local-first web app (React + Vite, PWA) in `web/apps/web`, design system in `web/packages/ui`. |
+| `server/` | Sync server (sync, accounts, import, MCP): Bun + Hono + SQLite, Docker-ready. See `server/README.md`. |
+| `core/` | Shared TypeScript domain code (server and web). |
+| `shared/` | Test vectors every platform must pass, shared data (aisle dictionary, lexicons, units, languages) and JSON schemas. |
+| `docs/` | Specifications (architecture, domain logic and UI, file formats, importers, i18n, feature status); start at `docs/README.md`. |
 
 ## iOS
 
