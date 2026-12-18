@@ -296,7 +296,9 @@ struct FolderArt: View {
                         .frame(maxHeight: .infinity, alignment: .bottom)
                 }
         }
-        .compositingGroup()
+        // Rendered once into a single bitmap: the blurred pocket, masks and up to 14 photos per tile made every
+        // visible folder an offscreen pass on each scroll frame.
+        .drawingGroup()
         .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
     }
 

@@ -108,7 +108,14 @@ struct CollectionsView: View {
     }
 
     private var foldersSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        // One pass over the recipes for every folder (filtering per folder was folders × recipes on each redraw).
+        var byFolder: [UUID: [Recipe]] = [:]
+        var unsorted: [Recipe] = []
+        for r in recipes {
+            if r.collectionIDs.isEmpty { unsorted.append(r) }
+            for id in r.collectionIDs { byFolder[id, default: []].append(r) }
+        }
+        return VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: "Carpetas")
             LazyVGrid(columns: folderColumns, spacing: 18) {
                 NavigationLink(value: RecipeFilter.all) {
@@ -117,7 +124,7 @@ struct CollectionsView: View {
                 .buttonStyle(.plain)
 
                 ForEach(collections) { c in
-                    let inside = recipes.filter { $0.collectionIDs.contains(c.id) }
+                    let inside = byFolder[c.id] ?? []
                     NavigationLink(value: RecipeFilter.folder(c.id)) {
                         FolderTile(name: c.name, count: inside.count, previews: previews(inside))
                     }
@@ -129,7 +136,6 @@ struct CollectionsView: View {
                 }
 
                 if showUnsorted {
-                    let unsorted = recipes.filter { $0.collectionIDs.isEmpty }
                     NavigationLink(value: RecipeFilter.unsorted) {
                         FolderTile(name: String(localized: "Sin carpeta"), count: unsorted.count, previews: previews(unsorted), muted: true)
                     }

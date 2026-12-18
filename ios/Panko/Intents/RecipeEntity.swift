@@ -39,9 +39,14 @@ struct RecipeEntity: AppEntity {
     var thumbnail: Data?
 
     init(recipe: Recipe) {
+        self.init(recipe: recipe, thumbnail: recipe.imageData.flatMap { RecipeEntity.smallImage($0) })
+    }
+
+    /// `thumbnail`: `smallImage` of the cover, already made (Spotlight makes them off the main thread).
+    init(recipe: Recipe, thumbnail: Data?) {
         id = recipe.id
         detail = SpotlightIndexer.detail(recipe)
-        thumbnail = recipe.imageData.flatMap { RecipeEntity.smallImage($0) }
+        self.thumbnail = thumbnail
         name = recipe.title
         servings = recipe.servings
         prepMinutes = recipe.prepMinutes
@@ -60,7 +65,7 @@ struct RecipeEntity: AppEntity {
         )
     }
 
-    private static func smallImage(_ data: Data) -> Data? {
+    static func smallImage(_ data: Data) -> Data? {
         guard let image = UIImage(data: data) else { return nil }
         let side: CGFloat = 120
         let scale = max(side / image.size.width, side / image.size.height)

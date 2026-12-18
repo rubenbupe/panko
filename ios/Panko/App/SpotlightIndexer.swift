@@ -61,12 +61,24 @@ final class SpotlightIndexer {
         let recipes = (try? context.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { !$0.trashed && !$0.offSpace }))) ?? []
         let old = UserDefaults.standard.dictionary(forKey: signaturesKey) as? [String: String] ?? [:]
         var current: [String: String] = [:]
-        var items: [CSSearchableItem] = []
+        var changed: [Recipe] = []
         for recipe in recipes {
             let id = recipe.id.uuidString
             let sig = signature(recipe)
             current[id] = sig
-            if old[id] != sig { items.append(item(recipe)) }
+            if old[id] != sig { changed.append(recipe) }
+        }
+        // Thumbnails are decoded off the main thread, a batch at a time (after a first sync that's every recipe).
+        var items: [CSSearchableItem] = []
+        for start in stride(from: 0, to: changed.count, by: 20) {
+            let batch = Array(changed[start..<min(start + 20, changed.count)])
+            let photos = batch.map(\.imageData)
+            let thumbnails = await Task.detached(priority: .utility) {
+                photos.map { data in (Self.thumbnail(data), data.flatMap(RecipeEntity.smallImage)) }
+            }.value
+            for (recipe, thumbs) in zip(batch, thumbnails) where !recipe.isDeleted && recipe.modelContext != nil {
+                items.append(item(recipe, thumbnail: thumbs.0, entityThumbnail: thumbs.1))
+            }
         }
         let removed = Set(old.keys).subtracting(current.keys)
         let index = CSSearchableIndex.default()
@@ -84,7 +96,7 @@ final class SpotlightIndexer {
         }
     }
 
-    private func item(_ r: Recipe) -> CSSearchableItem {
+    private func item(_ r: Recipe, thumbnail: Data?, entityThumbnail: Data?) -> CSSearchableItem {
         let attributes = CSSearchableItemAttributeSet(contentType: .content)
         attributes.title = r.title
         attributes.displayName = r.title
@@ -94,16 +106,16 @@ final class SpotlightIndexer {
             .map { IngredientParser.parse($0).name }
             .filter { !$0.isEmpty }
         attributes.keywords = Array(Array(Set(ingredientNames)).prefix(40)) + Array(Set(["receta", String(localized: "receta", comment: "palabra clave de Spotlight"), "Panko"]))
-        attributes.thumbnailData = Self.thumbnail(r.imageData)
+        attributes.thumbnailData = thumbnail
         attributes.contentURL = AppRoute.url(recipe: r.id)
         let item = CSSearchableItem(uniqueIdentifier: r.id.uuidString, domainIdentifier: Self.domain, attributeSet: attributes)
         if #available(iOS 18.0, *) {
-            item.associateAppEntity(RecipeEntity(recipe: r), priority: 0)
+            item.associateAppEntity(RecipeEntity(recipe: r, thumbnail: entityThumbnail), priority: 0)
         }
         return item
     }
 
-    private static func thumbnail(_ data: Data?) -> Data? {
+    nonisolated private static func thumbnail(_ data: Data?) -> Data? {
         guard let data, let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

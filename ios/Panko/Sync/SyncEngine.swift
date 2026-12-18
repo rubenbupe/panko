@@ -22,6 +22,11 @@ protocol SyncRecord: PersistentModel, Syncable {
     func localData() -> [String: JSONValue]
     func applyLocal(_ data: [String: JSONValue])
     static func makeEmpty() -> Self
+    /// Records of `space` with fields pending upload. Concrete per model: SwiftData doesn't translate key paths of
+    /// protocol requirements in a generic `#Predicate`.
+    static func pendingIn(_ space: String) -> FetchDescriptor<Self>
+    /// Records with any of these ids (every space).
+    static func withIDs(_ ids: [UUID]) -> FetchDescriptor<Self>
 }
 
 private func localShape(_ d: [String: Any]) -> [String: JSONValue] {
@@ -31,6 +36,10 @@ private func localShape(_ d: [String: Any]) -> [String: JSONValue] {
 }
 
 extension Recipe: SyncRecord {
+    static func pendingIn(_ space: String) -> FetchDescriptor<Recipe> {
+        FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
+    }
+    static func withIDs(_ ids: [UUID]) -> FetchDescriptor<Recipe> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
     static var kind: RecordKind { .recipe }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
@@ -38,6 +47,10 @@ extension Recipe: SyncRecord {
 }
 
 extension RecipeCollection: SyncRecord {
+    static func pendingIn(_ space: String) -> FetchDescriptor<RecipeCollection> {
+        FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
+    }
+    static func withIDs(_ ids: [UUID]) -> FetchDescriptor<RecipeCollection> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
     static var kind: RecordKind { .collection }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
@@ -45,6 +58,10 @@ extension RecipeCollection: SyncRecord {
 }
 
 extension Tag: SyncRecord {
+    static func pendingIn(_ space: String) -> FetchDescriptor<Tag> {
+        FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
+    }
+    static func withIDs(_ ids: [UUID]) -> FetchDescriptor<Tag> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
     static var kind: RecordKind { .tag }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
@@ -52,6 +69,10 @@ extension Tag: SyncRecord {
 }
 
 extension MealPlanEntry: SyncRecord {
+    static func pendingIn(_ space: String) -> FetchDescriptor<MealPlanEntry> {
+        FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
+    }
+    static func withIDs(_ ids: [UUID]) -> FetchDescriptor<MealPlanEntry> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
     static var kind: RecordKind { .mealPlanEntry }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
@@ -59,6 +80,10 @@ extension MealPlanEntry: SyncRecord {
 }
 
 extension MealSection: SyncRecord {
+    static func pendingIn(_ space: String) -> FetchDescriptor<MealSection> {
+        FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
+    }
+    static func withIDs(_ ids: [UUID]) -> FetchDescriptor<MealSection> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
     static var kind: RecordKind { .mealSection }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
@@ -66,6 +91,10 @@ extension MealSection: SyncRecord {
 }
 
 extension ShoppingItem: SyncRecord {
+    static func pendingIn(_ space: String) -> FetchDescriptor<ShoppingItem> {
+        FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
+    }
+    static func withIDs(_ ids: [UUID]) -> FetchDescriptor<ShoppingItem> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
     static var kind: RecordKind { .shoppingItem }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
@@ -73,6 +102,10 @@ extension ShoppingItem: SyncRecord {
 }
 
 extension Feed: SyncRecord {
+    static func pendingIn(_ space: String) -> FetchDescriptor<Feed> {
+        FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
+    }
+    static func withIDs(_ ids: [UUID]) -> FetchDescriptor<Feed> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
     static var kind: RecordKind { .feed }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
@@ -80,6 +113,10 @@ extension Feed: SyncRecord {
 }
 
 extension FeedItemState: SyncRecord {
+    static func pendingIn(_ space: String) -> FetchDescriptor<FeedItemState> {
+        FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
+    }
+    static func withIDs(_ ids: [UUID]) -> FetchDescriptor<FeedItemState> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
     static var kind: RecordKind { .feedItemState }
     func localData() -> [String: JSONValue] {
         ["itemId": .string(itemID.lowercased()), "read": .bool(read), "saved": .bool(saved), "hidden": .bool(hidden),
@@ -96,6 +133,10 @@ extension FeedItemState: SyncRecord {
 }
 
 extension CookLog: SyncRecord {
+    static func pendingIn(_ space: String) -> FetchDescriptor<CookLog> {
+        FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
+    }
+    static func withIDs(_ ids: [UUID]) -> FetchDescriptor<CookLog> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
     static var kind: RecordKind { .cookLog }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
@@ -124,12 +165,24 @@ final class SyncEngine {
     private struct SpaceState: Codable { var cursor: Int = 0; var epoch: String? }
     private struct RecState { var values: [String: JSONValue]; var clocks: [String: String]; var dirty: Set<String> }
 
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
     private var container: ModelContainer?
     private var clock: Hlc
     private var clockOffsetMs: Int64
     private var states: [String: SpaceState]
-    private var valueCache: [UUID: (raw: String, values: [String: JSONValue])] = [:]
+    private var valueCache: [UUID: CachedValues] = [:]
+    /// Parsed `fieldValues` of a record and, once needed, the flat local shape they map to (what stamping compares
+    /// the model against): both are reused until `fieldValues` changes.
+    private struct CachedValues { var raw: String; var values: [String: JSONValue]; var base: [String: JSONValue]? }
+    /// Bumped when local data of a space goes away under a running sync (sign-out, space removed): an apply that
+    /// yields between chunks stops instead of writing records back.
+    private var generation = 0
+    /// A save happened while a sync was running: stamp once it ends (the sync stamps what it touches itself).
+    private var stampAfterSync = false
+    /// Spaces whose extra photos were all in the photo store after the last check (`downloadBlobs`).
+    private var extrasComplete: Set<String> = []
+    /// Tests: runs during each pause of `applyPage` (to edit records while a page is half applied).
+    @ObservationIgnored var applyPauseHook: (() -> Void)?
     /// Blobs we already know are on the server (`spaceId|hash`).
     private var uploaded: Set<String> = []
     private var stampTask: Task<Void, Never>?
@@ -141,7 +194,9 @@ final class SyncEngine {
 
     // The `sync2.*` UserDefaults keys are stored names from an earlier build: kept as they are so existing installs
     // keep their clock, cursors and pending state.
-    private init() {
+    /// `defaults`: where the clock, cursors and pending state live (the tests pass their own suite).
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         let node: String
         if let n = defaults.string(forKey: "sync2.node"), n.count == 16 { node = n } else {
             node = Hlc.randomNode()
@@ -227,10 +282,11 @@ final class SyncEngine {
 
     // MARK: Startup
 
-    func attach(_ container: ModelContainer) {
+    func attach(_ container: ModelContainer, observeSaves: Bool = true) {
         self.container = container
         stampAll()
         activeSpaceChanged()
+        guard observeSaves else { return }
         NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.scheduleStamp() }
         }
@@ -241,7 +297,9 @@ final class SyncEngine {
         stampTask = Task {
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled else { return }
-            if stampAll() > 0 { scheduleSync() }
+            // The running sync stamps the records it applies; the rest waits until it ends (`syncAll`).
+            if running { stampAfterSync = true; return }
+            if await stampAllYielding() > 0 { scheduleSync() }
         }
     }
 
@@ -255,12 +313,24 @@ final class SyncEngine {
 
     // MARK: Per-record state
 
+    private func values<T: SyncRecord>(_ r: T) -> [String: JSONValue] {
+        let raw = r.fieldValues
+        if let c = valueCache[r.id], c.raw == raw { return c.values }
+        let values = JSONValue.parse(raw)?.object ?? [:]
+        valueCache[r.id] = CachedValues(raw: raw, values: values)
+        return values
+    }
+
+    /// `RecordFormat.localData` of the record's known values (`values(r)`), cached with them.
+    private func baseLocal<T: SyncRecord>(_ r: T, _ values: [String: JSONValue]) -> [String: JSONValue] {
+        if let c = valueCache[r.id], c.raw == r.fieldValues, let base = c.base { return base }
+        let base = RecordFormat.localData(T.kind, values: values)
+        valueCache[r.id]?.base = base
+        return base
+    }
+
     private func state<T: SyncRecord>(_ r: T) -> RecState {
-        let values: [String: JSONValue]
-        if let c = valueCache[r.id], c.raw == r.fieldValues { values = c.values } else {
-            values = JSONValue.parse(r.fieldValues)?.object ?? [:]
-            valueCache[r.id] = (r.fieldValues, values)
-        }
+        let values = values(r)
         let clocks = (JSONValue.parse(r.fieldClocks)?.object ?? [:]).compactMapValues(\.string)
         let dirty = Set((JSONValue.parse(r.dirtyFields)?.array ?? []).compactMap(\.string))
         return RecState(values: values, clocks: clocks, dirty: dirty)
@@ -269,7 +339,7 @@ final class SyncEngine {
     private func write<T: SyncRecord>(_ s: RecState, to r: T) {
         let raw = JSONValue.object(s.values).canon
         if r.fieldValues != raw { r.fieldValues = raw }
-        valueCache[r.id] = (raw, s.values)
+        if valueCache[r.id]?.raw != raw { valueCache[r.id] = CachedValues(raw: raw, values: s.values) }
         let clocks = JSONValue.object(s.clocks.mapValues(JSONValue.string)).canon
         if r.fieldClocks != clocks { r.fieldClocks = clocks }
         let dirty = JSONValue.array(s.dirty.sorted().map(JSONValue.string)).canon
@@ -292,14 +362,55 @@ final class SyncEngine {
         let pt = nowMs()
         let assign = assignTarget
         var changed = 0
-        for type in Self.types { changed += stamp(type, pt: pt, assign: assign) }
+        SyncTrace.measure("stampAll") { for type in Self.types { changed += stamp(type, pt: pt, assign: assign) } }
         if changed > 0 {
             persistClock()
-            try? context.save()
+            SyncTrace.measure("save") { try? context.save() }
         }
         updateCounts()
         return changed
     }
+
+    /// `stampAll` in slices of `stampSlice` records with a pause for the UI between them. Each record is stamped in one
+    /// go, so an edit made during a pause is either seen later in this pass or by the next one.
+    @discardableResult
+    func stampAllYielding() async -> Int {
+        guard container != nil else { return 0 }
+        var changed = 0
+        for type in Self.types { changed += await stampYielding(type) }
+        if changed > 0 {
+            persistClock()
+            SyncTrace.measure("save") { try? context.save() }
+        }
+        updateCounts()
+        return changed
+    }
+
+    static let stampSlice = 100
+
+    private func stampYielding<T: SyncRecord>(_ type: T.Type) async -> Int {
+        let all = SyncTrace.measure("stampAll") { (try? context.fetch(FetchDescriptor<T>())) ?? [] }
+        var n = 0
+        var start = 0
+        while start < all.count {
+            if start > 0 { await Self.breathe() }
+            let end = min(start + Self.stampSlice, all.count)
+            SyncTrace.measure("stampAll") {
+                let pt = nowMs()
+                let assign = assignTarget
+                for r in all[start..<end] where Self.isAlive(r) && stampRecord(r, pt: pt, assign: assign) { n += 1 }
+            }
+            start = end
+        }
+        return n
+    }
+
+    /// Lets the run loop handle input and drawing between slices of sync work on the main actor (a plain
+    /// `Task.yield()` can resume before the run loop turns).
+    static func breathe() async { try? await Task.sleep(for: .milliseconds(1)) }
+
+    /// Not deleted from its context (a record fetched before a pause may be gone after it).
+    private static func isAlive(_ r: some PersistentModel) -> Bool { !r.isDeleted && r.modelContext != nil }
 
     /// Space that local records without one move to (nil = they stay local).
     private var assignTarget: String? {
@@ -324,9 +435,10 @@ final class SyncEngine {
             r.spaceID = target
             touched = true
         }
-        var st = state(r)
+        let known = values(r)
         let curLocal = r.localData()
-        if st.values.isEmpty {
+        if known.isEmpty {
+            var st = state(r)
             let cur = currentValues(r, curLocal)
             let t = clock.now(pt)
             st.values = cur
@@ -335,9 +447,10 @@ final class SyncEngine {
             write(st, to: r)
             return true
         }
-        let deleted = st.values["deleted"]?.bool ?? false
-        let baseLocal = RecordFormat.localData(T.kind, values: st.values)
+        let deleted = known["deleted"]?.bool ?? false
+        let baseLocal = baseLocal(r, known)
         if r.trashed == deleted, Self.quickEqual(curLocal, baseLocal) { return touched }
+        var st = state(r)
         let cur = currentValues(r, curLocal)
         let base = RecordFormat.wireValues(T.kind, data: baseLocal, updatedAt: 0, deleted: deleted)
         let changed = cur.keys.filter { base[$0]?.canon != cur[$0]?.canon }.sorted()
@@ -357,6 +470,7 @@ final class SyncEngine {
     private static func quickEqual(_ cur: [String: JSONValue], _ base: [String: JSONValue]) -> Bool {
         for (k, v) in cur {
             let b = base[k] ?? .null
+            if v == b { continue }
             switch k {
             case "ingredientsText", "stepsText":
                 if normalizedLines(v.string) != normalizedLines(b.string) { return false }
@@ -419,7 +533,13 @@ final class SyncEngine {
         if running { rerun = true; return }
         running = true
         status = .syncing
-        defer { running = false }
+        defer {
+            running = false
+            if stampAfterSync {
+                stampAfterSync = false
+                scheduleStamp()
+            }
+        }
         await account.refreshSpaces()
         guard account.isSignedIn else { status = .idle; return }
         var ordered = account.spaces
@@ -428,7 +548,9 @@ final class SyncEngine {
         }
         var failure: Error?
         for space in ordered {
-            do { try await syncSpace(space, api: api) } catch {
+            do { try await syncSpace(space, api: api) } catch is CancellationError {
+                break // signed out or the space went away mid-sync (`applyPage`)
+            } catch {
                 failure = error
                 if let e = error as? PankoAPIError, e.status == 401 { break }
             }
@@ -458,35 +580,43 @@ final class SyncEngine {
 
     // MARK: A single space (AR §5.8)
 
-    private func syncSpace(_ space: SpaceInfo, api: PankoAPI) async throws {
+    func syncSpace(_ space: SpaceInfo, api: PankoAPI) async throws {
         var st = states[space.id] ?? SpaceState()
         var pushAllowed = space.canWrite
         var reconcile = false
         var received = Set<String>()
         var changedAny = false
+        let generation = self.generation
+        #if DEBUG
+        SyncTrace.reset()
+        let started = Date()
+        defer { NSLog("[Sync] \(space.name) in \(Int(Date().timeIntervalSince(started) * 1000)) ms; main thread: \(SyncTrace.summary)") }
+        #endif
 
         for _ in 0..<50 {
-            stampAll()
+            await stampAllYielding()
             let dirty = pushAllowed ? collectDirty(space.id) : []
             // If any photo has been downscaled (422 photo_too_large), its hash has changed: re-stamp before sending.
             if await uploadBlobs(dirty.compactMap { $0 as? Recipe }, space: space.id, api: api) { stampAll() }
 
             var changes: [JSONValue] = []
             var sent: [(key: String, field: String, hlc: String)] = []
-            for r in dirty {
-                let s = state(r)
-                var fields: [String: JSONValue] = [:]
-                for f in s.dirty {
-                    guard let v = s.values[f], let t = s.clocks[f] else { continue }
-                    fields[f] = ["v": v, "t": .string(t)]
-                    sent.append((Self.key(type(of: r).kind.rawValue, r.id), f, t))
+            SyncTrace.measure("encodePush") {
+                for r in dirty where Self.isAlive(r) {
+                    let s = state(r)
+                    var fields: [String: JSONValue] = [:]
+                    for f in s.dirty {
+                        guard let v = s.values[f], let t = s.clocks[f] else { continue }
+                        fields[f] = ["v": v, "t": .string(t)]
+                        sent.append((Self.key(type(of: r).kind.rawValue, r.id), f, t))
+                    }
+                    if fields.isEmpty { continue }
+                    var change: [String: JSONValue] = ["type": .string(type(of: r).kind.rawValue), "id": .string(Self.idString(r.id)),
+                                                       "fields": .object(fields)]
+                    // Edit that restores a revision of the history: the server links the new revision to it.
+                    if let from = restoredFrom[Self.idString(r.id)] { change["restoredFrom"] = .string(from) }
+                    changes.append(.object(change))
                 }
-                if fields.isEmpty { continue }
-                var change: [String: JSONValue] = ["type": .string(type(of: r).kind.rawValue), "id": .string(Self.idString(r.id)),
-                                                   "fields": .object(fields)]
-                // Edit that restores a revision of the history: the server links the new revision to it.
-                if let from = restoredFrom[Self.idString(r.id)] { change["restoredFrom"] = .string(from) }
-                changes.append(.object(change))
             }
             let body: JSONValue = ["cursor": .from(st.cursor), "epoch": .from(st.epoch), "limit": 500, "changes": .array(changes)]
             let t0 = rawNowMs()
@@ -532,55 +662,19 @@ final class SyncEngine {
                 defaults.set(Int(clockOffsetMs), forKey: "sync2.offset")
             }
 
-            // Apply in a single synchronous step (no awaits): merge, dirty, rejections and cursor.
-            stampAll()
-            var rejected: [String: JSONValue] = [:]
-            for rj in resp["rejected"]?.array ?? [] {
-                rejected[Self.key(rj["type"]?.string ?? "", rj["id"]?.string ?? "")] = rj
-            }
-            var index: [String: any SyncRecord] = [:]
-            for type in Self.types { buildIndex(type, space: space.id, into: &index) }
-            for change in resp["changes"]?.array ?? [] {
-                guard let typeRaw = change["type"]?.string, let kind = RecordKind(rawValue: typeRaw),
-                      let idRaw = change["id"]?.string, let id = UUID(uuidString: idRaw) else { continue }
-                received.insert(Self.key(typeRaw, idRaw))
-                var fields: FieldMap = [:]
-                for (k, f) in change["fields"]?.object ?? [:] {
-                    if let t = f["t"]?.string { fields[k] = FieldValue(v: f["v"] ?? .null, t: t) }
-                }
-                if applyRemote(kind, id: id, fields: fields, spaceID: space.id, index: &index) { changedAny = true }
-            }
-            for s in sent where rejected[s.key] == nil {
-                guard let r = index[s.key] else { continue }
-                clearSent(r, field: s.field, hlc: s.hlc)
-            }
-            for change in changes {
-                guard let id = change["id"]?.string, change["restoredFrom"] != nil else { continue }
-                restoredFrom.removeValue(forKey: id)
-            }
-            persistRestoredFrom()
-            var skew = false
-            for (key, rj) in rejected {
-                guard let r = index[key] else { continue }
-                let reason = rj["reason"]?.string ?? "invalid_record"
-                if reason == "clock_skew" { skew = true; continue }
-                handleRejection(r, reason: reason, fields: rj["fields"]?.array?.compactMap(\.string), detail: rj["detail"]?.string)
-            }
-            if skew {
-                // AR §5.8: correct the clock and re-stamp dirty fields that are ahead.
-                clockOffsetMs = serverTime - rawNowMs()
-                defaults.set(Int(clockOffsetMs), forKey: "sync2.offset")
-                clock.reset(nowMs())
-                resealAhead(space.id, limit: serverTime + 150_000)
-            }
+            let page = try await applyPage(resp, space: space.id, changes: changes, sent: sent, received: &received,
+                                           generation: generation)
+            if page.changed { changedAny = true }
+            // The cursor only moves once the whole page is applied: if the app stops halfway, the page comes again
+            // (applying it twice changes nothing).
             st.cursor = resp["cursor"]?.int ?? st.cursor
             st.epoch = resp["epoch"]?.string ?? st.epoch
             states[space.id] = st
             persistStates()
             persistClock()
-            try? context.save()
+            SyncTrace.measure("save") { try? context.save() }
 
-            if resp["hasMore"]?.bool != true && !skew && collectDirty(space.id).isEmpty { break }
+            if resp["hasMore"]?.bool != true && !page.skew && collectDirty(space.id).isEmpty { break }
             if !pushAllowed && resp["hasMore"]?.bool != true { break }
         }
 
@@ -590,33 +684,126 @@ final class SyncEngine {
             try? context.save()
         }
         if changedAny { afterRemoteChanges() }
-        await downloadBlobs(space: space.id, api: api)
+        await downloadBlobs(space: space.id, api: api, recordsChanged: changedAny)
+    }
+
+    /// Changes applied per slice of `applyPage` (the UI gets a turn between slices).
+    static let applySlice = 25
+
+    /// Applies a sync response: remote changes (merged per field), sent fields no longer dirty, rejections and clock
+    /// skew. Remote changes go in slices of `applySlice` with a pause for the UI between them. What keeps a local
+    /// edit made during a pause (or while waiting for the server) from being overwritten: right before a slice is
+    /// merged, the records it touches are stamped, so the edit already has its HLC and stays dirty, and the merge
+    /// keeps a dirty field that is newer than the remote one (AR §5.4). Sent fields are cleared only if their HLC is
+    /// still the one sent, so an edit made after sending stays pending. Nothing else awaits between a slice's
+    /// stamp and its merge.
+    func applyPage(_ resp: JSONValue, space: String, changes: [JSONValue] = [],
+                   sent: [(key: String, field: String, hlc: String)] = [],
+                   received: inout Set<String>, generation: Int? = nil) async throws -> (changed: Bool, skew: Bool) {
+        var changedAny = false
+        let remote = resp["changes"]?.array ?? []
+        var start = 0
+        while start < remote.count {
+            if start > 0 {
+                SyncTrace.measure("save") { try? context.save() }
+                await Self.breathe()
+                applyPauseHook?()
+                // Signed out or the space went away during the pause: its records are gone, don't write them back.
+                if let generation, generation != self.generation { throw CancellationError() }
+            }
+            let end = min(start + Self.applySlice, remote.count)
+            SyncTrace.measure("apply") {
+                var slice: [(kind: RecordKind, id: UUID, key: String, fields: FieldMap)] = []
+                for change in remote[start..<end] {
+                    guard let typeRaw = change["type"]?.string, let kind = RecordKind(rawValue: typeRaw),
+                          let idRaw = change["id"]?.string, let id = UUID(uuidString: idRaw) else { continue }
+                    let key = Self.key(typeRaw, idRaw)
+                    received.insert(key)
+                    var fields: FieldMap = [:]
+                    for (k, f) in change["fields"]?.object ?? [:] {
+                        if let t = f["t"]?.string { fields[k] = FieldValue(v: f["v"] ?? .null, t: t) }
+                    }
+                    slice.append((kind, id, key, fields))
+                }
+                var index = records(Set(slice.map(\.key)), space: space)
+                let pt = nowMs()
+                let assign = assignTarget
+                var stamped = false
+                for r in index.values where stampRecord(r, pt: pt, assign: assign) { stamped = true }
+                if stamped { persistClock() }
+                for c in slice where applyRemote(c.kind, id: c.id, fields: c.fields, spaceID: space, index: &index) {
+                    changedAny = true
+                }
+            }
+            start = end
+        }
+
+        var skew = false
+        SyncTrace.measure("acks") {
+            var rejected: [String: JSONValue] = [:]
+            for rj in resp["rejected"]?.array ?? [] {
+                rejected[Self.key(rj["type"]?.string ?? "", rj["id"]?.string ?? "")] = rj
+            }
+            let index = records(Set(sent.map(\.key)).union(rejected.keys), space: space)
+            for s in sent where rejected[s.key] == nil {
+                guard let r = index[s.key] else { continue }
+                clearSent(r, field: s.field, hlc: s.hlc)
+            }
+            for change in changes {
+                guard let id = change["id"]?.string, change["restoredFrom"] != nil else { continue }
+                restoredFrom.removeValue(forKey: id)
+            }
+            persistRestoredFrom()
+            for (key, rj) in rejected {
+                guard let r = index[key] else { continue }
+                let reason = rj["reason"]?.string ?? "invalid_record"
+                if reason == "clock_skew" { skew = true; continue }
+                handleRejection(r, reason: reason, fields: rj["fields"]?.array?.compactMap(\.string), detail: rj["detail"]?.string)
+            }
+        }
+        if skew {
+            // AR §5.8: correct the clock and re-stamp dirty fields that are ahead.
+            let serverTime = Int64(resp["serverTime"]?.number ?? 0)
+            clockOffsetMs = serverTime - rawNowMs()
+            defaults.set(Int(clockOffsetMs), forKey: "sync2.offset")
+            clock.reset(nowMs())
+            resealAhead(space, limit: serverTime + 150_000)
+        }
+        return (changedAny, skew)
     }
 
     private static func key(_ type: String, _ id: UUID) -> String { "\(type)|\(idString(id))" }
     private static func key(_ type: String, _ id: String) -> String { "\(type)|\(id.lowercased())" }
     static func idString(_ id: UUID) -> String { id.uuidString.lowercased() }
 
-    /// Records by `type|id`. Built-in meal sections have the same fixed id in every space (AR §4.5), so for
-    /// `mealSection` only the records of the space being synced (or not yet assigned) are indexed: each space keeps
-    /// its own copy.
-    private func buildIndex<T: SyncRecord>(_ type: T.Type, space: String, into index: inout [String: any SyncRecord]) {
-        for r in (try? context.fetch(FetchDescriptor<T>())) ?? [] {
-            if T.kind == .mealSection, let other = r.spaceID, other != space { continue }
-            index[Self.key(T.kind.rawValue, r.id)] = r
+    /// The local records with these `type|id` keys, fetched by id. Built-in meal sections have the same fixed id in
+    /// every space (AR §4.5), so for `mealSection` only the records of the space being synced (or not yet assigned)
+    /// are indexed: each space keeps its own copy.
+    private func records(_ keys: Set<String>, space: String) -> [String: any SyncRecord] {
+        var ids: [String: [UUID]] = [:]
+        for key in keys {
+            guard let bar = key.firstIndex(of: "|"), let id = UUID(uuidString: String(key[key.index(after: bar)...])) else { continue }
+            ids[String(key[..<bar]), default: []].append(id)
         }
+        var index: [String: any SyncRecord] = [:]
+        func add<T: SyncRecord>(_ type: T.Type) {
+            guard let wanted = ids[T.kind.rawValue], !wanted.isEmpty else { return }
+            for r in (try? context.fetch(T.withIDs(wanted))) ?? [] {
+                if T.kind == .mealSection, let other = r.spaceID, other != space { continue }
+                index[Self.key(T.kind.rawValue, r.id)] = r
+            }
+        }
+        for type in Self.types { add(type) }
+        return index
     }
 
     private func collectDirty(_ spaceID: String) -> [any SyncRecord] {
         var out: [any SyncRecord] = []
-        for type in Self.types { collect(type, spaceID, into: &out) }
+        func collect<T: SyncRecord>(_ type: T.Type) {
+            out.append(contentsOf: ((try? context.fetch(T.pendingIn(spaceID))) ?? []) as [any SyncRecord])
+        }
+        SyncTrace.measure("collectDirty") { for type in Self.types { collect(type) } }
         return Array(out.prefix(1000))
-    }
-
-    private func collect<T: SyncRecord>(_ type: T.Type, _ spaceID: String, into out: inout [any SyncRecord]) {
-        // No generic #Predicate: SwiftData doesn't translate key paths of protocol requirements.
-        let all = (try? context.fetch(FetchDescriptor<T>())) ?? []
-        out.append(contentsOf: all.filter { $0.pendingSync && $0.spaceID == spaceID } as [any SyncRecord])
     }
 
     private func clearSent(_ r: any SyncRecord, field: String, hlc: String) {
@@ -870,24 +1057,94 @@ final class SyncEngine {
         }
     }
 
-    private func downloadBlobs(space: String, api: PankoAPI) async {
-        let recipes = ((try? context.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { !$0.trashed })) ) ?? [])
-            .filter { $0.spaceID == space }
-        var changed = false
-        // Covers first.
-        for r in recipes {
-            guard let hash = r.imageHash, r.imageData == nil else { continue }
-            if let data = localBytes(hash, recipe: nil) { r.imageData = data; changed = true; continue }
-            guard let data = try? await api.getBlob(spaceId: space, hash: hash), Hashing.sha256(data) == hash else { continue }
-            if r.imageHash == hash { r.imageData = data; changed = true }
-            uploaded.insert("\(space)|\(hash)")
+    /// Covers saved per batch of this many (each save writes the photo files on the main thread).
+    static let coverBatch = 10
+
+    private func downloadBlobs(space: String, api: PankoAPI, recordsChanged: Bool) async {
+        // Only recipes still missing their cover: reading `imageData` of every recipe would load each photo from disk.
+        let missing: [Recipe] = SyncTrace.measure("coverCheck") {
+            let query = FetchDescriptor<Recipe>(predicate: #Predicate {
+                !$0.trashed && $0.spaceID == space && $0.imageHash != nil && $0.imageData == nil
+            })
+            if let found = try? context.fetch(query) { return found }
+            return ((try? context.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { !$0.trashed }))) ?? [])
+                .filter { $0.spaceID == space && $0.imageHash != nil && $0.imageData == nil }
         }
-        if changed { try? context.save() }
-        for hash in Set(recipes.flatMap(\.extraImageHashes)) where !PhotoStore.has(hash) {
-            guard let data = try? await api.getBlob(spaceId: space, hash: hash), Hashing.sha256(data) == hash else { continue }
-            PhotoStore.save(data, hash: hash)
-            uploaded.insert("\(space)|\(hash)")
+        // Covers first: fetched (or read from the photo store) and checked off the main thread, a few at a time;
+        // assigned and saved here in batches with a pause for the UI between them.
+        let jobs = missing.compactMap { r in r.imageHash.map { (recipe: r, hash: $0) } }
+        var assigned = 0
+        await withTaskGroup(of: (Int, Data?, Bool).self) { group in
+            var next = 0
+            func enqueue() {
+                guard next < jobs.count else { return }
+                let i = next, hash = jobs[i].hash
+                next += 1
+                group.addTask { await Self.coverBytes(hash, space: space, api: api).map { (i, $0.data, $0.remote) } ?? (i, nil, false) }
+            }
+            for _ in 0..<4 { enqueue() }
+            while let (i, data, remote) = await group.next() {
+                enqueue()
+                guard let data else { continue }
+                let (r, hash) = jobs[i]
+                if remote { uploaded.insert("\(space)|\(hash)") }
+                guard Self.isAlive(r), r.imageHash == hash, !r.trashed else { continue }
+                SyncTrace.measure("coverAssign") { r.imageData = data }
+                assigned += 1
+                if assigned % Self.coverBatch == 0 {
+                    SyncTrace.measure("coverSave") { try? context.save() }
+                    await Self.breathe()
+                }
+            }
         }
+        if assigned % Self.coverBatch != 0 { SyncTrace.measure("coverSave") { try? context.save() } }
+
+        // Extra photos: only looked for when something may be missing (records changed, or not all of them came
+        // down last time); walking every recipe on each sync isn't free.
+        if recordsChanged { extrasComplete.remove(space) }
+        guard !extrasComplete.contains(space) else { return }
+        let extras: Set<String> = SyncTrace.measure("coverCheck") {
+            let recipes = (try? context.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { !$0.trashed && $0.spaceID == space }))) ?? []
+            return Set(recipes.flatMap(\.extraImageHashes))
+        }
+        let result = await Self.downloadExtras(extras, space: space, api: api)
+        for hash in result.fetched { uploaded.insert("\(space)|\(hash)") }
+        if result.complete { extrasComplete.insert(space) }
+    }
+
+    /// Cover bytes for `hash`: from the photo store if it has them, else from the server; nil if neither has the
+    /// right bytes. `remote`: they came from the server.
+    nonisolated private static func coverBytes(_ hash: String, space: String, api: PankoAPI) async -> (data: Data, remote: Bool)? {
+        if let d = PhotoStore.data(hash), Hashing.sha256(d) == hash { return (d, false) }
+        guard let d = try? await api.getBlob(spaceId: space, hash: hash), Hashing.sha256(d) == hash else { return nil }
+        return (d, true)
+    }
+
+    /// Extra photos missing from the photo store, downloaded into it (off the main thread). Returns the hashes fetched.
+    /// `complete`: every wanted photo is now in the store.
+    nonisolated private static func downloadExtras(_ hashes: Set<String>, space: String,
+                                                   api: PankoAPI) async -> (fetched: [String], complete: Bool) {
+        let wanted = hashes.filter { !PhotoStore.has($0) }
+        guard !wanted.isEmpty else { return ([], true) }
+        let fetched = await withTaskGroup(of: String?.self) { group in
+            var pending = wanted.makeIterator()
+            var fetched: [String] = []
+            func enqueue() {
+                guard let hash = pending.next() else { return }
+                group.addTask {
+                    guard let data = try? await api.getBlob(spaceId: space, hash: hash), Hashing.sha256(data) == hash else { return nil }
+                    PhotoStore.save(data, hash: hash)
+                    return hash
+                }
+            }
+            for _ in 0..<4 { enqueue() }
+            while let result = await group.next() {
+                enqueue()
+                if let result { fetched.append(result) }
+            }
+            return fetched
+        }
+        return (fetched, fetched.count == wanted.count)
     }
 
     // MARK: Backup (`.panko`, AR §15.4)
@@ -952,6 +1209,31 @@ final class SyncEngine {
         persistClock()
     }
 
+    // MARK: Records in another space (move/copy recipes, AR §5.10)
+
+    /// The record values of `r` as they are now (local edits stamped first): everything the record holds, also what
+    /// the flat local model doesn't represent (structured ingredients, step photos, language, author, video…).
+    func recordValues<T: SyncRecord>(_ r: T) -> [String: JSONValue] {
+        if stampRecord(r, pt: nowMs(), assign: assignTarget) { persistClock() }
+        let values = state(r).values
+        return values.isEmpty ? currentValues(r, r.localData()) : values
+    }
+
+    /// Inserts a new record into `spaceID`, which may be any space of the account (every space is kept locally, the
+    /// non-active ones hidden with `offSpace`): fresh HLCs for every field, all dirty, so the next sync of that space
+    /// uploads it like any other create. The caller saves the context.
+    @discardableResult
+    func insertRecord<T: SyncRecord>(_ type: T.Type, id: UUID, values: [String: JSONValue], spaceID: String,
+                                     in context: ModelContext) -> T {
+        let r = T.makeEmpty()
+        r.id = id
+        r.spaceID = spaceID
+        context.insert(r)
+        importRecord(r, values: values)
+        r.offSpace = isOffSpace(spaceID)
+        return r
+    }
+
     // MARK: Account and spaces (AR §5.9, §5.10)
 
     func hasUnassignedLocalRecords() -> Bool {
@@ -988,6 +1270,7 @@ final class SyncEngine {
     func detachAccount(keepPersonal: String?) {
         guard container != nil else { return }
         stampAll()
+        generation += 1
         for type in Self.types { detach(type, keep: keepPersonal) }
         adoptedLocal = false
         states = [:]
@@ -995,6 +1278,7 @@ final class SyncEngine {
         restoredFrom = [:]
         persistRestoredFrom()
         uploaded = []
+        extrasComplete = []
         try? context.save()
         activeSpaceChanged()
     }
@@ -1016,6 +1300,7 @@ final class SyncEngine {
     /// Space that disappears (kicked out, left, deleted): its local records are deleted.
     func removeLocalData(spaceID: String) {
         guard container != nil else { return }
+        generation += 1
         for type in Self.types { remove(type, spaceID) }
         states.removeValue(forKey: spaceID)
         persistStates()
