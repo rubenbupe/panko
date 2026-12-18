@@ -4,8 +4,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { gatePath } from "../src/mcp/gate";
 import { mcpModule } from "../src/mcp/index";
-import { createImportService } from "../src/import/routes";
-import { makeServer, PASSWORD, type TestServer } from "./helpers";
+import { createImportService, importModule } from "../src/import/routes";
+import { makeServer, PASSWORD, pngBytes, type TestServer } from "./helpers";
 
 const PUB = "https://mcp.example.com";
 const TOKEN = "/s3cr3t-t0ken";
@@ -17,7 +17,12 @@ let srv: TestServer;
 afterEach(() => srv?.close());
 
 function setup() {
-  srv = makeServer({ AI_PROVIDER: "fake", MCP_PUBLIC_URL: `${BASE}/` }, { modules: (s) => [mcpModule(createImportService(s))] });
+  srv = makeServer({ AI_PROVIDER: "fake", MCP_PUBLIC_URL: `${BASE}/` }, {
+    modules: (s) => {
+      const imp = createImportService(s);
+      return [importModule(imp), mcpModule(imp)];
+    },
+  });
 }
 
 const get = (url: string, init: RequestInit = {}) => srv.fetch(new Request(url, { redirect: "manual", ...init }));
@@ -32,6 +37,9 @@ describe("gatePath", () => {
     expect(gatePath(`${TOKEN}/.well-known/oauth-authorization-server`, TOKEN)).toBe("/.well-known/oauth-authorization-server");
     expect(gatePath(`/.well-known/oauth-protected-resource${TOKEN}/mcp`, TOKEN)).toBe("/.well-known/oauth-protected-resource/mcp");
     expect(gatePath(`/.well-known/oauth-authorization-server${TOKEN}`, TOKEN)).toBe("/.well-known/oauth-authorization-server");
+    expect(gatePath(`${TOKEN}/v1/uploads/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b/data`, TOKEN)).toBe("/v1/uploads/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b/data");
+    for (const p of [`${TOKEN}/v1/uploads`, `${TOKEN}/v1/uploads/x/data`, `${TOKEN}/v1/uploads/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b/complete`, "/v1/uploads/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b/data"])
+      expect(gatePath(p, TOKEN)).toBeNull();
     for (const p of ["/mcp", "/oauth/token", "/.well-known/oauth-protected-resource", `${TOKEN}/v1/meta`, `${TOKEN}/`, `${TOKEN}`, "/s3cr3t-t0kenX/mcp", `/.well-known/oauth-protected-resource/wrong/mcp`])
       expect(gatePath(p, TOKEN)).toBeNull();
   });
@@ -102,6 +110,16 @@ describe("public MCP host", () => {
     });
     await client.connect(transport);
     expect((await client.listTools()).tools.length).toBeGreaterThan(30);
+
+    // A photo uploaded from the client's sandbox: the PUT URL is on the public base and passes the gate.
+    const png = pngBytes(7);
+    const up = (await client.callTool({ name: "create_upload", arguments: { kind: "image", content_type: "image/png", size: png.length } })).structuredContent as any;
+    expect(up.put_url).toStartWith(`${BASE}/v1/uploads/${up.upload_id}/data?`);
+    expect((await get(up.put_url, { method: "PUT", body: png as BodyInit, headers: { "Content-Type": "image/png" } })).status).toBe(200);
+    const created = await client.callTool({ name: "create_recipe", arguments: { recipe: { title: "Photo test", ingredients: [{ name: null, items: [{ text: "1 egg" }] }], steps: [{ name: null, items: [{ text: "Cook it." }] }] }, image_upload_ids: [up.upload_id] } });
+    expect(created.isError).toBeFalsy();
+    const rid = (created.structuredContent as any).recipe_id;
+    expect((srv.services.records.values(user.user.personalSpaceId, "recipe", rid) as any).images).toHaveLength(1);
     await client.close();
 
     // A foreign Origin is refused even with a valid token.

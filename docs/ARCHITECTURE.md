@@ -1574,12 +1574,13 @@ announced in PLAN §7.1.
   (at least `2025-06-18` and `2025-11-25`).
 - `serverInfo`: `{ name: "panko", version: "1.0.0" }`. `instructions` (exact text):
 
-  > Panko is the user's recipe book. Recipes, folders, tags, the meal plan and the shopping list live in "spaces" (the user's
-  > personal book and shared household books); every tool works on the default space unless you pass space_id (see
+  > Panko is the user's recipe book. Recipes, folders, tags, the meal plan and the shopping list live in "spaces" (the
+  > user's personal book and shared household books); every tool works on the default space unless you pass space_id (see
   > list_spaces). When the user wants to save a recipe and you can read it yourself — in this conversation, in an image or
-  > document they shared, or on a web page you can fetch with your own tools — extract it yourself into Panko Recipe JSON and
-  > call create_recipe. Use import_recipe only for content you cannot read: cooking videos, pages you cannot fetch, or files
-  > you do not have.
+  > document they shared, or on a web page you can fetch with your own tools — extract it yourself into Panko Recipe JSON
+  > and call create_recipe. Use import_recipe only for content you cannot read: cooking videos, pages you cannot fetch, or
+  > files you do not have. Files on the user's machine (photos, or an export from another recipe app) go through
+  > create_upload: upload the bytes to the returned URL yourself (e.g. with curl) instead of putting them in a tool call.
 
 - `MCP_ENABLED=false` disables `/mcp`, `/oauth/*` and the OAuth `.well-known` metadata.
 
@@ -1654,6 +1655,8 @@ Conventions for every tool:
 | `get_plan`, `list_meal_sections` / `plan_meal`, `update_plan_entry`, `remove_from_plan` | `plan:read` / `plan:write` |
 | `get_shopping_list` / `add_to_shopping_list`, `check_shopping_items`, `edit_shopping_item`, `remove_shopping_items` | `shopping:read` / `shopping:write` |
 | `import_recipe`, `get_import_status` | `import` (+ `recipes:write` if `save`) |
+| `create_upload` | `recipes:write` |
+| `import_archive` | `import` + `recipes:write` |
 | `save_feed_item` | `import` + `recipes:write` |
 
 Below, the exact `description` (English, it is the text Claude reads) and schemas. `PankoRecipe` = the content of
@@ -1698,24 +1701,28 @@ Description:
 
 Description:
 > Save a new recipe to the user's Panko recipe book. Use this whenever you can read the recipe yourself: text in this
-> conversation, a photo or screenshot the user shared, a PDF or document in context, or a web page you fetched with your own
-> web tools. Extract the recipe yourself into Panko Recipe JSON and call this tool directly — do not use import_recipe for
-> content you can already read. Fill in every field the source supports: title, summary, yield (servings as an integer plus
-> the original text if it is not just a number), prepTime/cookTime/totalTime as ISO 8601 durations (e.g. PT1H30M),
-> ingredients grouped in sections (one item per ingredient, with the full line in "text" plus quantity, quantityMax for
-> ranges, unit — one of g, kg, ml, l, cup, tbsp, tsp, oz, lb, clove, pinch, can, slice, bunch, piece, otherwise null and keep
-> the word in the name — name, note and optional), steps grouped in sections (one action per item, no numbering or bullets),
-> notes, nutrition, categories, cuisines, tags, source (kind "web" with the page url, "book" with title and page, "image",
-> "text"…) and author. Keep the source's language and units unless the user asks you to translate or convert; Panko converts
-> units when displaying. Do not invent quantities or steps that the source does not give. Put image URLs (http/https) of the
-> finished dish in images; the server downloads them. Ask the user before saving if they have not asked you to save it.
+> conversation, a photo or screenshot the user shared, a PDF or document in context, or a web page you fetched with your
+> own web tools. Extract the recipe yourself into Panko Recipe JSON and call this tool directly — do not use
+> import_recipe for content you can already read. Fill in every field the source supports: title, summary, yield
+> (servings as an integer plus the original text if it is not just a number), prepTime/cookTime/totalTime as ISO 8601
+> durations (e.g. PT1H30M), ingredients grouped in sections (one item per ingredient, with the full line in "text" plus
+> quantity, quantityMax for ranges, unit — one of g, kg, ml, l, cup, tbsp, tsp, oz, lb, clove, pinch, can, slice, bunch,
+> piece, otherwise null and keep the word in the name — name, note and optional), steps grouped in sections (one action
+> per item, no numbering or bullets), notes, nutrition, categories, cuisines, tags, source (kind "web" with the page
+> url, "book" with title and page, "image", "text"…) and author. Keep the source's language and units unless the user
+> asks you to translate or convert; Panko converts units when displaying. Do not invent quantities or steps that the
+> source does not give. Put image URLs (http/https) of the finished dish in images; the server downloads them. For
+> photos you have as files (not at a public URL), upload each with create_upload (kind "image") and pass the upload ids
+> in image_upload_ids; they come before the images URLs and the first photo is the cover. Ask the user before saving if
+> they have not asked you to save it.
 
-`inputSchema`: `{ recipe: PankoRecipe, folder_ids?: string[] — "Folders to put the recipe in (see list_folders).", space_id?: string }`
+`inputSchema`: `{ recipe: PankoRecipe, folder_ids?: string[] — "Folders to put the recipe in (see list_folders).", image_upload_ids?: string[] (1–20 items, unique) — "Photos uploaded with create_upload (kind \"image\"), in order; the first is the cover.", space_id?: string }`
   `PankoRecipe` = bundled panko-recipe.schema.json.
 `outputSchema`: `{ recipe_id: string, recipe_url: string, warnings: string[] — "e.g. an image that could not be downloaded" }`
 
 Server: validates `recipe` (if invalid → `isError` with the list of ajv errors, so the model can fix it), applies
-`normalizeDraft`, downloads images (`safeFetch`, same rules as §8.7), resolves `tags` by name (creates missing ones,
+`normalizeDraft`, stores the photos of `image_upload_ids` (each upload is completed, normalized like the clients' photos —
+JPEG ≤ 1600 px—, stored as a blob of the space and deleted), downloads images (`safeFetch`, same rules as §8.7), resolves `tags` by name (creates missing ones,
 color `gray`), and writes the record with `source.kind` defaulting to `"text"` if missing.
 
 #### `update_recipe`
@@ -1724,11 +1731,15 @@ Description:
 > Change fields of a saved recipe. Pass only the top-level fields you want to replace, as Panko Recipe JSON (for example
 > {"notes": "..."} or the full "ingredients" list with your change applied); lists such as ingredients, steps and tags
 > are replaced as a whole, so first read the recipe with get_recipe and send the complete updated list. You can also set
-> rating (0–5 stars) or folder_ids (the complete list of folders the recipe should be in). To delete a recipe use
-> delete_recipe.
+> rating (0–5 stars) or folder_ids (the complete list of folders the recipe should be in). To add photos you have as
+> files, upload them with create_upload (kind "image") and pass image_upload_ids: they go in front of the recipe's
+> photos (of changes.images if you send it), the first one becoming the cover. To delete a recipe use delete_recipe.
 
-`inputSchema`: `{ recipe_id: string, changes?: object — "Top-level Panko Recipe JSON fields to replace (any subset; same schema as create_recipe's recipe, nothing required).", folder_ids?: string[], rating?: int (0–5), space_id?: string }`
+`inputSchema`: `{ recipe_id: string, changes?: object — "Top-level Panko Recipe JSON fields to replace (any subset; same schema as create_recipe's recipe, nothing required).", folder_ids?: string[], rating?: int (0–5), image_upload_ids?: string[] (1–20 items, unique), space_id?: string }`
 `outputSchema`: `{ recipe_id: string, updated_fields: string[], recipe_url: string }`
+
+(`image_upload_ids`: the uploaded photos go in front of `changes.images` if sent, otherwise of the recipe's current photos;
+at most 20, duplicates dropped.)
 
 (`changes` is validated with the Panko Recipe JSON schema without `required`; unknown fields → `isError`. The apps have no
 favorites: `isFavorite` is ignored in `changes`, never set by `create_recipe` and left out of `get_recipe`.)
@@ -2083,12 +2094,54 @@ Claude already writes in the conversation's language. Without AI permission: vid
 #### `get_import_status`
 
 Description:
-> Check an import started with import_recipe. While status is queued, downloading, transcribing or extracting, wait about
-> 10 seconds and call again. When done, returns the saved recipe id (or the draft recipe if save was false); when failed,
-> returns the reason — if the content was not a recipe or could not be read, tell the user.
+> Check an import started with import_recipe, save_feed_item or import_archive. While status is queued, downloading,
+> transcribing or extracting, wait about 10 seconds and call again. When done, returns the saved recipe id (or the draft
+> recipe if save was false); when failed, returns the reason — if the content was not a recipe or could not be read,
+> tell the user. For import_archive, progress counts the recipes read so far and, when done, summary gives how many were
+> imported, skipped and failed.
 
 `inputSchema`: `{ job_id: string }`
-`outputSchema`: `{ status: "queued" | "downloading" | "transcribing" | "extracting" | "done" | "failed" | "canceled", stage?: string | null, progress: number, recipe_id?: string | null, recipe_url?: string | null, recipe?: any — "Draft (Panko Recipe JSON) when save was false.", warnings?: string[], error?: object | null }`
+`outputSchema`: `{ status: "queued" | "downloading" | "transcribing" | "extracting" | "running" | "done" | "failed" | "canceled", stage?: string | null, progress: number, recipe_id?: string | null, recipe_url?: string | null, recipe?: any — "Draft (Panko Recipe JSON) when save was false.", format?: string | null, recipes?: { done: int, total: int }, summary?: { imported: int, skipped: int, failed: int, failures: { name, error }[], tags_created: int } | null, warnings?: string[], error?: object | null }`
+
+(An id of an `import_archive` job is answered from `archive_imports` (`GET /v1/archive-imports/{id}`): `progress` = done /
+total, `recipes`, `format` and, when done, `summary` with counts; at most 20 `failures`.)
+
+#### `create_upload`
+
+Description:
+> Get a one-time URL to upload a file from the user's machine to Panko, so the bytes never go through a tool call. Give
+> the kind ("image" for a recipe photo: JPEG, PNG, WebP or HEIC up to 15 MB; "archive" for an export from another recipe
+> app: a .zip, or a single exported recipe file), its exact content_type and size in bytes. Then send the file with an
+> HTTP PUT to put_url with the returned headers, for example: curl --fail -X PUT -H "Content-Type: <content_type>"
+> --data-binary @<file> "<put_url>". The URL expires after 15 minutes and accepts exactly that size and type. Afterwards
+> pass upload_id to create_recipe or update_recipe (image_upload_ids) or to import_archive. Uploads not used within a
+> day are deleted.
+
+`inputSchema`: `{ kind: "image" | "archive", content_type: string (len 3–100), size: int (≥ 1) — "Exact size of the file in bytes.", filename?: string (len 0–300) }`
+`outputSchema`: `{ upload_id: string, put_url: string, method: "PUT", headers: object, expires_at: string, max_bytes?: int }`
+
+(Same as `POST /v1/uploads` (§6.8), same rules and limits per kind (`image` counts toward `UPLOAD_DAILY_BYTES`, `archive`
+up to `ARCHIVE_MAX_BYTES` and does not). With S3 the URL is the bucket's presigned PUT; in local mode it is the server's
+signed `/v1/uploads/{id}/data`, built on `MCP_PUBLIC_URL` when set so cloud clients can reach it (the public MCP gate lets
+that signed path through; server/README.md "Public MCP address"). The tools that take an upload complete it (`/complete` checks) and the uploads of
+`image_upload_ids` are deleted once stored. Scope `recipes:write`.)
+
+#### `import_archive`
+
+Description:
+> Import a recipe export from another app (Crouton, Paprika, Mela, Mealie, Recipe Keeper or schema.org files) that you
+> uploaded with create_upload (kind "archive"). The server reads the whole export with Panko's own importers, keeping
+> photos, tags, creation dates and, where the app has them, ratings; recipes already in the book (same source URL or
+> same title) are skipped and nothing is overwritten. Use this instead of create_recipe one by one whenever the user has
+> an export file. It runs in the background: call get_import_status with the returned job_id about every 10 seconds
+> until status is "done" or "failed", then tell the user how many recipes were imported, skipped and failed. Exports
+> above the server's size limit can be split into several zip files and imported one after another.
+
+`inputSchema`: `{ upload_id: string, folder_ids?: string[] — "Folders to put every imported recipe in (see list_folders).", space_id?: string }`
+`outputSchema`: `{ job_id: string, status: string }`
+
+(Same as `POST /v1/spaces/{id}/archive-imports` (§6.8, IMPORTERS §3) with `collectionIds` = `folder_ids`: completes the upload,
+same limits (2 running per user, 20 a day). Scopes `import` + `recipes:write`.)
 
 ---
 

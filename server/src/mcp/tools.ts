@@ -18,7 +18,7 @@ type Json = Record<string, any>;
 export class ToolError extends Error {}
 
 export const INSTRUCTIONS =
-  'Panko is the user\'s recipe book. Recipes, folders, tags, the meal plan and the shopping list live in "spaces" (the user\'s personal book and shared household books); every tool works on the default space unless you pass space_id (see list_spaces). When the user wants to save a recipe and you can read it yourself — in this conversation, in an image or document they shared, or on a web page you can fetch with your own tools — extract it yourself into Panko Recipe JSON and call create_recipe. Use import_recipe only for content you cannot read: cooking videos, pages you cannot fetch, or files you do not have.';
+  'Panko is the user\'s recipe book. Recipes, folders, tags, the meal plan and the shopping list live in "spaces" (the user\'s personal book and shared household books); every tool works on the default space unless you pass space_id (see list_spaces). When the user wants to save a recipe and you can read it yourself — in this conversation, in an image or document they shared, or on a web page you can fetch with your own tools — extract it yourself into Panko Recipe JSON and call create_recipe. Use import_recipe only for content you cannot read: cooking videos, pages you cannot fetch, or files you do not have. Files on the user\'s machine (photos, or an export from another recipe app) go through create_upload: upload the bytes to the returned URL yourself (e.g. with curl) instead of putting them in a tool call.';
 
 const D = {
   list_spaces:
@@ -28,9 +28,9 @@ const D = {
   get_recipe:
     "Get one saved recipe in full as Panko Recipe JSON: ingredients (grouped in sections, each with its text plus parsed quantity, unit and name), steps (in sections, with timers and video timestamps when known), times as ISO 8601 durations, yield, nutrition, notes, source, folders and tags. To scale, multiply the parsed quantities by desired_servings / yield.servings and keep the original units.",
   create_recipe:
-    'Save a new recipe to the user\'s Panko recipe book. Use this whenever you can read the recipe yourself: text in this conversation, a photo or screenshot the user shared, a PDF or document in context, or a web page you fetched with your own web tools. Extract the recipe yourself into Panko Recipe JSON and call this tool directly — do not use import_recipe for content you can already read. Fill in every field the source supports: title, summary, yield (servings as an integer plus the original text if it is not just a number), prepTime/cookTime/totalTime as ISO 8601 durations (e.g. PT1H30M), ingredients grouped in sections (one item per ingredient, with the full line in "text" plus quantity, quantityMax for ranges, unit — one of g, kg, ml, l, cup, tbsp, tsp, oz, lb, clove, pinch, can, slice, bunch, piece, otherwise null and keep the word in the name — name, note and optional), steps grouped in sections (one action per item, no numbering or bullets), notes, nutrition, categories, cuisines, tags, source (kind "web" with the page url, "book" with title and page, "image", "text"…) and author. Keep the source\'s language and units unless the user asks you to translate or convert; Panko converts units when displaying. Do not invent quantities or steps that the source does not give. Put image URLs (http/https) of the finished dish in images; the server downloads them. Ask the user before saving if they have not asked you to save it.',
+    'Save a new recipe to the user\'s Panko recipe book. Use this whenever you can read the recipe yourself: text in this conversation, a photo or screenshot the user shared, a PDF or document in context, or a web page you fetched with your own web tools. Extract the recipe yourself into Panko Recipe JSON and call this tool directly — do not use import_recipe for content you can already read. Fill in every field the source supports: title, summary, yield (servings as an integer plus the original text if it is not just a number), prepTime/cookTime/totalTime as ISO 8601 durations (e.g. PT1H30M), ingredients grouped in sections (one item per ingredient, with the full line in "text" plus quantity, quantityMax for ranges, unit — one of g, kg, ml, l, cup, tbsp, tsp, oz, lb, clove, pinch, can, slice, bunch, piece, otherwise null and keep the word in the name — name, note and optional), steps grouped in sections (one action per item, no numbering or bullets), notes, nutrition, categories, cuisines, tags, source (kind "web" with the page url, "book" with title and page, "image", "text"…) and author. Keep the source\'s language and units unless the user asks you to translate or convert; Panko converts units when displaying. Do not invent quantities or steps that the source does not give. Put image URLs (http/https) of the finished dish in images; the server downloads them. For photos you have as files (not at a public URL), upload each with create_upload (kind "image") and pass the upload ids in image_upload_ids; they come before the images URLs and the first photo is the cover. Ask the user before saving if they have not asked you to save it.',
   update_recipe:
-    'Change fields of a saved recipe. Pass only the top-level fields you want to replace, as Panko Recipe JSON (for example {"notes": "..."} or the full "ingredients" list with your change applied); lists such as ingredients, steps and tags are replaced as a whole, so first read the recipe with get_recipe and send the complete updated list. You can also set rating (0–5 stars) or folder_ids (the complete list of folders the recipe should be in). To delete a recipe use delete_recipe.',
+    'Change fields of a saved recipe. Pass only the top-level fields you want to replace, as Panko Recipe JSON (for example {"notes": "..."} or the full "ingredients" list with your change applied); lists such as ingredients, steps and tags are replaced as a whole, so first read the recipe with get_recipe and send the complete updated list. You can also set rating (0–5 stars) or folder_ids (the complete list of folders the recipe should be in). To add photos you have as files, upload them with create_upload (kind "image") and pass image_upload_ids: they go in front of the recipe\'s photos (of changes.images if you send it), the first one becoming the cover. To delete a recipe use delete_recipe.',
   list_folders: "List the folders of a recipe book with how many recipes each contains.",
   list_tags: "List the tags used in a recipe book with their colors and how many recipes use each.",
   plan_meal:
@@ -84,8 +84,12 @@ const D = {
   mark_feed_items: "Mark Discover posts (item_id from list_feed_items) as read or unread, or hide them or show them again.",
   save_feed_item:
     "Save a Discover post (item_id from list_feed_items) to the recipe book: the server imports the recipe from the post's page and marks the post as saved. The import runs in the background: call get_import_status with the returned job_id about every 10 seconds until it is done or failed.",
+  create_upload:
+    'Get a one-time URL to upload a file from the user\'s machine to Panko, so the bytes never go through a tool call. Give the kind ("image" for a recipe photo: JPEG, PNG, WebP or HEIC up to 15 MB; "archive" for an export from another recipe app: a .zip, or a single exported recipe file), its exact content_type and size in bytes. Then send the file with an HTTP PUT to put_url with the returned headers, for example: curl --fail -X PUT -H "Content-Type: <content_type>" --data-binary @<file> "<put_url>". The URL expires after 15 minutes and accepts exactly that size and type. Afterwards pass upload_id to create_recipe or update_recipe (image_upload_ids) or to import_archive. Uploads not used within a day are deleted.',
+  import_archive:
+    "Import a recipe export from another app (Crouton, Paprika, Mela, Mealie, Recipe Keeper or schema.org files) that you uploaded with create_upload (kind \"archive\"). The server reads the whole export with Panko's own importers, keeping photos, tags, creation dates and, where the app has them, ratings; recipes already in the book (same source URL or same title) are skipped and nothing is overwritten. Use this instead of create_recipe one by one whenever the user has an export file. It runs in the background: call get_import_status with the returned job_id about every 10 seconds until status is \"done\" or \"failed\", then tell the user how many recipes were imported, skipped and failed. Exports above the server's size limit can be split into several zip files and imported one after another.",
   get_import_status:
-    "Check an import started with import_recipe. While status is queued, downloading, transcribing or extracting, wait about 10 seconds and call again. When done, returns the saved recipe id (or the draft recipe if save was false); when failed, returns the reason — if the content was not a recipe or could not be read, tell the user.",
+    "Check an import started with import_recipe, save_feed_item or import_archive. While status is queued, downloading, transcribing or extracting, wait about 10 seconds and call again. When done, returns the saved recipe id (or the draft recipe if save was false); when failed, returns the reason — if the content was not a recipe or could not be read, tell the user. For import_archive, progress counts the recipes read so far and, when done, summary gives how many were imported, skipped and failed.",
 } as const;
 
 export type ToolName = keyof typeof D;
@@ -126,6 +130,7 @@ const AISLES = SHOPPING_CATEGORIES.map((c) => c.id);
 const IDS = (max: number, description?: string) => ({ type: "array", items: S, minItems: 1, maxItems: max, uniqueItems: true, ...(description ? { description } : {}) });
 const FOLDER = { type: "object", required: ["id", "name"], properties: { id: S, name: S } };
 const TAG = { type: "object", required: ["id", "name", "color"], properties: { id: S, name: S, color: S } };
+const UPLOAD_IDS = { type: "array", items: S, minItems: 1, maxItems: 20, uniqueItems: true, description: 'Photos uploaded with create_upload (kind "image"), in order; the first is the cover.' };
 const ITEM_STATE = { read: { type: "boolean" }, saved: { type: "boolean" }, hidden: { type: "boolean" } };
 
 export function toolDefs(): ToolDef[] {
@@ -206,6 +211,7 @@ export function toolDefs(): ToolDef[] {
         {
           recipe: { $ref: "#/$defs/PankoRecipe" },
           folder_ids: { type: "array", items: S, description: "Folders to put the recipe in (see list_folders)." },
+          image_upload_ids: UPLOAD_IDS,
           ...SPACE,
         },
         ["recipe"],
@@ -224,6 +230,7 @@ export function toolDefs(): ToolDef[] {
           changes: { type: "object", description: "Top-level Panko Recipe JSON fields to replace (any subset; same schema as create_recipe's recipe, nothing required)." },
           folder_ids: { type: "array", items: S },
           rating: { type: "integer", minimum: 0, maximum: 5 },
+          image_upload_ids: UPLOAD_IDS,
           ...SPACE,
         },
         ["recipe_id"],
@@ -642,6 +649,34 @@ export function toolDefs(): ToolDef[] {
       outputSchema: { type: "object", required: ["job_id", "status"], properties: { job_id: S, status: S, cached: { type: "boolean" }, estimated_seconds: { type: "integer" } } },
     },
     {
+      name: "create_upload",
+      description: D.create_upload,
+      scopes: ["recipes:write"],
+      annotations: { ...WRITE, title: "Upload a file" },
+      inputSchema: obj(
+        {
+          kind: { enum: ["image", "archive"] },
+          content_type: { type: "string", minLength: 3, maxLength: 100, description: 'e.g. image/jpeg, image/png, application/zip; "application/octet-stream" for an export file whose type you do not know.' },
+          size: { type: "integer", minimum: 1, description: "Exact size of the file in bytes." },
+          filename: { type: "string", maxLength: 300, description: "Original file name (helps recognize the export format)." },
+        },
+        ["kind", "content_type", "size"],
+      ),
+      outputSchema: {
+        type: "object",
+        required: ["upload_id", "put_url", "method", "headers", "expires_at"],
+        properties: { upload_id: S, put_url: S, method: { const: "PUT" }, headers: { type: "object", additionalProperties: S }, expires_at: S, max_bytes: { type: "integer" } },
+      },
+    },
+    {
+      name: "import_archive",
+      description: D.import_archive,
+      scopes: ["import", "recipes:write"],
+      annotations: { ...WRITE, title: "Import an export from another app" },
+      inputSchema: obj({ upload_id: S, folder_ids: { type: "array", items: S, description: "Folders to put every imported recipe in (see list_folders)." }, ...SPACE }, ["upload_id"]),
+      outputSchema: { type: "object", required: ["job_id", "status"], properties: { job_id: S, status: S } },
+    },
+    {
       name: "get_import_status",
       description: D.get_import_status,
       scopes: ["import"],
@@ -651,12 +686,19 @@ export function toolDefs(): ToolDef[] {
         type: "object",
         required: ["status", "progress"],
         properties: {
-          status: { enum: ["queued", "downloading", "transcribing", "extracting", "done", "failed", "canceled"] },
+          status: { enum: ["queued", "downloading", "transcribing", "extracting", "running", "done", "failed", "canceled"] },
           stage: { type: ["string", "null"] },
           progress: { type: "number" },
           recipe_id: { type: ["string", "null"] },
           recipe_url: { type: ["string", "null"] },
           recipe: { description: "Draft (Panko Recipe JSON) when save was false." },
+          format: { type: ["string", "null"], description: "import_archive: the export format detected (crouton, paprika…)." },
+          recipes: { type: "object", properties: { done: { type: "integer" }, total: { type: "integer" } }, description: "import_archive: recipes read so far / total." },
+          summary: {
+            type: ["object", "null"],
+            description: "import_archive, when done.",
+            properties: { imported: { type: "integer" }, skipped: { type: "integer" }, failed: { type: "integer" }, failures: { type: "array", items: { type: "object", properties: { name: S, error: S } } }, tags_created: { type: "integer" } },
+          },
           warnings: { type: "array", items: S },
           error: { type: ["object", "null"], properties: { code: S, message: S } },
         },
@@ -852,6 +894,49 @@ export class McpTools {
     return out;
   }
 
+  /** get_import_status for an import_archive job; null when the id is not one of the user's archive imports. */
+  private archiveStatus(auth: AuthInfo, id: string): Json | null {
+    if (!this.imports || !/^[0-9a-f-]{36}$/.test(id)) return null;
+    let job: ReturnType<ImportService["archives"]["get"]>;
+    try {
+      job = this.imports.archives.get(auth.user, id);
+    } catch {
+      return null;
+    }
+    if (!(auth.oauth?.spaceIds ?? []).includes(job.spaceId)) return null;
+    const sum = job.summary;
+    return {
+      status: job.status,
+      stage: null,
+      progress: job.progress.total ? Math.min(1, job.progress.done / job.progress.total) : job.status === "done" ? 1 : 0,
+      recipe_id: null,
+      recipe_url: null,
+      format: job.format,
+      recipes: { done: job.progress.done, total: job.progress.total },
+      summary: sum ? { imported: sum.imported.length, skipped: sum.skipped.length, failed: sum.failed.length, failures: sum.failed.slice(0, 20), tags_created: sum.tagsCreated } : null,
+      warnings: [],
+      error: job.error ? { code: job.error.code, message: job.error.code === "unknown_format" ? "The file is not an export Panko can read." : job.error.message } : null,
+    };
+  }
+
+  /** Photos uploaded with create_upload → stored blobs (`[{hash, width?, height?}]`). */
+  private async uploadedImages(auth: AuthInfo, spaceId: string, ids: unknown): Promise<{ hash: string; width?: number; height?: number }[]> {
+    const list = Array.isArray(ids) ? ids.map((x) => String(x).toLowerCase()) : [];
+    if (!list.length) return [];
+    if (!this.imports) throw new ToolError("Uploads are not available on this server");
+    for (const id of list) {
+      const row = /^[0-9a-f-]{36}$/.test(id) ? this.imports.uploads.get(id) : null;
+      if (!row || row.user_id !== auth.user.id) throw new ToolError(`Upload "${id}" not found (create it with create_upload)`);
+      if (row.kind !== "image") throw new ToolError(`Upload "${id}" is not an image upload`);
+    }
+    try {
+      return await this.imports.storeUploadedImages(auth.user.id, spaceId, list);
+    } catch (e) {
+      if (e instanceof HttpError) throw new ToolError(uploadErrorEn(e.code));
+      throw e;
+    }
+  }
+
   private async images(spaceId: string, images: unknown, warnings: string[]): Promise<{ hash: string; url?: string }[]> {
     const urls = (Array.isArray(images) ? images : []).map((i) => (i as { url?: string })?.url).filter((u): u is string => typeof u === "string" && /^https?:\/\//.test(u));
     if (!urls.length || !this.imports) return [];
@@ -947,7 +1032,8 @@ export class McpTools {
         if (!recipe.source) recipe = { ...recipe, source: { kind: "text" } } as PankoRecipe;
         const folderIds = this.validFolders(sp.id, args.folder_ids);
         const tagIds = this.resolveTags(auth, sp.id, (recipe.tags as string[] | undefined) ?? []);
-        const images = await this.images(sp.id, recipe.images, warnings);
+        const uploaded = await this.uploadedImages(auth, sp.id, args.image_upload_ids);
+        const images = [...uploaded, ...(await this.images(sp.id, recipe.images, warnings))].filter((im, i, all) => all.findIndex((x) => x.hash === im.hash) === i).slice(0, 20);
         const id = uuidv7(s.now());
         // The apps have no favorites: the flag is never set from MCP.
         const values = recipeToRecord({ ...recipe, images, isFavorite: false } as PankoRecipe, { tagIds, collectionIds: folderIds, createdAt: s.now() });
@@ -983,6 +1069,11 @@ export class McpTools {
         }
         if (args.folder_ids !== undefined) values.collectionIds = this.validFolders(sp.id, args.folder_ids);
         if (args.rating !== undefined) values.rating = args.rating;
+        if (args.image_upload_ids !== undefined) {
+          const uploaded = await this.uploadedImages(auth, sp.id, args.image_upload_ids);
+          const rest = (values.images as Json[] | undefined) ?? ((this.recipeValues(sp.id, id).images as Json[] | undefined) ?? []);
+          values.images = [...uploaded, ...rest].filter((im, i, all) => all.findIndex((x) => x.hash === im.hash) === i).slice(0, 20);
+        }
         if (Object.keys(values).length) this.write(auth, sp.id, "recipe", id, values);
         const fields = Object.keys(values).map((k) => ({ tagIds: "tags", collectionIds: "folder_ids" })[k] ?? k);
         return { recipe_id: id, updated_fields: fields, recipe_url: this.recipeUrl(sp.id, id), ...(warnings.length ? { warnings } : {}) };
@@ -1525,8 +1616,50 @@ export class McpTools {
         }
       }
 
+      case "create_upload": {
+        if (!this.imports) throw new ToolError("Uploads are not available on this server");
+        const kind = args.kind as "image" | "archive";
+        try {
+          // Local storage: the PUT goes to the server itself, on the public MCP address when there is one (cloud clients
+          // cannot reach a private PUBLIC_URL; the gate lets the signed upload path through).
+          const base = s.config.mcpPublicUrl ?? undefined;
+          const u = this.imports.uploads.create(auth.user.id, { kind, contentType: String(args.content_type), size: Number(args.size), filename: (args.filename as string | undefined) ?? null }, base);
+          const max = kind === "archive" ? s.config.archiveMaxBytes : 15 * 1024 * 1024;
+          return { upload_id: u.uploadId, put_url: u.putUrl, method: "PUT", headers: u.headers, expires_at: new Date(u.expiresAt).toISOString(), max_bytes: max };
+        } catch (e) {
+          if (e instanceof HttpError) {
+            if (e.code === "payload_too_large")
+              throw new ToolError(kind === "archive" ? `The file is larger than this server's limit for exports (${s.config.archiveMaxBytes} bytes). Split the export into several zip files and import them one after another.` : "Images can be at most 15 MB.");
+            if (e.code === "unsupported_media") throw new ToolError(kind === "image" ? "Unsupported image type: use image/jpeg, image/png, image/webp or image/heic." : "Unsupported export type: use application/zip, application/json or application/octet-stream.");
+            if (e.code === "quota_exceeded") throw new ToolError("The daily upload limit for this account has been reached. Try again tomorrow.");
+          }
+          throw e;
+        }
+      }
+
+      case "import_archive": {
+        if (!this.imports) throw new ToolError("Server-side import is not available on this server");
+        const sp = this.space(auth, args.space_id, "editor");
+        const id = String(args.upload_id).toLowerCase();
+        const row = /^[0-9a-f-]{36}$/.test(id) ? this.imports.uploads.get(id) : null;
+        if (!row || row.user_id !== auth.user.id) throw new ToolError(`Upload "${args.upload_id}" not found (create it with create_upload)`);
+        if (row.kind !== "archive") throw new ToolError(`Upload "${args.upload_id}" is not an archive upload`);
+        const folderIds = this.validFolders(sp.id, args.folder_ids);
+        try {
+          await this.imports.uploads.complete(auth.user.id, id);
+          s.limiter.hit(`archive-imports:${auth.user.id}`, 20, 86_400_000);
+          const job = this.imports.archives.create(auth.user, sp.id, { uploadId: id, collectionIds: folderIds });
+          return { job_id: job.id, status: job.status };
+        } catch (e) {
+          if (e instanceof HttpError) throw new ToolError(e.code === "rate_limited" ? "Too many imports for this account right now (at most 2 at a time and 20 a day). Wait for the running ones to finish and try again." : uploadErrorEn(e.code));
+          throw e;
+        }
+      }
+
       case "get_import_status": {
         if (!this.imports) throw new ToolError("Server-side import is not available on this server");
+        const archive = this.archiveStatus(auth, String(args.job_id).toLowerCase());
+        if (archive) return archive;
         let job: Json;
         try {
           job = this.imports.get(auth.user, String(args.job_id).toLowerCase()) as Json;
@@ -1549,6 +1682,15 @@ export class McpTools {
       }
     }
   }
+}
+
+function uploadErrorEn(code: string): string {
+  const m: Record<string, string> = {
+    invalid_request: "The upload is not complete: PUT the file to put_url first (exact size and Content-Type), or create a new upload if it expired.",
+    not_found: "Upload not found (create it with create_upload).",
+    unknown_format: "The file is not an export Panko can read.",
+  };
+  return m[code] ?? `Upload failed (${code})`;
 }
 
 function errorMessageEn(code: string, fallback: string): string {

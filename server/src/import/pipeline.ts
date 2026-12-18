@@ -678,6 +678,35 @@ export class ImportService {
     return { images: images as { hash: string; url: string }[], warnings: ctx.warnings };
   }
 
+  /**
+   * Photos the client uploaded itself (MCP `create_upload` with kind "image", then `image_upload_ids`): each upload is
+   * completed, normalized like the clients' photos, stored as a space blob and deleted. Order kept (the first is the cover).
+   */
+  async storeUploadedImages(userId: string, spaceId: string, uploadIds: string[]): Promise<{ hash: string; width?: number; height?: number }[]> {
+    const out: { hash: string; width?: number; height?: number }[] = [];
+    for (const id of uploadIds) {
+      await this.uploads.complete(userId, id);
+      const row = this.uploads.requireReady(userId, id, ["image"]);
+      const img = await this.storeImageBytes(spaceId, await this.uploads.bytes(row));
+      if (!out.some((i) => i.hash === img.hash)) out.push(img);
+      await this.uploads.remove(row);
+    }
+    return out;
+  }
+
+  /**
+   * One photo's bytes (e.g. an upload) → normalized like the clients' photos and stored
+   * as a space blob. Throws `HttpError` 415 when the bytes are not an image the blob store accepts.
+   */
+  async storeImageBytes(spaceId: string, bytes: Uint8Array): Promise<{ hash: string; width?: number; height?: number }> {
+    const norm = await normalizeStoredImage(bytes);
+    const hash = sha256Hex(norm.bytes);
+    await this.s.blobs.put(hash, norm.bytes, null);
+    this.s.blobs.link(spaceId, hash);
+    const size = norm.width && norm.height ? { width: norm.width, height: norm.height } : imageSize(norm.bytes);
+    return { hash, ...(size && size.width > 0 && size.height > 0 ? { width: size.width, height: size.height } : {}) };
+  }
+
   /** Cover + up to 4 more images as space blobs (`images[] = [{hash, url}]`). */
   private async saveImages(ctx: Ctx, recipe: PankoRecipe): Promise<PankoRecipe["images"]> {
     const out: NonNullable<PankoRecipe["images"]> = [];

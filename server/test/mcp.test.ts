@@ -261,7 +261,7 @@ async function fullSetupSameServer(admin: Session) {
 }
 
 describe("MCP", () => {
-  test("initialize, instructions and 37 tools with the exact descriptions from AR §12.3", async () => {
+  test("initialize, instructions and 40 tools with the exact descriptions from AR §12.3", async () => {
     const { tokens } = await fullSetup();
     const client = await connect(tokens.access_token);
     expect(client.getServerVersion()).toEqual({ name: "panko", version: "1.0.0" });
@@ -270,7 +270,7 @@ describe("MCP", () => {
     const names = tools.map((t) => t.name).sort();
     expect(names).toEqual(
       [
-        "add_to_shopping_list", "check_shopping_items", "create_folder", "create_recipe", "create_tag", "delete_folder", "delete_recipe", "delete_tag",
+        "add_to_shopping_list", "check_shopping_items", "create_folder", "create_recipe", "create_tag", "create_upload", "import_archive", "delete_folder", "delete_recipe", "delete_tag",
         "duplicate_recipe", "edit_shopping_item", "follow_feed", "get_cook_history", "get_import_status", "get_plan", "get_recipe", "get_recipe_history",
         "get_shopping_list", "import_recipe", "list_feed_items", "list_feeds", "list_folders", "list_meal_sections", "list_spaces", "list_tags", "log_cooked", "mark_feed_items",
         "organize_recipes", "plan_meal", "remove_from_plan", "remove_shopping_items", "rename_folder", "restore_recipe_version", "save_feed_item",
@@ -278,7 +278,7 @@ describe("MCP", () => {
       ].sort(),
     );
     const ar = arDescriptions();
-    expect(Object.keys(ar).length).toBe(38);
+    expect(Object.keys(ar).length).toBe(40);
     for (const t of tools) expect(t.description).toBe(ar[t.name]!);
     expect(tools.find((t) => t.name === "import_recipe")!.annotations).toMatchObject({ openWorldHint: true, readOnlyHint: false });
     expect(tools.find((t) => t.name === "get_recipe")!.annotations).toMatchObject({ readOnlyHint: true });
@@ -289,7 +289,7 @@ describe("MCP", () => {
     // The apps have no favorites.
     const surface = tools.map((t) => [t.description, Object.keys(t.inputSchema.properties ?? {}), Object.keys((t.outputSchema as any)?.properties ?? {})]);
     expect(JSON.stringify(surface).toLowerCase()).not.toContain("favorite");
-    expect(toolDefs().length).toBe(38);
+    expect(toolDefs().length).toBe(40);
     await client.close();
   });
 
@@ -429,6 +429,93 @@ describe("MCP", () => {
     expect(r.headers.get("www-authenticate")).toContain('error="insufficient_scope"');
     expect(r.headers.get("www-authenticate")).toContain("plan:write");
   });
+  test("uploads: photos by image_upload_ids and an export imported with import_archive", async () => {
+    const { admin, tokens } = await fullSetup();
+    const client = await connect(tokens.access_token);
+    const space = admin.user.personalSpaceId;
+    const put = async (up: any, bytes: Uint8Array) => {
+      const u = new URL(up.put_url);
+      return raw("PUT", u.pathname + u.search, { body: bytes as unknown as string, headers: up.headers });
+    };
+    // Solid-color PNGs: different pictures (pngBytes' extra byte is lost when the server re-encodes).
+    const colorPng = async (r: number) => new Uint8Array(await (await import("sharp")).default({ create: { width: 4, height: 4, channels: 3, background: { r, g: 80, b: 40 } } }).png().toBuffer());
+    const upload = async (kind: string, contentType: string, bytes: Uint8Array, filename?: string) => {
+      const up = (await client.callTool({ name: "create_upload", arguments: { kind, content_type: contentType, size: bytes.length, ...(filename ? { filename } : {}) } })).structuredContent as any;
+      expect(up.method).toBe("PUT");
+      expect(up.put_url).toStartWith(`${BASE}/v1/uploads/${up.upload_id}/data?`);
+      expect((await put(up, bytes)).status).toBe(200);
+      return up.upload_id as string;
+    };
+
+    // Photos: unsupported type and oversized files are refused up front.
+    expect((await client.callTool({ name: "create_upload", arguments: { kind: "image", content_type: "image/gif", size: 10 } })).isError).toBe(true);
+    expect((await client.callTool({ name: "create_upload", arguments: { kind: "image", content_type: "image/png", size: 16 * 1024 * 1024 } })).isError).toBe(true);
+    // An upload that was never sent cannot be used.
+    const empty = (await client.callTool({ name: "create_upload", arguments: { kind: "image", content_type: "image/png", size: 100 } })).structuredContent as any;
+    const notSent = await client.callTool({ name: "create_recipe", arguments: { recipe: { title: "x", ingredients: [], steps: [] }, image_upload_ids: [empty.upload_id] } });
+    expect(notSent.isError).toBe(true);
+    expect((notSent.content as any)[0].text).toContain("PUT the file");
+
+    const img1 = await upload("image", "image/png", await colorPng(10));
+    const created = (await client.callTool({
+      name: "create_recipe",
+      arguments: {
+        recipe: { title: "Pan de molde", ingredients: [{ name: null, items: [{ text: "500 g de harina" }] }], steps: [{ name: null, items: [{ text: "Hornea." }] }], images: [{ url: "https://img.example/plato.png" }] },
+        image_upload_ids: [img1],
+      },
+    })).structuredContent as any;
+    const v = srv.services.records.values(space, "recipe", created.recipe_id)! as any;
+    expect(v.images).toHaveLength(2);
+    expect(v.images[0].url).toBeUndefined(); // the uploaded photo is the cover
+    expect(v.images[1].url).toBe("https://img.example/plato.png");
+    expect(srv.services.blobs.isLinked(space, v.images[0].hash)).toBe(true);
+    // The upload is consumed.
+    expect(imp.uploads.get(img1)).toBeNull();
+    expect((await client.callTool({ name: "create_recipe", arguments: { recipe: { title: "y", ingredients: [], steps: [] }, image_upload_ids: [img1] } })).isError).toBe(true);
+
+    // update_recipe puts new photos in front of the current ones.
+    const img2 = await upload("image", "image/png", await colorPng(200));
+    const upd = (await client.callTool({ name: "update_recipe", arguments: { recipe_id: created.recipe_id, image_upload_ids: [img2] } })).structuredContent as any;
+    expect(upd.updated_fields).toEqual(["images"]);
+    const v2 = srv.services.records.values(space, "recipe", created.recipe_id)! as any;
+    expect(v2.images.map((i: any) => i.hash)).toEqual([expect.any(String), v.images[0].hash, v.images[1].hash]);
+
+    // An image upload is not an export, and vice versa.
+    const img3 = await upload("image", "image/png", pngBytes(9));
+    expect((await client.callTool({ name: "import_archive", arguments: { upload_id: img3 } })).isError).toBe(true);
+
+    // A Crouton recipe (single .crumb file) with its photo inside, imported on the server.
+    const crumb = new TextEncoder().encode(
+      JSON.stringify({
+        uuid: "11111111-2222-4333-8444-999999999999",
+        name: "Bizcocho de yogur",
+        serves: 8,
+        dateCreated: "2024-03-01T10:00:00Z",
+        ingredients: [{ order: 0, uuid: "i1", quantity: { amount: 200, quantityType: "GRAMS" }, ingredient: { uuid: "x", name: "harina" } }],
+        steps: [{ order: 0, uuid: "s1", isSection: false, step: "Mezcla y hornea 40 minutos." }],
+        images: [Buffer.from(pngBytes(11)).toString("base64")],
+        tags: [],
+      }),
+    );
+    const arch = await upload("archive", "application/octet-stream", crumb, "Bizcocho de yogur.crumb");
+    expect((await client.callTool({ name: "create_recipe", arguments: { recipe: { title: "z", ingredients: [], steps: [] }, image_upload_ids: [arch] } })).isError).toBe(true);
+    const job = (await client.callTool({ name: "import_archive", arguments: { upload_id: arch } })).structuredContent as any;
+    expect(job.job_id).toBeTruthy();
+    await imp.archives.idle();
+    const st = (await client.callTool({ name: "get_import_status", arguments: { job_id: job.job_id } })).structuredContent as any;
+    expect(st).toMatchObject({ status: "done", format: "crouton", progress: 1, recipes: { done: 1, total: 1 }, summary: { imported: 1, skipped: 0, failed: 0 } });
+    const found = (await client.callTool({ name: "search_recipes", arguments: { query: "bizcocho" } })).structuredContent as any;
+    const rec = srv.services.records.values(space, "recipe", found.recipes[0].id)! as any;
+    expect(rec.createdAt).toBe(Date.parse("2024-03-01T10:00:00Z"));
+    expect(rec.images).toHaveLength(1);
+    // Importing it again skips it.
+    const again = await upload("archive", "application/octet-stream", crumb, "Bizcocho de yogur.crumb");
+    const job2 = (await client.callTool({ name: "import_archive", arguments: { upload_id: again } })).structuredContent as any;
+    await imp.archives.idle();
+    expect(((await client.callTool({ name: "get_import_status", arguments: { job_id: job2.job_id } })).structuredContent as any).summary).toMatchObject({ imported: 0, skipped: 1 });
+    await client.close();
+  });
+
   test("library: duplicate, organize, folders and tags (create, rename, recolor, delete)", async () => {
     const { admin, tokens } = await fullSetup();
     const sp = admin.user.personalSpaceId;

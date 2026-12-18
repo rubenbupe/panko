@@ -157,7 +157,9 @@ MCP_PUBLIC_URL=https://mcp.example.com/<random token>
 
 Requests on that hostname must start with the token (or carry it after the `.well-known` segment, as OAuth metadata
 discovery does). Everything else on it (the web app, the sync API, photos) and any request without the token is a
-404. The rest of the server keeps working on `PUBLIC_URL` as before. Generate the token with e.g. `openssl rand -hex 24`.
+404. The one exception is the signed upload URL that MCP's `create_upload` hands out in local storage mode
+(`<token>/v1/uploads/<id>/data`), so a cloud client can send photos and exports; each URL is valid for 15 minutes and
+only for one file of the declared size and type. The rest of the server keeps working on `PUBLIC_URL` as before. Generate the token with e.g. `openssl rand -hex 24`.
 
 The connector URL is then `https://mcp.example.com/<token>/mcp`. Signing in on the connector shows Panko's login and
 consent page on that address; you choose which spaces the client may use, and you can revoke it from any app.

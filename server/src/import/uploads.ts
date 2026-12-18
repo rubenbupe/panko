@@ -57,7 +57,8 @@ export class Uploads {
     return this.s3 ? "s3" : "local";
   }
 
-  create(userId: string, input: { kind: UploadKind; contentType: string; size: number; filename?: string | null }) {
+  /** `putBase`: base URL for the local-mode PUT (default PUBLIC_URL; MCP passes MCP_PUBLIC_URL so cloud clients can reach it). */
+  create(userId: string, input: { kind: UploadKind; contentType: string; size: number; filename?: string | null }, putBase?: string) {
     const rule = UPLOAD_RULES[input.kind];
     const type = input.contentType.split(";")[0]!.trim().toLowerCase();
     if (!rule.types.includes(type)) throw new HttpError(415, "unsupported_media", msg("upload_type", { kind: input.kind, type }));
@@ -79,7 +80,7 @@ export class Uploads {
     const headers = { "Content-Type": type };
     const putUrl = this.s3Public
       ? this.s3Public.presign(key, { method: "PUT", expiresIn: PUT_TTL_SEC, type })
-      : this.localPutUrl(id, expiresAt);
+      : this.localPutUrl(id, expiresAt, putBase);
     return { uploadId: id, putUrl, method: "PUT" as const, headers, expiresAt };
   }
 
@@ -87,8 +88,8 @@ export class Uploads {
     return hmacSha256(this.s.secret, `upload:${id}:${exp}`);
   }
 
-  localPutUrl(id: string, exp: number): string {
-    return `${this.s.config.publicUrl}/v1/uploads/${id}/data?exp=${exp}&sig=${this.localSig(id, exp)}`;
+  localPutUrl(id: string, exp: number, base = this.s.config.publicUrl): string {
+    return `${base}/v1/uploads/${id}/data?exp=${exp}&sig=${this.localSig(id, exp)}`;
   }
 
   /** PUT in local mode (the server acts as the bucket). */
