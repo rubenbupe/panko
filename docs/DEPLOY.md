@@ -30,17 +30,22 @@ works the same as a project in a NAS's container manager):
 services:
   panko:
     image: ghcr.io/<owner>/<repo>:latest
+    # user: "<uid>:<gid>"     # owner of ./data (see below); the image runs as 1000 by default
     restart: unless-stopped
     env_file: .env
     environment:
       PANKO_DATA_DIR: /data
       PORT: "8080"
     volumes:
-      - ./data:/data            # owned by uid 1000 (the image's `bun` user)
+      - ./data:/data
       # - ./secrets:/secrets:ro
     ports:
       - "127.0.0.1:8080:8080"
 ```
+
+`./data` must be writable by the container's user. The image runs as uid 1000; on a NAS, where the folder belongs to
+your own account, set `user:` to that account's `uid:gid` (`id` over SSH shows it) instead of changing permissions.
+Without write access the server stops with `SQLITE_CANTOPEN`.
 
 Update with `docker compose pull && docker compose up -d` (in a container manager UI: pull the image again, then
 rebuild or restart the project).

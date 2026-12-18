@@ -1,0 +1,107 @@
+# Archives the iOS app and uploads it to App Store Connect (TestFlight), so a fresh build is always available before
+# the previous one expires (TestFlight builds last 90 days). Runs every two months, on each published release, and by
+# hand from the Actions tab. Does nothing on forks that haven't set the secrets below.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   ASC_KEY_ID         App Store Connect API key ID (Users and Access → Integrations → App Store Connect API)
+#   ASC_ISSUER_ID      that page's Issuer ID
+#   ASC_KEY_P8         the key's .p8 file contents. Role Admin, or App Manager with access to cloud-managed
+#                      certificates, so Xcode can create the signing certificate and profiles by itself.
+#   IOS_TEAM_ID        Apple team ID (paid team)
+#   IOS_BUNDLE_ID      the app's bundle ID (ios/Config/Local.xcconfig.example → PANKO_BUNDLE_ID)
+# Optional: IOS_APP_GROUP, IOS_ASSOCIATED_DOMAIN (same as PANKO_APP_GROUP / PANKO_ASSOCIATED_DOMAIN).
+# The build number is set by App Store Connect at upload (always one above the last).
+name: iOS TestFlight
+
+on:
+  schedule:
+    - cron: "0 5 1 1,3,5,7,9,11 *"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      HAS_SECRETS: ${{ secrets.ASC_KEY_P8 != '' }}
+    steps:
+      - name: Skip without secrets
+        if: env.HAS_SECRETS != 'true'
+        run: echo "::notice::App Store Connect secrets not set; nothing to upload."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_SECRETS == 'true'
+
+      - name: Select Xcode
+        if: env.HAS_SECRETS == 'true'
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: Signing configuration
+        if: env.HAS_SECRETS == 'true'
+        env:
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          BUNDLE_ID: ${{ secrets.IOS_BUNDLE_ID }}
+          APP_GROUP: ${{ secrets.IOS_APP_GROUP }}
+          ASSOCIATED_DOMAIN: ${{ secrets.IOS_ASSOCIATED_DOMAIN }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          {
+            echo "PANKO_BUNDLE_ID = $BUNDLE_ID"
+            echo "DEVELOPMENT_TEAM = $TEAM_ID"
+            echo "PANKO_PAID_TEAM = YES"
+            [ -n "$APP_GROUP" ] && echo "PANKO_APP_GROUP = $APP_GROUP"
+            [ -n "$ASSOCIATED_DOMAIN" ] && echo "PANKO_ASSOCIATED_DOMAIN = $ASSOCIATED_DOMAIN"
+            true
+          } > ios/Config/Local.xcconfig
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><true/>
+          </dict></plist>
+          EOF
+
+      - name: Archive
+        if: env.HAS_SECRETS == 'true'
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild archive -project Panko.xcodeproj -scheme Panko -configuration Release \
+            -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Panko.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | grep -E "error:|warning: .*(sign|provision)|ARCHIVE (SUCCEEDED|FAILED)" ; exit ${PIPESTATUS[0]}
+
+      - name: Upload to App Store Connect
+        if: env.HAS_SECRETS == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Panko.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Clean up the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
