@@ -268,18 +268,11 @@ struct RecipeImage: View {
         // portrait photo with `scaledToFill` grows beyond the caller's `.frame` and overflows.
         Color.clear
             .overlay {
-                if let image = resolved {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
+                CachedPhoto(key: hash, maxPixel: maxPixel, file: hash.map { h in { PhotoStore.data(h) } }, load: load) {
                     RecipeArtwork(title: title, glyphShift: artworkShift)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-    }
-
-    private var resolved: UIImage? {
-        guard let hash else { return nil }
-        return ImageCache.shared.image(key: hash, maxPixel: maxPixel, data: load)
     }
 }
 
@@ -298,6 +291,57 @@ extension RecipeImage {
     }
 }
 
+/// A cached thumbnail, decoded off the main thread on a miss. Bytes come from `file` (read off the main thread)
+/// or else `load` (on the main actor: SwiftData models live there). While loading it shows a neutral fill; with
+/// no key, or bytes that can't be decoded, `fallback`.
+private struct CachedPhoto<Fallback: View>: View {
+    let key: String?
+    let maxPixel: CGFloat
+    let file: (@Sendable () -> Data?)?
+    let load: () -> Data?
+    @ViewBuilder let fallback: () -> Fallback
+
+    @State private var loaded: (key: String, image: UIImage)?
+    @State private var failedKey: String?
+    /// Bytes were missing (not downloaded yet): retried when sync stores photos.
+    @State private var missing = false
+    @State private var attempt = 0
+
+    var body: some View {
+        let shown = key.flatMap { k in loaded?.key == k ? loaded?.image : ImageCache.shared.cached(key: k, maxPixel: maxPixel) }
+        Group {
+            if let shown {
+                Image(uiImage: shown).resizable().scaledToFill()
+            } else if key == nil || failedKey == key {
+                fallback()
+            } else {
+                Rectangle().fill(.quaternary)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .pankoPhotosChanged)) { _ in
+            if missing { attempt += 1 }
+        }
+        .task(id: "\(key ?? "")@\(Int(maxPixel))#\(attempt)") {
+            missing = false
+            guard let key, ImageCache.shared.cached(key: key, maxPixel: maxPixel) == nil else { return }
+            var bytes: Data?
+            if let file { bytes = await Task.detached(priority: .userInitiated) { file() }.value }
+            if bytes == nil { bytes = load() }
+            guard !Task.isCancelled else { return }
+            guard let bytes else {
+                missing = true
+                failedKey = key
+                return
+            }
+            guard let decoded = await ImageCache.shared.load(key: key, maxPixel: maxPixel, data: bytes) else {
+                failedKey = key
+                return
+            }
+            if !Task.isCancelled { loaded = (key, decoded) }
+        }
+    }
+}
+
 /// Additional photo stored in `PhotoStore`.
 struct StoredPhoto: View {
     let hash: String
@@ -306,9 +350,7 @@ struct StoredPhoto: View {
     var body: some View {
         Color.clear
             .overlay {
-                if let image = ImageCache.shared.image(key: hash, maxPixel: maxPixel, data: { PhotoStore.data(hash) }) {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
+                CachedPhoto(key: hash, maxPixel: maxPixel, file: { PhotoStore.data(hash) }, load: { nil }) {
                     PlaceholderTile(iconSize: 18, systemImage: "photo")
                 }
             }

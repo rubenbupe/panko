@@ -1093,11 +1093,15 @@ final class SyncEngine {
                 assigned += 1
                 if assigned % Self.coverBatch == 0 {
                     SyncTrace.measure("coverSave") { try? context.save() }
+                    NotificationCenter.default.post(name: .pankoPhotosChanged, object: nil)
                     await Self.breathe()
                 }
             }
         }
-        if assigned % Self.coverBatch != 0 { SyncTrace.measure("coverSave") { try? context.save() } }
+        if assigned % Self.coverBatch != 0 {
+            SyncTrace.measure("coverSave") { try? context.save() }
+            NotificationCenter.default.post(name: .pankoPhotosChanged, object: nil)
+        }
 
         // Extra photos: only looked for when something may be missing (records changed, or not all of them came
         // down last time); walking every recipe on each sync isn't free.
@@ -1108,6 +1112,7 @@ final class SyncEngine {
             return Set(recipes.flatMap(\.extraImageHashes))
         }
         let result = await Self.downloadExtras(extras, space: space, api: api)
+        if !result.fetched.isEmpty { NotificationCenter.default.post(name: .pankoPhotosChanged, object: nil) }
         for hash in result.fetched { uploaded.insert("\(space)|\(hash)") }
         if result.complete { extrasComplete.insert(space) }
     }

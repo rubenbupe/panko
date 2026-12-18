@@ -33,6 +33,12 @@ enum PhotoStore {
     }
 }
 
+extension Notification.Name {
+    /// Posted on the main thread when sync stores photos that were missing (covers or extra photos), so views that
+    /// found no bytes try again.
+    static let pankoPhotosChanged = Notification.Name("PankoPhotosChanged")
+}
+
 /// Decoded, downscaled thumbnails (so 1600 px JPEGs aren't decoded on every render).
 final class ImageCache: @unchecked Sendable {
     static let shared = ImageCache()
@@ -40,11 +46,24 @@ final class ImageCache: @unchecked Sendable {
 
     init() { cache.countLimit = 300 }
 
+    private static func cacheKey(_ key: String, _ maxPixel: CGFloat) -> NSString { "\(key)@\(Int(maxPixel))" as NSString }
+
+    /// Synchronous: decodes on the calling thread on a miss. Views use `cached` + `load` instead.
     func image(key: String, maxPixel: CGFloat, data: () -> Data?) -> UIImage? {
-        let cacheKey = "\(key)@\(Int(maxPixel))" as NSString
-        if let cached = cache.object(forKey: cacheKey) { return cached }
+        if let cached = cached(key: key, maxPixel: maxPixel) { return cached }
         guard let bytes = data(), let image = Self.downsample(bytes, maxPixel: maxPixel) else { return nil }
-        cache.setObject(image, forKey: cacheKey)
+        cache.setObject(image, forKey: Self.cacheKey(key, maxPixel))
+        return image
+    }
+
+    func cached(key: String, maxPixel: CGFloat) -> UIImage? { cache.object(forKey: Self.cacheKey(key, maxPixel)) }
+
+    /// Decodes and downsamples off the main thread (opening the app with a screen full of photos used to decode
+    /// them all on the main thread at once), then caches.
+    func load(key: String, maxPixel: CGFloat, data: Data) async -> UIImage? {
+        if let cached = cached(key: key, maxPixel: maxPixel) { return cached }
+        let image = await Task.detached(priority: .userInitiated) { Self.downsample(data, maxPixel: maxPixel) }.value
+        if let image { cache.setObject(image, forKey: Self.cacheKey(key, maxPixel)) }
         return image
     }
 
