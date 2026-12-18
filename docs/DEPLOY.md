@@ -20,8 +20,8 @@ photos) lives in the `panko_data` volume, mounted at `/data`.
 
 ### Prebuilt image (no build on the server)
 
-`.github/workflows/server-image.yml` publishes the image to GitHub Container Registry for amd64 and arm64:
-`ghcr.io/<owner>/<repo>:main` on every push to `main`, and `:X.Y.Z`, `:X.Y` and `:latest` for each `vX.Y.Z` tag. Make
+`.github/workflows/server-image.yml` publishes the image to GitHub Container Registry for amd64 and arm64 each time a
+GitHub release is published (tag `vX.Y.Z`): `ghcr.io/<owner>/<repo>:X.Y.Z`, `:X.Y` and `:latest`. Make
 the package public (GitHub → Packages → the package → Package settings → Change visibility) so servers can pull it
 without logging in. Then the server only needs a folder with `.env` and this `docker-compose.yml` (no clone, no build;
 works the same as a project in a NAS's container manager):

@@ -1,14 +1,11 @@
 # Builds the server image (API + web app, see Dockerfile) and publishes it to GitHub Container Registry as
-# ghcr.io/<owner>/<repo>, for amd64 and arm64.
-#   push to main  → :main and :sha-<short>
-#   tag vX.Y.Z    → :X.Y.Z, :X.Y and :latest
+# ghcr.io/<owner>/<repo>, for amd64 and arm64, when a GitHub release is published (tag vX.Y.Z):
+# :X.Y.Z, :X.Y and :latest. Can also be run by hand from the Actions tab (it then tags the image with the ref).
 name: Server image
 
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
-    paths-ignore: ["ios/**", "android/**", "docs/**", "**/*.md"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -40,7 +37,6 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=ref,event=branch
-            type=sha,prefix=sha-
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
           flavor: latest=auto
