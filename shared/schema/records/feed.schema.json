@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/records/feed.schema.json",
+  "title": "feed record",
+  "description": "Discover RSS/Atom subscription in a space. Clients write url/title; the server writes the fields marked x-panko-writer=server after resolving and polling the feed. Each top-level property is an independent LWW field with its own HLC (lists are a single field). The `default` values are used when an old record lacks a field added later.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "createdAt",
+    "deleted",
+    "feedUrl",
+    "iconUrl",
+    "siteUrl",
+    "sourceId",
+    "status",
+    "title",
+    "url"
+  ],
+  "properties": {
+    "deleted": {
+      "description": "Tombstone (LWW field). The UI never shows deleted=true.",
+      "type": "boolean",
+      "default": false
+    },
+    "createdAt": {
+      "$ref": "../common.schema.json#/$defs/epochMs"
+    },
+    "url": {
+      "description": "What the user added (feed or blog website).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 300,
+      "default": ""
+    },
+    "feedUrl": {
+      "x-panko-writer": "server",
+      "description": "Resolved feed URL (<link rel=alternate> discovery).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000,
+      "default": null
+    },
+    "siteUrl": {
+      "x-panko-writer": "server",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000,
+      "default": null
+    },
+    "iconUrl": {
+      "x-panko-writer": "server",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000,
+      "default": null
+    },
+    "sourceId": {
+      "x-panko-writer": "server",
+      "description": "Id of the feed_sources row on the server; items are requested with it.",
+      "oneOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "status": {
+      "x-panko-writer": "server",
+      "type": "string",
+      "enum": [
+        "pending",
+        "ok",
+        "error"
+      ],
+      "default": "pending"
+    }
+  }
+}

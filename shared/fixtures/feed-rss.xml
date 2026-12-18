@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+  <title>Cocina Test &amp; Co</title>
+  <link>https://www.cocinatest.com</link>
+  <item>
+    <title>Lentejas con chorizo</title>
+    <link>https://www.cocinatest.com/lentejas</link>
+    <guid isPermaLink="false">post-101</guid>
+    <pubDate>Tue, 01 Dec 2026 10:30:00 +0000</pubDate>
+    <media:content url="https://www.cocinatest.com/img/lentejas.jpg" medium="image"/>
+  </item>
+  <item>
+    <title><![CDATA[Tarta de queso <i>al horno</i>]]></title>
+    <link>https://www.cocinatest.com/tarta</link>
+    <pubDate>Mon, 30 Nov 2026 08:00:00 GMT</pubDate>
+    <description><![CDATA[<p><img src="https://www.cocinatest.com/img/tarta.jpg" width="600"/>Cremosa.</p>]]></description>
+  </item>
+  <item>
+    <title>Sin imagen</title>
+    <link>https://www.cocinatest.com/sin-imagen</link>
+    <enclosure url="https://www.cocinatest.com/audio.mp3" type="audio/mpeg"/>
+  </item>
+</channel>
+</rss>

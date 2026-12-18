@@ -1,0 +1,119 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "language": "nl",
+  "pluralRules": {"one": "i = 1 and v = 0"},
+  "units": {
+    "g": {"aliases": ["gr", "gram", "grammen"]},
+    "kg": {"aliases": ["kilo", "kilos", "kilogram"]},
+    "ml": {"aliases": ["milliliter", "milliliters"]},
+    "l": {"aliases": ["liter", "liters"]},
+    "cup": {"aliases": ["kopje", "kopjes", "kop", "koppen"], "display": {"one": "kopje", "other": "kopjes"}},
+    "tbsp": {"aliases": ["el", "eetl", "eetlepel", "eetlepels"], "display": {"one": "el", "other": "el"}},
+    "tsp": {"aliases": ["tl", "theel", "theelepel", "theelepels"], "display": {"one": "tl", "other": "tl"}},
+    "clove": {"aliases": ["teentje", "teentjes", "teen", "tenen"], "display": {"one": "teentje", "other": "teentjes"}},
+    "pinch": {
+      "aliases": ["snufje", "snufjes", "snuf", "mespuntje", "mespuntjes"],
+      "display": {"one": "snufje", "other": "snufjes"}
+    },
+    "can": {"aliases": ["blik", "blikken", "blikje", "blikjes"], "display": {"one": "blik", "other": "blikken"}},
+    "slice": {
+      "aliases": ["plak", "plakken", "plakje", "plakjes", "sneetje", "sneetjes", "snee"],
+      "display": {"one": "plak", "other": "plakken"}
+    },
+    "bunch": {"aliases": ["bos", "bossen", "bosje", "bosjes"], "display": {"one": "bos", "other": "bossen"}},
+    "piece": {"aliases": ["stuk", "stuks", "stukken", "stukje", "stukjes"], "display": {"one": "stuk", "other": "stuks"}}
+  },
+  "caseSensitiveUnitAliases": {},
+  "articles": ["een"],
+  "rangeWords": ["tot"],
+  "ofWords": [],
+  "durations": {
+    "day": ["dag", "dagen"],
+    "hour": ["uur", "uren", "uurtje", "uurtjes"],
+    "minute": ["minuut", "minuten", "minuutje", "minuutjes", "min"],
+    "second": ["seconde", "seconden", "sec"]
+  },
+  "temperatureWords": ["graden"],
+  "stopwords": [
+    "de", "het", "een", "en", "of", "van", "met", "in", "op", "aan", "bij", "voor", "naar", "smaak", "tot", "vers",
+    "verse", "groot", "grote", "klein", "kleine", "fijngehakt", "fijngehakte", "gesnipperd", "gesnipperde", "er", "ze",
+    "je", "dan", "nog", "uit", "ook", "dit", "dat", "zo"
+  ],
+  "ignoredWords": [
+    "ongeveer", "circa", "eventueel", "optioneel", "zonder", "per", "nodig", "om", "even", "goed", "alle", "alles",
+    "wat", "erbij", "erdoor", "erin", "eigen", "eigenlijk", "eind", "einde", "eindelijk", "kom", "kommen", "bak", "kook",
+    "mes", "extra", "vierge", "fijn", "fijne", "grof", "grove", "gesneden", "gehakte", "geraspt", "geraspte", "gemalen",
+    "gekookt", "gekookte", "geperst", "geperste", "kruimig", "kruimige", "vastkokend", "vastkokende", "gedroogd",
+    "gedroogde", "gesmolten", "middelgroot", "middelgrote", "rijp", "rijpe", "heel", "hele", "half", "halve", "zacht",
+    "zachte", "koud", "koude", "lauw", "lauwwarm", "ontdooid", "ongezouten", "gezouten", "blokjes", "reepjes", "ringen",
+    "partjes", "el", "tl", "eetlepel", "eetlepels", "theelepel", "theelepels", "kopje", "kopjes", "snufje", "snufjes",
+    "mespuntje", "teentje", "teentjes", "tenen", "bosje", "bosjes", "plak", "plakken", "plakje", "plakjes", "sneetje",
+    "sneetjes", "blik", "blikken", "blikje", "blikjes", "zakje", "zakjes", "pakje", "pakjes", "pak", "potje", "potjes",
+    "scheutje", "scheut", "takje", "takjes", "blaadje", "blaadjes", "handje", "handvol", "stuk", "stuks", "stukje",
+    "stukjes", "gram"
+  ],
+  "clauseWords": ["voor", "naar", "om"],
+  "qualifierWords": ["voor"],
+  "stemRules": [{"suffix": "en", "minLength": 6}, {"suffix": "e", "minLength": 4}],
+  "pluralSuffixes": ["s", "en"],
+  "addVerbs": ["voeg", "voegen", "toevoegen", "roer", "giet", "schenk", "schep", "spatel", "erbij", "erdoor"],
+  "listConjunctions": [],
+  "textImport": {
+    "ingredientHeaders": [
+      "ingredienten", "wat heb je nodig", "dit heb je nodig", "wat je nodig hebt", "benodigdheden", "nodig",
+      "boodschappen", "boodschappenlijst"
+    ],
+    "stepHeaders": [
+      "bereiding", "bereidingswijze", "werkwijze", "instructies", "stappen", "zo maak je het", "zo maak je het klaar",
+      "aan de slag", "zo maak je dit", "recept"
+    ],
+    "noteHeaders": ["tips", "tip", "opmerkingen", "notities", "tips en tricks"],
+    "notInlineHeaders": ["recept"],
+    "servingsNouns": ["personen", "persoon", "porties", "portie", "pers"],
+    "servingsPrefixes": ["voor"],
+    "yieldNouns": ["stuks"],
+    "stepWords": ["stap"]
+  },
+  "nutrition": {
+    "servingSize": {"label": "Portie", "aliases": ["portie", "per portie", "portiegrootte"]},
+    "calories": {"label": "Energie", "aliases": ["energie", "calorieen", "kcal", "energetische waarde"]},
+    "fat": {"label": "Vet", "aliases": ["vet", "vetten", "totaal vet"]},
+    "saturatedFat": {
+      "label": "Verzadigd vet",
+      "aliases": [
+        "verzadigd vet", "verzadigde vetten", "verzadigde vetzuren", "waarvan verzadigd", "waarvan verzadigde vetzuren",
+        "verzadigd"
+      ]
+    },
+    "unsaturatedFat": {
+      "label": "Onverzadigd vet",
+      "aliases": ["onverzadigd vet", "onverzadigde vetten", "onverzadigde vetzuren", "waarvan onverzadigd", "onverzadigd"]
+    },
+    "transFat": {"label": "Transvet", "aliases": ["transvet", "transvetten", "transvetzuren"]},
+    "carbs": {"label": "Koolhydraten", "aliases": ["koolhydraten", "koolhydraat"]},
+    "sugar": {"label": "Suikers", "aliases": ["suikers", "suiker", "waarvan suikers"]},
+    "fiber": {"label": "Vezels", "aliases": ["vezels", "voedingsvezels", "vezel"]},
+    "protein": {"label": "Eiwitten", "aliases": ["eiwitten", "eiwit"]},
+    "sodium": {"label": "Natrium", "aliases": ["natrium"]},
+    "salt": {"label": "Zout", "aliases": ["zout"]},
+    "cholesterol": {"label": "Cholesterol", "aliases": ["cholesterol"]}
+  },
+  "compounds": {"minKeywordLength": 2, "minRestLength": 3, "linkingElements": ["s", "en", "e"]},
+  "conversionText": {
+    "rangeWords": ["tot"],
+    "byWords": ["x", "bij"],
+    "degreeWords": ["graad", "graden"],
+    "celsius": ["c", "celsius"],
+    "fahrenheit": ["f", "fahrenheit"],
+    "units": {
+      "floz": [],
+      "pint": ["pint", "pints"],
+      "quart": [],
+      "cl": ["cl", "centiliter", "centiliters"],
+      "dl": ["dl", "deciliter", "deciliters"],
+      "inch": ["inch", "inches", "duim"],
+      "cm": ["cm", "centimeter", "centimeters"]
+    }
+  },
+  "defaultNames": {"untitledRecipe": "Zonder titel", "unnamed": "Zonder naam"}
+}

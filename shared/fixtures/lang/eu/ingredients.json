@@ -1,0 +1,170 @@
+[
+  {
+    "line": "200 g irin",
+    "quantity": 200,
+    "quantityMax": null,
+    "unit": "g",
+    "name": "irin",
+    "isSection": false
+  },
+  {
+    "line": "2 tipula",
+    "quantity": 2,
+    "quantityMax": null,
+    "unit": null,
+    "name": "tipula",
+    "isSection": false
+  },
+  {
+    "line": "3 arrautza",
+    "quantity": 3,
+    "quantityMax": null,
+    "unit": null,
+    "name": "arrautza",
+    "isSection": false
+  },
+  {
+    "line": "2 koilarakada oliba-olio",
+    "quantity": 2,
+    "quantityMax": null,
+    "unit": "tbsp",
+    "name": "oliba-olio",
+    "isSection": false
+  },
+  {
+    "line": "1 koilarakadatxo gatz",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "tsp",
+    "name": "gatz",
+    "isSection": false
+  },
+  {
+    "line": "½ katilu azukre",
+    "quantity": 0.5,
+    "quantityMax": null,
+    "unit": "cup",
+    "name": "azukre",
+    "isSection": false
+  },
+  {
+    "line": "1 1/2 koilarakada azukre",
+    "quantity": 1.5,
+    "quantityMax": null,
+    "unit": "tbsp",
+    "name": "azukre",
+    "isSection": false
+  },
+  {
+    "line": "2-3 baratxuri-ale",
+    "quantity": 2,
+    "quantityMax": 3,
+    "unit": null,
+    "name": "baratxuri-ale",
+    "isSection": false
+  },
+  {
+    "line": "2 ale baratxuri",
+    "quantity": 2,
+    "quantityMax": null,
+    "unit": "clove",
+    "name": "baratxuri",
+    "isSection": false
+  },
+  {
+    "line": "1 lata tomate birrindu",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "can",
+    "name": "tomate birrindu",
+    "isSection": false
+  },
+  {
+    "line": "1 sorta perrexil",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "bunch",
+    "name": "perrexil",
+    "isSection": false
+  },
+  {
+    "line": "4 xerra urdaiazpiko",
+    "quantity": 4,
+    "quantityMax": null,
+    "unit": "slice",
+    "name": "urdaiazpiko",
+    "isSection": false
+  },
+  {
+    "line": "2 edo 3 patata",
+    "quantity": 2,
+    "quantityMax": 3,
+    "unit": null,
+    "name": "patata",
+    "isSection": false
+  },
+  {
+    "line": "1 pittin gatz",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "pinch",
+    "name": "gatz",
+    "isSection": false
+  },
+  {
+    "line": "500 gramo haragi xehatu",
+    "quantity": 500,
+    "quantityMax": null,
+    "unit": "g",
+    "name": "haragi xehatu",
+    "isSection": false
+  },
+  {
+    "line": "1,5 litro ur",
+    "quantity": 1.5,
+    "quantityMax": null,
+    "unit": "l",
+    "name": "ur",
+    "isSection": false
+  },
+  {
+    "line": "1 kilo patata",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "kg",
+    "name": "patata",
+    "isSection": false
+  },
+  {
+    "line": "100 gr gurin",
+    "quantity": 100,
+    "quantityMax": null,
+    "unit": "g",
+    "name": "gurin",
+    "isSection": false
+  },
+  {
+    "line": "250 ml esne",
+    "quantity": 250,
+    "quantityMax": null,
+    "unit": "ml",
+    "name": "esne",
+    "isSection": false
+  },
+  {
+    "line": "Saltsarako:",
+    "quantity": null,
+    "quantityMax": null,
+    "unit": null,
+    "name": "Saltsarako",
+    "isSection": true
+  },
+  {
+    "line": "Gatza eta piperra",
+    "quantity": null,
+    "quantityMax": null,
+    "unit": null,
+    "name": "Gatza eta piperra",
+    "isSection": false
+  }
+]

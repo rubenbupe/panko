@@ -1,0 +1,14 @@
+[
+  {"step": "Bak 25 minuten in de oven.", "seconds": [1500]},
+  {"step": "Laat 1 uur rijzen en kneed daarna nog 5 min.", "seconds": [3600, 300]},
+  {"step": "Laat 10 tot 15 minuten sudderen.", "seconds": [900]},
+  {"step": "Kook de pasta 8-10 min beetgaar.", "seconds": [600]},
+  {"step": "Klop 30 seconden op hoge snelheid.", "seconds": [30]},
+  {"step": "Laat 2 uur en 30 minuten marineren.", "seconds": [7200, 1800]},
+  {"step": "Laat nog 5 minuutjes pruttelen.", "seconds": [300]},
+  {"step": "Laat het vlees 1,5 uur garen.", "seconds": [5400]},
+  {"step": "Laat 20 sec. staan.", "seconds": [20]},
+  {"step": "Laat 3 dagen marineren in de koelkast.", "seconds": []},
+  {"step": "Roer alles goed door elkaar.", "seconds": []},
+  {"step": "Laat 2 uurtjes rusten.", "seconds": [7200]}
+]

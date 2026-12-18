@@ -1,0 +1,14 @@
+[
+  {
+    "name": "tiktok_deskribapena_galderekin_eta_bulletekin",
+    "text": "MARMITAKO 🐟🥔\n\nArrantzaleen platerik ezagunena.\n\n✨ Zer behar dugu?\n\t•\t500 g hegaluze\n\t•\t1 kg patata\n\t•\tGatza\n🫑 2 piper berde\n\n🪄 Nola egin?\n\t1.\tFrijitu tipula eta piperrak.\n\t2.\tGehitu patatak eta estali urarekin.\n\t3.\tAzkenean gehitu hegaluzea 5 minutuz.\n\n😋 Animatzen zara?\n\n#marmitakoa #errezeta #euskadi",
+    "expected": {
+      "title": "Marmitako",
+      "summary": "Arrantzaleen platerik ezagunena.",
+      "servings": 0,
+      "ingredientsText": "500 g hegaluze\n1 kg patata\nGatza\n2 piper berde",
+      "stepsText": "Frijitu tipula eta piperrak.\nGehitu patatak eta estali urarekin.\nAzkenean gehitu hegaluzea 5 minutuz.",
+      "notes": "😋 Animatzen zara?"
+    }
+  }
+]

@@ -1,0 +1,138 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "language": "it",
+  "pluralRules": {"one": "i = 1 and v = 0", "many": "e = 0 and i != 0 and i % 1000000 = 0 and v = 0 or e != 0..5"},
+  "units": {
+    "g": {"aliases": ["gr", "grammo", "grammi"]},
+    "kg": {"aliases": ["chilo", "chilogrammo", "chilogrammi"]},
+    "ml": {"aliases": ["millilitro", "millilitri"]},
+    "l": {"aliases": ["litro", "litri", "lt"]},
+    "cup": {
+      "aliases": ["tazza", "tazze"],
+      "display": {"one": "tazza", "many": "tazze", "other": "tazze"}
+    },
+    "tbsp": {
+      "aliases": ["cucchiaio", "cucchiai", "cucch"],
+      "display": {"one": "cucchiaio", "many": "cucchiai", "other": "cucchiai"}
+    },
+    "tsp": {
+      "aliases": ["cucchiaino", "cucchiaini"],
+      "display": {"one": "cucchiaino", "many": "cucchiaini", "other": "cucchiaini"}
+    },
+    "oz": {"aliases": ["oncia"]},
+    "lb": {"aliases": ["libbra", "libbre"]},
+    "clove": {
+      "aliases": ["spicchio", "spicchi"],
+      "display": {"one": "spicchio", "many": "spicchi", "other": "spicchi"}
+    },
+    "pinch": {
+      "aliases": ["pizzico", "pizzichi"],
+      "display": {"one": "pizzico", "many": "pizzichi", "other": "pizzichi"}
+    },
+    "can": {
+      "aliases": ["scatola", "scatole", "scatoletta", "scatolette", "lattina", "lattine"],
+      "display": {"one": "scatola", "many": "scatole", "other": "scatole"}
+    },
+    "slice": {
+      "aliases": ["fetta", "fette", "fettina", "fettine"],
+      "display": {"one": "fetta", "many": "fette", "other": "fette"}
+    },
+    "bunch": {
+      "aliases": ["mazzetto", "mazzetti", "mazzo", "mazzi", "ciuffo", "ciuffi"],
+      "display": {"one": "mazzetto", "many": "mazzetti", "other": "mazzetti"}
+    },
+    "piece": {
+      "aliases": ["pezzo", "pezzi"],
+      "display": {"one": "pezzo", "many": "pezzi", "other": "pezzi"}
+    }
+  },
+  "caseSensitiveUnitAliases": {},
+  "articles": ["un", "uno", "una"],
+  "rangeWords": ["a", "o"],
+  "ofWords": ["di"],
+  "durations": {
+    "day": ["giorno", "giorni", "gg"],
+    "hour": ["ora", "ore"],
+    "minute": ["minuto", "minuti", "min"],
+    "second": ["secondo", "secondi", "sec"]
+  },
+  "temperatureWords": ["gradi"],
+  "stopwords": [
+    "di", "del", "dello", "della", "dei", "degli", "delle", "il", "lo", "la", "gli", "le", "e", "ed", "o", "con", "per",
+    "al", "allo", "alla", "ai", "agli", "alle", "in", "da", "fresco", "fresca", "freschi", "fresche", "grande", "grandi",
+    "piccolo", "piccola", "piccoli", "piccole", "tritato", "tritata", "tritati", "tritate"
+  ],
+  "ignoredWords": [
+    "un", "uno", "una", "qualche", "circa", "tipo", "senza", "molto", "medio", "media", "medi", "medie", "grosso",
+    "grossa", "grossi", "grosse", "maturo", "matura", "maturi", "mature", "intero", "intera", "interi", "intere",
+    "tagliato", "tagliata", "tagliati", "tagliate", "macinato", "macinata", "grattugiato", "grattugiata", "sminuzzato",
+    "sminuzzata", "cotto", "cotta", "cotti", "cotte", "secco", "secca", "secchi", "secche", "congelato", "congelata",
+    "surgelato", "surgelata", "surgelati", "surgelate", "extravergine", "vergine", "facoltativo", "facoltativa",
+    "opzionale", "quanto", "basta", "piacere", "mezzo", "mezza", "tazza", "tazze", "cucchiaio", "cucchiai", "cucchiaino",
+    "cucchiaini", "grammi", "spicchio", "spicchi", "pizzico", "pizzichi", "scatola", "scatole", "scatoletta",
+    "scatolette", "lattina", "lattine", "barattolo", "barattoli", "vasetto", "vasetti", "confezione", "confezioni",
+    "bustina", "bustine", "fetta", "fette", "fettina", "fettine", "foglia", "foglie", "rametto", "rametti", "ciuffo",
+    "ciuffi", "mazzetto", "mazzetti", "manciata", "manciate", "pezzo", "pezzi", "bicchiere", "bicchieri", "dadini",
+    "listarelle", "rondelle"
+  ],
+  "clauseWords": ["per"],
+  "qualifierWords": ["per"],
+  "stemRules": [{"suffix": "i", "minLength": 5}, {"suffix": "o", "minLength": 5}],
+  "pluralSuffixes": [],
+  "addVerbs": [
+    "aggiungi", "aggiungere", "aggiungete", "aggiungiamo", "unisci", "unire", "unite", "uniamo", "incorpora",
+    "incorporare", "incorporate", "incorporiamo", "versa", "versare", "versate", "versiamo"
+  ],
+  "listConjunctions": ["e", "ed"],
+  "textImport": {
+    "ingredientHeaders": [
+      "ingredienti", "cosa serve", "cosa ti serve", "cosa occorre", "occorrente", "ti servono", "ti serviranno",
+      "ecco cosa serve"
+    ],
+    "stepHeaders": [
+      "preparazione", "procedimento", "istruzioni", "passaggi", "metodo", "esecuzione", "come si prepara", "come si fa",
+      "come prepararla", "come prepararlo", "passo passo", "ricetta"
+    ],
+    "noteHeaders": ["note", "consigli", "suggerimenti", "trucchi", "conservazione", "varianti"],
+    "notInlineHeaders": ["ricetta"],
+    "servingsNouns": ["persone", "persona", "porzioni", "porzione"],
+    "servingsPrefixes": ["per", "dosi per", "dose per"],
+    "yieldNouns": ["pezzi"],
+    "stepWords": ["passo", "passaggio", "fase"]
+  },
+  "nutrition": {
+    "servingSize": {"label": "Porzione", "aliases": ["porzione", "dimensione porzione"]},
+    "calories": {"label": "Calorie", "aliases": ["calorie", "energia", "valore energetico", "kcal"]},
+    "fat": {"label": "Grassi", "aliases": ["grassi", "grassi totali"]},
+    "saturatedFat": {
+      "label": "Grassi saturi",
+      "aliases": ["grassi saturi", "di cui acidi grassi saturi", "acidi grassi saturi", "di cui saturi", "saturi"]
+    },
+    "unsaturatedFat": {"label": "Grassi insaturi", "aliases": ["grassi insaturi", "acidi grassi insaturi", "insaturi"]},
+    "transFat": {"label": "Grassi trans", "aliases": ["grassi trans", "acidi grassi trans"]},
+    "carbs": {"label": "Carboidrati", "aliases": ["carboidrati"]},
+    "sugar": {"label": "Zuccheri", "aliases": ["zuccheri", "di cui zuccheri", "zucchero"]},
+    "fiber": {"label": "Fibre", "aliases": ["fibre", "fibra", "fibre alimentari"]},
+    "protein": {"label": "Proteine", "aliases": ["proteine", "proteina"]},
+    "sodium": {"label": "Sodio", "aliases": ["sodio"]},
+    "salt": {"label": "Sale", "aliases": ["sale"]},
+    "cholesterol": {"label": "Colesterolo", "aliases": ["colesterolo"]}
+  },
+  "conversionText": {
+    "rangeWords": ["a", "fino a"],
+    "byWords": ["x", "per"],
+    "degreeWords": ["grado", "gradi"],
+    "celsius": ["c", "celsius", "centigrado", "centigradi"],
+    "fahrenheit": ["f", "fahrenheit"],
+    "units": {
+      "floz": ["oncia liquida", "once liquide"],
+      "pint": ["pinta", "pinte"],
+      "quart": [],
+      "cl": ["cl", "centilitro", "centilitri"],
+      "dl": ["dl", "decilitro", "decilitri"],
+      "inch": ["pollice", "pollici"],
+      "cm": ["cm", "centimetro", "centimetri"]
+    }
+  },
+  "defaultNames": {"untitledRecipe": "Senza titolo", "unnamed": "Senza nome"}
+}

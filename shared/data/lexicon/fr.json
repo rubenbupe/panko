@@ -1,0 +1,143 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "language": "fr",
+  "pluralRules": {"one": "i = 0,1", "many": "e = 0 and i != 0 and i % 1000000 = 0 and v = 0 or e != 0..5"},
+  "units": {
+    "g": {"aliases": ["gramme", "grammes"]},
+    "kg": {"aliases": ["kilo", "kilos", "kilogramme", "kilogrammes"]},
+    "ml": {"aliases": ["millilitre", "millilitres"]},
+    "l": {"aliases": ["litre", "litres"]},
+    "cup": {
+      "aliases": ["tasse", "tasses"],
+      "display": {"one": "tasse", "many": "tasses", "other": "tasses"}
+    },
+    "tbsp": {
+      "aliases": ["cas", "cs"],
+      "display": {"one": "c. à s.", "many": "c. à s.", "other": "c. à s."}
+    },
+    "tsp": {
+      "aliases": ["cac"],
+      "display": {"one": "c. à c.", "many": "c. à c.", "other": "c. à c."}
+    },
+    "oz": {"aliases": ["once", "onces"]},
+    "lb": {"aliases": ["livre", "livres"]},
+    "clove": {
+      "aliases": ["gousse", "gousses"],
+      "display": {"one": "gousse", "many": "gousses", "other": "gousses"}
+    },
+    "pinch": {
+      "aliases": ["pincee", "pincees"],
+      "display": {"one": "pincée", "many": "pincées", "other": "pincées"}
+    },
+    "can": {
+      "aliases": ["boite", "boites"],
+      "display": {"one": "boîte", "many": "boîtes", "other": "boîtes"}
+    },
+    "slice": {
+      "aliases": ["tranche", "tranches"],
+      "display": {"one": "tranche", "many": "tranches", "other": "tranches"}
+    },
+    "bunch": {
+      "aliases": ["botte", "bottes"],
+      "display": {"one": "botte", "many": "bottes", "other": "bottes"}
+    },
+    "piece": {
+      "aliases": ["morceau", "morceaux"],
+      "display": {"one": "pièce", "many": "pièces", "other": "pièces"}
+    }
+  },
+  "caseSensitiveUnitAliases": {},
+  "articles": ["un", "une"],
+  "rangeWords": ["a", "ou"],
+  "ofWords": ["de"],
+  "durations": {
+    "day": ["jour", "jours", "j"],
+    "hour": ["heure", "heures"],
+    "minute": ["minute", "minutes", "min", "mn"],
+    "second": ["seconde", "secondes", "sec"]
+  },
+  "temperatureWords": ["degres"],
+  "stopwords": [
+    "de", "d", "du", "des", "la", "le", "les", "l", "a", "au", "aux", "et", "ou", "en", "pour", "avec", "frais",
+    "fraiche", "gros", "grosse", "petit", "petite", "hache", "hachee"
+  ],
+  "ignoredWords": [
+    "un", "une", "quelques", "environ", "votre", "vos", "sans", "plus", "tres", "bien", "type", "fraiches",
+    "fraichement", "grosses", "petits", "petites", "haches", "hachees", "moyen", "moyenne", "moyens", "moyennes",
+    "emince", "emincee", "emincees", "eminces", "coupe", "coupee", "coupes", "coupees", "rapee", "rapees", "pele",
+    "pelee", "peles", "pelees", "mur", "murs", "entier", "entiere", "entiers", "entieres", "moulu", "moulue", "moulus",
+    "moulues", "fin", "fins", "fines", "finement", "sec", "seche", "secs", "seches", "cuit", "cuite", "cuits", "cuites",
+    "surgele", "surgelee", "surgeles", "surgelees", "decongele", "decongelee", "optionnel", "facultatif", "tasse",
+    "tasses", "cuillere", "cuilleres", "cuilleree", "cuillerees", "cas", "cs", "cac", "gramme", "grammes", "gousse",
+    "gousses", "pincee", "pincees", "boite", "boites", "tranche", "tranches", "botte", "bottes", "morceau", "morceaux",
+    "brin", "brins", "branche", "branches", "feuille", "feuilles", "sachet", "sachets", "paquet", "paquets", "verre",
+    "verres", "pot", "pots", "rondelle", "rondelles", "cubes", "lamelles", "julienne", "temperature", "ambiante"
+  ],
+  "clauseWords": ["pour"],
+  "qualifierWords": ["pour"],
+  "stemRules": [{"suffix": "x", "minLength": 5}],
+  "pluralSuffixes": ["s", "x"],
+  "addVerbs": [
+    "ajoutez", "ajouter", "ajoute", "ajoutons", "incorporez", "incorporer", "incorpore", "incorporons", "versez",
+    "verser", "verse", "versons"
+  ],
+  "listConjunctions": ["et"],
+  "textImport": {
+    "ingredientHeaders": [
+      "ingredients", "liste des ingredients", "les ingredients", "ce qu il vous faut", "ce qu il faut", "il vous faut",
+      "ce dont vous avez besoin"
+    ],
+    "stepHeaders": [
+      "preparation", "etapes", "les etapes", "etapes de preparation", "instructions", "realisation", "deroulement",
+      "methode", "mode de preparation", "la recette", "recette", "comment faire", "comment la faire", "comment le faire",
+      "pas a pas"
+    ],
+    "noteHeaders": ["notes", "astuces", "astuce", "conseils", "conseil", "le petit plus", "bon a savoir"],
+    "notInlineHeaders": ["recette", "la recette"],
+    "servingsNouns": ["personnes", "personne", "portions", "portion", "parts", "convives"],
+    "servingsPrefixes": ["pour"],
+    "yieldNouns": ["pieces", "unites"],
+    "stepWords": ["etape"]
+  },
+  "nutrition": {
+    "servingSize": {"label": "Portion", "aliases": ["portion", "par portion", "pour une portion"]},
+    "calories": {"label": "Énergie", "aliases": ["energie", "valeur energetique", "calories"]},
+    "fat": {"label": "Matières grasses", "aliases": ["matieres grasses", "lipides", "graisses"]},
+    "saturatedFat": {
+      "label": "Acides gras saturés",
+      "aliases": ["acides gras satures", "dont acides gras satures", "dont satures", "graisses saturees"]
+    },
+    "unsaturatedFat": {
+      "label": "Acides gras insaturés",
+      "aliases": [
+        "acides gras insatures", "dont acides gras insatures", "acides gras mono insatures", "acides gras polyinsatures",
+        "graisses insaturees"
+      ]
+    },
+    "transFat": {"label": "Acides gras trans", "aliases": ["acides gras trans", "dont acides gras trans", "graisses trans"]},
+    "carbs": {"label": "Glucides", "aliases": ["glucides", "hydrates de carbone"]},
+    "sugar": {"label": "Sucres", "aliases": ["sucres", "dont sucres"]},
+    "fiber": {"label": "Fibres", "aliases": ["fibres", "fibres alimentaires"]},
+    "protein": {"label": "Protéines", "aliases": ["proteines"]},
+    "sodium": {"label": "Sodium", "aliases": ["sodium"]},
+    "salt": {"label": "Sel", "aliases": ["sel"]},
+    "cholesterol": {"label": "Cholestérol", "aliases": ["cholesterol"]}
+  },
+  "conversionText": {
+    "rangeWords": ["a", "jusqu a"],
+    "byWords": ["x", "par", "sur"],
+    "degreeWords": ["degre", "degres"],
+    "celsius": ["c", "celsius"],
+    "fahrenheit": ["f", "fahrenheit"],
+    "units": {
+      "floz": ["once liquide", "onces liquides"],
+      "pint": ["pinte", "pintes"],
+      "quart": [],
+      "cl": ["cl", "centilitre", "centilitres"],
+      "dl": ["dl", "decilitre", "decilitres"],
+      "inch": ["pouce", "pouces"],
+      "cm": ["cm", "centimetre", "centimetres"]
+    }
+  },
+  "defaultNames": {"untitledRecipe": "Sans titre", "unnamed": "Sans nom"}
+}

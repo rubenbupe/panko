@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_plan_name">Maaltijdplanning</string>
+    <string name="widget_plan_description">De recepten van vandaag of van de hele week</string>
+    <string name="widget_shopping_name">Boodschappenlijst</string>
+    <string name="widget_shopping_description">Vink af wat je al hebt zonder de app te openen</string>
+    <string name="widget_today">Vandaag</string>
+    <string name="widget_week">Komende 7 dagen</string>
+    <string name="widget_plan_empty_today">Geen recepten voor vandaag</string>
+    <string name="widget_plan_empty_day">Geen recepten</string>
+    <string name="widget_shopping_title">Boodschappen</string>
+    <string name="widget_shopping_empty">Alles gekocht</string>
+    <string name="widget_shopping_add">Op de boodschappenlijst</string>
+    <string name="widget_shopping_check">Markeren als gekocht</string>
+    <string name="widget_shopping_nothing_pending">Niets meer te halen</string>
+    <plurals name="widget_shopping_pending">
+        <item quantity="one">nog %1$d</item>
+        <item quantity="other">nog %1$d</item>
+    </plurals>
+    <!-- Short widget date ("za 5 dec"): "|"-separated abbreviations (Monday first) -->
+    <string name="widget_weekdays_short">ma|di|wo|do|vr|za|zo</string>
+    <string name="widget_months_short">jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec</string>
+    <!-- %1$s weekday, %2$d day of month, %3$s month -->
+    <string name="widget_date_short">%1$s %2$d %3$s</string>
+    <!-- Preview in the widget picker -->
+    <string name="widget_preview_date">za 5 dec</string>
+    <string name="widget_preview_recipe_1">Stamppot boerenkool</string>
+    <string name="widget_preview_recipe_2">Erwtensoep</string>
+    <string name="widget_preview_pending">nog 4</string>
+    <string name="widget_preview_item_1">6 eieren</string>
+    <string name="widget_preview_item_2">500 g aardappelen</string>
+    <string name="widget_preview_item_3">1 ui</string>
+    <string name="widget_preview_item_4">Olijfolie</string>
+</resources>

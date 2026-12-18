@@ -1,0 +1,127 @@
+{
+  "$comment": "toSections(lines, kind): líneas de texto (convención v1: ':' final o '#' inicial = cabecera) → secciones. Inversa fromSections(sections) → líneas: cabecera como '<name>:' y los items por su text; una sección name=null no emite cabecera. Ingredientes: campos estructurados = parseIngredient(text) (comparación por subconjunto). Pasos: solo text.",
+  "cases": [
+    {
+      "name": "no-headers",
+      "kind": "ingredients",
+      "lines": [
+        "200 g de harina",
+        "2 huevos"
+      ],
+      "expect": [
+        {
+          "name": null,
+          "items": [
+            {
+              "text": "200 g de harina",
+              "quantity": 200,
+              "quantityMax": null,
+              "unit": "g",
+              "name": "harina"
+            },
+            {
+              "text": "2 huevos",
+              "quantity": 2,
+              "quantityMax": null,
+              "unit": null,
+              "name": "huevos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "header-first",
+      "kind": "ingredients",
+      "lines": [
+        "Para la masa:",
+        "200 g de harina",
+        "# Relleno",
+        "100 g de chocolate"
+      ],
+      "expect": [
+        {
+          "name": "Para la masa",
+          "items": [
+            {
+              "text": "200 g de harina"
+            }
+          ]
+        },
+        {
+          "name": "Relleno",
+          "items": [
+            {
+              "text": "100 g de chocolate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "items-then-header",
+      "kind": "steps",
+      "lines": [
+        "Precalienta el horno.",
+        "Cuajado:",
+        "Cuaja 3 min."
+      ],
+      "expect": [
+        {
+          "name": null,
+          "items": [
+            {
+              "text": "Precalienta el horno."
+            }
+          ]
+        },
+        {
+          "name": "Cuajado",
+          "items": [
+            {
+              "text": "Cuaja 3 min."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blank-and-trim",
+      "kind": "steps",
+      "lines": [
+        "  Bate los huevos.  ",
+        "",
+        "   "
+      ],
+      "expect": [
+        {
+          "name": null,
+          "items": [
+            {
+              "text": "Bate los huevos."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty-section-kept",
+      "kind": "ingredients",
+      "lines": [
+        "Para la salsa:"
+      ],
+      "expect": [
+        {
+          "name": "Para la salsa",
+          "items": []
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "kind": "steps",
+      "lines": [],
+      "expect": []
+    }
+  ]
+}

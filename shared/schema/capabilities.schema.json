@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/capabilities.schema.json",
+  "title": "Current user's capabilities",
+  "description": "Response of GET /v1/me/capabilities (and the `capabilities` field of GET /v1/me and of login). Clients cache it and HIDE every AI import option if `ai.enabled` is false, if there is no session or if the cache has expired. See docs/ARCHITECTURE.md §6.6.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "fetchedAt", "ttlSec", "import", "ai", "mcp", "push"],
+  "properties": {
+    "version": { "const": 1 },
+    "fetchedAt": { "description": "Server time when the response was generated.", "$ref": "common.schema.json#/$defs/epochMs" },
+    "ttlSec": { "description": "How long it is considered fresh (clients refresh after this time if online). Defaults to 3600.", "type": "integer", "minimum": 60 },
+    "import": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["structuredUrl"],
+      "properties": {
+        "structuredUrl": { "description": "Server-side URL import with structured data only (JSON-LD/microdata), no AI. Always true with a session.", "type": "boolean" }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "kinds", "quota", "reason"],
+      "properties": {
+        "enabled": { "description": "false → clients hide ALL AI options.", "type": "boolean" },
+        "reason": {
+          "description": "Why it is disabled (null if enabled).",
+          "type": ["string", "null"],
+          "enum": ["not_configured", "denied_by_admin", "disabled_by_default", null]
+        },
+        "kinds": {
+          "description": "Which AI imports are available. A class set to false is hidden even if enabled is true.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "urlFallback", "image", "file", "video"],
+          "properties": {
+            "text": { "type": "boolean" },
+            "urlFallback": { "description": "AI when the page has no structured data.", "type": "boolean" },
+            "image": { "type": "boolean" },
+            "file": { "description": "PDFs and other files.", "type": "boolean" },
+            "video": { "type": "boolean" }
+          }
+        },
+        "quota": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ai", "video"],
+          "properties": {
+            "ai": { "$ref": "#/$defs/quota" },
+            "video": { "$ref": "#/$defs/quota" }
+          }
+        }
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "url"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "url": { "description": "MCP server URL for connecting Claude (null if disabled).", "type": ["string", "null"] }
+      }
+    },
+    "push": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apns", "fcm", "webPush", "vapidPublicKey"],
+      "properties": {
+        "apns": { "type": "boolean" },
+        "fcm": { "type": "boolean" },
+        "webPush": { "type": "boolean" },
+        "vapidPublicKey": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "$defs": {
+    "quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["limit", "used", "remaining", "resetAt"],
+      "properties": {
+        "limit": { "description": "null = unlimited.", "type": ["integer", "null"], "minimum": 0 },
+        "used": { "type": "integer", "minimum": 0 },
+        "remaining": { "type": ["integer", "null"], "minimum": 0 },
+        "resetAt": { "description": "Start of the next UTC day.", "$ref": "common.schema.json#/$defs/epochMs" }
+      }
+    }
+  }
+}

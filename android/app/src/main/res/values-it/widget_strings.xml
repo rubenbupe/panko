@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_plan_name">Piano dei pasti</string>
+    <string name="widget_plan_description">Le ricette di oggi o di tutta la settimana</string>
+    <string name="widget_shopping_name">Lista della spesa</string>
+    <string name="widget_shopping_description">Spunta ciò che hai già senza aprire l’app</string>
+    <string name="widget_today">Oggi</string>
+    <string name="widget_week">Prossimi 7 giorni</string>
+    <string name="widget_plan_empty_today">Nessuna ricetta per oggi</string>
+    <string name="widget_plan_empty_day">Nessuna ricetta</string>
+    <string name="widget_shopping_title">Spesa</string>
+    <string name="widget_shopping_empty">Tutto acquistato</string>
+    <string name="widget_shopping_add">Aggiungi alla spesa</string>
+    <string name="widget_shopping_check">Segna come acquistato</string>
+    <string name="widget_shopping_nothing_pending">Niente da acquistare</string>
+    <plurals name="widget_shopping_pending">
+        <item quantity="one">%1$d da acquistare</item>
+        <item quantity="many">%1$d da acquistare</item>
+        <item quantity="other">%1$d da acquistare</item>
+    </plurals>
+    <!-- Short widget date ("sáb 5 dic"): "|"-separated abbreviations (Monday first) -->
+    <string name="widget_weekdays_short">lun|mar|mer|gio|ven|sab|dom</string>
+    <string name="widget_months_short">gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic</string>
+    <!-- %1$s weekday, %2$d day of month, %3$s month -->
+    <string name="widget_date_short">%1$s %2$d %3$s</string>
+    <!-- Preview in the widget picker -->
+    <string name="widget_preview_date">sab 5 dic</string>
+    <string name="widget_preview_recipe_1">Frittata di patate</string>
+    <string name="widget_preview_recipe_2">Lenticchie in umido</string>
+    <string name="widget_preview_pending">4 da acquistare</string>
+    <string name="widget_preview_item_1">6 uova</string>
+    <string name="widget_preview_item_2">500 g di patate</string>
+    <string name="widget_preview_item_3">1 cipolla</string>
+    <string name="widget_preview_item_4">Olio d’oliva</string>
+</resources>

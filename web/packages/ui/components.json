@@ -1,0 +1,3150 @@
+{
+	"$comment": "The catalogue of @panko/ui: every component and its props. How to use the design system: AGENTS.md.",
+	"package": "@panko/ui",
+	"version": "0.1.0",
+	"css": "@import \"@panko/ui/tailwind.css\";",
+	"react": [
+		{
+			"module": "alert-dialog",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's AlertDialog (Radix: no dismiss on outside click, focus on\nCancel) on the same raised sheet as the Dialog (.dialog over .overlay).\nAn optional icon sits in a raised tile (.icon-tile). For a destructive\nconfirmation use <AlertDialogAction variant=\"destructive\">.",
+			"components": [
+				{
+					"name": "AlertDialog",
+					"description": "shadcn/ui's AlertDialog (Radix: no dismiss on outside click, focus on\nCancel) on the same raised sheet as the Dialog (.dialog over .overlay).\nAn optional icon sits in a raised tile (.icon-tile). For a destructive\nconfirmation use <AlertDialogAction variant=\"destructive\">.",
+					"props": []
+				},
+				{
+					"name": "AlertDialogTrigger",
+					"props": []
+				},
+				{
+					"name": "AlertDialogPortal",
+					"props": []
+				},
+				{
+					"name": "AlertDialogOverlay",
+					"props": []
+				},
+				{
+					"name": "AlertDialogContent",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"default\" | \"sm\"",
+							"required": false,
+							"default": "\"default\""
+						}
+					]
+				},
+				{
+					"name": "AlertDialogHeader",
+					"props": []
+				},
+				{
+					"name": "AlertDialogFooter",
+					"props": []
+				},
+				{
+					"name": "AlertDialogTitle",
+					"props": []
+				},
+				{
+					"name": "AlertDialogDescription",
+					"props": []
+				},
+				{
+					"name": "AlertDialogMedia",
+					"description": "the icon of the alert, in a raised white tile (accent icon)",
+					"props": []
+				},
+				{
+					"name": "AlertDialogAction",
+					"props": [
+						{
+							"name": "variant",
+							"type": "unknown",
+							"required": false,
+							"default": "\"primary\""
+						},
+						{
+							"name": "size",
+							"type": "unknown",
+							"required": false,
+							"default": "\"md\""
+						}
+					]
+				},
+				{
+					"name": "AlertDialogCancel",
+					"props": [
+						{
+							"name": "variant",
+							"type": "unknown",
+							"required": false,
+							"default": "\"outline\""
+						},
+						{
+							"name": "size",
+							"type": "unknown",
+							"required": false,
+							"default": "\"md\""
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "alert",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Alert as a note on the page: a sunken, tinted well (.alert) with\nits icon in colour. default = the soft accent (information, good news),\nneutral = the warm grey well, warning = an amber wash (a caution: something\nto check or about to expire), destructive = a pale red for errors.\n\n`AlertAction` (like CardAction) puts a control at the end of the note,\nvertically centred: `<AlertAction><Button size=\"sm\" variant=\"outline\">\nConfigure</Button></AlertAction>`, last inside the Alert. `size=\"sm\"` is the\nbutton that fits the note. When the alert is narrow (under 28rem) the\naction wraps under the text. Its layout lives in components.css\n(.alert > [data-slot=alert-action]); alerts without one keep the plain\nicon + text grid.",
+			"components": [
+				{
+					"name": "Alert",
+					"props": []
+				},
+				{
+					"name": "AlertTitle",
+					"props": []
+				},
+				{
+					"name": "AlertDescription",
+					"props": []
+				},
+				{
+					"name": "AlertAction",
+					"description": "the alert's control (a `Button size=\"sm\"`, a link…): at the end, centred; under the text when narrow",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "aspect-ratio",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's AspectRatio (Radix): keeps its content at a ratio (16 / 9…). It\nhas no look of its own; round and rim the content (e.g. `rounded-2xl`).",
+			"components": [
+				{
+					"name": "AspectRatio",
+					"description": "shadcn/ui's AspectRatio (Radix): keeps its content at a ratio (16 / 9…). It\nhas no look of its own; round and rim the content (e.g. `rounded-2xl`).",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "avatar",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Avatar as a round photo set in a white ring with a hairline\n(.avatar); without a photo, the initials on the pale accent (.avatar-fallback).\nIn a group the avatars overlap and their white rings separate them.",
+			"components": [
+				{
+					"name": "Avatar",
+					"description": "shadcn/ui's Avatar as a round photo set in a white ring with a hairline\n(.avatar); without a photo, the initials on the pale accent (.avatar-fallback).\nIn a group the avatars overlap and their white rings separate them.",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"default\" | \"sm\" | \"lg\"",
+							"required": false,
+							"default": "\"default\""
+						}
+					]
+				},
+				{
+					"name": "AvatarImage",
+					"props": []
+				},
+				{
+					"name": "AvatarFallback",
+					"props": []
+				},
+				{
+					"name": "AvatarBadge",
+					"description": "a status dot on the avatar's edge (green = online / up to date)",
+					"props": []
+				},
+				{
+					"name": "AvatarGroup",
+					"props": []
+				},
+				{
+					"name": "AvatarGroupCount",
+					"description": "the \"+3\" at the end of a group: the warm grey in the same white ring",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "badge",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Badge as a small capsule (.badge): secondary (the default) =\nthe warm grey, for most states and categories; primary = the raised accent\nbead, soft = a pale accent tint — the accent, for the one badge that should\nstand out among the rest (emphasis is relative: six accent badges are six\nthat nobody sees); outline = a raised white chip, success = a pale accent tint that stays green whatever the accent (a good state or a positive\nfigure), destructive = red, warning = the amber bead (a caution: needs a\nlook, not an error).\nsize: md (22px, default) or sm (18px, for dense tables).\n`asChild` makes a link badge (it brightens on hover).",
+			"components": [
+				{
+					"name": "Badge",
+					"props": [
+						{
+							"name": "asChild",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						},
+						{
+							"name": "variant",
+							"type": "\"primary\" | \"soft\" | \"secondary\" | \"outline\" | \"success\" | \"destructive\" | \"warning\"",
+							"required": false,
+							"default": "\"secondary\""
+						},
+						{
+							"name": "size",
+							"type": "\"md\" | \"sm\"",
+							"required": false,
+							"default": "\"md\""
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "breadcrumb",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Breadcrumb: muted links that turn navy on hover, small\nchevrons between them, the current page in navy, semibold.",
+			"components": [
+				{
+					"name": "Breadcrumb",
+					"description": "shadcn/ui's Breadcrumb: muted links that turn navy on hover, small\nchevrons between them, the current page in navy, semibold.",
+					"props": []
+				},
+				{
+					"name": "BreadcrumbList",
+					"props": []
+				},
+				{
+					"name": "BreadcrumbItem",
+					"props": []
+				},
+				{
+					"name": "BreadcrumbLink",
+					"props": [
+						{
+							"name": "asChild",
+							"type": "boolean",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "BreadcrumbPage",
+					"props": []
+				},
+				{
+					"name": "BreadcrumbSeparator",
+					"props": []
+				},
+				{
+					"name": "BreadcrumbEllipsis",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "button-group",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's ButtonGroup: raised buttons joined into one bar. The inner\ncorners are squared and each button overlaps the previous one by the rim's\nwidth, so neighbours share a single hairline instead of drawing two (each\noverlapped member is cut 1px short on that side in components.css, so a\ntranslucent disabled neighbour shows no second line). Fields and selects can\njoin too; ButtonGroupText is a sunken label in the bar.",
+			"components": [
+				{
+					"name": "ButtonGroup",
+					"props": []
+				},
+				{
+					"name": "ButtonGroupText",
+					"props": [
+						{
+							"name": "asChild",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						}
+					]
+				},
+				{
+					"name": "ButtonGroupSeparator",
+					"props": [
+						{
+							"name": "orientation",
+							"type": "\"horizontal\" | \"vertical\"",
+							"required": false,
+							"default": "\"vertical\""
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "button",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Button on the system's raised, bevelled buttons (components.css:\n.btn, .btn-primary, .btn-outline, .btn-destructive, .btn-destructive-outline,\n; recipe in lib/classes.ts).\nDestructive actions: `destructive` for THE destructive action of a dialog,\n`destructive-outline` for a secondary or in-page one. `asChild` renders a\nlink with the same look.",
+			"components": [
+				{
+					"name": "Button",
+					"props": [
+						{
+							"name": "asChild",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						},
+						{
+							"name": "loading",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "shows the spinner in place of the label (the size stays)"
+						},
+						{
+							"name": "variant",
+							"type": "\"primary\" | \"outline\" | \"destructive\" | \"destructive-outline\" | \"ghost\" | \"link\"",
+							"required": false,
+							"default": "\"primary\""
+						},
+						{
+							"name": "round",
+							"type": "true | false",
+							"required": false,
+							"default": "false"
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "calendar",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Calendar (react-day-picker) in the system's look: the month in\nthe display font between two round raised arrows; each day is a .day — a\nsoft accent wash on hover, ringed when it is today, the raised accent bead\nwhen picked, and a pale accent strip across a range. Pass `locale` (a date-fns\nlocale) and `weekStartsOn` to localise it (English, Sunday-first by default).\nAs a date picker, put it straight in a `PopoverContent` with no className:\nthe panel drops its padding and fits the calendar by itself.",
+			"components": [
+				{
+					"name": "Calendar",
+					"description": "shadcn/ui's Calendar (react-day-picker) in the system's look: the month in\nthe display font between two round raised arrows; each day is a .day — a\nsoft accent wash on hover, ringed when it is today, the raised accent bead\nwhen picked, and a pale accent strip across a range. Pass `locale` (a date-fns\nlocale) and `weekStartsOn` to localise it (English, Sunday-first by default).\nAs a date picker, put it straight in a `PopoverContent` with no className:\nthe panel drops its padding and fits the calendar by itself.",
+					"props": [
+						{
+							"name": "buttonVariant",
+							"type": "React.ComponentProps<typeof Button>[\"variant\"]",
+							"required": false,
+							"default": "\"outline\"",
+							"description": "the look of the month arrows"
+						},
+						{
+							"name": "showOutsideDays",
+							"type": "unknown",
+							"required": false,
+							"default": "true"
+						},
+						{
+							"name": "captionLayout",
+							"type": "unknown",
+							"required": false,
+							"default": "\"label\""
+						}
+					]
+				},
+				{
+					"name": "CalendarDayButton",
+					"description": "one day: a .day carrying the state as data attributes (components.css draws them)",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "card",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Card on our white card (.card: hairline rim, a soft long\nshadow, superellipse corners). The title is in the display face, heavy and\ntight; a header or footer with `border-b` / `border-t` gets a hairline.\nThe spacing inside comes from `size` (--space-card / --space-card-sm), never\nfrom padding classes.",
+			"components": [
+				{
+					"name": "Card",
+					"description": "shadcn/ui's Card on our white card (.card: hairline rim, a soft long\nshadow, superellipse corners). The title is in the display face, heavy and\ntight; a header or footer with `border-b` / `border-t` gets a hairline.\nThe spacing inside comes from `size` (--space-card / --space-card-sm), never\nfrom padding classes.",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"md\" | \"sm\"",
+							"required": false,
+							"default": "\"md\"",
+							"description": "the spacing inside: md (--space-card, default) or sm (--space-card-sm, dense dashboards)"
+						}
+					]
+				},
+				{
+					"name": "CardHeader",
+					"props": []
+				},
+				{
+					"name": "CardTitle",
+					"props": []
+				},
+				{
+					"name": "CardDescription",
+					"props": []
+				},
+				{
+					"name": "CardAction",
+					"props": []
+				},
+				{
+					"name": "CardContent",
+					"description": "The card's body. `flush` drops its side inset so what's inside (a Table)\nruns edge to edge, just inside the card's rim: the table's outer columns\nkeep the card's inset as their padding, and as the card's first or last part\nit also reaches the top or bottom edge, its corners concentric with the\ncard's; under a `CardHeader` with `border-b` (or over a `CardFooter` with\n`border-t`) it meets that hairline instead of leaving the card's gap\n(components.css).",
+					"props": [
+						{
+							"name": "flush",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "edge to edge: no side inset, for a Table (or a list) whose rows reach the card's rim"
+						}
+					]
+				},
+				{
+					"name": "CardFooter",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "checkbox",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Checkbox (Radix) as the system's check (.check): off, a small\nsunken well like a field; on (or indeterminate), the raised accent tick with\na white check (a dash when indeterminate).",
+			"components": [
+				{
+					"name": "Checkbox",
+					"description": "shadcn/ui's Checkbox (Radix) as the system's check (.check): off, a small\nsunken well like a field; on (or indeterminate), the raised accent tick with\na white check (a dash when indeterminate).",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "command",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Command (cmdk: filtering, keyboard) as a floating white sheet\n(.pop): a search row with no field chrome on top, then .menu-item rows (the\none cmdk selects gets the soft accent wash). Inside a Popover or a Dialog it\ndrops its own sheet and takes the container's (a CSS rule in components.css,\nnot utilities: the .pop gradient is a background-image that bg-transparent\ndoesn't clear, and its corner is inherited, not zeroed); a PopoverContent\nholding it drops its padding too, so a combobox needs no className. The\nrows' corner is the sheet's minus their inset, concentric with it.",
+			"components": [
+				{
+					"name": "Command",
+					"description": "shadcn/ui's Command (cmdk: filtering, keyboard) as a floating white sheet\n(.pop): a search row with no field chrome on top, then .menu-item rows (the\none cmdk selects gets the soft accent wash). Inside a Popover or a Dialog it\ndrops its own sheet and takes the container's (a CSS rule in components.css,\nnot utilities: the .pop gradient is a background-image that bg-transparent\ndoesn't clear, and its corner is inherited, not zeroed); a PopoverContent\nholding it drops its padding too, so a combobox needs no className. The\nrows' corner is the sheet's minus their inset, concentric with it.",
+					"props": []
+				},
+				{
+					"name": "CommandDialog",
+					"description": "The command palette in a dialog. Dialog props (open, onOpenChange…) go to\nthe Dialog; cmdk's own (shouldFilter={false} for a server-side search,\nfilter, value/onValueChange, loop…) go through `commandProps`. The title\nand description are visually hidden inside the dialog for screen readers:\nset them in the app's language.",
+					"props": [
+						{
+							"name": "title",
+							"type": "string",
+							"required": false,
+							"default": "\"Command palette\""
+						},
+						{
+							"name": "description",
+							"type": "string",
+							"required": false,
+							"default": "\"Search for a command to run…\""
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "showCloseButton",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						},
+						{
+							"name": "closeLabel",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "commandProps",
+							"type": "Omit<React.ComponentProps<typeof Command>, \"children\">",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "CommandInput",
+					"props": []
+				},
+				{
+					"name": "CommandList",
+					"props": []
+				},
+				{
+					"name": "CommandEmpty",
+					"props": []
+				},
+				{
+					"name": "CommandGroup",
+					"props": []
+				},
+				{
+					"name": "CommandSeparator",
+					"props": []
+				},
+				{
+					"name": "CommandItem",
+					"props": []
+				},
+				{
+					"name": "CommandShortcut",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "context-menu",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's ContextMenu (Radix: right click / long press) with the same\nlook as the DropdownMenu: a floating white sheet (.pop .pop-menu) of\n.menu-item rows, a soft accent wash on the highlighted one.",
+			"components": [
+				{
+					"name": "ContextMenu",
+					"props": []
+				},
+				{
+					"name": "ContextMenuTrigger",
+					"props": [],
+					"description": "What a right click or a long press opens the menu on (usually `asChild`\naround a card, a row or a link). On touch screens its text can't be\nselected (a long press is for the menu), and the click that follows a long\npress is swallowed, so lifting the finger off a link doesn't also follow it.\nA press that moves (a scroll) cancels the long press, as in Radix."
+				},
+				{
+					"name": "ContextMenuGroup",
+					"props": []
+				},
+				{
+					"name": "ContextMenuPortal",
+					"props": []
+				},
+				{
+					"name": "ContextMenuSub",
+					"props": []
+				},
+				{
+					"name": "ContextMenuRadioGroup",
+					"props": []
+				},
+				{
+					"name": "ContextMenuSubTrigger",
+					"props": [
+						{
+							"name": "inset",
+							"type": "boolean",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "ContextMenuSubContent",
+					"props": []
+				},
+				{
+					"name": "ContextMenuContent",
+					"props": []
+				},
+				{
+					"name": "ContextMenuItem",
+					"props": [
+						{
+							"name": "inset",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "variant",
+							"type": "\"default\" | \"destructive\"",
+							"required": false,
+							"default": "\"default\""
+						}
+					]
+				},
+				{
+					"name": "ContextMenuCheckboxItem",
+					"props": []
+				},
+				{
+					"name": "ContextMenuRadioItem",
+					"props": []
+				},
+				{
+					"name": "ContextMenuLabel",
+					"props": [
+						{
+							"name": "inset",
+							"type": "boolean",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "ContextMenuSeparator",
+					"props": []
+				},
+				{
+					"name": "ContextMenuShortcut",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "dialog",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Dialog (Radix: focus trap, Esc, scroll lock) as the system's\nraised white sheet (.dialog) over the ink dim with a light blur (.overlay).\nThe title is in the display face; the close (×) is a small round raised\nbutton in the corner.\n\nContent that may outgrow the screen (a long form, a preview) goes in a\nDialogBody between DialogHeader and DialogFooter: the dialog then stops at\nthe screen's height (less the same 1rem inset it keeps at the sides), the\nbody scrolls with header and footer fixed, and it fades out at an edge only\nwhen there is more to scroll that way. Without a DialogBody the dialog grows\nwith its content as before. A side column that stays in view while the body\nscrolls (a Stepper): DialogLayout with a DialogAside and the DialogBody.\n\nA dialog is 32rem wide by default (`size=\"md\"`: a short form, a decision).\nOne that needs more or less room takes another size instead of a className,\non the same scale as SheetContent: `sm` 24rem (a single field, a rename),\n`lg` 48rem (two things side by side, a form two fields across with room to\nspare), `xl` 64rem (a document preview, a wide table). Whatever the size it\nkeeps a 1rem inset from the screen's sides, so on a phone every size is the\nscreen's width less that inset.",
+			"components": [
+				{
+					"name": "Dialog",
+					"description": "shadcn/ui's Dialog (Radix: focus trap, Esc, scroll lock) as the system's\nraised white sheet (.dialog) over the ink dim with a light blur (.overlay).\nThe title is in the display face; the close (×) is a small round raised\nbutton in the corner.\n\nContent that may outgrow the screen (a long form, a preview) goes in a\nDialogBody between DialogHeader and DialogFooter: the dialog then stops at\nthe screen's height (less the same 1rem inset it keeps at the sides), the\nbody scrolls with header and footer fixed, and it fades out at an edge only\nwhen there is more to scroll that way. Without a DialogBody the dialog grows\nwith its content as before. A side column that stays in view while the body\nscrolls (a Stepper): DialogLayout with a DialogAside and the DialogBody.\n\nA dialog is 32rem wide by default (`size=\"md\"`: a short form, a decision).\nOne that needs more or less room takes another size instead of a className,\non the same scale as SheetContent: `sm` 24rem (a single field, a rename),\n`lg` 48rem (two things side by side, a form two fields across with room to\nspare), `xl` 64rem (a document preview, a wide table). Whatever the size it\nkeeps a 1rem inset from the screen's sides, so on a phone every size is the\nscreen's width less that inset.",
+					"props": []
+				},
+				{
+					"name": "DialogTrigger",
+					"props": []
+				},
+				{
+					"name": "DialogPortal",
+					"props": []
+				},
+				{
+					"name": "DialogClose",
+					"props": []
+				},
+				{
+					"name": "DialogOverlay",
+					"props": []
+				},
+				{
+					"name": "DialogContent",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+							"required": false,
+							"default": "\"md\"",
+							"description": "the dialog's width: sm 24rem, md 32rem (default), lg 48rem (side by side), xl 64rem (a preview, a wide table); on a phone, the screen's width less a 1rem inset"
+						},
+						{
+							"name": "showCloseButton",
+							"type": "boolean",
+							"required": false,
+							"default": "true"
+						},
+						{
+							"name": "closeLabel",
+							"type": "string",
+							"required": false,
+							"default": "\"Close\"",
+							"description": "the close button's screen-reader label (set it in the app's language)"
+						}
+					]
+				},
+				{
+					"name": "DialogHeader",
+					"props": []
+				},
+				{
+					"name": "DialogBody",
+					"description": "the dialog's scrolling content, between DialogHeader and DialogFooter: fades\nout under the top and bottom edges only when there is more to scroll that\nway. It reaches the dialog's sides (its scrollbar sits at the rim) and its\nfade sits in the gaps by the header and footer, so the content keeps the\nplace it has without a body.",
+					"props": []
+				},
+				{
+					"name": "DialogLayout",
+					"description": "a dialog in two parts: a DialogAside (a Stepper, a summary) and the\nDialogBody, between DialogHeader and DialogFooter. From md up the aside is\na 15rem column on the left with a hairline at its side; on a phone it goes\nabove the body with a hairline under it. Only the body scrolls, so the\naside stays in view. Give the dialog room for both: `size=\"lg\"` or `xl`.\n\n  <DialogContent size=\"lg\">\n    <DialogHeader>…</DialogHeader>\n    <DialogLayout>\n      <DialogAside><Stepper variant=\"responsive\" steps={steps} /></DialogAside>\n      <DialogBody>…the step's form</DialogBody>\n    </DialogLayout>\n    <DialogFooter>…</DialogFooter>\n  </DialogContent>",
+					"props": []
+				},
+				{
+					"name": "DialogAside",
+					"description": "the side column of a DialogLayout: stays in view while the DialogBody beside it scrolls; above it on a phone",
+					"props": []
+				},
+				{
+					"name": "DialogFooter",
+					"props": [
+						{
+							"name": "showCloseButton",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						}
+					]
+				},
+				{
+					"name": "DialogTitle",
+					"props": []
+				},
+				{
+					"name": "DialogDescription",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "drawer",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Drawer (vaul: drag to dismiss, snap points) as the raised white\nsheet of the Dialog (.dialog over .overlay), squared where it meets the\nscreen edge. The bottom drawer shows a small sunken grab handle.",
+			"components": [
+				{
+					"name": "Drawer",
+					"description": "shadcn/ui's Drawer (vaul: drag to dismiss, snap points) as the raised white\nsheet of the Dialog (.dialog over .overlay), squared where it meets the\nscreen edge. The bottom drawer shows a small sunken grab handle.",
+					"props": []
+				},
+				{
+					"name": "DrawerTrigger",
+					"props": []
+				},
+				{
+					"name": "DrawerPortal",
+					"props": []
+				},
+				{
+					"name": "DrawerClose",
+					"props": []
+				},
+				{
+					"name": "DrawerOverlay",
+					"props": []
+				},
+				{
+					"name": "DrawerContent",
+					"props": []
+				},
+				{
+					"name": "DrawerBody",
+					"description": "the drawer's scrolling content: fades out under the top and bottom edges instead of being cut",
+					"props": []
+				},
+				{
+					"name": "DrawerHeader",
+					"props": []
+				},
+				{
+					"name": "DrawerFooter",
+					"props": []
+				},
+				{
+					"name": "DrawerTitle",
+					"props": []
+				},
+				{
+					"name": "DrawerDescription",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "dropdown-menu",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's DropdownMenu (Radix: keyboard, typeahead, submenus) as a\nfloating white sheet (.pop .pop-menu). Rows are .menu-item: a soft accent\nwash on hover/focus, the icon takes the accent; checks and radio dots take the accent;\nvariant=\"destructive\" turns the row red.",
+			"components": [
+				{
+					"name": "DropdownMenu",
+					"props": []
+				},
+				{
+					"name": "DropdownMenuPortal",
+					"props": []
+				},
+				{
+					"name": "DropdownMenuTrigger",
+					"props": []
+				},
+				{
+					"name": "DropdownMenuContent",
+					"props": [
+						{
+							"name": "sideOffset",
+							"type": "unknown",
+							"required": false,
+							"default": "6"
+						}
+					]
+				},
+				{
+					"name": "DropdownMenuGroup",
+					"props": []
+				},
+				{
+					"name": "DropdownMenuItem",
+					"props": [
+						{
+							"name": "inset",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "variant",
+							"type": "\"default\" | \"destructive\"",
+							"required": false,
+							"default": "\"default\""
+						}
+					]
+				},
+				{
+					"name": "DropdownMenuCheckboxItem",
+					"props": []
+				},
+				{
+					"name": "DropdownMenuRadioGroup",
+					"props": []
+				},
+				{
+					"name": "DropdownMenuRadioItem",
+					"props": []
+				},
+				{
+					"name": "DropdownMenuLabel",
+					"props": [
+						{
+							"name": "inset",
+							"type": "boolean",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "DropdownMenuSeparator",
+					"props": []
+				},
+				{
+					"name": "DropdownMenuShortcut",
+					"props": []
+				},
+				{
+					"name": "DropdownMenuSub",
+					"props": []
+				},
+				{
+					"name": "DropdownMenuSubTrigger",
+					"props": [
+						{
+							"name": "inset",
+							"type": "boolean",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "DropdownMenuSubContent",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "empty",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Empty state: a dashed, faintly sunken area (.empty) with its\nicon on a raised white tile (.icon-tile, variant \"icon\"), the title in the\ndisplay face and the action below.",
+			"components": [
+				{
+					"name": "Empty",
+					"description": "shadcn/ui's Empty state: a dashed, faintly sunken area (.empty) with its\nicon on a raised white tile (.icon-tile, variant \"icon\"), the title in the\ndisplay face and the action below.",
+					"props": []
+				},
+				{
+					"name": "EmptyHeader",
+					"props": []
+				},
+				{
+					"name": "EmptyMedia",
+					"props": [
+						{
+							"name": "variant",
+							"type": "\"default\" | \"icon\"",
+							"required": false,
+							"default": "\"default\""
+						}
+					]
+				},
+				{
+					"name": "EmptyTitle",
+					"props": []
+				},
+				{
+					"name": "EmptyDescription",
+					"props": []
+				},
+				{
+					"name": "EmptyContent",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "input-group",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's InputGroup: the group is the sunken field (.field) and the\ninput inside has no chrome of its own, so icons, text (« € ») and small\nbuttons sit inside the same well. The well takes the focus ring, the\ninvalid rim and the disabled fill from the control inside. `size` (sm · md ·\nlg) sets the well and the input together.",
+			"components": [
+				{
+					"name": "InputGroup",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"md\""
+						}
+					],
+					"description": "`round`: a capsule, with its buttons as capsules inset evenly so the corners stay concentric"
+				},
+				{
+					"name": "InputGroupAddon",
+					"props": [
+						{
+							"name": "align",
+							"type": "\"inline-start\" | \"inline-end\" | \"block-start\" | \"block-end\"",
+							"required": false,
+							"default": "\"inline-start\""
+						}
+					]
+				},
+				{
+					"name": "InputGroupButton",
+					"props": [
+						{
+							"name": "type",
+							"type": "unknown",
+							"required": false,
+							"default": "\"button\""
+						},
+						{
+							"name": "variant",
+							"type": "unknown",
+							"required": false,
+							"default": "\"ghost\""
+						},
+						{
+							"name": "size",
+							"type": "\"xs\" | \"sm\" | \"icon-xs\" | \"icon-sm\"",
+							"required": false,
+							"default": "\"xs\""
+						}
+					]
+				},
+				{
+					"name": "InputGroupText",
+					"props": []
+				},
+				{
+					"name": "InputGroupInput",
+					"props": []
+				},
+				{
+					"name": "InputGroupTextarea",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "input",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Input as the system's sunken field (.field).",
+			"components": [
+				{
+					"name": "Input",
+					"description": "shadcn/ui's Input as the system's sunken field (.field).",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"md\""
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "item",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Item: a row of a list (media, title and description, actions).\ndefault = flat (a link row, or a button row that opens something — `asChild`\nwith a `<button>` —, washes soft accent on hover), outline = a raised\nwhite row with the relief's lip, rim and foot (the rim and foot go to the\naccent on hover), muted = the warm grey well. The icon sits on\na small raised tile (.icon-tile), like the empty states.",
+			"components": [
+				{
+					"name": "ItemGroup",
+					"description": "shadcn/ui's Item: a row of a list (media, title and description, actions).\ndefault = flat (a link row, or a button row that opens something — `asChild`\nwith a `<button>` —, washes soft accent on hover), outline = a raised\nwhite row with the relief's lip, rim and foot (the rim and foot go to the\naccent on hover), muted = the warm grey well. The icon sits on\na small raised tile (.icon-tile), like the empty states.",
+					"props": []
+				},
+				{
+					"name": "ItemSeparator",
+					"props": []
+				},
+				{
+					"name": "Item",
+					"props": [
+						{
+							"name": "asChild",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						},
+						{
+							"name": "variant",
+							"type": "\"default\" | \"outline\" | \"muted\"",
+							"required": false,
+							"default": "\"default\""
+						},
+						{
+							"name": "size",
+							"type": "\"default\" | \"sm\"",
+							"required": false,
+							"default": "\"default\""
+						}
+					]
+				},
+				{
+					"name": "ItemMedia",
+					"props": [
+						{
+							"name": "variant",
+							"type": "\"default\" | \"outline\" | \"muted\"",
+							"required": false,
+							"default": "\"default\""
+						}
+					]
+				},
+				{
+					"name": "ItemContent",
+					"props": []
+				},
+				{
+					"name": "ItemTitle",
+					"props": []
+				},
+				{
+					"name": "ItemDescription",
+					"props": []
+				},
+				{
+					"name": "ItemActions",
+					"props": []
+				},
+				{
+					"name": "ItemHeader",
+					"props": []
+				},
+				{
+					"name": "ItemFooter",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "kbd",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Kbd as a physical key (.kbd, Gabinsoft's shortcut keys): a\ndiagonal sheen, a darker lip along the bottom, a soft shadow that spreads\nwhen the button it sits in is pressed. KbdGroup sets a few side by side;\nKbdShortcut builds one from modifiers (⌘ on a Mac, Ctrl elsewhere).",
+			"components": [
+				{
+					"name": "Kbd",
+					"description": "shadcn/ui's Kbd as a physical key (.kbd, Gabinsoft's shortcut keys): a\ndiagonal sheen, a darker lip along the bottom, a soft shadow that spreads\nwhen the button it sits in is pressed. KbdGroup sets a few side by side;\nKbdShortcut builds one from modifiers (⌘ on a Mac, Ctrl elsewhere).",
+					"props": []
+				},
+				{
+					"name": "KbdGroup",
+					"props": []
+				},
+				{
+					"name": "KbdShortcut",
+					"description": "e.g. <KbdShortcut meta>K</KbdShortcut> → ⌘ K on a Mac, Ctrl K elsewhere",
+					"props": [
+						{
+							"name": "meta",
+							"type": "boolean",
+							"required": false,
+							"description": "⌘ on a Mac, Ctrl elsewhere"
+						},
+						{
+							"name": "ctrl",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "shift",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "alt",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "keyClassName",
+							"type": "string",
+							"required": false
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "label",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Label: small, semibold, navy.",
+			"components": [
+				{
+					"name": "Label",
+					"description": "shadcn/ui's Label: small, semibold, navy.",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "native-select",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's NativeSelect: a real <select> styled as the sunken field\n(select.field, our chevron). ONLY for pages without JavaScript (plain\nHTML forms): the open list is the browser's own and doesn't\nfollow the look. Everywhere else use Select (Radix).",
+			"components": [
+				{
+					"name": "NativeSelect",
+					"description": "shadcn/ui's NativeSelect: a real <select> styled as the sunken field\n(select.field, our chevron). ONLY for pages without JavaScript (plain\nHTML forms): the open list is the browser's own and doesn't\nfollow the look. Everywhere else use Select (Radix).",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"md\""
+						}
+					]
+				},
+				{
+					"name": "NativeSelectOption",
+					"props": []
+				},
+				{
+					"name": "NativeSelectOptGroup",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "popover",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Popover (Radix: anchoring, collisions, focus) as a floating\nwhite sheet (.pop .pop-panel). With a Command inside (a combobox) the panel\ndrops its padding by itself and the Command drops its own sheet; with a\nCalendar inside (a date picker) the panel drops its padding, fits the\ncalendar's width and clips it to its corner by itself. No className needed\n(an older className=\"p-0\" / \"w-auto overflow-hidden p-0\" still works).",
+			"components": [
+				{
+					"name": "Popover",
+					"description": "shadcn/ui's Popover (Radix: anchoring, collisions, focus) as a floating\nwhite sheet (.pop .pop-panel). With a Command inside (a combobox) the panel\ndrops its padding by itself and the Command drops its own sheet; with a\nCalendar inside (a date picker) the panel drops its padding, fits the\ncalendar's width and clips it to its corner by itself. No className needed\n(an older className=\"p-0\" / \"w-auto overflow-hidden p-0\" still works).",
+					"props": []
+				},
+				{
+					"name": "PopoverTrigger",
+					"props": []
+				},
+				{
+					"name": "PopoverAnchor",
+					"props": []
+				},
+				{
+					"name": "PopoverContent",
+					"props": [
+						{
+							"name": "align",
+							"type": "unknown",
+							"required": false,
+							"default": "\"center\""
+						},
+						{
+							"name": "sideOffset",
+							"type": "unknown",
+							"required": false,
+							"default": "6"
+						}
+					]
+				},
+				{
+					"name": "PopoverHeader",
+					"props": []
+				},
+				{
+					"name": "PopoverTitle",
+					"props": []
+				},
+				{
+					"name": "PopoverDescription",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "progress",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Progress (Radix) as a sunken groove (.groove) filling with the\nraised accent (.groove-fill) from the left.",
+			"components": [
+				{
+					"name": "Progress",
+					"description": "shadcn/ui's Progress (Radix) as a sunken groove (.groove) filling with the\nraised accent (.groove-fill) from the left.",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "radio-group",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's RadioGroup (Radix: arrow keys, roving focus) as the system's\nradios (.radio): off, a small round sunken well; on, the raised accent bead\nwith a white dot (.radio-dot).",
+			"components": [
+				{
+					"name": "RadioGroup",
+					"description": "shadcn/ui's RadioGroup (Radix: arrow keys, roving focus) as the system's\nradios (.radio): off, a small round sunken well; on, the raised accent bead\nwith a white dot (.radio-dot).",
+					"props": []
+				},
+				{
+					"name": "RadioGroupItem",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "select",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Select (Radix) with the trigger as a sunken field and the list\nas a raised white sheet. Use it where a native <select class=\"field\"> is not\nenough (custom items, search…); otherwise the native one is lighter.\n\nEmpty: in a ghost Field or a Fact it reads «—» muted, like the fields around\nit (a `SelectValue placeholder` of its own wins) — never an option of the\napp's own for «nothing». `clearable`: a ✕ at the trigger's end while there\nis a value (on hover and keyboard focus; always on touch) empties it —\n`onValueChange(\"\")` —, the way to go back to nothing.",
+			"components": [
+				{
+					"name": "Select",
+					"props": [
+						{
+							"name": "clearable",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "a ✕ that empties it (`onValueChange(\"\")`) while there is a value"
+						},
+						{
+							"name": "clearLabel",
+							"type": "string",
+							"required": false,
+							"default": "\"Clear\"",
+							"description": "the ✕'s name (Spanish: «Quitar»)"
+						}
+					]
+				},
+				{
+					"name": "SelectGroup",
+					"props": []
+				},
+				{
+					"name": "SelectValue",
+					"props": []
+				},
+				{
+					"name": "SelectTrigger",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"md\""
+						}
+					]
+				},
+				{
+					"name": "SelectContent",
+					"props": [
+						{
+							"name": "position",
+							"type": "unknown",
+							"required": false,
+							"default": "\"popper\""
+						}
+					]
+				},
+				{
+					"name": "SelectLabel",
+					"props": []
+				},
+				{
+					"name": "SelectItem",
+					"props": []
+				},
+				{
+					"name": "SelectSeparator",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "separator",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Separator: a hairline in the line colour (.rule), either way.",
+			"components": [
+				{
+					"name": "Separator",
+					"description": "shadcn/ui's Separator: a hairline in the line colour (.rule), either way.",
+					"props": [
+						{
+							"name": "orientation",
+							"type": "unknown",
+							"required": false,
+							"default": "\"horizontal\""
+						},
+						{
+							"name": "decorative",
+							"type": "unknown",
+							"required": false,
+							"default": "true"
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "sheet",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Sheet (a Radix Dialog that slides in from a side) as the raised\nwhite sheet of the Dialog (.dialog over .overlay), floating: set in from the\nscreen edges with every corner rounded. Its scrolling content (SheetBody)\nfades out at an edge only when there is more to scroll that way. Close (×) =\na small round raised button.\n\nA left/right sheet is 24rem wide by default (`size=\"sm\"`: filters, a short\nform). Details that need room take a wider size instead of a className:\n`md` 32rem (facts and a few-column table), `lg` 48rem (a workday timeline,\na call transcript), `xl` 64rem (wide tables). On any screen from the `sm`\nbreakpoint up it never goes past 75% of the screen, so the page behind stays\nin sight. On a phone (below `sm`) `sm` keeps that 75% — filters, with the\nresults still showing beside them — while `md`, `lg` and `xl` take the whole\nwidth but the floating inset: a details panel or a form two fields across\nhas no room to spare at 75% of a phone. Top/bottom sheets span the width and\nignore it.",
+			"components": [
+				{
+					"name": "Sheet",
+					"description": "shadcn/ui's Sheet (a Radix Dialog that slides in from a side) as the raised\nwhite sheet of the Dialog (.dialog over .overlay), floating: set in from the\nscreen edges with every corner rounded. Its scrolling content (SheetBody)\nfades out at an edge only when there is more to scroll that way. Close (×) =\na small round raised button.\n\nA left/right sheet is 24rem wide by default (`size=\"sm\"`: filters, a short\nform). Details that need room take a wider size instead of a className:\n`md` 32rem (facts and a few-column table), `lg` 48rem (a workday timeline,\na call transcript), `xl` 64rem (wide tables). On any screen from the `sm`\nbreakpoint up it never goes past 75% of the screen, so the page behind stays\nin sight. On a phone (below `sm`) `sm` keeps that 75% — filters, with the\nresults still showing beside them — while `md`, `lg` and `xl` take the whole\nwidth but the floating inset: a details panel or a form two fields across\nhas no room to spare at 75% of a phone. Top/bottom sheets span the width and\nignore it.",
+					"props": []
+				},
+				{
+					"name": "SheetTrigger",
+					"props": []
+				},
+				{
+					"name": "SheetClose",
+					"props": []
+				},
+				{
+					"name": "SheetContent",
+					"props": [
+						{
+							"name": "side",
+							"type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+							"required": false,
+							"default": "\"right\""
+						},
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+							"required": false,
+							"default": "\"sm\"",
+							"description": "a left/right sheet's width: sm 24rem (filters), md 32rem, lg 48rem, xl 64rem (wide details); on a phone sm is 75% of the screen and md–xl the full width; top/bottom ignore it"
+						},
+						{
+							"name": "showCloseButton",
+							"type": "boolean",
+							"required": false,
+							"default": "true"
+						},
+						{
+							"name": "closeLabel",
+							"type": "string",
+							"required": false,
+							"default": "\"Close\"",
+							"description": "the close button's screen-reader label (set it in the app's language)"
+						}
+					]
+				},
+				{
+					"name": "SheetBody",
+					"description": "the sheet's scrolling content: fades out under the top and bottom edges instead of being cut",
+					"props": []
+				},
+				{
+					"name": "SheetHeader",
+					"props": []
+				},
+				{
+					"name": "SheetFooter",
+					"props": []
+				},
+				{
+					"name": "SheetTitle",
+					"props": []
+				},
+				{
+					"name": "SheetDescription",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "sidebar",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Sidebar (collapsible offcanvas / icon / none; variants sidebar /\nfloating / inset; a Sheet on mobile; ⌘B / Ctrl+B; the open state in a\ncookie) on the system's look: a light cool tint with a hairline edge, rows\nthat take a soft accent wash on hover, and the current page RAISED out of the\nsurface as a white row (like the picked option of a segmented choice) with\nits icon in the accent. Floating = the sidebar is a white sheet; inset = the page\nis the white sheet, set in the sidebar tint.\n\nClasses are written out in full (not composed at runtime) so Tailwind sees them.",
+			"components": [
+				{
+					"name": "SidebarProvider",
+					"props": [
+						{
+							"name": "defaultOpen",
+							"type": "boolean",
+							"required": false,
+							"default": "true"
+						},
+						{
+							"name": "open",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "onOpenChange",
+							"type": "(open: boolean) => void",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "Sidebar",
+					"props": [
+						{
+							"name": "side",
+							"type": "\"left\" | \"right\"",
+							"required": false,
+							"default": "\"left\""
+						},
+						{
+							"name": "variant",
+							"type": "\"sidebar\" | \"floating\" | \"inset\"",
+							"required": false,
+							"default": "\"sidebar\""
+						},
+						{
+							"name": "collapsible",
+							"type": "\"offcanvas\" | \"icon\" | \"none\"",
+							"required": false,
+							"default": "\"offcanvas\""
+						}
+					]
+				},
+				{
+					"name": "SidebarTrigger",
+					"description": "the toggle: a ghost icon button with the sidebar glyph",
+					"props": [
+						{
+							"name": "label",
+							"type": "string",
+							"required": false,
+							"default": "\"Show or hide the menu\"",
+							"description": "the screen-reader label (set it in the app's language); a passed aria-label wins"
+						},
+						{
+							"name": "variant",
+							"type": "\"primary\" | \"soft\" | \"secondary\" | \"outline\" | \"success\" | \"destructive\" | \"warning\"",
+							"required": false,
+							"default": "\"ghost\""
+						},
+						{
+							"name": "size",
+							"type": "\"md\" | \"sm\"",
+							"required": false,
+							"default": "\"icon-sm\""
+						}
+					]
+				},
+				{
+					"name": "SidebarRail",
+					"description": "the edge you can click to fold the sidebar: a hairline that shows on hover",
+					"props": []
+				},
+				{
+					"name": "SidebarInset",
+					"description": "the page next to the sidebar; with variant=\"inset\" it is a white sheet set in\nthe sidebar tint, its corner concentric with the cards inside it: a card's\nradius + the page padding (--space-page, what `Page` uses). Put a `Page` in it.\nIt never grows past the viewport: wide content (a Table) scrolls in its own container.",
+					"props": []
+				},
+				{
+					"name": "SidebarInput",
+					"description": "a search box in the sidebar: the small sunken field. Folded to icons it folds\naway by itself, like SidebarGroupLabel: it fades out while the rail narrows\nand slides up under what is above it (its height and the header's gap), so\nthe rows below rise with the fold instead of jumping; then it is hidden (out\nof the tab order). No `group-data-[collapsible=icon]` class to add.",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"md\" | \"sm\"",
+							"required": false,
+							"default": "\"sm\""
+						}
+					]
+				},
+				{
+					"name": "SidebarHeader",
+					"description": "the top of the sidebar (logo, search); folded to icons it keeps only what fits the rail (the logo's mark)",
+					"props": []
+				},
+				{
+					"name": "SidebarFooter",
+					"description": "the foot of the sidebar (the account row); folded to icons it clips what the rail no longer fits, like the header",
+					"props": []
+				},
+				{
+					"name": "SidebarSeparator",
+					"description": "a hairline between blocks (.rule)",
+					"props": []
+				},
+				{
+					"name": "SidebarContent",
+					"props": []
+				},
+				{
+					"name": "SidebarGroup",
+					"props": []
+				},
+				{
+					"name": "SidebarGroupLabel",
+					"description": "a group's title: small, muted, semibold (as .menu-label)",
+					"props": [
+						{
+							"name": "asChild",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						}
+					]
+				},
+				{
+					"name": "SidebarGroupAction",
+					"props": [
+						{
+							"name": "asChild",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						}
+					]
+				},
+				{
+					"name": "SidebarGroupContent",
+					"props": []
+				},
+				{
+					"name": "SidebarMenu",
+					"props": []
+				},
+				{
+					"name": "SidebarMenuItem",
+					"props": []
+				},
+				{
+					"name": "SidebarMenuButton",
+					"props": [
+						{
+							"name": "asChild",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						},
+						{
+							"name": "isActive",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						},
+						{
+							"name": "tooltip",
+							"type": "string | React.ComponentProps<typeof TooltipContent>",
+							"required": false
+						},
+						{
+							"name": "variant",
+							"type": "\"primary\" | \"soft\" | \"secondary\" | \"outline\" | \"success\" | \"destructive\" | \"warning\"",
+							"required": false,
+							"default": "\"default\""
+						},
+						{
+							"name": "size",
+							"type": "\"md\" | \"sm\"",
+							"required": false,
+							"default": "\"default\""
+						}
+					]
+				},
+				{
+					"name": "SidebarMenuAction",
+					"props": [
+						{
+							"name": "asChild",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						},
+						{
+							"name": "showOnHover",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						}
+					]
+				},
+				{
+					"name": "SidebarMenuBadge",
+					"description": "a count at the end of a row: the Badge recipe at a smaller size, soft by\ndefault; another Badge variant (e.g. `destructive`) for a count that needs\nattention (open errors, overdue items)",
+					"props": [
+						{
+							"name": "variant",
+							"type": "VariantProps<typeof badgeVariants>[\"variant\"]",
+							"required": false,
+							"default": "\"soft\"",
+							"description": "the Badge's look: soft for a plain count, destructive for one that needs attention"
+						}
+					]
+				},
+				{
+					"name": "SidebarMenuSkeleton",
+					"props": [
+						{
+							"name": "showIcon",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						}
+					]
+				},
+				{
+					"name": "SidebarMenuSub",
+					"description": "nested rows hang from a hairline guide; the current one marks it in the accent.\nFolded to icons they fade out with the rail and close up (their height eases\nto nothing where the browser can animate to and from `auto`, else at once),\nthen are hidden (out of the tab order)",
+					"props": []
+				},
+				{
+					"name": "SidebarMenuSubItem",
+					"props": []
+				},
+				{
+					"name": "SidebarMenuSubButton",
+					"props": [
+						{
+							"name": "asChild",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						},
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\"",
+							"required": false,
+							"default": "\"md\""
+						},
+						{
+							"name": "isActive",
+							"type": "boolean",
+							"required": false,
+							"default": "false"
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "skeleton",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Skeleton: a warm grey placeholder with a hairline and a light\nsweeping across it (.skeleton), not a pulse. Its `shape` and `size` give it\nthe height and corner of what will replace it, so a loading page keeps its\nlayout; only its width is set with utilities (`w-1/2`, `w-24`, `flex-1`).\n\n- `text` (default): one line of text, as tall as the line (sm 12px · md 14px\n  body · lg 16px); `lines={3}` makes a paragraph whose last line is shorter.\n  Table cells, labels, captions.\n- `title`: a heading or a figure (sm a section title · md a page title or a\n  KPI value · lg a big figure).\n- `control`: a button, input or select of that size (sm 32px · md 40px ·\n  lg 52px), with its corner.\n- `block`: a chart or card area (sm 16rem · md 20rem · lg 24rem).\n- `circle`: an avatar (sm 32px · md 36px, the Avatar · lg 48px).",
+			"components": [
+				{
+					"name": "Skeleton",
+					"description": "shadcn/ui's Skeleton: a warm grey placeholder with a hairline and a light\nsweeping across it (.skeleton), not a pulse. Its `shape` and `size` give it\nthe height and corner of what will replace it, so a loading page keeps its\nlayout; only its width is set with utilities (`w-1/2`, `w-24`, `flex-1`).\n\n- `text` (default): one line of text, as tall as the line (sm 12px · md 14px\n  body · lg 16px); `lines={3}` makes a paragraph whose last line is shorter.\n  Table cells, labels, captions.\n- `title`: a heading or a figure (sm a section title · md a page title or a\n  KPI value · lg a big figure).\n- `control`: a button, input or select of that size (sm 32px · md 40px ·\n  lg 52px), with its corner.\n- `block`: a chart or card area (sm 16rem · md 20rem · lg 24rem).\n- `circle`: an avatar (sm 32px · md 36px, the Avatar · lg 48px).",
+					"props": [
+						{
+							"name": "shape",
+							"type": "\"text\" | \"title\" | \"control\" | \"block\" | \"circle\"",
+							"required": false,
+							"default": "\"text\"",
+							"description": "what it stands in for: a line of text, a title or figure, a control, a chart or card area, an avatar"
+						},
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"md\"",
+							"description": "the size of that shape (see above); md matches the app defaults"
+						},
+						{
+							"name": "lines",
+							"type": "number",
+							"required": false,
+							"description": "text only: a paragraph of this many lines, the last one shorter"
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "slider",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Slider (Radix: one value or a range, keyboard, vertical) as a\nsunken groove (.groove) filled with the raised accent (.groove-fill), and a\nraised white knob per value (.slider-thumb).",
+			"components": [
+				{
+					"name": "Slider",
+					"description": "shadcn/ui's Slider (Radix: one value or a range, keyboard, vertical) as a\nsunken groove (.groove) filled with the raised accent (.groove-fill), and a\nraised white knob per value (.slider-thumb).",
+					"props": [
+						{
+							"name": "min",
+							"type": "unknown",
+							"required": false,
+							"default": "0"
+						},
+						{
+							"name": "max",
+							"type": "unknown",
+							"required": false,
+							"default": "100"
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "sonner",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Toaster (sonner) as notices: a white card at the\nbottom centre with a green check (success) or an amber mark (error).\n  <Toaster />  …  toast.success(\"Got it!\")",
+			"components": [
+				{
+					"name": "Toaster",
+					"description": "shadcn/ui's Toaster (sonner) as notices: a white card at the\nbottom centre with a green check (success) or an amber mark (error).\n  <Toaster />  …  toast.success(\"Got it!\")",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "spinner",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Spinner: Tabler's loader arc turning in the action colour\n(.spinner). `className=\"text-…\"` recolours it (e.g. white on an accent button).",
+			"components": [
+				{
+					"name": "Spinner",
+					"description": "shadcn/ui's Spinner: Tabler's loader arc turning in the action colour\n(.spinner). `className=\"text-…\"` recolours it (e.g. white on an accent button).",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "switch",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Switch (Radix) as a switch (.switch): a\nsunken groove with a raised knob that springs across, the groove filled with the accent when\non. Sizes: sm (tables, toolbars) and md (the default).",
+			"components": [
+				{
+					"name": "Switch",
+					"description": "shadcn/ui's Switch (Radix) as a switch (.switch): a\nsunken groove with a raised knob that springs across, the groove filled with the accent when\non. Sizes: sm (tables, toolbars) and md (the default).",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\"",
+							"required": false,
+							"default": "\"md\""
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "tabs",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Tabs (Radix: arrow keys, tab/panel wiring) as a pill\nswitch: a white capsule with a raised accent capsule that slides to the\nactive tab. For switching what the page shows; a\nvalue inside a form is a SegmentedChoice.\n\nMore tabs than a phone's width: `scrollable` on the TabsList. A count or an\nerror marker per tab: `badge` on the TabsTrigger. Tabs that are links (each\ntab a URL): `asChild` with the app's `<Link>`/`<a>` as the only child; the\nbadge goes inside that link.\n\n  <TabsList scrollable>\n    <TabsTrigger value=\"data\" badge={3} badgeVariant=\"destructive\" badgeLabel=\"3 errors\">Data</TabsTrigger>\n    <TabsTrigger value=\"recipes\" badge={12} asChild><Link to=\"/recipes\">Recipes</Link></TabsTrigger>\n  </TabsList>",
+			"components": [
+				{
+					"name": "Tabs",
+					"description": "shadcn/ui's Tabs (Radix: arrow keys, tab/panel wiring) as a pill\nswitch: a white capsule with a raised accent capsule that slides to the\nactive tab. For switching what the page shows; a\nvalue inside a form is a SegmentedChoice.\n\nMore tabs than a phone's width: `scrollable` on the TabsList. A count or an\nerror marker per tab: `badge` on the TabsTrigger. Tabs that are links (each\ntab a URL): `asChild` with the app's `<Link>`/`<a>` as the only child; the\nbadge goes inside that link.\n\n  <TabsList scrollable>\n    <TabsTrigger value=\"data\" badge={3} badgeVariant=\"destructive\" badgeLabel=\"3 errors\">Data</TabsTrigger>\n    <TabsTrigger value=\"recipes\" badge={12} asChild><Link to=\"/recipes\">Recipes</Link></TabsTrigger>\n  </TabsList>",
+					"props": []
+				},
+				{
+					"name": "TabsList",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"md\""
+						},
+						{
+							"name": "variant",
+							"type": "\"pill\" | \"segmented\" | \"line\"",
+							"required": false,
+							"default": "\"pill\"",
+							"description": "pill (default): the raised accent capsule on a white track, centred — a big choice. segmented: a sunken grey track with the theme's radius and a white raised key for the open tab, on the start edge — tabs inside an app (a record's parts, a settings page). line: text tabs on a hairline as wide as their column, the open one underlined in the accent — tabs that open a page's or a panel's sections, where the page is laid out in hairlines already"
+						},
+						{
+							"name": "draggable",
+							"type": "boolean",
+							"required": false,
+							"description": "the pill can be dragged to another tab (labels are then not selectable); default: on, off when scrollable (a sideways swipe scrolls)"
+						},
+						{
+							"name": "scrollable",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "on a screen too narrow for every tab the track scrolls sideways (swipe, trackpad, the arrow keys) instead of overflowing: the shadows keep their room, the edges fade where there are more tabs, the active tab is kept in view. className then places the whole scroller"
+						}
+					]
+				},
+				{
+					"name": "TabsTrigger",
+					"props": [
+						{
+							"name": "badge",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "a count or marker after the label (unread items, errors on that tab); null / undefined / false shows none, 0 shows «0»"
+						},
+						{
+							"name": "badgeVariant",
+							"type": "\"secondary\" | \"destructive\" | \"warning\"",
+							"required": false,
+							"default": "\"secondary\"",
+							"description": "secondary (a count, default), destructive (errors to fix in that tab), warning (something to check)"
+						},
+						{
+							"name": "badgeLabel",
+							"type": "string",
+							"required": false,
+							"description": "what a screen reader says for the badge («3 errors»); without it, the badge's own text is read after the label"
+						}
+					]
+				},
+				{
+					"name": "TabsContent",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "textarea",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Textarea as the system's sunken field (.field). Ghost (in a\nghost Field or a Fact) it is as tall as its text, one line to ten (CSS\nfield-sizing; sized here where the browser lacks it).",
+			"components": [
+				{
+					"name": "Textarea",
+					"description": "shadcn/ui's Textarea as the system's sunken field (.field). Ghost (in a\nghost Field or a Fact) it is as tall as its text, one line to ten (CSS\nfield-sizing; sized here where the browser lacks it).",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"md\""
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "toggle-group",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's ToggleGroup (Radix: arrow keys, roving focus) as the system's\nsegmented choice: a sunken track with the picked option raised (.segmented).",
+			"components": [
+				{
+					"name": "ToggleGroup",
+					"description": "shadcn/ui's ToggleGroup (Radix: arrow keys, roving focus) as the system's\nsegmented choice: a sunken track with the picked option raised (.segmented).",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"md\""
+						}
+					]
+				},
+				{
+					"name": "ToggleGroupItem",
+					"props": []
+				}
+			]
+		},
+		{
+			"module": "tooltip",
+			"import": "@panko/ui/react",
+			"description": "shadcn/ui's Tooltip (Radix: hover, keyboard focus, collision handling)\ndressed as an outline button (.tooltip). Wrap the app in\n<TooltipProvider>; it waits 350 ms before showing, like a native tooltip.\nShort labels stay on one line; longer text (a sentence of help) wraps\ninside the bubble at 18rem or the room Radix has, so no max-w or\nwhitespace-normal is needed on the content.\nIt labels its trigger only: it closes once the pointer leaves the trigger,\neven onto the bubble, which never catches the pointer (what is under it\nstays clickable).",
+			"components": [
+				{
+					"name": "TooltipProvider",
+					"description": "shadcn/ui's Tooltip (Radix: hover, keyboard focus, collision handling)\ndressed as an outline button (.tooltip). Wrap the app in\n<TooltipProvider>; it waits 350 ms before showing, like a native tooltip.\nShort labels stay on one line; longer text (a sentence of help) wraps\ninside the bubble at 18rem or the room Radix has, so no max-w or\nwhitespace-normal is needed on the content.\nIt labels its trigger only: it closes once the pointer leaves the trigger,\neven onto the bubble, which never catches the pointer (what is under it\nstays clickable).",
+					"props": [
+						{
+							"name": "delayDuration",
+							"type": "unknown",
+							"required": false,
+							"default": "350"
+						},
+						{
+							"name": "disableHoverableContent",
+							"type": "unknown",
+							"required": false,
+							"default": "true"
+						}
+					]
+				},
+				{
+					"name": "Tooltip",
+					"props": []
+				},
+				{
+					"name": "TooltipTrigger",
+					"props": []
+				},
+				{
+					"name": "TooltipContent",
+					"props": [
+						{
+							"name": "sideOffset",
+							"type": "unknown",
+							"required": false,
+							"default": "8"
+						},
+						{
+							"name": "arrowPadding",
+							"type": "unknown",
+							"required": false,
+							"default": "10"
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "ActionMenu",
+			"import": "@panko/ui/react",
+			"description": "One entry of a menu, as data, so the same actions can fill a «⋯»\nDropdownMenu and the ContextMenu (right click / long press) of the thing they\nact on without being written twice.\n\n- an action (the default `type`): `label`, `icon`, `onSelect` and/or `href`\n  (a link: `newTab` opens it in a new tab; `onSelect` also runs when it is\n  followed), `variant=\"destructive\"`, `disabled`;\n- `separator`; `label` (a heading in the menu);\n- `sub`: a submenu of more entries;\n- `radio`: pick one of `options` (`value`, `label`, an optional muted `hint`).\n\n`false`, `null` and `undefined` are skipped (handy for conditional entries),\nand so are separators at either end or next to another one.",
+			"components": [
+				{
+					"name": "DropdownMenuActions",
+					"description": "the entries of a `DropdownMenuContent`, from a `MenuAction` list",
+					"props": [
+						{
+							"name": "actions",
+							"type": "MenuActionList",
+							"required": true
+						}
+					]
+				},
+				{
+					"name": "ContextMenuActions",
+					"description": "the entries of a `ContextMenuContent`, from a `MenuAction` list",
+					"props": [
+						{
+							"name": "actions",
+							"type": "MenuActionList",
+							"required": true
+						}
+					]
+				},
+				{
+					"name": "ActionContextMenu",
+					"description": "A right-click menu (a long press on touch; Shift+F10 or the menu key from\nthe keyboard) on one thing: a card, a row, a sidebar link. `children` is that\nthing, a single element that takes a ref (it becomes the trigger, `asChild`);\nmake it focusable if nothing in it is, so the keyboard can open the menu too.\n`actions` are the same `MenuAction`s as its «⋯» menu, or a function that\nbuilds them when the menu opens. `disabled` lets the browser's own menu\nthrough (e.g. while a list is in selection mode). Other props go to the\ntrigger, so it can itself sit inside an `asChild` parent\n(`<SidebarMenuButton asChild><ActionContextMenu …><a …/></ActionContextMenu></SidebarMenuButton>`).",
+					"props": [
+						{
+							"name": "actions",
+							"type": "MenuActionList | (() => MenuActionList)",
+							"required": true,
+							"description": "the same actions as its «⋯»; a function builds them only when the menu opens"
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false,
+							"description": "lets the browser's own menu through (e.g. in selection mode)"
+						},
+						{
+							"name": "onOpenChange",
+							"type": "(open: boolean) => void",
+							"required": false
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "CopyField",
+			"import": "@panko/ui/react",
+			"description": "A read-only value to copy: an invite link, a server address, an id to paste\nsomewhere else. The value sits in the sunken field (an InputGroup) with\na «Copy» button at its end that turns into «Copied» with a check for a\nmoment; screen readers hear it too. `toast` also shows the system's toast.\nClicking the value selects it whole.\n\nIt copies on http origins too (a dev box over a VPN, an intranet): where\nthe Clipboard API is missing (it needs https) it selects the value and\ncopies the selection. If even that fails, the value is left selected and the\nbutton says how to copy it by hand.\n\n  <CopyField label=\"Invite link\" value={url} description=\"Send it to whoever you cook with.\" onCopied={() => track(\"copied\")} />\n\n`CopyButton` is the same action as an icon button (with a tooltip) for a\nvalue shown some other way: an id in a table, a code in a sentence.",
+			"components": [
+				{
+					"name": "CopyField",
+					"description": "a read-only value with a «Copy» button at its end (InputGroup): label,\nvalue, optional description under it; «Copied» with a check for a moment,\n`onCopied` after it, `toast` for the system's toast too. Copies on http\norigins as well (selection fallback).",
+					"props": [
+						{
+							"name": "label",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "what the value is («Invite link»)"
+						},
+						{
+							"name": "value",
+							"type": "string",
+							"required": true,
+							"description": "the text shown and copied"
+						},
+						{
+							"name": "description",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "a line under the field: where to paste it, what it is for"
+						},
+						{
+							"name": "onCopied",
+							"type": "(value: string) => void",
+							"required": false,
+							"description": "called with the value after it was copied (analytics, ticking a setup step)"
+						},
+						{
+							"name": "toast",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "also show the system's toast («Copied») — the app's <Toaster /> must be mounted"
+						},
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"md\"",
+							"description": "sm (tables, filters, a guide's steps) · md (default) · lg"
+						},
+						{
+							"name": "id",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "labels",
+							"type": "COPY_LABELS",
+							"required": false,
+							"default": "{\n\tcopy: \"Copy\",\n\tcopied: \"Copied\",\n\tfailed: \"Press Ctrl+C to copy\",\n}",
+							"description": "the visible strings (Spanish: COPY_LABELS_ES)"
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false,
+							"description": "to place it (col-span-2, w-full)"
+						}
+					]
+				},
+				{
+					"name": "CopyButton",
+					"description": "the copy action as an icon button with a tooltip («Copy» → «Copied»), for a\nvalue shown some other way (an id in a table, a code in a sentence). Give it\nan `aria-label` when «Copy» alone is not enough («Copy recipe link»).",
+					"props": [
+						{
+							"name": "value",
+							"type": "string",
+							"required": true,
+							"description": "the text copied"
+						},
+						{
+							"name": "onCopied",
+							"type": "(value: string) => void",
+							"required": false,
+							"description": "called with the value after it was copied"
+						},
+						{
+							"name": "toast",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "also show the system's toast — the app's <Toaster /> must be mounted"
+						},
+						{
+							"name": "labels",
+							"type": "COPY_LABELS",
+							"required": false,
+							"default": "{\n\tcopy: \"Copy\",\n\tcopied: \"Copied\",\n\tfailed: \"Press Ctrl+C to copy\",\n}"
+						},
+						{
+							"name": "size",
+							"type": "\"icon-sm\" | \"icon\" | \"icon-lg\"",
+							"required": false,
+							"default": "\"icon-sm\"",
+							"description": "icon-sm (32 px, default) · icon (40 px) · icon-lg"
+						},
+						{
+							"name": "variant",
+							"type": "unknown",
+							"required": false,
+							"default": "\"ghost\""
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "DatePicker",
+			"import": "@panko/ui/react",
+			"description": "One date picked from a calendar: a button showing the date (or a\nplaceholder) that opens a month, weeks starting on Monday. `clearable`\n(default) adds a ghost ✕ at its end, shown on hover and keyboard focus\nwhile there is a date. With `name` it sends the date in a form (a hidden\n`yyyy-mm-dd` input), and `useEditedFields` marks it edited like any field.\nIn a ghost Field or a Fact it is ghost too: the date as text, and «—»\nmuted when empty, like the fields around it, and today, yesterday or\ntomorrow say so after the date, small and muted («hoy» in Spanish). Typed dates:\n`DateInput`.\n\n  <Field label=\"Next call\" htmlFor=\"next-call\" appearance=\"ghost\">\n    <DatePicker id=\"next-call\" name=\"nextCall\" locale=\"es-ES\" labels={DATE_PICKER_LABELS_ES} />\n  </Field>",
+			"components": [
+				{
+					"name": "DatePicker",
+					"description": "One date picked from a calendar: a button showing the date (or a\nplaceholder) that opens a month, weeks starting on Monday. `clearable`\n(default) adds a ghost ✕ at its end, shown on hover and keyboard focus\nwhile there is a date. With `name` it sends the date in a form (a hidden\n`yyyy-mm-dd` input), and `useEditedFields` marks it edited like any field.\nIn a ghost Field or a Fact it is ghost too: the date as text, and «—»\nmuted when empty, like the fields around it, and today, yesterday or\ntomorrow say so after the date, small and muted («hoy» in Spanish). Typed dates:\n`DateInput`.\n\n  <Field label=\"Next call\" htmlFor=\"next-call\" appearance=\"ghost\">\n    <DatePicker id=\"next-call\" name=\"nextCall\" locale=\"es-ES\" labels={DATE_PICKER_LABELS_ES} />\n  </Field>",
+					"props": [
+						{
+							"name": "value",
+							"type": "Date | null",
+							"required": false,
+							"description": "controlled: the date shown (null: none)"
+						},
+						{
+							"name": "defaultValue",
+							"type": "Date",
+							"required": false,
+							"description": "uncontrolled: the date it starts with"
+						},
+						{
+							"name": "onValueChange",
+							"type": "(date: Date | undefined) => void",
+							"required": false,
+							"description": "a date picked, or undefined once cleared"
+						},
+						{
+							"name": "name",
+							"type": "string",
+							"required": false,
+							"description": "sends the date in a form, as yyyy-mm-dd"
+						},
+						{
+							"name": "id",
+							"type": "string",
+							"required": false,
+							"description": "goes on the button, so a `<Field htmlFor>` label names it"
+						},
+						{
+							"name": "placeholder",
+							"type": "string",
+							"required": false,
+							"description": "shown with no date (default: `labels.placeholder`; «—» in a ghost Field or a Fact)"
+						},
+						{
+							"name": "clearable",
+							"type": "boolean",
+							"required": false,
+							"default": "true",
+							"description": "the ✕ that clears the date (default true)"
+						},
+						{
+							"name": "relative",
+							"type": "boolean",
+							"required": false,
+							"description": "«today», «yesterday» or «tomorrow» after the date, small and muted, when it is one of them (in `locale`; default: ghost only — a record's dates)"
+						},
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\"",
+							"required": false,
+							"default": "\"md\"",
+							"description": "md (forms) · sm (filters, asides)"
+						},
+						{
+							"name": "locale",
+							"type": "string",
+							"required": false,
+							"description": "BCP 47 locale for the date shown and the calendar's months and weekdays, e.g. \"es-ES\""
+						},
+						{
+							"name": "calendarLocale",
+							"type": "React.ComponentProps<typeof Calendar>[\"locale\"]",
+							"required": false,
+							"description": "a react-day-picker locale for the calendar (also its screen-reader labels); wins over `locale` there"
+						},
+						{
+							"name": "disabled",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "min",
+							"type": "Date",
+							"required": false,
+							"description": "the first day that can be picked: the calendar greys out the days before it and starts no earlier"
+						},
+						{
+							"name": "max",
+							"type": "Date",
+							"required": false,
+							"description": "the last day that can be picked (e.g. today, for something that already happened): the calendar greys out the days after it and goes no further"
+						},
+						{
+							"name": "labels",
+							"type": "DATE_PICKER_LABELS",
+							"required": false,
+							"default": "{ placeholder: \"Pick a date\", clear: \"Clear date\" }",
+							"description": "the visible strings (Spanish: DATE_PICKER_LABELS_ES)"
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "aria-label",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "aria-invalid",
+							"type": "boolean | \"true\" | \"false\"",
+							"required": false
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "Doodle",
+			"import": "@panko/ui/react",
+			"description": "A drawn avatar for a reviewer without a photo (lib/doodle.ts).",
+			"components": [
+				{
+					"name": "Doodle",
+					"description": "A drawn avatar for a reviewer without a photo (lib/doodle.ts).",
+					"props": [
+						{
+							"name": "seed",
+							"type": "string",
+							"required": true
+						},
+						{
+							"name": "look",
+							"type": "\"neutral\" | \"woman\" | \"man\"",
+							"required": false,
+							"default": "\"neutral\""
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "label",
+							"type": "string",
+							"required": false
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "Facts",
+			"import": "@panko/ui/react",
+			"description": "A record's facts, read at a glance and copied without leaving the page: the\nsource, the times, the servings, when it was added. One\nrow per fact on a single edge — its icon in a column on the start side, a\nmuted label over the value, and a copy button at the end (it shows on hover\nand keyboard focus; always on touch screens). A `<dl>`; one or two columns\n(never more: a record page has at most two).\n\n  <Facts aria-label=\"Details\">\n    <Fact icon={<IconLink />} label=\"Source\" value=\"example.com/lentil-soup\" copy />\n    <Fact icon={<IconClock />} label=\"Total time\" value=\"45 min\" />\n    <Fact icon={<IconCalendar />} label=\"Added\" value=\"14 Oct 2026\" />\n  </Facts>\n\nFor values to paste elsewhere during a setup (an invite link, a server address) it is\n`CopyField`; for editing a record, the form's `Field`s.",
+			"components": [
+				{
+					"name": "Facts",
+					"description": "A record's facts, read at a glance and copied without leaving the page: the\nsource, the times, the servings, when it was added. One\nrow per fact on a single edge — its icon in a column on the start side, a\nmuted label over the value, and a copy button at the end (it shows on hover\nand keyboard focus; always on touch screens). A `<dl>`; one or two columns\n(never more: a record page has at most two).\n\n  <Facts aria-label=\"Details\">\n    <Fact icon={<IconLink />} label=\"Source\" value=\"example.com/lentil-soup\" copy />\n    <Fact icon={<IconClock />} label=\"Total time\" value=\"45 min\" />\n    <Fact icon={<IconCalendar />} label=\"Added\" value=\"14 Oct 2026\" />\n  </Facts>\n\nFor values to paste elsewhere during a setup (an invite link, a server address) it is\n`CopyField`; for editing a record, the form's `Field`s.",
+					"props": [
+						{
+							"name": "columns",
+							"type": "1 | 2",
+							"required": false,
+							"default": "1",
+							"description": "1 (default) or 2, side by side from md up (stacked on a phone)"
+						},
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\"",
+							"required": false,
+							"default": "\"md\"",
+							"description": "md (default) for a record page, sm for an aside, a card or a sheet"
+						}
+					]
+				},
+				{
+					"name": "Fact",
+					"description": "one fact: `icon` (a Tabler icon that says what it is: a phone, an envelope,\na calendar), `label`, and its `value` (or children for a richer one: a\nbadge, an avatar and a name). `href` makes the value a link (tel:, mailto:,\nthe record it points to). `copy` adds the copy button: `true` copies the\nvalue (when it is text), a string copies that string (the digits of a\nformatted phone). `action` adds an icon button beside it that opens the\nvalue somewhere else — call a phone (`tel:`), write an email (`mailto:`),\nopen the linked record — so the value itself stays plain text to read and\nselect. Both show on hover and focus (always on touch). An empty value shows\n`labels.empty` («—»), muted, with nothing to copy or open.\n\nA control as its children (an `Input`, a `Select`, a `DatePicker`, an\n`InputList`…) makes it an editable fact, ghost by itself: the label names\nthe control (it gets `aria-labelledby` unless it has a name of its own), and\na click on the label, its whole width, takes you to it to edit (a picker\nopens). A read-only fact's label does nothing: its copy button copies.\n\nSeveral values (phones, emails): one `FactValue` each as children, every\none with its own copy and open buttons and an optional `note` («Mobile»);\npast `max` (2) the rest fold behind «+N more».",
+					"props": [
+						{
+							"name": "icon",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "what the fact is, as an icon (decorative: the label names it)"
+						},
+						{
+							"name": "label",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "the fact's name: «Source», «Servings»"
+						},
+						{
+							"name": "value",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "the value shown (a string, or a node); left out, `children` are"
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": false
+						},
+						{
+							"name": "href",
+							"type": "string",
+							"required": false,
+							"description": "makes the value a link"
+						},
+						{
+							"name": "copy",
+							"type": "boolean | string",
+							"required": false,
+							"description": "the copy button: true copies the value (when it is text), a string copies that"
+						},
+						{
+							"name": "action",
+							"type": "{ href: string; label: string; icon: React.ReactNode }",
+							"required": false,
+							"description": "an icon button that opens the value elsewhere: `{ href: \"tel:+34…\", label: \"Call\", icon: <IconPhoneCall /> }`"
+						},
+						{
+							"name": "onCopied",
+							"type": "(value: string) => void",
+							"required": false,
+							"description": "called with the copied text"
+						},
+						{
+							"name": "max",
+							"type": "number",
+							"required": false,
+							"default": "2",
+							"description": "several values (FactValue children): how many show before «+N more» (default 2)"
+						},
+						{
+							"name": "labels",
+							"type": "CopyLabels & { empty: string; more: string; fewer: string; primary?: string }",
+							"required": false,
+							"default": "{ ...COPY_LABELS, empty: \"—\", more: \"more\", fewer: \"Show fewer\", primary: \"Primary\" }",
+							"description": "the visible strings (Spanish: FACT_LABELS_ES)"
+						}
+					]
+				},
+				{
+					"name": "FactValue",
+					"description": "one of a fact's several values (phones, emails), on a line of its own: the\nvalue, an optional muted `note` («Mobile», «Work»), and its own buttons —\n`copy` (true: the value, when text; a string: that) and `action` (call,\nwrite) — shown on that line's hover and focus.\n\n  <Fact icon={<IconPhone />} label=\"Phones\">\n    <FactValue note=\"Mobile\" copy=\"+34612345678\" action={{ href: \"tel:+34612345678\", label: \"Call\", icon: <IconPhoneCall /> }}>612 34 56 78</FactValue>\n    <FactValue note=\"Office\" copy=\"+34914215051\">914 21 50 51</FactValue>\n  </Fact>",
+					"props": [
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": true
+						},
+						{
+							"name": "note",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "what this one is: «Mobile», «Work» (muted, after the value)"
+						},
+						{
+							"name": "primary",
+							"type": "boolean",
+							"required": false,
+							"description": "the main one of several (a recipe's main source): a small filled star after it"
+						},
+						{
+							"name": "invalid",
+							"type": "boolean",
+							"required": false,
+							"description": "a wrong value: in red, with a warning sign (say why with aria-describedby)"
+						},
+						{
+							"name": "href",
+							"type": "string",
+							"required": false,
+							"description": "makes the value a link"
+						},
+						{
+							"name": "copy",
+							"type": "boolean | string",
+							"required": false,
+							"description": "the copy button: true copies the value (when it is text), a string copies that"
+						},
+						{
+							"name": "action",
+							"type": "{ href: string; label: string; icon: React.ReactNode }",
+							"required": false,
+							"description": "an icon button that opens it elsewhere: `{ href: \"tel:+34…\", label: \"Call\", icon: <IconPhoneCall /> }`"
+						},
+						{
+							"name": "onCopied",
+							"type": "(value: string) => void",
+							"required": false
+						},
+						{
+							"name": "labels",
+							"type": "CopyLabels & { empty: string; more: string; fewer: string; primary?: string }",
+							"required": false,
+							"default": "{ ...COPY_LABELS, empty: \"—\", more: \"more\", fewer: \"Show fewer\", primary: \"Primary\" }"
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "Field",
+			"import": "@panko/ui/react",
+			"description": "A labelled form control: the label (with « *» when required), the control\nyou pass as children (Input, Textarea, native <select className=\"field\">,\nSelect, ToggleGroup…) and an optional hint or error under it.\n\nThe hint or error never moves the control: in a Grid row, where a field\nwithout a hint is stretched to its neighbour's height, the extra room stays\nat the bottom (content-start), so the controls of the row share one line.\n\n`appearance=\"ghost\"`: for pages read more than edited (a record, settings).\nAt rest the control shows only its value, in a fact's style (no well, no\nrim), its text on the label's edge; on hover the field shows, on focus the\nwhole field and its ring; an error always shows it; at rest a dotted\nline under the value's text says it can be edited (a read-only fact has none). Any control (Input, Textarea,\nSelect, DateInput, an InputGroup…): the look hangs on the system's `.field`.\nInside a `Fact` a control is ghost by itself. `useEditedFields` marks the\nfields whose value changed with a dot by the label (what Save will keep).",
+			"components": [
+				{
+					"name": "Field",
+					"description": "A labelled form control: the label (with « *» when required), the control\nyou pass as children (Input, Textarea, native <select className=\"field\">,\nSelect, ToggleGroup…) and an optional hint or error under it.\n\nThe hint or error never moves the control: in a Grid row, where a field\nwithout a hint is stretched to its neighbour's height, the extra room stays\nat the bottom (content-start), so the controls of the row share one line.\n\n`appearance=\"ghost\"`: for pages read more than edited (a record, settings).\nAt rest the control shows only its value, in a fact's style (no well, no\nrim), its text on the label's edge; on hover the field shows, on focus the\nwhole field and its ring; an error always shows it; at rest a dotted\nline under the value's text says it can be edited (a read-only fact has none). Any control (Input, Textarea,\nSelect, DateInput, an InputGroup…): the look hangs on the system's `.field`.\nInside a `Fact` a control is ghost by itself. `useEditedFields` marks the\nfields whose value changed with a dot by the label (what Save will keep).",
+					"props": [
+						{
+							"name": "label",
+							"type": "React.ReactNode",
+							"required": true
+						},
+						{
+							"name": "htmlFor",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "required",
+							"type": "boolean",
+							"required": false
+						},
+						{
+							"name": "hint",
+							"type": "React.ReactNode",
+							"required": false
+						},
+						{
+							"name": "error",
+							"type": "React.ReactNode",
+							"required": false
+						},
+						{
+							"name": "appearance",
+							"type": "\"default\" | \"ghost\"",
+							"required": false,
+							"default": "\"default\"",
+							"description": "default: the sunken field · ghost: only the value until hover or focus (a record's page)"
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": true
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "FileInput",
+			"import": "@panko/ui/react",
+			"description": "A file picker as a sunken field: a raised \"Choose file\" button and the\nchosen file name(s), instead of the browser's own button and copy.\n\nThe real <input type=\"file\"> is still there (visually hidden, the only tab\nstop), so forms, `name`, `accept`, `multiple`, `required`, a `<label\nhtmlFor>` / `Field` and react-hook-form's `register` / `Controller` work as\nwith a plain input: props and ref go to it. Clicking anywhere on the field\nopens the picker; files can also be dropped on it (a pointer shortcut; the\nkeyboard path is the picker). A drop is not filtered by `accept`: validate\nthe files as you would a picked one.",
+			"components": [
+				{
+					"name": "FileInput",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\"",
+							"required": false,
+							"default": "\"md\""
+						},
+						{
+							"name": "labels",
+							"type": "Partial<FileInputLabels>",
+							"required": false,
+							"description": "every built-in text, for the app's language"
+						},
+						{
+							"name": "clearable",
+							"type": "boolean",
+							"required": false,
+							"default": "true",
+							"description": "shows a button that empties the input once a file is chosen"
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "Layout",
+			"import": "@panko/ui/react",
+			"description": "The layout of an app page, with the system's spacing built in: use these\ninstead of padding, margin and gap classes, so every page has the same\ndistances (--space-page, --space-section, --space-group, --space-item).\n\n  <SidebarInset>\n    <PageBar><SidebarTrigger /> …breadcrumb</PageBar>\n    <Page>\n      <PageHeader title=\"Recipes\" description=\"This week\" actions={<Button>New</Button>} />\n      <PageFilters sticky aria-label=\"Filters\">…fields, size sm</PageFilters>\n      <Section title=\"Summary\">\n        <Grid cols={3}>\n          <Card>…</Card>\n        </Grid>\n      </Section>\n      <Split from=\"xl\">\n        <SplitAside sticky fill><Card>…document</Card></SplitAside>\n        <Tabs>…</Tabs>\n      </Split>\n    </Page>\n  </SidebarInset>",
+			"components": [
+				{
+					"name": "PageBar",
+					"description": "the bar on top of a page in an app shell (inside SidebarInset): sticky, a\nhairline under it, the page padding on the sides; put the SidebarTrigger and\nthe breadcrumb in it (and actions on the right, `ml-auto`)",
+					"props": []
+				},
+				{
+					"name": "PageBarTitle",
+					"description": "the PageBar's breadcrumb, ending in the current page. `heading` (default):\nthe page has no PageHeader — a list (recipes, shopping lists), where a\nheader would only repeat the breadcrumb —, so the current page is its title,\nits `<h1>`, in the section titles' type; the pages above it stay small and\nmuted and give way to it on a phone. `heading={false}` on a page with a\nPageHeader (a record: the header names the recipe): a plain breadcrumb.\n\n  <PageBar>\n    <SidebarTrigger />\n    <PageBarTitle crumbs={[{ label: \"Panko\", href: \"/\" }]}>Recipes</PageBarTitle>\n    <PageBarActions more={[{ label: \"Export CSV\", onSelect: exportCsv }]}>\n      <Button><IconPlus />New recipe</Button>\n    </PageBarActions>\n  </PageBar>",
+					"props": [
+						{
+							"name": "crumbs",
+							"type": "Array<{ label: React.ReactNode; href?: string }>",
+							"required": false,
+							"default": "[]",
+							"description": "the pages above it: `{ label, href }` — or a router link as `label` (no href), which takes the link's look"
+						},
+						{
+							"name": "heading",
+							"type": "boolean",
+							"required": false,
+							"default": "true",
+							"description": "the current page is the page's title (its h1): no PageHeader on the page"
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "the current page"
+						}
+					]
+				},
+				{
+					"name": "PageBarActions",
+					"description": "the page's actions on the PageBar's right (a list's: New, Export…), for a\npage without a PageHeader: always in reach, the bar sticks. Children are the\nmain action (a primary Button, sm by itself); `more` the secondary ones —\noutline buttons before it, folded into a «⋯» menu on a phone.",
+					"props": [
+						{
+							"name": "more",
+							"type": "Array<{ label: string; icon?: React.ReactNode; onSelect?: () => void; href?: string; variant?: \"default\" | \"destructive\"; disabled?: boolean }>",
+							"required": false,
+							"default": "[]",
+							"description": "the secondary actions: `{ label, icon, onSelect }` or `{ label, href }`; `variant: \"destructive\"` for one that deletes"
+						},
+						{
+							"name": "moreLabel",
+							"type": "string",
+							"required": false,
+							"default": "\"More actions\"",
+							"description": "the «⋯» menu's name on a phone (Spanish: «Más acciones»)"
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "the main action"
+						}
+					]
+				},
+				{
+					"name": "Page",
+					"description": "a page: its padding (--space-page) and the distance between its sections (--space-section)",
+					"props": []
+				},
+				{
+					"name": "PageHeader",
+					"description": "the page's title row: title, an optional description, and its actions on the right.\n\n`sticky`: on a long record page (a recipe being edited: a long form\nwith its actions in the header) it stays under the PageBar while the page\nscrolls, so the record's actions (save, discard, delete) and its navigation\nthrough the list stay in reach; as wide as the page, on the paper and with a\nhairline under it once stuck (see-through at rest, so the glow of its\nbuttons isn't cut). Off by default, since it takes height from every\nscreen; it only sticks from md (tablet) up, like PageFilters. Sticky\nPageFilters and Sections with `stickyHeader` stick under it.",
+					"props": [
+						{
+							"name": "title",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "the page title (an h1)"
+						},
+						{
+							"name": "description",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "one line under the title"
+						},
+						{
+							"name": "actions",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "the page's buttons (the main action last)"
+						},
+						{
+							"name": "sticky",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "stays under the PageBar while the page scrolls (md and up), e.g. a record page with its actions here"
+						},
+						{
+							"name": "divided",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "a hairline under it at all times (not only once stuck): a page laid out in divided sections and panels, e.g. a record page"
+						}
+					]
+				},
+				{
+					"name": "PageFilters",
+					"description": "the page's filters (date range, selects, search…), right under PageHeader:\none row of fields --space-group apart, wrapping, aligned on their bottom edge\nso labelled fields line up. Give the fields `size=\"sm\"` and a label (Field),\nand the bar an `aria-label`. What the filters act on goes in the Sections\nbelow; buttons that do something go in PageHeader `actions` — or, on a list\nwithout a PageHeader, either on the bar (`PageBarActions`) or at the end of\nthe filter row as `FilterBar` children (icon buttons with a tooltip, the\nmain one primary): one place or the other, never both.\n\n`sticky`: on a long page (charts, tables) it stays under the PageBar (and\nunder a sticky PageHeader) while the page scrolls, as wide as the page, on the paper and with a hairline\nunder it once stuck (see-through at rest, so the glow of the PageHeader's\nbuttons isn't cut). Off by default, since it takes height from every\nscreen; it only sticks from md (tablet) up, where the fields fit in a row\n(on a phone they wrap into a tall block). Sections with `stickyHeader` stick\nunder it.",
+					"props": [
+						{
+							"name": "sticky",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "stays under the PageBar while the page scrolls (md and up)"
+						}
+					]
+				},
+				{
+					"name": "Section",
+					"description": "a block of a page: an optional title row, and its content --space-group apart.\n`stickyHeader`: the title row (with its actions or tabs) stays under the\nPageBar, and under a sticky PageHeader and sticky PageFilters, while the\nsection scrolls by, e.g.\nover a long table; it leaves with the section's end. `collapsible` (with a\ntitle): the title folds the section away and back, a shadcn/Radix accordion\nof one — open at first unless `defaultOpen={false}` (or `open` and\n`onOpenChange` to hold it). Folded, its content stays in the page (a form's\nfields keep their values and are still sent), only out of sight.",
+					"props": [
+						{
+							"name": "title",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "the section title (an h2)"
+						},
+						{
+							"name": "description",
+							"type": "React.ReactNode",
+							"required": false
+						},
+						{
+							"name": "actions",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "buttons or links on the right of the title"
+						},
+						{
+							"name": "stickyHeader",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "the title row stays visible while the section scrolls (needs a title or actions)"
+						},
+						{
+							"name": "divided",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "a hairline above it, reaching the page's sides (the inset's edges) — or, in a divided Split, the vertical line: the blocks of a form or a record dissolved into the page instead of a card each (the first of a run doesn't need it)"
+						},
+						{
+							"name": "collapsible",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "the title folds the section away and back (needs a title)"
+						},
+						{
+							"name": "defaultOpen",
+							"type": "boolean",
+							"required": false,
+							"default": "true",
+							"description": "collapsible: open at first (default true)"
+						},
+						{
+							"name": "open",
+							"type": "boolean",
+							"required": false,
+							"description": "collapsible, held by the app: open or folded"
+						},
+						{
+							"name": "onOpenChange",
+							"type": "(open: boolean) => void",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "Stack",
+					"description": "things one under another (or side by side with `direction=\"row\"`), a role's distance apart",
+					"props": [
+						{
+							"name": "gap",
+							"type": "\"item\" | \"group\" | \"section\"",
+							"required": false,
+							"default": "\"group\"",
+							"description": "item (small things), group (cards, blocks; default) or section"
+						},
+						{
+							"name": "direction",
+							"type": "\"column\" | \"row\"",
+							"required": false,
+							"default": "\"column\""
+						},
+						{
+							"name": "align",
+							"type": "\"start\" | \"center\" | \"end\" | \"stretch\" | \"baseline\"",
+							"required": false
+						},
+						{
+							"name": "justify",
+							"type": "\"start\" | \"center\" | \"end\" | \"between\"",
+							"required": false
+						},
+						{
+							"name": "wrap",
+							"type": "boolean",
+							"required": false,
+							"description": "a row that wraps"
+						}
+					]
+				},
+				{
+					"name": "Grid",
+					"description": "cards or blocks in columns, --space-group apart; one column on phones, then\n`cols` from md (tablet) up, or \"auto\": as many ~16rem columns as fit.",
+					"props": [
+						{
+							"name": "cols",
+							"type": "1 | 2 | 3 | 4 | \"auto\"",
+							"required": false,
+							"default": "3",
+							"description": "columns from md up (1 below): 1 | 2 | 3 | 4, or \"auto\" (as many ~16rem columns as fit)"
+						},
+						{
+							"name": "gap",
+							"type": "\"item\" | \"group\" | \"section\"",
+							"required": false,
+							"default": "\"group\""
+						}
+					]
+				},
+				{
+					"name": "Split",
+					"description": "two columns of a page: a side panel (SplitAside) and the main column (any\nother child), --space-group apart. Stacked below `from`, side by side from\nit, in source order: put the SplitAside first for a panel on the left, last\nfor one on the right (on a phone it then comes first or last too).\n\n  <Split from=\"xl\">\n    <SplitAside sticky fill><Card>…the document</Card></SplitAside>\n    <Tabs>…the data</Tabs>\n  </Split>",
+					"props": [
+						{
+							"name": "from",
+							"type": "\"md\" | \"lg\" | \"xl\"",
+							"required": false,
+							"default": "\"lg\"",
+							"description": "the breakpoint from which the columns sit side by side (stacked below): md (tablet), lg (default) or xl (wide screens)"
+						},
+						{
+							"name": "gap",
+							"type": "\"item\" | \"group\" | \"section\"",
+							"required": false,
+							"default": "\"group\""
+						}
+					]
+				},
+				{
+					"name": "SplitAside",
+					"description": "the side panel of a Split: its blocks one under another, --space-group apart,\nas wide as half the Split (or a third, like a column of a 3-column Grid).\n\n`sticky`: while the main column scrolls, the panel stays in view, one page\npadding under the PageBar (and under a sticky PageHeader, sticky PageFilters\nand the title row of a Section with `stickyHeader` it is in). `fill`: the panel is as tall as the\nscreen under them, and its last block stretches to the bottom, e.g. a card\nwith a PDF or an image that takes the room left. Both only once the Split is\nside by side; stacked, nothing sticks and `fill` makes it one screen tall.\nA plain div: it is no landmark of its own (the document under review is not\n\"complementary\"); give it a role and a label when it is one.",
+					"props": [
+						{
+							"name": "side",
+							"type": "literal",
+							"required": false,
+							"description": "on the left (\"start\") once side by side, wherever it is in the code (stacked, it keeps its place or `stacked`); default: where it is"
+						},
+						{
+							"name": "width",
+							"type": "\"half\" | \"third\"",
+							"required": false,
+							"default": "\"half\"",
+							"description": "half of the Split (default) or a third"
+						},
+						{
+							"name": "stacked",
+							"type": "literal",
+							"required": false,
+							"description": "where it goes while the Split is stacked (a phone): in its place (default) or \"first\", above the main column — e.g. a record's facts in a panel on the right, read first on a phone"
+						},
+						{
+							"name": "divided",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "a hairline between it and the main column, the whole height of the Split (above or under it while stacked)"
+						},
+						{
+							"name": "sticky",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "stays in view while the main column scrolls (once side by side)"
+						},
+						{
+							"name": "fill",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "as tall as the screen under the PageBar (and what sticks under it); its last block stretches"
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "Mode",
+			"import": "@panko/ui/react",
+			"description": "Light / dark mode in React, over lib/mode. Wrap the app once in <ModeProvider> (it reads the stored choice,\nfollows the OS for \"system\" and other tabs); read and change it anywhere\nwith useMode(). <ModeToggle> (light · system · dark) and <ModeSwitch>\n(one button) are ready-made controls.",
+			"components": [
+				{
+					"name": "ModeProvider",
+					"description": "Light / dark mode in React, over lib/mode. Wrap the app once in <ModeProvider> (it reads the stored choice,\nfollows the OS for \"system\" and other tabs); read and change it anywhere\nwith useMode(). <ModeToggle> (light · system · dark) and <ModeSwitch>\n(one button) are ready-made controls.",
+					"props": [
+						{
+							"name": "storageKey",
+							"type": "string",
+							"required": false,
+							"description": "localStorage key (default \"mode\")"
+						},
+						{
+							"name": "target",
+							"type": "HTMLElement",
+							"required": false,
+							"description": "the element that gets data-mode (default <html>)"
+						},
+						{
+							"name": "defaultMode",
+							"type": "\"light\" | \"dark\" | \"system\"",
+							"required": false,
+							"description": "the choice when nothing is stored (default \"system\")"
+						},
+						{
+							"name": "persist",
+							"type": "boolean",
+							"required": false,
+							"description": "keep the choice in localStorage (default true)"
+						}
+					]
+				},
+				{
+					"name": "ModeToggle",
+					"description": "the three choices as a segmented control (icons; labels for screen readers and tooltips)",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"sm\""
+						},
+						{
+							"name": "labels",
+							"type": "Record<Mode, string>",
+							"required": false,
+							"default": "{ light: \"Light\", system: \"System\", dark: \"Dark\" }"
+						},
+						{
+							"name": "showLabels",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "the words next to the icons"
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "ModeSwitch",
+					"description": "one round button that flips light ↔ dark (the sun or the moon)",
+					"props": [
+						{
+							"name": "labels",
+							"type": "Record<Mode, string>",
+							"required": false,
+							"default": "{ light: \"Light\", system: \"System\", dark: \"Dark\" }"
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "Note",
+			"import": "@panko/ui/react",
+			"description": "A sunken note for secondary information (e.g. the footer's legal notice).",
+			"components": [
+				{
+					"name": "Note",
+					"description": "A sunken note for secondary information (e.g. the footer's legal notice).",
+					"props": [
+						{
+							"name": "icon",
+							"type": "React.ReactNode",
+							"required": false
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": true
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "SegmentedChoice",
+			"import": "@panko/ui/react",
+			"description": "an option: its text alone, or `{ value, label, icon }` — an icon beside the word",
+			"components": [
+				{
+					"name": "SegmentedChoice",
+					"description": "Two or three short options as one control (e.g. Metric / Imperial): quicker\nthan a dropdown. Always has a value (the first, unless given): a choice that\ncan be emptied is a different control. An option may carry an icon beside\nits word (`{ value, label, icon }`: a Tabler icon, e.g. an arrow for a\ndirection); the track is as tall as a field of its `size`, so it sits on a\nline of fields.",
+					"props": [
+						{
+							"name": "options",
+							"type": "SegmentedOption[]",
+							"required": true
+						},
+						{
+							"name": "value",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "defaultValue",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "onValueChange",
+							"type": "(value: string) => void",
+							"required": false
+						},
+						{
+							"name": "name",
+							"type": "string",
+							"required": false,
+							"description": "with a name, a hidden input carries the value in a plain <form>"
+						},
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\" | \"lg\"",
+							"required": false,
+							"default": "\"md\""
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						},
+						{
+							"name": "aria-label",
+							"type": "string",
+							"required": false
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "SidebarUser",
+			"import": "@panko/ui/react",
+			"description": "The account row at the foot of an app sidebar (in `SidebarFooter`) and its\nmenu: the signed-in person's avatar, name and email; folded to icons, only\nthe avatar. The menu shows who it is, then the app's own items (`children`:\n`DropdownMenuItem`s, e.g. a link with `asChild`), the light · system · dark\nchoice (`modeToggle`: a \"Theme\" row with a segmented choice of three icons,\nmenu radio items bound to the mode store, so the arrow keys reach them) and \"Sign out\" (`onSignOut`). Presentational: the app passes\nthe user and the handlers.\n\n  <SidebarFooter>\n    <SidebarUser user={{ name, email, avatarUrl }} modeToggle onSignOut={signOut}>\n      <DropdownMenuItem asChild><a href=\"/profile\"><IconUser />Profile</a></DropdownMenuItem>\n    </SidebarUser>\n  </SidebarFooter>",
+			"components": [
+				{
+					"name": "SidebarUser",
+					"props": [
+						{
+							"name": "user",
+							"type": "{ name: string; email?: string; /** a third line in the menu header (an email, a role…) */ subtitle?: string; /** the picture; without one (or if it fails to load) the initials show */ avatarUrl?: string; }",
+							"required": true,
+							"description": "who is signed in"
+						},
+						{
+							"name": "children",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "the app's own menu items (`DropdownMenuItem`s), between the header and the theme row"
+						},
+						{
+							"name": "modeToggle",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "show the light · system · dark choice (needs `ModeProvider` to be remembered)"
+						},
+						{
+							"name": "onSignOut",
+							"type": "() => void",
+							"required": false,
+							"description": "shows \"Sign out\" and is called when it is picked"
+						},
+						{
+							"name": "signingOut",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "\"Sign out\" is disabled while this is true"
+						},
+						{
+							"name": "labels",
+							"type": "Partial<SidebarUserLabels>",
+							"required": false,
+							"description": "the built-in words, in the app's language (English by default)"
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						}
+					]
+				}
+			]
+		},
+		{
+			"module": "Timeline",
+			"import": "@panko/ui/react",
+			"description": "A record's history or activity, newest first: who did what, when, and what\nchanged. One entry per item down a rail of markers joined by a hairline (the\nlast item has no tail); each entry is a muted time line over its title (the\nactor and the action) and an optional body (a before → after list, a note).\nOne layout at every width — the time always above the title — because a\nhistory lives in sheets, tabs and asides whose width the screen doesn't tell.\nNot for the steps of a process: that is `Stepper`.\n\n  <Timeline aria-label=\"History\">\n    <TimelineGroup label=\"Today\">\n      <TimelineItem>\n        <TimelineMarker variant=\"accent\" />\n        <TimelineTime dateTime=\"2026-10-14T12:12\">14 Oct 2026, 12:12</TimelineTime>\n        <TimelineTitle><strong>Ana García</strong> changed the status</TimelineTitle>\n        <TimelineContent>\n          <TimelineChanges>\n            <TimelineChange field=\"Status\" from=\"New\" to=\"Contacted\" />\n          </TimelineChanges>\n        </TimelineContent>\n      </TimelineItem>\n    </TimelineGroup>\n  </Timeline>\n\nPlain composition, no JavaScript. In a Sheet or Dialog put it in SheetBody /\nDialogBody, which scroll.\n\nLoaded asynchronously: `TimelineSkeleton` in its place until the first page\narrives (the rail and the rows' sizes, so nothing jumps); `busy` while a page\nloads; `TimelineMore` as its last child for older entries (a button, or\n`auto` on reaching it), with its loading and error states. No entries at\nall: an `Empty` (its icon, a title such as «No activity yet») instead of the\nTimeline.",
+			"components": [
+				{
+					"name": "Timeline",
+					"description": "A record's history or activity, newest first: who did what, when, and what\nchanged. One entry per item down a rail of markers joined by a hairline (the\nlast item has no tail); each entry is a muted time line over its title (the\nactor and the action) and an optional body (a before → after list, a note).\nOne layout at every width — the time always above the title — because a\nhistory lives in sheets, tabs and asides whose width the screen doesn't tell.\nNot for the steps of a process: that is `Stepper`.\n\n  <Timeline aria-label=\"History\">\n    <TimelineGroup label=\"Today\">\n      <TimelineItem>\n        <TimelineMarker variant=\"accent\" />\n        <TimelineTime dateTime=\"2026-10-14T12:12\">14 Oct 2026, 12:12</TimelineTime>\n        <TimelineTitle><strong>Ana García</strong> changed the status</TimelineTitle>\n        <TimelineContent>\n          <TimelineChanges>\n            <TimelineChange field=\"Status\" from=\"New\" to=\"Contacted\" />\n          </TimelineChanges>\n        </TimelineContent>\n      </TimelineItem>\n    </TimelineGroup>\n  </Timeline>\n\nPlain composition, no JavaScript. In a Sheet or Dialog put it in SheetBody /\nDialogBody, which scroll.\n\nLoaded asynchronously: `TimelineSkeleton` in its place until the first page\narrives (the rail and the rows' sizes, so nothing jumps); `busy` while a page\nloads; `TimelineMore` as its last child for older entries (a button, or\n`auto` on reaching it), with its loading and error states. No entries at\nall: an `Empty` (its icon, a title such as «No activity yet») instead of the\nTimeline.",
+					"props": [
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\"",
+							"required": false,
+							"default": "\"md\"",
+							"description": "density: md (default) for a record's page or a sheet, sm for an aside, a card or a dense panel"
+						},
+						{
+							"name": "busy",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "a page of entries is loading (aria-busy): screen readers wait for it instead of reading half a list"
+						}
+					]
+				},
+				{
+					"name": "TimelineSkeleton",
+					"description": "the history before its first page arrives: `items` placeholder entries on\nthe rail (a dot, the time and the title's lines), at the Timeline's `size`,\nso the real ones take their place without a jump. Hidden from screen\nreaders: give the region `aria-busy` (or a status) instead.",
+					"props": [
+						{
+							"name": "items",
+							"type": "number",
+							"required": false,
+							"default": "4"
+						},
+						{
+							"name": "size",
+							"type": "\"sm\" | \"md\"",
+							"required": false,
+							"default": "\"md\""
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "TimelineMore",
+					"description": "the end of a paged history, as the Timeline's last child: older entries on\ndemand. `onLoadMore` shows a «Load older» button — or, with `auto`, is called\nwhen this comes into view (infinite scroll); `loading` shows a spinner in its\nplace; `error` a short message with «Retry» (calling `onLoadMore`). Render it\nonly while there are more entries to load.",
+					"props": [
+						{
+							"name": "onLoadMore",
+							"type": "() => void",
+							"required": true,
+							"description": "load the next (older) page"
+						},
+						{
+							"name": "loading",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "that page is on its way"
+						},
+						{
+							"name": "error",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "it failed: a message and «Retry»"
+						},
+						{
+							"name": "auto",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "call onLoadMore when this comes into view, instead of a button"
+						},
+						{
+							"name": "labels",
+							"type": "TIMELINE_LABELS",
+							"required": false,
+							"default": "{\n\tloadMore: \"Load older\",\n\tloading: \"Loading…\",\n\terror: \"The history couldn't load\",\n\tretry: \"Retry\",\n}"
+						},
+						{
+							"name": "className",
+							"type": "string",
+							"required": false
+						}
+					]
+				},
+				{
+					"name": "TimelineGroup",
+					"description": "a day (or any heading) over its entries: «Today», «14 Oct 2026». Each group\nis its own run of the rail; its items go inside it as children.",
+					"props": [
+						{
+							"name": "label",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "the group's heading: a day, a week, «Earlier»"
+						}
+					]
+				},
+				{
+					"name": "TimelineItem",
+					"description": "one entry: a TimelineMarker, then TimelineTime, TimelineTitle and, optionally, TimelineContent",
+					"props": []
+				},
+				{
+					"name": "TimelineMarker",
+					"description": "the entry's mark on the rail, and the hairline down to the next entry. Empty\nit is a dot; with children (a Tabler icon, initials «AG», an `Avatar`) it is\na round chip. `variant` colours it by what happened, through the meaning\ntokens: neutral (an edit), accent (a status change, the record's own\nevents), success (won, done), warning (something to check), destructive\n(lost, deleted). It is decoration (hidden from screen readers): the title\nmust say what the colour or icon means.",
+					"props": [
+						{
+							"name": "variant",
+							"type": "\"neutral\" | \"accent\" | \"success\" | \"warning\" | \"destructive\"",
+							"required": false,
+							"default": "\"neutral\"",
+							"description": "the dot's or chip's colour: neutral (default) · accent · success · warning · destructive"
+						},
+						{
+							"name": "bare",
+							"type": "boolean",
+							"required": false,
+							"default": "false",
+							"description": "an icon alone on the rail, in the variant's colour (no chip): where the entries hold badges, so the marks don't read as more badges"
+						}
+					]
+				},
+				{
+					"name": "TimelineTime",
+					"description": "when it happened, muted and in tabular figures: a `<time>`; pass `dateTime` (ISO) with the shown text",
+					"props": []
+				},
+				{
+					"name": "TimelineTitle",
+					"description": "who did what: «Ana García changed the status» (wrap the actor in `<strong>` to set it in the heading colour)",
+					"props": []
+				},
+				{
+					"name": "TimelineContent",
+					"description": "the entry's body: a TimelineChanges list, a note, a link to the merged record; kept to a readable width",
+					"props": []
+				},
+				{
+					"name": "TimelineChanges",
+					"description": "the fields an entry changed, one TimelineChange per field (a `<dl>`)",
+					"props": []
+				},
+				{
+					"name": "TimelineChange",
+					"description": "one changed field: its name, then the old value (muted) → the new one. Leave\n`from` out when the field had no value (it was set); pass the app's «empty»\nword as `to` when it was cleared.",
+					"props": [
+						{
+							"name": "field",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "the field's name: «Status», «Assigned to»"
+						},
+						{
+							"name": "from",
+							"type": "React.ReactNode",
+							"required": false,
+							"description": "the value before the change; left out, only the new value is shown"
+						},
+						{
+							"name": "to",
+							"type": "React.ReactNode",
+							"required": true,
+							"description": "the value after the change"
+						}
+					]
+				}
+			]
+		}
+	]
+}

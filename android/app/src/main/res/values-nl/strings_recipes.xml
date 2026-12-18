@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recipes: library, folders, filters, recipe page, history, editor and table view (docs/I18N.md). Dutch. -->
+<resources>
+    <!-- Recipe library -->
+    <string name="library_new_fab">Nieuw</string>
+    <string name="library_new_recipe">Nieuw recept</string>
+    <string name="library_select_recipes">Recepten selecteren</string>
+    <plurals name="library_selected_count">
+        <item quantity="one">%1$d geselecteerd</item>
+        <item quantity="other">%1$d geselecteerd</item>
+    </plurals>
+    <string name="library_end_selection">Selectie beëindigen</string>
+    <string name="library_select_none">Geen</string>
+    <string name="library_select_all">Alle</string>
+    <string name="library_search_placeholder">Zoek recepten of ingrediënten</string>
+    <string name="library_clear_search">Zoekopdracht wissen</string>
+    <string name="library_sort_options">Sorteren en opties</string>
+    <string name="library_options">Opties</string>
+    <string name="library_empty_title">Je hebt nog geen recepten</string>
+    <string name="library_empty_message">Importeer een recept van een website, plak het als tekst of schrijf je eigen recept met “Nieuw”.</string>
+    <string name="library_discover_recipes">Recepten ontdekken</string>
+    <string name="library_recent_cooked">Onlangs gekookt</string>
+    <string name="library_recent_viewed">Onlangs bekeken</string>
+    <string name="library_all_count">Alle · %1$d</string>
+    <string name="library_results_count">Resultaten · %1$d</string>
+    <string name="library_no_results">Geen resultaten</string>
+    <string name="library_no_match_query">Geen recepten gevonden voor “%1$s”.</string>
+    <string name="library_no_match_filters">Geen recepten voldoen aan de gekozen filters.</string>
+    <string name="library_tag_new">Nieuwe tag</string>
+    <string name="library_tag_edit">Tag bewerken</string>
+    <string name="library_tag_delete">Tag verwijderen</string>
+    <string name="library_tag_delete_confirm_title">Tag “%1$s” verwijderen?</string>
+    <string name="library_tag_delete_confirm_message">De tag wordt van alle recepten verwijderd. De recepten zelf blijven bestaan.</string>
+    <string name="library_sort_by">Sorteren op</string>
+    <string name="library_sort_name">Naam</string>
+    <string name="library_sort_date">Datum toegevoegd</string>
+    <string name="library_sort_ascending">Oplopend</string>
+    <string name="library_sort_descending">Aflopend</string>
+    <string name="library_layout_grid">Raster</string>
+    <string name="library_layout_list">Lijst</string>
+    <string name="library_folders_and_tags">Mappen en tags</string>
+    <string name="library_fab_collapsed">Samengevouwen</string>
+    <string name="library_fab_expanded">Uitgevouwen</string>
+    <string name="library_add_manual">Handmatig toevoegen</string>
+    <string name="library_add_from_link">Via link…</string>
+    <string name="library_add_from_text">Via tekst…</string>
+    <string name="library_add_from_file">Bestand importeren…</string>
+
+    <!-- Filtered lists -->
+    <string name="recipes_none">Geen recepten</string>
+    <string name="recipes_empty_here">Hier staan geen recepten</string>
+    <string name="recipes_empty_folder">Voeg recepten toe aan deze map via hun menu (houd een recept ingedrukt).</string>
+    <string name="recipes_empty_tag">Nog geen enkel recept heeft deze tag.</string>
+    <string name="recipes_empty_all">Gebruik “Nieuw” om je eerste recept toe te voegen.</string>
+
+    <!-- Folders -->
+    <string name="folders_new">Nieuwe map</string>
+    <string name="folders_rename">Naam van map wijzigen</string>
+    <string name="folders_delete">Map verwijderen</string>
+    <string name="folders_delete_confirm_title">“%1$s” verwijderen?</string>
+    <string name="folders_delete_confirm_message">Alleen de map wordt verwijderd, de recepten niet.</string>
+    <string name="folders_empty_title">Maak je eerste map</string>
+    <string name="folders_empty_message">Groepeer recepten: snelle avondmaaltijden, desserts, batch cooking…</string>
+
+    <!-- Quick filters -->
+    <string name="filter_folder">Map</string>
+    <string name="filter_tag">Tag</string>
+    <string name="filter_all">Alle</string>
+    <plurals name="filter_tags_count">
+        <item quantity="one">%1$d tag</item>
+        <item quantity="other">%1$d tags</item>
+    </plurals>
+    <string name="filter_quick">&lt; %1$d min</string>
+    <string name="filter_clear">Filters wissen</string>
+    <string name="filter_by_tags_title">Filteren op tags</string>
+    <string name="filter_clear_all">Alles wissen</string>
+    <string name="filter_apply">Toepassen</string>
+
+    <!-- Recipe detail -->
+    <string name="detail_photo_open">Foto groot bekijken</string>
+    <string name="detail_untitled">Naamloos</string>
+    <string name="detail_pdf_error">Kan de pdf niet maken</string>
+    <string name="detail_ingredients_copied">Ingrediënten gekopieerd</string>
+    <string name="detail_timer_started">Timer van %1$s gestart</string>
+    <string name="detail_share_text">Tekst</string>
+    <string name="detail_export_pdf">Exporteren als pdf</string>
+    <string name="detail_options">Receptopties</string>
+    <string name="detail_add_to_plan">Aan planning toevoegen</string>
+    <string name="detail_duplicate">Dupliceren</string>
+    <string name="detail_edit">Recept bewerken</string>
+    <string name="detail_create_timer">Timer maken</string>
+    <string name="detail_copy_ingredients">Ingrediënten kopiëren</string>
+    <string name="detail_open_web">Website openen</string>
+    <string name="detail_cook">Koken</string>
+    <string name="detail_fact_prep">Voorbereiding</string>
+    <string name="detail_fact_cook">Koken</string>
+    <string name="detail_fact_total">Totaal</string>
+    <string name="detail_scale">Schalen</string>
+    <string name="detail_ingredient_settings">Instellingen voor ingrediënten</string>
+    <string name="detail_units">Eenheden</string>
+    <string name="detail_units_original">Origineel</string>
+    <string name="detail_units_metric">Metrisch</string>
+    <string name="detail_units_imperial">Imperiaal</string>
+    <string name="detail_no_ingredients">Geen ingrediënten</string>
+    <string name="detail_add_to_shopping">Op de boodschappenlijst</string>
+    <plurals name="scale_servings_unit">
+        <item quantity="one">portie</item>
+        <item quantity="other">porties</item>
+    </plurals>
+    <string name="scale_amount">hoeveelheid</string>
+    <string name="scale_multiply_by">Vermenigvuldigen met %1$s</string>
+    <string name="scale_adjusted_to_ingredient">aangepast aan een ingrediënt</string>
+    <string name="scale_reset">Herstellen</string>
+    <string name="ingredient_adjust">Aanpassen</string>
+    <string name="ingredient_adjust_title">Aanpassen aan %1$s</string>
+    <string name="ingredient_adjust_message_unit">Hoeveel heb je (%1$s)? De andere hoeveelheden passen zich naar verhouding aan.</string>
+    <string name="ingredient_adjust_message">Hoeveel heb je? De andere hoeveelheden passen zich naar verhouding aan.</string>
+    <string name="detail_no_steps">Geen stappen</string>
+    <string name="detail_step_timer_label">%1$s · Stap %2$d</string>
+    <string name="detail_nutrition">Voedingswaarde</string>
+
+    <!-- Cooking history -->
+    <string name="history_title">Activiteit</string>
+    <string name="history_planned">Gepland</string>
+    <string name="history_made">Gekookt</string>
+    <string name="history_last_edit">Laatst bewerkt</string>
+    <string name="history_imported_from">Geïmporteerd van %1$s</string>
+    <string name="history_imported">Geïmporteerd</string>
+    <string name="history_created">Aangemaakt</string>
+    <string name="history_upcoming">Binnenkort</string>
+    <plurals name="history_made_summary">
+        <item quantity="one">%1$d keer in de planning · laatst %2$s</item>
+        <item quantity="other">%1$d keer in de planning · laatst %2$s</item>
+    </plurals>
+    <string name="history_relative_yesterday">gisteren</string>
+    <plurals name="history_relative_days">
+        <item quantity="one">%1$d dag geleden</item>
+        <item quantity="other">%1$d dagen geleden</item>
+    </plurals>
+    <plurals name="history_relative_weeks">
+        <item quantity="one">%1$d week geleden</item>
+        <item quantity="other">%1$d weken geleden</item>
+    </plurals>
+    <plurals name="history_relative_months">
+        <item quantity="one">%1$d maand geleden</item>
+        <item quantity="other">%1$d maanden geleden</item>
+    </plurals>
+    <string name="history_relative_over_year">meer dan een jaar geleden</string>
+    <string name="history_day_pattern">EEE d MMM yyyy</string>
+    <string name="history_time_pattern">d MMM yyyy HH:mm</string>
+
+    <!-- Editor -->
+    <string name="editor_title_new">Recept toevoegen</string>
+    <string name="editor_update">Bijwerken</string>
+    <string name="editor_mode_rows">Per regel bewerken</string>
+    <string name="editor_mode_bulk">Alles tegelijk bewerken</string>
+    <string name="editor_add_photos">Foto’s toevoegen</string>
+    <string name="editor_field_title">Titel van het recept</string>
+    <string name="editor_field_summary">Beschrijving (optioneel)</string>
+    <string name="editor_servings_less">Minder porties</string>
+    <string name="editor_servings_more">Meer porties</string>
+    <string name="editor_field_website">Website</string>
+    <string name="editor_clear_website">Website wissen</string>
+    <string name="editor_bulk_ingredients_hint">Eén ingrediënt per regel.\nLaat een regel eindigen op “:” om een sectie te maken.</string>
+    <string name="editor_ingredient_placeholder">Ingrediënt</string>
+    <string name="editor_add_ingredient">Ingrediënt toevoegen</string>
+    <string name="editor_bulk_steps_hint">Eén stap per regel.\nLaat een regel eindigen op “:” om een sectie te maken.</string>
+    <string name="editor_step_placeholder">Beschrijf de stap</string>
+    <string name="editor_add_step">Stap toevoegen</string>
+    <string name="editor_notes_hint">Tips, variaties, hoe je het bewaart…</string>
+    <string name="editor_nutrition_hint">Eén waarde per regel, bijv. “Energie: 320 kcal”.</string>
+    <string name="editor_organize">Ordenen</string>
+    <string name="editor_none">Geen</string>
+    <string name="editor_prep_time">Voorbereidingstijd</string>
+    <string name="editor_cook_time">Kooktijd</string>
+    <string name="editor_discard_recipe_title">Recept weggooien?</string>
+    <string name="editor_discard_changes_title">Wijzigingen weggooien?</string>
+    <string name="editor_discard_recipe_message">Het recept wordt niet opgeslagen.</string>
+    <string name="editor_discard_changes_message">Je wijzigingen die nog niet zijn opgeslagen, gaan verloren.</string>
+    <string name="editor_discard">Weggooien</string>
+    <string name="editor_keep_editing">Verder bewerken</string>
+    <string name="editor_photo_n">Foto %1$d</string>
+    <string name="editor_photo_main">Hoofdfoto</string>
+    <string name="editor_photo_use_main">Als hoofdfoto gebruiken</string>
+    <string name="editor_photo_move_left">Naar links verplaatsen</string>
+    <string name="editor_photo_move_right">Naar rechts verplaatsen</string>
+    <string name="editor_photo_delete">Foto verwijderen</string>
+    <string name="editor_section_name">Naam van de sectie</string>
+    <string name="editor_empty">Leeg</string>
+    <string name="editor_drag_to_reorder">Sleep om de volgorde te wijzigen</string>
+    <string name="editor_row_options">Opties voor de regel</string>
+    <string name="editor_row_move_up">Omhoog</string>
+    <string name="editor_row_move_down">Omlaag</string>
+    <string name="editor_row_to_normal">Omzetten naar gewone regel</string>
+    <string name="editor_row_to_section">Omzetten naar sectie</string>
+    <string name="editor_add_section">Sectie toevoegen</string>
+
+    <!-- Table view -->
+    <string name="tabular_title">Tabelweergave</string>
+    <string name="tabular_close">Tabelweergave sluiten</string>
+    <string name="tabular_no_ingredients_found">In de tekst van de stappen zijn geen ingrediënten gevonden.</string>
+    <string name="tabular_empty">Dit recept heeft geen ingrediënten of stappen.</string>
+    <string name="tabular_ingredient_used_in_step">%1$s. Gebruikt in stap %2$d</string>
+    <string name="tabular_show_full_step">de hele stap tonen</string>
+    <string name="tabular_list_last">%1$s en %2$s</string>
+    <string name="tabular_unused">Komen niet voor in de stappen</string>
+    <string name="tabular_from_previous_step">Uit een eerdere stap</string>
+
+    <!-- Steps -->
+    <string name="step_summary">Stap %1$d: %2$s</string>
+    <string name="step_summary_with">Stap %1$d: %2$s. Met: %3$s</string>
+    <string name="step_previous">Vorige stap</string>
+    <string name="step_next">Volgende stap</string>
+    <string name="step_n_of_total">Stap %1$d van %2$d</string>
+    <string name="detail_add_to_shopping_ellipsis">Op de boodschappenlijst…</string>
+    <string name="detail_share_link">Link</string>
+    <string name="library_sort">Sorteren</string>
+    <string name="library_select">Selecteren</string>
+
+    <!-- Recipe edit history (server revisions) -->
+    <string name="revisions_title">Geschiedenis</string>
+    <string name="revisions_you">Jij</string>
+    <string name="revisions_someone">Iemand</string>
+    <string name="revisions_created">Heeft het recept aangemaakt</string>
+    <string name="revisions_deleted">Heeft het naar de prullenbak verplaatst</string>
+    <string name="revisions_restored_trash">Heeft het uit de prullenbak teruggezet</string>
+    <string name="revisions_restored_version">Heeft een versie van %1$s hersteld</string>
+    <string name="revisions_restored_earlier">Heeft een eerdere versie hersteld</string>
+    <string name="revisions_changed">Heeft %1$s gewijzigd</string>
+    <string name="revisions_changed_nothing">Heeft het recept bewerkt</string>
+    <string name="revisions_list_two">%1$s en %2$s</string>
+    <string name="revisions_list_more">%1$s, %2$s en nog %3$d</string>
+    <string name="revisions_list_three">%1$s, %2$s en %3$s</string>
+    <string name="revisions_now">zojuist</string>
+    <string name="revisions_empty_title">Nog geen geschiedenis</string>
+    <string name="revisions_empty_message">Wijzigingen aan dit recept verschijnen hier.</string>
+    <string name="revisions_error_title">De geschiedenis kan niet worden geladen</string>
+    <string name="revisions_offline_title">Offline</string>
+    <string name="revisions_offline_message">Maak verbinding om de geschiedenis te zien.</string>
+    <string name="revisions_before">Voor</string>
+    <string name="revisions_after">Na</string>
+    <string name="revisions_deleted_tag">Verwijderde tag</string>
+    <string name="revisions_deleted_folder">Verwijderde map</string>
+    <string name="revisions_restore">Deze versie herstellen</string>
+    <string name="revisions_restore_confirm_title">Deze versie herstellen?</string>
+    <string name="revisions_restore_confirm_message">Het wordt opgeslagen als een nieuwe wijziging; er gaat niets verloren.</string>
+    <string name="revisions_restore_action">Herstellen</string>
+    <string name="revisions_restored_toast">Versie hersteld</string>
+    <string name="revisions_already_current">Het recept is al gelijk aan deze versie</string>
+    <string name="revisions_restore_failed">Kan de versie niet herstellen</string>
+    <string name="revisions_deleted_note">In deze versie is het recept naar de prullenbak verplaatst.</string>
+    <string name="revisions_restored_trash_note">Het recept is uit de prullenbak teruggezet.</string>
+    <string name="revisions_added">Toegevoegd</string>
+    <string name="revisions_removed">Verwijderd</string>
+    <string name="revisions_day_pattern">EEEE d MMMM</string>
+    <string name="revisions_day_year_pattern">EEEE d MMMM yyyy</string>
+    <string name="revisions_short_date_pattern">d MMM</string>
+    <string name="revisions_detail_title">Wijziging</string>
+    <string name="revisions_read_only">Je kunt deze ruimte alleen bekijken</string>
+    <string name="revisions_photo">Foto</string>
+    <string name="field_title">Titel</string>
+    <string name="field_summary">Beschrijving</string>
+    <string name="field_notes">Notities</string>
+    <string name="field_language">Taal</string>
+    <string name="field_source">Bron</string>
+    <string name="field_author">Auteur</string>
+    <string name="field_yield">Porties</string>
+    <string name="field_prepTime">Voorbereiding</string>
+    <string name="field_cookTime">Koken</string>
+    <string name="field_totalTime">Totale tijd</string>
+    <string name="field_ingredients">Ingrediënten</string>
+    <string name="field_steps">Stappen</string>
+    <string name="field_nutrition">Voedingswaarde</string>
+    <string name="field_images">Foto’s</string>
+    <string name="field_video">Video</string>
+    <string name="field_categories">Categorieën</string>
+    <string name="field_cuisines">Keukens</string>
+    <string name="field_rating">Beoordeling</string>
+    <string name="field_collectionIds">Mappen</string>
+    <string name="field_tagIds">Tags</string>
+    <string name="history_past">Geschiedenis</string>
+    <plurals name="revisions_unchanged_lines">
+        <item quantity="one">%1$d ongewijzigde regel</item>
+        <item quantity="other">%1$d ongewijzigde regels</item>
+    </plurals>
+    <plurals name="revisions_minutes_ago">
+        <item quantity="one">%1$d min geleden</item>
+        <item quantity="other">%1$d min geleden</item>
+    </plurals>
+    <plurals name="revisions_hours_ago">
+        <item quantity="one">%1$d u geleden</item>
+        <item quantity="other">%1$d u geleden</item>
+    </plurals>
+    <plurals name="revisions_ingredient_count">
+        <item quantity="one">%1$d ingrediënt</item>
+        <item quantity="other">%1$d ingrediënten</item>
+    </plurals>
+    <plurals name="revisions_step_count">
+        <item quantity="one">%1$d stap</item>
+        <item quantity="other">%1$d stappen</item>
+    </plurals>
+
+    <!-- Global search (Search tab) -->
+    <string name="search_placeholder_scoped">Hier zoeken</string>
+    <string name="search_remove_filter">Filter %1$s verwijderen</string>
+    <string name="search_empty_title">Zoek in je recepten</string>
+    <string name="search_empty_message">Op naam of ingrediënt. Typ de naam van een map of tag om die als filter toe te voegen.</string>
+    <!-- Cooking log (cookLog records) -->
+    <string name="cooklog_finish_title">Hoe is het gelukt?</string>
+    <string name="cooklog_finish_note_placeholder">Notities voor de volgende keer (optioneel)</string>
+    <string name="cooklog_finish_servings">Porties</string>
+    <string name="cooklog_finish_skip">Overslaan</string>
+    <string name="cooklog_finish_note_for">De notitie wordt opgeslagen bij “%1$s”.</string>
+    <string name="cooklog_section_title">Kookdagboek</string>
+    <plurals name="cooklog_summary">
+        <item quantity="one">%1$d keer gekookt · laatst %2$s</item>
+        <item quantity="other">%1$d keer gekookt · laatst %2$s</item>
+    </plurals>
+    <string name="cooklog_last_note">Laatste notitie</string>
+    <string name="cooklog_show_all">Alles tonen (%1$d)</string>
+    <string name="cooklog_show_less">Minder tonen</string>
+    <plurals name="cooklog_servings">
+        <item quantity="one">%1$d portie</item>
+        <item quantity="other">%1$d porties</item>
+    </plurals>
+    <string name="cooklog_delete_title">Deze vermelding verwijderen?</string>
+    <string name="cooklog_delete_message">Ze wordt op al je apparaten uit het kookdagboek verwijderd.</string>
+    <string name="cooklog_edit_note">Notitie bewerken</string>
+    <string name="cooklog_note_label">Notitie</string>
+    <string name="cooklog_relative_today">vandaag</string>
+    <string name="cooklog_saved">Opgeslagen in het kookdagboek</string>
+    <string name="library_random_recipe">Willekeurig recept</string>
+    <string name="editor_restore_draft_title">Niet-opgeslagen wijzigingen herstellen?</string>
+    <string name="editor_restore_draft_message">Dit recept heeft wijzigingen die niet zijn opgeslagen (%1$s).</string>
+    <string name="editor_restore_draft">Herstellen</string>
+</resources>

@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recipes: library, folders, filters, recipe page, history, editor and table view (docs/I18N.md). -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Recipe library -->
+    <string name="library_new_fab">Nova</string>
+    <string name="library_new_recipe">Nova receita</string>
+    <string name="library_select_recipes">Selecionar receitas</string>
+    <plurals name="library_selected_count">
+        <item quantity="one">%1$d selecionada</item>
+        <item quantity="many">%1$d selecionadas</item>
+        <item quantity="other">%1$d selecionadas</item>
+    </plurals>
+    <string name="library_end_selection">Concluir seleção</string>
+    <string name="library_select_none">Nenhuma</string>
+    <string name="library_select_all">Todas</string>
+    <string name="library_search_placeholder">Buscar receitas ou ingredientes</string>
+    <string name="library_clear_search">Limpar busca</string>
+    <string name="library_sort_options">Ordenar e opções</string>
+    <string name="library_options">Opções</string>
+    <string name="library_empty_title">Você ainda não tem receitas</string>
+    <string name="library_empty_message">Importe uma receita de qualquer site, cole como texto ou escreva a sua com “Nova”.</string>
+    <string name="library_discover_recipes">Descobrir receitas</string>
+    <string name="library_recent_cooked">Feitas recentemente</string>
+    <string name="library_recent_viewed">Vistas recentemente</string>
+    <string name="library_all_count">Todas · %1$d</string>
+    <string name="library_results_count">Resultados · %1$d</string>
+    <string name="library_no_results">Nenhum resultado</string>
+    <string name="library_no_match_query">Nenhuma receita corresponde a “%1$s”.</string>
+    <string name="library_no_match_filters">Nenhuma receita atende aos filtros escolhidos.</string>
+    <string name="library_tag_new">Nova etiqueta</string>
+    <string name="library_tag_edit">Editar etiqueta</string>
+    <string name="library_tag_delete">Excluir etiqueta</string>
+    <string name="library_tag_delete_confirm_title">Excluir a etiqueta “%1$s”?</string>
+    <string name="library_tag_delete_confirm_message">Ela será removida de todas as receitas. As receitas não são apagadas.</string>
+    <string name="library_sort_by">Ordenar por</string>
+    <string name="library_sort_name">Nome</string>
+    <string name="library_sort_date">Data de adição</string>
+    <string name="library_sort_ascending">Crescente</string>
+    <string name="library_sort_descending">Decrescente</string>
+    <string name="library_layout_grid">Grade</string>
+    <string name="library_layout_list">Lista</string>
+    <string name="library_folders_and_tags">Pastas e etiquetas</string>
+    <string name="library_fab_collapsed">Recolhido</string>
+    <string name="library_fab_expanded">Expandido</string>
+    <string name="library_add_manual">Adicionar manualmente</string>
+    <string name="library_add_from_link">De um link…</string>
+    <string name="library_add_from_text">De um texto…</string>
+    <string name="library_add_from_file">Importar arquivo…</string>
+
+    <!-- Filtered lists -->
+    <string name="recipes_none">Nenhuma receita</string>
+    <string name="recipes_empty_here">Não há receitas aqui</string>
+    <string name="recipes_empty_folder">Adicione receitas a esta pasta pelo menu delas (toque e mantenha pressionada uma receita).</string>
+    <string name="recipes_empty_tag">Nenhuma receita tem esta etiqueta ainda.</string>
+    <string name="recipes_empty_all">Use “Nova” para adicionar sua primeira receita.</string>
+
+    <!-- Folders -->
+    <string name="folders_new">Nova pasta</string>
+    <string name="folders_rename">Renomear pasta</string>
+    <string name="folders_delete">Excluir pasta</string>
+    <string name="folders_delete_confirm_title">Excluir “%1$s”?</string>
+    <string name="folders_delete_confirm_message">As receitas não são apagadas, só a pasta.</string>
+    <string name="folders_empty_title">Crie sua primeira pasta</string>
+    <string name="folders_empty_message">Agrupe receitas: jantares rápidos, sobremesas, marmitas da semana…</string>
+
+    <!-- Quick filters -->
+    <string name="filter_folder">Pasta</string>
+    <string name="filter_tag">Etiqueta</string>
+    <string name="filter_all">Todas</string>
+    <plurals name="filter_tags_count">
+        <item quantity="one">%1$d etiqueta</item>
+        <item quantity="many">%1$d etiquetas</item>
+        <item quantity="other">%1$d etiquetas</item>
+    </plurals>
+    <string name="filter_quick">&lt; %1$d min</string>
+    <string name="filter_clear">Remover filtros</string>
+    <string name="filter_by_tags_title">Filtrar por etiquetas</string>
+    <string name="filter_clear_all">Limpar tudo</string>
+    <string name="filter_apply">Aplicar</string>
+
+    <!-- Recipe detail -->
+    <string name="detail_photo_open">Ver foto ampliada</string>
+    <string name="detail_untitled">Sem título</string>
+    <string name="detail_pdf_error">Não foi possível criar o PDF</string>
+    <string name="detail_ingredients_copied">Ingredientes copiados</string>
+    <string name="detail_timer_started">Timer de %1$s iniciado</string>
+    <string name="detail_share_text">Texto</string>
+    <string name="detail_export_pdf">Exportar PDF</string>
+    <string name="detail_options">Opções da receita</string>
+    <string name="detail_add_to_plan">Adicionar ao plano</string>
+    <string name="detail_duplicate">Duplicar</string>
+    <string name="detail_edit">Editar receita</string>
+    <string name="detail_create_timer">Criar timer</string>
+    <string name="detail_copy_ingredients">Copiar ingredientes</string>
+    <string name="detail_open_web">Abrir site</string>
+    <string name="detail_cook">Cozinhar</string>
+    <string name="detail_fact_prep">Preparo</string>
+    <string name="detail_fact_cook">Cozimento</string>
+    <string name="detail_fact_total">Total</string>
+    <string name="detail_scale">Ajustar</string>
+    <string name="detail_ingredient_settings">Configurações dos ingredientes</string>
+    <string name="detail_units">Unidades</string>
+    <string name="detail_units_original">Original</string>
+    <string name="detail_units_metric">Métrico</string>
+    <string name="detail_units_imperial">Imperial</string>
+    <string name="detail_no_ingredients">Sem ingredientes</string>
+    <string name="detail_add_to_shopping">Adicionar às compras</string>
+    <!-- A unit label shown after the number (no %d): «0 portion» is singular in this language. -->
+    <plurals name="scale_servings_unit" tools:ignore="ImpliedQuantity">
+        <item quantity="one">porção</item>
+        <item quantity="many">porções</item>
+        <item quantity="other">porções</item>
+    </plurals>
+    <string name="scale_amount">quantidade</string>
+    <string name="scale_multiply_by">Multiplicar por %1$s</string>
+    <string name="scale_adjusted_to_ingredient">ajustado a um ingrediente</string>
+    <string name="scale_reset">Redefinir</string>
+    <string name="ingredient_adjust">Ajustar</string>
+    <string name="ingredient_adjust_title">Ajustar a %1$s</string>
+    <string name="ingredient_adjust_message_unit">Quanto você tem (%1$s)? As outras quantidades se ajustam na mesma proporção.</string>
+    <string name="ingredient_adjust_message">Quanto você tem? As outras quantidades se ajustam na mesma proporção.</string>
+    <string name="detail_no_steps">Sem passos</string>
+    <string name="detail_step_timer_label">%1$s · Passo %2$d</string>
+    <string name="detail_nutrition">Nutrição</string>
+
+    <!-- Cooking history -->
+    <string name="history_title">Atividade</string>
+    <string name="history_planned">Planejada</string>
+    <string name="history_made">Feita</string>
+    <string name="history_last_edit">Última edição</string>
+    <string name="history_imported_from">Importada de %1$s</string>
+    <string name="history_imported">Importada</string>
+    <string name="history_created">Criada</string>
+    <string name="history_upcoming">Em breve</string>
+    <plurals name="history_made_summary">
+        <item quantity="one">%1$d vez no plano · última, %2$s</item>
+        <item quantity="many">%1$d vezes no plano · última, %2$s</item>
+        <item quantity="other">%1$d vezes no plano · última, %2$s</item>
+    </plurals>
+    <string name="history_relative_yesterday">ontem</string>
+    <plurals name="history_relative_days">
+        <item quantity="one">há %1$d dia</item>
+        <item quantity="many">há %1$d dias</item>
+        <item quantity="other">há %1$d dias</item>
+    </plurals>
+    <plurals name="history_relative_weeks">
+        <item quantity="one">há %1$d semana</item>
+        <item quantity="many">há %1$d semanas</item>
+        <item quantity="other">há %1$d semanas</item>
+    </plurals>
+    <plurals name="history_relative_months">
+        <item quantity="one">há %1$d mês</item>
+        <item quantity="many">há %1$d meses</item>
+        <item quantity="other">há %1$d meses</item>
+    </plurals>
+    <string name="history_relative_over_year">há mais de um ano</string>
+    <string name="history_day_pattern">EEE, d MMM yyyy</string>
+    <string name="history_time_pattern">d MMM yyyy, HH:mm</string>
+
+    <!-- Editor -->
+    <string name="editor_title_new">Adicionar receita</string>
+    <string name="editor_update">Atualizar</string>
+    <string name="editor_mode_rows">Edição por linhas</string>
+    <string name="editor_mode_bulk">Edição em bloco</string>
+    <string name="editor_add_photos">Adicionar fotos</string>
+    <string name="editor_field_title">Título da receita</string>
+    <string name="editor_field_summary">Descrição (opcional)</string>
+    <string name="editor_servings_less">Menos porções</string>
+    <string name="editor_servings_more">Mais porções</string>
+    <string name="editor_field_website">Site</string>
+    <string name="editor_clear_website">Limpar site</string>
+    <string name="editor_bulk_ingredients_hint">Um ingrediente por linha.\nTermine uma linha com “:” para criar uma seção.</string>
+    <string name="editor_ingredient_placeholder">Ingrediente</string>
+    <string name="editor_add_ingredient">Adicionar ingrediente</string>
+    <string name="editor_bulk_steps_hint">Um passo por linha.\nTermine uma linha com “:” para criar uma seção.</string>
+    <string name="editor_step_placeholder">Descreva o passo</string>
+    <string name="editor_add_step">Adicionar passo</string>
+    <string name="editor_notes_hint">Dicas, variações, como conservar…</string>
+    <string name="editor_nutrition_hint">Um dado por linha, ex.: “Calorias: 320 kcal”.</string>
+    <string name="editor_organize">Organizar</string>
+    <string name="editor_none">Nenhuma</string>
+    <string name="editor_prep_time">Tempo de preparo</string>
+    <string name="editor_cook_time">Tempo de cozimento</string>
+    <string name="editor_discard_recipe_title">Descartar a receita?</string>
+    <string name="editor_discard_changes_title">Descartar as alterações?</string>
+    <string name="editor_discard_recipe_message">A receita não será salva.</string>
+    <string name="editor_discard_changes_message">Você vai perder as alterações não salvas.</string>
+    <string name="editor_discard">Descartar</string>
+    <string name="editor_keep_editing">Continuar editando</string>
+    <string name="editor_photo_n">Foto %1$d</string>
+    <string name="editor_photo_main">Principal</string>
+    <string name="editor_photo_use_main">Usar como principal</string>
+    <string name="editor_photo_move_left">Mover para a esquerda</string>
+    <string name="editor_photo_move_right">Mover para a direita</string>
+    <string name="editor_photo_delete">Excluir foto</string>
+    <string name="editor_section_name">Nome da seção</string>
+    <string name="editor_empty">Vazio</string>
+    <string name="editor_drag_to_reorder">Arraste para reordenar</string>
+    <string name="editor_row_options">Opções da linha</string>
+    <string name="editor_row_move_up">Mover para cima</string>
+    <string name="editor_row_move_down">Mover para baixo</string>
+    <string name="editor_row_to_normal">Converter em linha normal</string>
+    <string name="editor_row_to_section">Converter em seção</string>
+    <string name="editor_add_section">Adicionar seção</string>
+
+    <!-- Table view -->
+    <string name="tabular_title">Visualização em tabela</string>
+    <string name="tabular_close">Fechar visualização em tabela</string>
+    <string name="tabular_no_ingredients_found">Nenhum ingrediente foi encontrado no texto dos passos.</string>
+    <string name="tabular_empty">Esta receita não tem ingredientes nem passos.</string>
+    <string name="tabular_ingredient_used_in_step">%1$s. Usado no passo %2$d</string>
+    <string name="tabular_show_full_step">mostrar o passo completo</string>
+    <string name="tabular_list_last">%1$s e %2$s</string>
+    <string name="tabular_unused">Não aparecem nos passos</string>
+    <string name="tabular_from_previous_step">De um passo anterior</string>
+
+    <!-- Steps -->
+    <string name="step_summary">Passo %1$d: %2$s</string>
+    <string name="step_summary_with">Passo %1$d: %2$s. Com: %3$s</string>
+    <string name="step_previous">Passo anterior</string>
+    <string name="step_next">Próximo passo</string>
+    <string name="step_n_of_total">Passo %1$d de %2$d</string>
+    <string name="detail_add_to_shopping_ellipsis">Adicionar às compras…</string>
+    <string name="detail_share_link">Link</string>
+    <string name="library_sort">Ordenar</string>
+    <string name="library_select">Selecionar</string>
+
+    <!-- Recipe edit history (server revisions) -->
+    <string name="revisions_title">Histórico</string>
+    <string name="revisions_you">Você</string>
+    <string name="revisions_someone">Alguém</string>
+    <string name="revisions_created">Criou a receita</string>
+    <string name="revisions_deleted">Moveu para a lixeira</string>
+    <string name="revisions_restored_trash">Recuperou da lixeira</string>
+    <string name="revisions_restored_version">Restaurou uma versão de %1$s</string>
+    <string name="revisions_restored_earlier">Restaurou uma versão anterior</string>
+    <string name="revisions_changed">Alterou %1$s</string>
+    <string name="revisions_changed_nothing">Editou a receita</string>
+    <string name="revisions_list_two">%1$s e %2$s</string>
+    <string name="revisions_list_more">%1$s, %2$s e mais %3$d</string>
+    <string name="revisions_list_three">%1$s, %2$s e %3$s</string>
+    <string name="revisions_now">agora mesmo</string>
+    <string name="revisions_empty_title">Ainda sem histórico</string>
+    <string name="revisions_empty_message">As alterações desta receita aparecerão aqui.</string>
+    <string name="revisions_error_title">Não foi possível carregar o histórico</string>
+    <string name="revisions_offline_title">Offline</string>
+    <string name="revisions_offline_message">Conecte-se para ver o histórico.</string>
+    <string name="revisions_before">Antes</string>
+    <string name="revisions_after">Depois</string>
+    <string name="revisions_deleted_tag">Etiqueta excluída</string>
+    <string name="revisions_deleted_folder">Pasta excluída</string>
+    <string name="revisions_restore">Restaurar esta versão</string>
+    <string name="revisions_restore_confirm_title">Restaurar esta versão?</string>
+    <string name="revisions_restore_confirm_message">Será salva como uma nova edição; nada se perde.</string>
+    <string name="revisions_restore_action">Restaurar</string>
+    <string name="revisions_restored_toast">Versão restaurada</string>
+    <string name="revisions_already_current">A receita já está igual a esta versão</string>
+    <string name="revisions_restore_failed">Não foi possível restaurar a versão</string>
+    <string name="revisions_deleted_note">A receita foi movida para a lixeira nesta versão.</string>
+    <string name="revisions_restored_trash_note">A receita foi recuperada da lixeira.</string>
+    <string name="revisions_added">Adicionado</string>
+    <string name="revisions_removed">Removido</string>
+    <string name="revisions_day_pattern">EEEE, d \'de\' MMMM</string>
+    <string name="revisions_day_year_pattern">EEEE, d \'de\' MMMM \'de\' yyyy</string>
+    <string name="revisions_short_date_pattern">d \'de\' MMM</string>
+    <string name="revisions_detail_title">Alteração</string>
+    <string name="revisions_read_only">Você só pode ver este espaço</string>
+    <string name="revisions_photo">Foto</string>
+    <string name="field_title">Título</string>
+    <string name="field_summary">Descrição</string>
+    <string name="field_notes">Notas</string>
+    <string name="field_language">Idioma</string>
+    <string name="field_source">Fonte</string>
+    <string name="field_author">Autor</string>
+    <string name="field_yield">Porções</string>
+    <string name="field_prepTime">Preparo</string>
+    <string name="field_cookTime">Cozimento</string>
+    <string name="field_totalTime">Tempo total</string>
+    <string name="field_ingredients">Ingredientes</string>
+    <string name="field_steps">Passos</string>
+    <string name="field_nutrition">Nutrição</string>
+    <string name="field_images">Fotos</string>
+    <string name="field_video">Vídeo</string>
+    <string name="field_categories">Categorias</string>
+    <string name="field_cuisines">Cozinhas</string>
+    <string name="field_rating">Avaliação</string>
+    <string name="field_collectionIds">Pastas</string>
+    <string name="field_tagIds">Etiquetas</string>
+    <string name="history_past">Histórico</string>
+    <plurals name="revisions_unchanged_lines">
+        <item quantity="one">%1$d linha sem alterações</item>
+        <item quantity="many">%1$d linhas sem alterações</item>
+        <item quantity="other">%1$d linhas sem alterações</item>
+    </plurals>
+    <plurals name="revisions_minutes_ago">
+        <item quantity="one">há %1$d min</item>
+        <item quantity="many">há %1$d min</item>
+        <item quantity="other">há %1$d min</item>
+    </plurals>
+    <plurals name="revisions_hours_ago">
+        <item quantity="one">há %1$d h</item>
+        <item quantity="many">há %1$d h</item>
+        <item quantity="other">há %1$d h</item>
+    </plurals>
+    <plurals name="revisions_ingredient_count">
+        <item quantity="one">%1$d ingrediente</item>
+        <item quantity="many">%1$d ingredientes</item>
+        <item quantity="other">%1$d ingredientes</item>
+    </plurals>
+    <plurals name="revisions_step_count">
+        <item quantity="one">%1$d passo</item>
+        <item quantity="many">%1$d passos</item>
+        <item quantity="other">%1$d passos</item>
+    </plurals>
+
+    <!-- Global search (Search tab) -->
+    <string name="search_placeholder_scoped">Buscar aqui</string>
+    <string name="search_remove_filter">Remover filtro %1$s</string>
+    <string name="search_empty_title">Busque nas suas receitas</string>
+    <string name="search_empty_message">Por nome ou ingrediente. Digite o nome de uma pasta ou etiqueta para adicioná-la como filtro.</string>
+    <!-- Cooking log (cookLog records) -->
+    <string name="cooklog_finish_title">Como ficou?</string>
+    <string name="cooklog_finish_note_placeholder">Notas para a próxima vez (opcional)</string>
+    <string name="cooklog_finish_servings">Porções</string>
+    <string name="cooklog_finish_skip">Pular</string>
+    <string name="cooklog_finish_note_for">A nota fica salva em “%1$s”.</string>
+    <string name="cooklog_section_title">Diário de cozinha</string>
+    <plurals name="cooklog_summary">
+        <item quantity="one">Feita %1$d vez · última %2$s</item>
+        <item quantity="many">Feita %1$d vezes · última %2$s</item>
+        <item quantity="other">Feita %1$d vezes · última %2$s</item>
+    </plurals>
+    <string name="cooklog_last_note">Última nota</string>
+    <string name="cooklog_show_all">Mostrar tudo (%1$d)</string>
+    <string name="cooklog_show_less">Mostrar menos</string>
+    <plurals name="cooklog_servings">
+        <item quantity="one">%1$d porção</item>
+        <item quantity="many">%1$d porções</item>
+        <item quantity="other">%1$d porções</item>
+    </plurals>
+    <string name="cooklog_delete_title">Excluir este registro?</string>
+    <string name="cooklog_delete_message">Ele será removido do diário de cozinha em todos os seus dispositivos.</string>
+    <string name="cooklog_edit_note">Editar nota</string>
+    <string name="cooklog_note_label">Nota</string>
+    <string name="cooklog_relative_today">hoje</string>
+    <string name="cooklog_saved">Salvo no diário de cozinha</string>
+    <string name="library_random_recipe">Receita aleatória</string>
+    <string name="editor_restore_draft_title">Restaurar alterações não salvas?</string>
+    <string name="editor_restore_draft_message">Esta receita tem alterações que não foram salvas (%1$s).</string>
+    <string name="editor_restore_draft">Restaurar</string>
+</resources>

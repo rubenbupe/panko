@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recipes: library, folders, filters, recipe page, history, editor and table view (docs/I18N.md). -->
+<resources>
+    <!-- Recipe library -->
+    <string name="library_new_fab">Berria</string>
+    <string name="library_new_recipe">Errezeta berria</string>
+    <string name="library_select_recipes">Hautatu errezetak</string>
+    <plurals name="library_selected_count">
+        <item quantity="one">%1$d hautatuta</item>
+        <item quantity="other">%1$d hautatuta</item>
+    </plurals>
+    <string name="library_end_selection">Amaitu hautapena</string>
+    <string name="library_select_none">Bat ere ez</string>
+    <string name="library_select_all">Guztiak</string>
+    <string name="library_search_placeholder">Bilatu errezetak edo osagaiak</string>
+    <string name="library_clear_search">Garbitu bilaketa</string>
+    <string name="library_sort_options">Ordenatu eta aukerak</string>
+    <string name="library_options">Aukerak</string>
+    <string name="library_empty_title">Oraindik ez duzu errezetarik</string>
+    <string name="library_empty_message">Inportatu errezeta bat edozein webgunetatik, itsatsi testu gisa edo idatzi zurea «Berria» erabiliz.</string>
+    <string name="library_discover_recipes">Aurkitu errezetak</string>
+    <string name="library_recent_cooked">Duela gutxi sukaldatuak</string>
+    <string name="library_recent_viewed">Azken aldian ikusiak</string>
+    <string name="library_all_count">Guztiak · %1$d</string>
+    <string name="library_results_count">Emaitzak · %1$d</string>
+    <string name="library_no_results">Emaitzarik ez</string>
+    <string name="library_no_match_query">Ez dago «%1$s» bilaketarekin bat datorren errezetarik.</string>
+    <string name="library_no_match_filters">Ez dago aukeratutako iragazkiak betetzen dituen errezetarik.</string>
+    <string name="library_tag_new">Etiketa berria</string>
+    <string name="library_tag_edit">Editatu etiketa</string>
+    <string name="library_tag_delete">Ezabatu etiketa</string>
+    <string name="library_tag_delete_confirm_title">«%1$s» etiketa ezabatu?</string>
+    <string name="library_tag_delete_confirm_message">Errezeta guztietatik kenduko da. Errezetak ez dira ezabatzen.</string>
+    <string name="library_sort_by">Ordenatzeko irizpidea</string>
+    <string name="library_sort_name">Izena</string>
+    <string name="library_sort_date">Gehitze-data</string>
+    <string name="library_sort_ascending">Gorantz</string>
+    <string name="library_sort_descending">Beherantz</string>
+    <string name="library_layout_grid">Sareta</string>
+    <string name="library_layout_list">Zerrenda</string>
+    <string name="library_folders_and_tags">Karpetak eta etiketak</string>
+    <string name="library_fab_collapsed">Tolestuta</string>
+    <string name="library_fab_expanded">Zabalduta</string>
+    <string name="library_add_manual">Gehitu eskuz</string>
+    <string name="library_add_from_link">Esteka batetik…</string>
+    <string name="library_add_from_text">Testutik…</string>
+    <string name="library_add_from_file">Inportatu fitxategia…</string>
+
+    <!-- Filtered lists -->
+    <string name="recipes_none">Errezetarik ez</string>
+    <string name="recipes_empty_here">Ez dago errezetarik hemen</string>
+    <string name="recipes_empty_folder">Gehitu errezetak karpeta honetara haien menutik (eduki sakatuta errezeta bat).</string>
+    <string name="recipes_empty_tag">Oraindik ez du errezetak etiketa hau.</string>
+    <string name="recipes_empty_all">Erabili «Berria» zure lehen errezeta gehitzeko.</string>
+
+    <!-- Folders -->
+    <string name="folders_new">Karpeta berria</string>
+    <string name="folders_rename">Aldatu karpetaren izena</string>
+    <string name="folders_delete">Ezabatu karpeta</string>
+    <string name="folders_delete_confirm_title">«%1$s» ezabatu?</string>
+    <string name="folders_delete_confirm_message">Errezetak ez dira ezabatzen, karpeta bakarrik.</string>
+    <string name="folders_empty_title">Sortu zure lehen karpeta</string>
+    <string name="folders_empty_message">Taldekatu errezetak: afari azkarrak, postreak, batch cooking…</string>
+
+    <!-- Quick filters -->
+    <string name="filter_folder">Karpeta</string>
+    <string name="filter_tag">Etiketa</string>
+    <string name="filter_all">Guztiak</string>
+    <plurals name="filter_tags_count">
+        <item quantity="one">Etiketa %1$d</item>
+        <item quantity="other">%1$d etiketa</item>
+    </plurals>
+    <string name="filter_quick">&lt; %1$d min</string>
+    <string name="filter_clear">Kendu iragazkiak</string>
+    <string name="filter_by_tags_title">Iragazi etiketen arabera</string>
+    <string name="filter_clear_all">Garbitu dena</string>
+    <string name="filter_apply">Aplikatu</string>
+
+    <!-- Recipe detail -->
+    <string name="detail_photo_open">Ikusi argazkia handian</string>
+    <string name="detail_untitled">Izenbururik gabe</string>
+    <string name="detail_pdf_error">Ezin izan da PDFa sortu</string>
+    <string name="detail_ingredients_copied">Osagaiak kopiatu dira</string>
+    <string name="detail_timer_started">Tenporizadorea martxan: %1$s</string>
+    <string name="detail_share_text">Testua</string>
+    <string name="detail_export_pdf">Esportatu PDFa</string>
+    <string name="detail_options">Errezetaren aukerak</string>
+    <string name="detail_add_to_plan">Gehitu planera</string>
+    <string name="detail_duplicate">Bikoiztu</string>
+    <string name="detail_edit">Editatu errezeta</string>
+    <string name="detail_create_timer">Sortu tenporizadorea</string>
+    <string name="detail_copy_ingredients">Kopiatu osagaiak</string>
+    <string name="detail_open_web">Ireki webgunea</string>
+    <string name="detail_cook">Sukaldatu</string>
+    <string name="detail_fact_prep">Prestatzeko denbora</string>
+    <string name="detail_fact_cook">Sukaldatzeko denbora</string>
+    <string name="detail_fact_total">Denbora guztira</string>
+    <string name="detail_scale">Eskalatu</string>
+    <string name="detail_ingredient_settings">Osagaien ezarpenak</string>
+    <string name="detail_units">Unitateak</string>
+    <string name="detail_units_original">Jatorrizkoak</string>
+    <string name="detail_units_metric">Metrikoak</string>
+    <string name="detail_units_imperial">Inperialak</string>
+    <string name="detail_no_ingredients">Osagairik ez</string>
+    <string name="detail_add_to_shopping">Gehitu erosketetara</string>
+    <plurals name="scale_servings_unit">
+        <item quantity="one">anoa</item>
+        <item quantity="other">anoa</item>
+    </plurals>
+    <string name="scale_amount">kantitatea</string>
+    <string name="scale_multiply_by">Biderkatu: ×%1$s</string>
+    <string name="scale_adjusted_to_ingredient">osagai baten arabera doituta</string>
+    <string name="scale_reset">Berrezarri</string>
+    <string name="ingredient_adjust">Doitu</string>
+    <string name="ingredient_adjust_title">Doitu: %1$s</string>
+    <string name="ingredient_adjust_message_unit">Zenbat duzu (%1$s)? Gainerako kantitateak proportzioan doitzen dira.</string>
+    <string name="ingredient_adjust_message">Zenbat duzu? Gainerako kantitateak proportzioan doitzen dira.</string>
+    <string name="detail_no_steps">Urratsik ez</string>
+    <string name="detail_step_timer_label">%1$s · %2$d. urratsa</string>
+    <string name="detail_nutrition">Nutrizioa</string>
+
+    <!-- Cooking history -->
+    <string name="history_title">Jarduera</string>
+    <string name="history_planned">Planifikatua</string>
+    <string name="history_made">Egina</string>
+    <string name="history_last_edit">Azken edizioa</string>
+    <string name="history_imported_from">Inportatua. Iturria: %1$s</string>
+    <string name="history_imported">Inportatua</string>
+    <string name="history_created">Sortua</string>
+    <string name="history_upcoming">Laster</string>
+    <plurals name="history_made_summary">
+        <item quantity="one">%1$d aldiz planean · azkena: %2$s</item>
+        <item quantity="other">%1$d aldiz planean · azkena: %2$s</item>
+    </plurals>
+    <string name="history_relative_yesterday">atzo</string>
+    <plurals name="history_relative_days">
+        <item quantity="one">duela egun %1$d</item>
+        <item quantity="other">duela %1$d egun</item>
+    </plurals>
+    <plurals name="history_relative_weeks">
+        <item quantity="one">duela aste %1$d</item>
+        <item quantity="other">duela %1$d aste</item>
+    </plurals>
+    <plurals name="history_relative_months">
+        <item quantity="one">duela hilabete %1$d</item>
+        <item quantity="other">duela %1$d hilabete</item>
+    </plurals>
+    <string name="history_relative_over_year">duela urtebete baino gehiago</string>
+    <string name="history_day_pattern">yyyy MMM d, EEE</string>
+    <string name="history_time_pattern">yyyy MMM d, HH:mm</string>
+
+    <!-- Editor -->
+    <string name="editor_title_new">Gehitu errezeta</string>
+    <string name="editor_update">Eguneratu</string>
+    <string name="editor_mode_rows">Errenkadaka editatzea</string>
+    <string name="editor_mode_bulk">Blokean editatzea</string>
+    <string name="editor_add_photos">Gehitu argazkiak</string>
+    <string name="editor_field_title">Errezetaren izenburua</string>
+    <string name="editor_field_summary">Deskribapena (aukerakoa)</string>
+    <string name="editor_servings_less">Anoa gutxiago</string>
+    <string name="editor_servings_more">Anoa gehiago</string>
+    <string name="editor_field_website">Webgunea</string>
+    <string name="editor_clear_website">Garbitu webgunea</string>
+    <string name="editor_bulk_ingredients_hint">Osagai bat lerro bakoitzeko.\nAmaitu lerro bat «:» ikurrarekin atal bat sortzeko.</string>
+    <string name="editor_ingredient_placeholder">Osagaia</string>
+    <string name="editor_add_ingredient">Gehitu osagaia</string>
+    <string name="editor_bulk_steps_hint">Urrats bat lerro bakoitzeko.\nAmaitu lerro bat «:» ikurrarekin atal bat sortzeko.</string>
+    <string name="editor_step_placeholder">Deskribatu urratsa</string>
+    <string name="editor_add_step">Gehitu urratsa</string>
+    <string name="editor_notes_hint">Aholkuak, aldaerak, nola kontserbatu…</string>
+    <string name="editor_nutrition_hint">Datu bat lerro bakoitzeko, adib. «Kaloriak: 320 kcal».</string>
+    <string name="editor_organize">Antolatu</string>
+    <string name="editor_none">Bat ere ez</string>
+    <string name="editor_prep_time">Prestatzeko denbora</string>
+    <string name="editor_cook_time">Sukaldatzeko denbora</string>
+    <string name="editor_discard_recipe_title">Errezeta baztertu?</string>
+    <string name="editor_discard_changes_title">Aldaketak baztertu?</string>
+    <string name="editor_discard_recipe_message">Errezeta ez da gordeko.</string>
+    <string name="editor_discard_changes_message">Gorde gabeko aldaketak galduko dituzu.</string>
+    <string name="editor_discard">Baztertu</string>
+    <string name="editor_keep_editing">Jarraitu editatzen</string>
+    <string name="editor_photo_n">%1$d. argazkia</string>
+    <string name="editor_photo_main">Nagusia</string>
+    <string name="editor_photo_use_main">Erabili nagusi gisa</string>
+    <string name="editor_photo_move_left">Mugitu ezkerrera</string>
+    <string name="editor_photo_move_right">Mugitu eskuinera</string>
+    <string name="editor_photo_delete">Ezabatu argazkia</string>
+    <string name="editor_section_name">Atalaren izena</string>
+    <string name="editor_empty">Hutsik</string>
+    <string name="editor_drag_to_reorder">Arrastatu berrantolatzeko</string>
+    <string name="editor_row_options">Errenkadaren aukerak</string>
+    <string name="editor_row_move_up">Igo</string>
+    <string name="editor_row_move_down">Jaitsi</string>
+    <string name="editor_row_to_normal">Bihurtu errenkada arrunt</string>
+    <string name="editor_row_to_section">Bihurtu atal</string>
+    <string name="editor_add_section">Gehitu atala</string>
+
+    <!-- Table view -->
+    <string name="tabular_title">Taula-ikuspegia</string>
+    <string name="tabular_close">Itxi taula-ikuspegia</string>
+    <string name="tabular_no_ingredients_found">Ez da osagairik aurkitu urratsen testuan.</string>
+    <string name="tabular_empty">Errezeta honek ez du osagairik ez urratsik.</string>
+    <string name="tabular_ingredient_used_in_step">%1$s. Urrats honetan erabiltzen da: %2$d</string>
+    <string name="tabular_show_full_step">erakutsi urrats osoa</string>
+    <string name="tabular_list_last">%1$s eta %2$s</string>
+    <string name="tabular_unused">Ez dira urratsetan agertzen</string>
+    <string name="tabular_from_previous_step">Aurreko urrats batetik</string>
+
+    <!-- Steps -->
+    <string name="step_summary">%1$d. urratsa: %2$s</string>
+    <string name="step_summary_with">%1$d. urratsa: %2$s. Osagaiak: %3$s</string>
+    <string name="step_previous">Aurreko urratsa</string>
+    <string name="step_next">Hurrengo urratsa</string>
+    <string name="step_n_of_total">%1$d. urratsa / %2$d</string>
+    <string name="detail_add_to_shopping_ellipsis">Gehitu erosketetara…</string>
+    <string name="detail_share_link">Esteka</string>
+    <string name="library_sort">Ordenatu</string>
+    <string name="library_select">Hautatu</string>
+
+    <!-- Recipe edit history (server revisions) -->
+    <string name="revisions_title">Historia</string>
+    <string name="revisions_you">Zu</string>
+    <string name="revisions_someone">Norbait</string>
+    <string name="revisions_created">Errezeta sortu du</string>
+    <string name="revisions_deleted">Zakarrontzira eraman du</string>
+    <string name="revisions_restored_trash">Zakarrontzitik berreskuratu du</string>
+    <string name="revisions_restored_version">Bertsio bat leheneratu zuen (%1$s)</string>
+    <string name="revisions_restored_earlier">Aurreko bertsio bat leheneratu du</string>
+    <string name="revisions_changed">Aldatu zuen: %1$s</string>
+    <string name="revisions_changed_nothing">Errezeta editatu du</string>
+    <string name="revisions_list_two">%1$s eta %2$s</string>
+    <string name="revisions_list_more">%1$s, %2$s eta beste %3$d</string>
+    <string name="revisions_list_three">%1$s, %2$s eta %3$s</string>
+    <string name="revisions_now">oraintxe</string>
+    <string name="revisions_empty_title">Oraindik ez dago historiarik</string>
+    <string name="revisions_empty_message">Errezeta honen aldaketak hemen agertuko dira.</string>
+    <string name="revisions_error_title">Ezin izan da historia kargatu</string>
+    <string name="revisions_offline_title">Konexiorik gabe</string>
+    <string name="revisions_offline_message">Konektatu historia ikusteko.</string>
+    <string name="revisions_before">Aurretik</string>
+    <string name="revisions_after">Ondoren</string>
+    <string name="revisions_deleted_tag">Ezabatutako etiketa</string>
+    <string name="revisions_deleted_folder">Ezabatutako karpeta</string>
+    <string name="revisions_restore">Leheneratu bertsio hau</string>
+    <string name="revisions_restore_confirm_title">Bertsio hau leheneratu?</string>
+    <string name="revisions_restore_confirm_message">Edizio berri gisa gordeko da; ez da ezer galtzen.</string>
+    <string name="revisions_restore_action">Leheneratu</string>
+    <string name="revisions_restored_toast">Bertsioa leheneratu da</string>
+    <string name="revisions_already_current">Errezeta dagoeneko bertsio honen berdina da</string>
+    <string name="revisions_restore_failed">Ezin izan da bertsioa leheneratu</string>
+    <string name="revisions_deleted_note">Errezeta zakarrontzira eraman zen bertsio honetan.</string>
+    <string name="revisions_restored_trash_note">Errezeta zakarrontzitik berreskuratu zen.</string>
+    <string name="revisions_added">Gehitua</string>
+    <string name="revisions_removed">Kendua</string>
+    <string name="revisions_day_pattern">MMMM\'ren\' d\'a\', EEEE</string>
+    <string name="revisions_day_year_pattern">yyyy, MMMM\'ren\' d\'a\', EEEE</string>
+    <string name="revisions_short_date_pattern">MMM d</string>
+    <string name="revisions_detail_title">Aldaketa</string>
+    <string name="revisions_read_only">Gune hau ikusi baino ezin duzu egin</string>
+    <string name="revisions_photo">Argazkia</string>
+    <string name="field_title">Izenburua</string>
+    <string name="field_summary">Deskribapena</string>
+    <string name="field_notes">Oharrak</string>
+    <string name="field_language">Hizkuntza</string>
+    <string name="field_source">Iturria</string>
+    <string name="field_author">Egilea</string>
+    <string name="field_yield">Anoak</string>
+    <string name="field_prepTime">Prestatzeko denbora</string>
+    <string name="field_cookTime">Sukaldatzeko denbora</string>
+    <string name="field_totalTime">Denbora guztira</string>
+    <string name="field_ingredients">Osagaiak</string>
+    <string name="field_steps">Urratsak</string>
+    <string name="field_nutrition">Nutrizioa</string>
+    <string name="field_images">Argazkiak</string>
+    <string name="field_video">Bideoa</string>
+    <string name="field_categories">Kategoriak</string>
+    <string name="field_cuisines">Sukaldaritzak</string>
+    <string name="field_rating">Balorazioa</string>
+    <string name="field_collectionIds">Karpetak</string>
+    <string name="field_tagIds">Etiketak</string>
+    <string name="history_past">Historia</string>
+    <plurals name="revisions_unchanged_lines">
+        <item quantity="one">Lerro %1$d aldaketarik gabe</item>
+        <item quantity="other">%1$d lerro aldaketarik gabe</item>
+    </plurals>
+    <plurals name="revisions_minutes_ago">
+        <item quantity="one">duela %1$d min</item>
+        <item quantity="other">duela %1$d min</item>
+    </plurals>
+    <plurals name="revisions_hours_ago">
+        <item quantity="one">duela %1$d h</item>
+        <item quantity="other">duela %1$d h</item>
+    </plurals>
+    <plurals name="revisions_ingredient_count">
+        <item quantity="one">Osagai %1$d</item>
+        <item quantity="other">%1$d osagai</item>
+    </plurals>
+    <plurals name="revisions_step_count">
+        <item quantity="one">Urrats %1$d</item>
+        <item quantity="other">%1$d urrats</item>
+    </plurals>
+
+    <!-- Global search (Search tab) -->
+    <string name="search_placeholder_scoped">Bilatu hemen</string>
+    <string name="search_remove_filter">Kendu iragazkia: %1$s</string>
+    <string name="search_empty_title">Bilatu zure errezetetan</string>
+    <string name="search_empty_message">Izenaren edo osagaiaren arabera. Idatzi karpeta edo etiketa baten izena iragazki gisa gehitzeko.</string>
+    <!-- Cooking log (cookLog records) -->
+    <string name="cooklog_finish_title">Zer moduz atera da?</string>
+    <string name="cooklog_finish_note_placeholder">Hurrengo aldirako oharrak (aukerakoa)</string>
+    <string name="cooklog_finish_servings">Anoak</string>
+    <string name="cooklog_finish_skip">Saltatu</string>
+    <string name="cooklog_finish_note_for">Oharra hemen gordetzen da: «%1$s».</string>
+    <string name="cooklog_section_title">Sukaldaritza-egunkaria</string>
+    <plurals name="cooklog_summary">
+        <item quantity="one">%1$d aldiz sukaldatua · azkena: %2$s</item>
+        <item quantity="other">%1$d aldiz sukaldatua · azkena: %2$s</item>
+    </plurals>
+    <string name="cooklog_last_note">Azken oharra</string>
+    <string name="cooklog_show_all">Erakutsi guztiak (%1$d)</string>
+    <string name="cooklog_show_less">Erakutsi gutxiago</string>
+    <plurals name="cooklog_servings">
+        <item quantity="one">%1$d anoa</item>
+        <item quantity="other">%1$d anoa</item>
+    </plurals>
+    <string name="cooklog_delete_title">Erregistro hau ezabatu?</string>
+    <string name="cooklog_delete_message">Sukaldaritza-egunkaritik kenduko da zure gailu guztietan.</string>
+    <string name="cooklog_edit_note">Editatu oharra</string>
+    <string name="cooklog_note_label">Oharra</string>
+    <string name="cooklog_relative_today">gaur</string>
+    <string name="cooklog_saved">Sukaldaritza-egunkarian gorde da</string>
+    <string name="library_random_recipe">Ausazko errezeta</string>
+    <string name="editor_restore_draft_title">Gorde gabeko aldaketak leheneratu?</string>
+    <string name="editor_restore_draft_message">Errezeta honek gorde ez zenituen aldaketak ditu (%1$s).</string>
+    <string name="editor_restore_draft">Leheneratu</string>
+</resources>

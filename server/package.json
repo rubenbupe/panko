@@ -1,0 +1,25 @@
+{
+  "name": "panko-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/index.ts",
+    "dev": "bun --watch src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@panko/core": "workspace:*",
+    "hono": "^4.10.0",
+    "nodemailer": "^7.0.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.23",
+    "@types/nodemailer": "^7.0.0",
+    "typescript": "^7.0.2"
+  }
+}

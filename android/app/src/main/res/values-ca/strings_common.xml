@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Common texts (docs/I18N.md). values-ca/ = Catalan. -->
+<resources>
+    <string name="common_ok">D’acord</string>
+    <string name="common_cancel">Cancel·lar</string>
+    <string name="common_save">Desar</string>
+    <string name="common_delete">Suprimir</string>
+    <string name="common_remove">Treure</string>
+    <string name="common_edit">Editar</string>
+    <string name="common_add">Afegir</string>
+    <string name="common_done">Fet</string>
+    <string name="common_close">Tancar</string>
+    <string name="common_back">Enrere</string>
+    <string name="common_retry">Torna-ho a provar</string>
+    <string name="common_undo">Desfer</string>
+    <string name="common_share">Compartir</string>
+    <string name="common_search">Cercar</string>
+    <string name="common_more">Més opcions</string>
+    <string name="common_create">Crear</string>
+    <string name="common_rename">Canviar el nom</string>
+    <string name="common_continue">Continuar</string>
+    <string name="common_yes">Sí</string>
+    <string name="common_no">No</string>
+    <string name="common_today">Avui</string>
+    <string name="common_tomorrow">Demà</string>
+    <string name="common_yesterday">Ahir</string>
+    <string name="common_loading">S’està carregant…</string>
+    <string name="common_error_generic">Alguna cosa ha fallat</string>
+    <string name="common_error_network">Sense connexió</string>
+
+    <!-- Glossary (docs/I18N.md §5) -->
+    <string name="term_recipes">Receptes</string>
+    <string name="term_all_recipes">Totes les receptes</string>
+    <string name="term_folders">Carpetes</string>
+    <string name="term_no_folder">Sense carpeta</string>
+    <string name="term_tags">Etiquetes</string>
+    <string name="term_plan">Pla</string>
+    <string name="term_shopping">Compra</string>
+    <string name="term_shopping_list">Llista de la compra</string>
+    <string name="term_discover">Descobrir</string>
+    <string name="term_settings">Configuració</string>
+    <string name="term_account">Compte</string>
+    <string name="term_ingredients">Ingredients</string>
+    <string name="term_steps">Passos</string>
+    <string name="term_servings">Racions</string>
+    <string name="term_notes">Notes</string>
+    <string name="term_nutrition">Informació nutricional</string>
+    <string name="term_cook_mode">Mode cuina</string>
+    <string name="term_import">Importar</string>
+    <string name="term_import_ai">Importar amb IA</string>
+
+    <!-- Plan meals (stored by id) -->
+    <string name="meal_breakfast">Esmorzar</string>
+    <string name="meal_lunch">Dinar</string>
+    <string name="meal_dinner">Sopar</string>
+    <string name="meal_dessert">Postres</string>
+    <string name="meal_snack">Berenar</string>
+    <string name="meal_none">Sense àpat</string>
+
+    <!-- Shopping aisles (stored by id) -->
+    <string name="aisle_produce">Fruita i verdura</string>
+    <string name="aisle_meat">Carn i peix</string>
+    <string name="aisle_dairy">Làctics i ous</string>
+    <string name="aisle_bakery">Fleca</string>
+    <string name="aisle_pantry">Rebost</string>
+    <string name="aisle_spices">Espècies</string>
+    <string name="aisle_frozen">Congelats</string>
+    <string name="aisle_drinks">Begudes</string>
+    <string name="aisle_other">Altres</string>
+
+    <!-- Language (Settings) -->
+
+    <plurals name="common_recipes_count">
+        <item quantity="one">%1$d recepta</item>
+        <item quantity="many">%1$d receptes</item>
+        <item quantity="other">%1$d receptes</item>
+    </plurals>
+</resources>

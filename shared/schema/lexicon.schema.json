@@ -1,0 +1,893 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/lexicon.schema.json",
+  "title": "Panko lexicon (one language)",
+  "description": "Words one language uses in recipe text: shared/data/lexicon/<language>.json. Detection (ingredient parser, timers, temperatures, step highlights, text import, shopping input, nutrition labels) merges the lexicons of every language; display (unit names, nutrition labels) uses the one of the UI language. Every word is stored folded like words()/fold(): lowercase, without diacritics (\"preparacion\", not \"Preparación\"). Display texts (`display`, `label`) are written as shown. See docs/I18N.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "language",
+    "pluralRules",
+    "units",
+    "caseSensitiveUnitAliases",
+    "articles",
+    "rangeWords",
+    "ofWords",
+    "durations",
+    "temperatureWords",
+    "stopwords",
+    "ignoredWords",
+    "clauseWords",
+    "qualifierWords",
+    "stemRules",
+    "pluralSuffixes",
+    "addVerbs",
+    "listConjunctions",
+    "textImport",
+    "nutrition"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "language": {
+      "description": "BCP 47 primary language subtag; must match the file name.",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}$"
+    },
+    "pluralRules": {
+      "description": "CLDR plural rules of the language (https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html), by category; `other` is implied. Operands n, i, v, w, f, t, e; `=`/`!=`, ranges `a..b`, lists, `%`, `and`, `or`. Every platform evaluates them the same way to pick a unit's display form.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "zero": {
+          "type": "string",
+          "minLength": 1
+        },
+        "one": {
+          "type": "string",
+          "minLength": 1
+        },
+        "two": {
+          "type": "string",
+          "minLength": 1
+        },
+        "few": {
+          "type": "string",
+          "minLength": 1
+        },
+        "many": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "units": {
+      "description": "Canonical unit (shared/data/units.json) → words that mean it and, for units shown with a word, its display forms.",
+      "type": "object",
+      "additionalProperties": false,
+      "propertyNames": {
+        "enum": [
+          "g",
+          "kg",
+          "ml",
+          "l",
+          "cup",
+          "tbsp",
+          "tsp",
+          "oz",
+          "lb",
+          "clove",
+          "pinch",
+          "can",
+          "slice",
+          "bunch",
+          "piece"
+        ]
+      },
+      "patternProperties": {
+        "^.*$": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "aliases"
+          ],
+          "properties": {
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            },
+            "display": {
+              "description": "Unit name by CLDR plural category of the quantity (`other` is required).",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "other"
+              ],
+              "properties": {
+                "zero": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "one": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "two": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "few": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "many": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "other": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "caseSensitiveUnitAliases": {
+      "description": "Unit words matched with their exact case (\"T\" = tablespoon, \"t\" = teaspoon).",
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "g",
+          "kg",
+          "ml",
+          "l",
+          "cup",
+          "tbsp",
+          "tsp",
+          "oz",
+          "lb",
+          "clove",
+          "pinch",
+          "can",
+          "slice",
+          "bunch",
+          "piece"
+        ]
+      }
+    },
+    "articles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "Words that mean one unit at the start of an ingredient (\"una cebolla\" = 1)."
+    },
+    "rangeWords": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "Words between the two numbers of a range (\"1 a 2\", \"1 to 2\")."
+    },
+    "ofWords": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "Word between unit and name, dropped from the name (\"200 g de harina\")."
+    },
+    "durations": {
+      "description": "Duration words per unit (units.json `durations`). Steps only detect units with `inSteps`; importers read them all.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "day",
+        "hour",
+        "minute",
+        "second"
+      ],
+      "properties": {
+        "day": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true
+        },
+        "hour": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true
+        },
+        "minute": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true
+        },
+        "second": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "temperatureWords": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "Word after a number that makes it a temperature in °C (\"220 grados\")."
+    },
+    "stopwords": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "Words that never identify an ingredient and may sit between two words of the same ingredient in a step (\"aceite de oliva\")."
+    },
+    "ignoredWords": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "More words that never identify an ingredient (articles, sizes, preparations, count units). `stopwords` are ignored too."
+    },
+    "clauseWords": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "An ingredient's name ends before these words (\"aceite, para freír\", \"salt to taste\")."
+    },
+    "qualifierWords": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "A text-import heading ends before these words (\"Ingredientes para la masa\")."
+    },
+    "stemRules": {
+      "description": "Approximate singular, applied in order to every word (\"tomates\" → \"tomat\"). Rules of every language are merged in file order, without duplicates.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "suffix",
+          "minLength"
+        ],
+        "properties": {
+          "suffix": {
+            "$ref": "#/$defs/word"
+          },
+          "minLength": {
+            "description": "Strip only if the word has at least this many characters.",
+            "type": "integer",
+            "minimum": 2
+          }
+        }
+      }
+    },
+    "pluralSuffixes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "Suffixes a word may carry to match a shopping-aisle term (\"tomates\" matches \"tomate\")."
+    },
+    "addVerbs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "Verbs that add something to what is already cooking (tabular view)."
+    },
+    "listConjunctions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/word"
+      },
+      "uniqueItems": true,
+      "description": "Words that separate items typed in one line of the shopping list (\"leche y pan\")."
+    },
+    "textImport": {
+      "description": "Import from free text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ingredientHeaders",
+        "stepHeaders",
+        "noteHeaders",
+        "notInlineHeaders",
+        "servingsNouns",
+        "servingsPrefixes",
+        "yieldNouns",
+        "stepWords"
+      ],
+      "properties": {
+        "ingredientHeaders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Headings of the ingredient list (one or more words)."
+        },
+        "stepHeaders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Headings of the steps."
+        },
+        "noteHeaders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Headings of the notes."
+        },
+        "notInlineHeaders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Step headings that are not headings when text follows the colon (\"Receta: …\")."
+        },
+        "servingsNouns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "\"4 personas\", \"4 servings\"."
+        },
+        "servingsPrefixes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "\"para 4\", \"serves 4\"."
+        },
+        "yieldNouns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Other yield nouns accepted after a heading's number (\"Ingredientes (12 unidades)\")."
+        },
+        "stepWords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Numbering word before a step number (\"Paso 1:\")."
+        }
+      }
+    },
+    "nutrition": {
+      "description": "Nutrition label per field: `label` is written (UI or recipe language); `label` folded and `aliases` are read.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "servingSize",
+        "calories",
+        "fat",
+        "saturatedFat",
+        "unsaturatedFat",
+        "transFat",
+        "carbs",
+        "sugar",
+        "fiber",
+        "protein",
+        "sodium",
+        "salt",
+        "cholesterol"
+      ],
+      "properties": {
+        "servingSize": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "calories": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "fat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "saturatedFat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "unsaturatedFat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "transFat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "carbs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "sugar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "fiber": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "protein": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "sodium": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "salt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "cholesterol": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "aliases"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aliases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    },
+    "regionalPluralRules": {
+      "description": "Plural rules of a regional variant that differs from `pluralRules` (`pt-PT` vs `pt`, which is Brazilian in CLDR), by UI language code.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/properties/pluralRules"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z]{2,3}-[A-Z]{2}$"
+      }
+    },
+    "compounds": {
+      "description": "The language writes compound nouns as one word (German, Dutch): an ingredient or aisle keyword also matches as the start (Knoblauchzehe ⊃ knoblauch, uienringen ⊃ ui) or the end (Bratkartoffeln ⊃ kartoffeln) of a longer word. Applied only to words of this language (aisle terms of this language; step highlights when the recipe text is detected as this language).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minKeywordLength",
+        "minRestLength"
+      ],
+      "properties": {
+        "minKeywordLength": {
+          "description": "Shortest keyword that may match inside a compound.",
+          "type": "integer",
+          "minimum": 2
+        },
+        "minRestLength": {
+          "description": "Shortest remaining part of the compound (linking element included), to avoid matching inside unrelated words.",
+          "type": "integer",
+          "minimum": 2
+        },
+        "linkingElements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Linking elements that may follow the first part (Tomate-n-soße, Rind-s-…); informative: the rest length already includes them."
+        }
+      }
+    },
+    "inflectionSuffixes": {
+      "description": "Case/number endings glued to nouns (Basque declension: tipula-rekin, gatz-arekin): a keyword also matches a word made of the keyword plus one of these endings.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suffixes",
+        "minStemLength"
+      ],
+      "properties": {
+        "suffixes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Endings, folded, longest first is not required."
+        },
+        "minStemLength": {
+          "description": "Shortest keyword these endings may follow.",
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    },
+    "conversionText": {
+      "description": "Words the import-time measurement converter (core/src/recipe/units.ts) recognises in free text, besides the units' aliases.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rangeWords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Words between the two numbers of a range in that text (\"to\", \"hasta\", \"bis\")."
+        },
+        "byWords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Words between two dimensions (\"20 by 30 cm\", \"20 por 30 cm\")."
+        },
+        "degreeWords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Words for degrees (\"degrees\", \"grados\")."
+        },
+        "celsius": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Words for Celsius (\"celsius\", \"centigrados\")."
+        },
+        "fahrenheit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/word"
+          },
+          "uniqueItems": true,
+          "description": "Words for Fahrenheit."
+        },
+        "units": {
+          "description": "Extra volume units and lengths, by unit: floz, pint, quart, cl, dl, inch, cm. Phrases of one or more folded words; a trailing period is ignored.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "floz": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true,
+              "description": "floz"
+            },
+            "pint": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true,
+              "description": "pint"
+            },
+            "quart": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true,
+              "description": "quart"
+            },
+            "cl": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true,
+              "description": "cl"
+            },
+            "dl": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true,
+              "description": "dl"
+            },
+            "inch": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true,
+              "description": "inch"
+            },
+            "cm": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/word"
+              },
+              "uniqueItems": true,
+              "description": "cm"
+            }
+          }
+        }
+      }
+    },
+    "defaultNames": {
+      "description": "Names the apps write when the person left one empty (stored in the record, in the writer's UI language).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "untitledRecipe",
+        "unnamed"
+      ],
+      "properties": {
+        "untitledRecipe": {
+          "description": "Title of a recipe without one (\"Sin título\").",
+          "type": "string",
+          "minLength": 1
+        },
+        "unnamed": {
+          "description": "Name of a folder or tag without one (\"Sin nombre\").",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "word": {
+      "description": "Folded word or phrase: lowercase, no diacritics, single spaces.",
+      "type": "string",
+      "pattern": "^[^\\sA-Z]+( [^\\sA-Z]+)*$"
+    }
+  }
+}

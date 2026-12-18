@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts outside Compose (docs/I18N.md): notifications, PDF, errors, sync, services. values-eu/ = Basque. -->
+<resources>
+    <!-- API errors -->
+    <string name="error_session_invalid">Saioa ez da baliozkoa</string>
+    <string name="error_not_found_server">Ez da aurkitu (egiaztatu zerbitzariaren helbidea)</string>
+    <string name="error_server_status">Zerbitzariaren errorea (%1$d)</string>
+    <string name="error_status">Errorea (%1$d)</string>
+    <string name="error_sign_in">Hasi saioa</string>
+    <string name="error_sign_in_discover">Hasi saioa Aurkitu erabiltzeko</string>
+    <string name="error_no_feed_found">Ez da RSS edo Atom jariorik aurkitu webgune honetan</string>
+    <string name="error_feed_check_failed">Ezin izan da jarioa egiaztatu</string>
+
+    <!-- Import with AI -->
+    <string name="ai_error_sign_in">Hasi saioa AArekin inportatzeko</string>
+    <string name="ai_error_save_failed">Ezin izan da errezeta gorde</string>
+    <string name="ai_error_timeout">Inportazioa gehiegi luzatzen ari da. Saiatu berriro geroago.</string>
+    <string name="ai_error_import_failed">Ezin izan da errezeta inportatu</string>
+    <string name="ai_error_not_allowed">AArekin inportatzeko aukera ez dago erabilgarri zure kontuan.</string>
+    <string name="ai_error_quota">Gaurko AA bidezko inportazio guztiak agortu dituzu.</string>
+    <string name="ai_error_quota_reset">Gaurko AA bidezko inportazio guztiak agortu dituzu. Noiz berrituko den: %1$s.</string>
+    <string name="ai_quota_reset_pattern">EEEE, HH:mm</string>
+    <string name="ai_error_signed_out">Gailu honetako saioa amaitu da.</string>
+    <string name="ai_error_server">Zerbitzariaren errorea</string>
+    <string name="ai_error_network">Ezin izan da zerbitzarira konektatu. Egiaztatu zure konexioa.</string>
+    <string name="ai_stage_sending">Bidaltzen…</string>
+    <string name="ai_stage_saving">Gordetzen…</string>
+    <string name="ai_stage_fetching_page">Orria deskargatzen…</string>
+    <string name="ai_stage_reading">Irakurtzen…</string>
+    <string name="ai_stage_reading_images">Irudiak irakurtzen…</string>
+    <string name="ai_stage_extracting">Errezeta AArekin ateratzen…</string>
+    <string name="ai_stage_validating">Berrikusten…</string>
+    <string name="ai_stage_saving_photos">Argazkiak gordetzen…</string>
+    <string name="ai_stage_queued">Ilaran…</string>
+
+    <!-- Sync -->
+    <string name="sync_offline">Konexiorik gabe</string>
+    <string name="sync_error_connect">Ezin izan da zerbitzarira konektatu</string>
+    <string name="sync_error_generic">Sinkronizazio-errorea</string>
+    <string name="sync_error_server">Zerbitzariaren errorea</string>
+    <string name="sync_error_token">Tokena ez da baliozkoa</string>
+    <string name="sync_error_server_not_found">Ez da zerbitzaria aurkitu (egiaztatu URLa)</string>
+    <string name="sync_error_sign_in">Hasi saioa sinkronizatzeko</string>
+    <string name="sync_error_device_revoked">Gailu honetako saioa amaitu da</string>
+    <string name="sync_issue_photo_too_large">Argazkia handiegia da</string>
+    <string name="sync_issue_photo_invalid">Argazkia ez da baliozkoa</string>
+
+    <!-- Notification channels -->
+    <string name="notif_channel_timers">Martxan dauden tenporizadoreak</string>
+    <string name="notif_channel_timers_desc">Sukaldeko tenporizadoreen atzerako kontaketa</string>
+    <string name="notif_channel_alarm">Tenporizadorea amaitu da</string>
+    <string name="notif_channel_alarm_desc">Alarma sukaldeko tenporizadore bat amaitzen denean</string>
+    <string name="notif_channel_cook">Abian den errezeta</string>
+    <string name="notif_channel_cook_desc">Sukaldatzen ari zaren errezetaren uneko urratsa</string>
+
+    <!-- Timer notifications -->
+    <string name="timer_notif_default_label">Tenporizadorea</string>
+    <string name="timer_notif_add_minute">+1 min</string>
+    <string name="timer_notif_paused">Pausatuta · %1$s falta dira</string>
+    <string name="timer_notif_resume">Berrekin</string>
+    <string name="timer_notif_running">Tenporizadorea: %1$s</string>
+    <string name="timer_notif_pause">Pausatu</string>
+    <string name="timer_notif_finished_title">Denbora amaitu da!</string>
+    <string name="timer_notif_finished_text">%1$s: %2$s amaituta</string>
+    <string name="timer_notif_stop">Gelditu</string>
+
+    <!-- "Recipe in progress" notification -->
+    <string name="cook_notif_no_steps">Urratsik ez</string>
+    <string name="cook_notif_step_of">%1$d. urratsa / %2$d</string>
+    <string name="cook_notif_recipe_fallback">Errezeta</string>
+    <plurals name="cook_notif_more_recipes">
+        <item quantity="one">+%1$d errezeta</item>
+        <item quantity="other">+%1$d errezeta</item>
+    </plurals>
+    <string name="cook_notif_previous">Aurrekoa</string>
+    <string name="cook_notif_next">Hurrengoa</string>
+    <string name="cook_notif_next_recipe">Hurrengo errezeta</string>
+    <string name="cook_notif_finish">Amaitu</string>
+
+    <!-- Exported PDF -->
+    <string name="pdf_export_chooser">Esportatu PDFa</string>
+    <string name="pdf_recipe_fallback">Errezeta</string>
+    <string name="pdf_footer_page">Panko · %1$d</string>
+    <string name="pdf_prep_label">Prestatzeko denbora</string>
+    <string name="pdf_cook_label">Sukaldatzeko denbora</string>
+    <string name="pdf_total_label">Denbora guztira</string>
+
+    <!-- Backup -->
+    <string name="backup_error_not_panko_file">Ez da Panko fitxategi bat</string>
+    <string name="backup_error_unsupported_version">Esportazio-bertsioa ez da onartzen</string>
+
+    <!-- Data: Discover, import, images -->
+    <string name="data_feeds_refresh_failed">Ezin izan dira jarioak eguneratu. Egiaztatu zure konexioa.</string>
+    <string name="data_feeds_refresh_some_failed">Ezin izan da eguneratu: %1$s</string>
+    <string name="data_discover_refresh_failed">Ezin izan da Aurkitu eguneratu. Egiaztatu zure konexioa.</string>
+    <string name="data_feed_open_failed">Ezin izan da ireki: %1$s. Egiaztatu helbidea eta zure konexioa.</string>
+    <string name="data_feed_invalid">Jarioa ez da baliozkoa</string>
+    <string name="data_feed_already_following">Dagoeneko jario hau jarraitzen duzu</string>
+    <string name="data_suggested_directo_al_paladar">Errezetak eta gastronomia gaztelaniaz</string>
+    <string name="data_suggested_rechupete">Etxeko sukaldaritza espainiarra urratsez urrats (gaztelaniaz)</string>
+    <string name="data_suggested_pequerecetas">Familia osoarentzako errezeta errazak (gaztelaniaz)</string>
+    <string name="data_suggested_javirecetas">Sukaldaritza-errezeta erraz eta etxekoak (gaztelaniaz)</string>
+    <string name="data_suggested_anna">Gozogintza eta sukaldaritza erraza (gaztelaniaz)</string>
+    <string name="data_suggested_in_bloom">Etxeko gozogintza (ingelesez)</string>
+    <string name="data_suggested_love_lemons">Sasoiko errezeta begetarianoak (ingelesez)</string>
+    <string name="data_suggested_recipetin">Probatutako nazioarteko errezetak (ingelesez)</string>
+    <string name="data_suggested_minimalist">Osagai gutxiko errezeta errazak (ingelesez)</string>
+    <string name="data_suggested_woks">Etxeko sukaldaritza txinatarra (ingelesez)</string>
+    <string name="data_file_fallback">fitxategia</string>
+    <string name="data_open_failed">Ezin izan da ireki</string>
+    <string name="data_image_read_failed">Ezin izan da irudia irakurri</string>
+    <string name="data_pdf_open_failed">Ezin izan da PDFa ireki</string>
+    <string name="data_pdf_no_pages">PDFak ez du orririk</string>
+    <string name="data_redirect_no_target">Helmugarik gabeko birbideratzea</string>
+    <string name="data_page_error">Orriak errore batekin erantzun du (%1$d)</string>
+    <string name="data_too_many_redirects">Birbideratze gehiegi</string>
+    <string name="data_image_save_failed">Ezin izan da irudia gorde</string>
+    <string name="data_untitled_recipe">Izenbururik gabeko errezeta</string>
+
+    <!-- core: relative time, parser errors -->
+    <string name="core_ago_moment">duela une bat</string>
+    <string name="core_ago_minutes">duela %1$d min</string>
+    <plurals name="core_ago_hours">
+        <item quantity="one">duela ordu %1$d</item>
+        <item quantity="other">duela %1$d ordu</item>
+    </plurals>
+    <string name="core_yesterday">atzo</string>
+    <plurals name="core_ago_days">
+        <item quantity="one">duela egun %1$d</item>
+        <item quantity="other">duela %1$d egun</item>
+    </plurals>
+    <plurals name="core_ago_weeks">
+        <item quantity="one">duela aste %1$d</item>
+        <item quantity="other">duela %1$d aste</item>
+    </plurals>
+    <string name="core_last_month">joan den hilabetean</string>
+    <plurals name="core_ago_months">
+        <item quantity="one">duela hilabete %1$d</item>
+        <item quantity="other">duela %1$d hilabete</item>
+    </plurals>
+    <plurals name="core_ago_years">
+        <item quantity="one">duela urte %1$d</item>
+        <item quantity="other">duela %1$d urte</item>
+    </plurals>
+    <string name="core_on_date">%1$s</string>
+    <string name="core_date_medium_pattern">yyyy MMM d</string>
+    <string name="core_feed_invalid_xml">Jarioa ez da baliozko XML bat</string>
+    <string name="core_feed_empty">Jario hutsa</string>
+    <string name="core_feed_not_rss">Ez da RSS edo Atom jario bat</string>
+    <string name="core_crouton_not_recipe">Fitxategia ez da Crouton errezeta bat</string>
+    <string name="core_recipe_not_found">Ez da errezetarik aurkitu orri honetan</string>
+    <string name="search_index_keyword">errezeta</string>
+</resources>

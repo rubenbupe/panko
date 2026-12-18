@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Common texts (docs/I18N.md). Dutch. -->
+<resources>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Annuleren</string>
+    <string name="common_save">Opslaan</string>
+    <string name="common_delete">Verwijderen</string>
+    <string name="common_remove">Verwijderen</string>
+    <string name="common_edit">Bewerken</string>
+    <string name="common_add">Toevoegen</string>
+    <string name="common_done">Klaar</string>
+    <string name="common_close">Sluiten</string>
+    <string name="common_back">Terug</string>
+    <string name="common_retry">Opnieuw proberen</string>
+    <string name="common_undo">Ongedaan maken</string>
+    <string name="common_share">Delen</string>
+    <string name="common_search">Zoeken</string>
+    <string name="common_more">Meer opties</string>
+    <string name="common_create">Aanmaken</string>
+    <string name="common_rename">Naam wijzigen</string>
+    <string name="common_continue">Doorgaan</string>
+    <string name="common_yes">Ja</string>
+    <string name="common_no">Nee</string>
+    <string name="common_today">Vandaag</string>
+    <string name="common_tomorrow">Morgen</string>
+    <string name="common_yesterday">Gisteren</string>
+    <string name="common_loading">Laden…</string>
+    <string name="common_error_generic">Er is iets misgegaan</string>
+    <string name="common_error_network">Offline</string>
+
+    <!-- Glossary (docs/I18N.md §5) -->
+    <string name="term_recipes">Recepten</string>
+    <string name="term_all_recipes">Alle recepten</string>
+    <string name="term_folders">Mappen</string>
+    <string name="term_no_folder">Zonder map</string>
+    <string name="term_tags">Tags</string>
+    <string name="term_plan">Planning</string>
+    <string name="term_shopping">Boodschappen</string>
+    <string name="term_shopping_list">Boodschappenlijst</string>
+    <string name="term_discover">Ontdekken</string>
+    <string name="term_settings">Instellingen</string>
+    <string name="term_account">Account</string>
+    <string name="term_ingredients">Ingrediënten</string>
+    <string name="term_steps">Stappen</string>
+    <string name="term_servings">Porties</string>
+    <string name="term_notes">Notities</string>
+    <string name="term_nutrition">Voedingswaarde</string>
+    <string name="term_cook_mode">Kookmodus</string>
+    <string name="term_import">Importeren</string>
+    <string name="term_import_ai">Importeren met AI</string>
+
+    <!-- Plan meals (stored by id) -->
+    <string name="meal_breakfast">Ontbijt</string>
+    <string name="meal_lunch">Lunch</string>
+    <string name="meal_dinner">Diner</string>
+    <string name="meal_dessert">Dessert</string>
+    <string name="meal_snack">Snack</string>
+    <string name="meal_none">Geen maaltijd</string>
+
+    <!-- Shopping aisles (stored by id) -->
+    <string name="aisle_produce">Groente &amp; fruit</string>
+    <string name="aisle_meat">Vlees &amp; vis</string>
+    <string name="aisle_dairy">Zuivel &amp; eieren</string>
+    <string name="aisle_bakery">Brood &amp; gebak</string>
+    <string name="aisle_pantry">Voorraadkast</string>
+    <string name="aisle_spices">Kruiden &amp; specerijen</string>
+    <string name="aisle_frozen">Diepvries</string>
+    <string name="aisle_drinks">Dranken</string>
+    <string name="aisle_other">Overig</string>
+
+    <plurals name="common_recipes_count">
+        <item quantity="one">%1$d recept</item>
+        <item quantity="other">%1$d recepten</item>
+    </plurals>
+</resources>

@@ -1,0 +1,7 @@
+[
+  {"text": "Pré-aqueça o forno a 180 ºC.", "temps": [{"value": 180, "unit": "C", "match": "180 ºC"}]},
+  {"text": "Leve ao forno a 200 graus durante 30 minutos.", "temps": [{"value": 200, "unit": "C", "match": "200 graus"}]},
+  {"text": "Forno a 220°C e depois baixe para 180 °C.", "temps": [{"value": 220, "unit": "C", "match": "220°C"}, {"value": 180, "unit": "C", "match": "180 °C"}]},
+  {"text": "Asse a 350°F até dourar.", "temps": [{"value": 350, "unit": "F", "match": "350°F"}]},
+  {"text": "Junte 2 ovos e 200 g de farinha.", "temps": []}
+]

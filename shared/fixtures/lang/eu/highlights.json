@@ -1,0 +1,94 @@
+{
+  "description": "Osagaien nabarmentzea urratsetan: deklinatutako formak (olioarekin, tipularekin, piperrak, tomateari) osagaiaren izenarekin bat datoz; unitateak eta hitz hutsak ez dira nabarmentzen.",
+  "ingredients": [
+    "2 tipula",
+    "100 ml oliba-olio",
+    "4 arrautza",
+    "500 g patata",
+    "Gatza",
+    "2 piper berde",
+    "1 koilarakada azukre",
+    "200 g gazta",
+    "1 tomate heldu",
+    "250 ml esne",
+    "1 oilasko",
+    "2 ale baratxuri"
+  ],
+  "cases": [
+    {
+      "step": "Frijitu tipula olioarekin eta gehitu gatza.",
+      "highlighted": [
+        "tipula",
+        "olioarekin",
+        "gatza"
+      ]
+    },
+    {
+      "step": "Zuritu patatak eta moztu xerra finetan.",
+      "highlighted": [
+        "patatak"
+      ]
+    },
+    {
+      "step": "Irabiatu arrautzak eta gatz pittin bat bota.",
+      "highlighted": [
+        "arrautzak",
+        "gatz"
+      ]
+    },
+    {
+      "step": "Txikitu piperrak eta frijitu tipularekin batera.",
+      "highlighted": [
+        "piperrak",
+        "tipularekin"
+      ]
+    },
+    {
+      "step": "Gehitu azukrea eta esnea, eta nahastu ondo.",
+      "highlighted": [
+        "azukrea",
+        "esnea"
+      ]
+    },
+    {
+      "step": "Bota gazta birrindua patatarekin eta tomateari gehitu.",
+      "highlighted": [
+        "gazta",
+        "patatarekin",
+        "tomateari"
+      ]
+    },
+    {
+      "step": "Labean sartu 20 minutuz edo urrezko kolorea hartu arte.",
+      "highlighted": []
+    },
+    {
+      "step": "Patataren azala kendu eta tipula ondoan jarri.",
+      "highlighted": [
+        "Patataren",
+        "tipula"
+      ]
+    },
+    {
+      "step": "Tomatearekin eta piperrarekin nahastu.",
+      "highlighted": [
+        "Tomatearekin",
+        "piperrarekin"
+      ]
+    },
+    {
+      "step": "Oilaskoa zatitu eta baratxuriarekin frijitu.",
+      "highlighted": [
+        "Oilaskoa",
+        "baratxuriarekin"
+      ]
+    },
+    {
+      "step": "Gaztaren erdia gorde eta esnetan beratu.",
+      "highlighted": [
+        "Gaztaren",
+        "esnetan"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static preview for the widget picker (Android 12+). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_background" android:orientation="vertical"
+    android:padding="@dimen/widget_padding">
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="4dp"
+        android:fontFamily="sans-serif-medium" android:text="@string/widget_today"
+        android:textColor="@color/widget_accent" android:textSize="12sp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="4dp"
+        android:paddingBottom="8dp" android:fontFamily="sans-serif-medium" android:text="@string/widget_preview_date"
+        android:textColor="@color/widget_on_background" android:textSize="20sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal" android:padding="4dp">
+            <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/widget_thumb_placeholder" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp"
+                android:layout_weight="1" android:maxLines="1" android:text="@string/widget_preview_recipe_1"
+                android:textColor="@color/widget_on_background" android:textSize="14sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal" android:padding="4dp">
+            <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/widget_thumb_placeholder" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp"
+                android:layout_weight="1" android:maxLines="1" android:text="@string/widget_preview_recipe_2"
+                android:textColor="@color/widget_on_background" android:textSize="14sp" />
+        </LinearLayout>
+</LinearLayout>

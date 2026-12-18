@@ -1,0 +1,35 @@
+[
+  {
+    "text": "Stamppot boerenkool\nEen klassieker voor koude winteravonden.\nVoor 4 personen\n\nIngrediënten:\n- 1 kg kruimige aardappelen\n- 500 g boerenkool\n• 1 rookworst\nVoor de jus:\n2 el boter\n\nBereiding\n1. Kook de aardappelen in 20 minuten gaar.\n2) Kook de boerenkool de laatste 10 minuten mee.\nStap 3: Stamp alles fijn en serveer met de rookworst.\n\nTips:\nLekker met een scheutje azijn.",
+    "expected": {
+      "title": "Stamppot boerenkool",
+      "summary": "Een klassieker voor koude winteravonden.",
+      "servings": 4,
+      "ingredientsText": "1 kg kruimige aardappelen\n500 g boerenkool\n1 rookworst\nVoor de jus:\n2 el boter",
+      "stepsText": "Kook de aardappelen in 20 minuten gaar.\nKook de boerenkool de laatste 10 minuten mee.\nStamp alles fijn en serveer met de rookworst.",
+      "notes": "Lekker met een scheutje azijn."
+    }
+  },
+  {
+    "text": "Appeltaart\n\nIngrediënten (voor 8 personen)\n300 g bloem\n200 g boter\n1 kg appels\n\nBereidingswijze:\nVerwarm de oven voor op 180 °C.\nBekleed de vorm met het deeg en vul met de appels.\nBak de taart in 60 minuten goudbruin.",
+    "expected": {
+      "title": "Appeltaart",
+      "summary": "",
+      "servings": 8,
+      "ingredientsText": "300 g bloem\n200 g boter\n1 kg appels",
+      "stepsText": "Verwarm de oven voor op 180 °C.\nBekleed de vorm met het deeg en vul met de appels.\nBak de taart in 60 minuten goudbruin.",
+      "notes": ""
+    }
+  },
+  {
+    "text": "Snelle tomatensoep\n\nFruit de ui in wat olie.\nVoeg de tomaten toe en pureer.",
+    "expected": {
+      "title": "Snelle tomatensoep",
+      "summary": "",
+      "servings": 0,
+      "ingredientsText": "",
+      "stepsText": "Fruit de ui in wat olie.\nVoeg de tomaten toe en pureer.",
+      "notes": ""
+    }
+  }
+]

@@ -1,0 +1,970 @@
+{
+  "$comment": "Mealie (exportación de recetas, descarga de una receta, copia de seguridad, JSON suelto). Cada caso: `file` (relativo a este fichero) → `expected` = { format, container, recipes: [ImportedRecipe], errors: [nombre de entrada] }. Los `recipes` se casan por `id` (el orden no se comprueba; el número sí) y cada receta se compara COMPLETA (todas las claves). `photoCount` = fotos con bytes de imagen válidos (firma JPEG/PNG/WebP/HEIC/GIF) que se guardarían, antes de recodificar. `createdAt` en ms epoch o null (= momento de la importación). `errors` lista las entradas que fallaron (orden no comprobado). docs/IMPORTERS.md §4.",
+  "cases": [
+    {
+      "name": "exportacion_de_recetas_v2_y_v1",
+      "file": "import-fixtures/mealie/recipes-export.zip",
+      "contents": {
+        "recipes/pollo-asado/pollo-asado.json": {
+          "id": "8c1f2e3d-4b5a-4697-8a1b-2c3d4e5f6a7b",
+          "user_id": "00000000-0000-4000-8000-0000000000a1",
+          "household_id": "00000000-0000-4000-8000-000000000002",
+          "group_id": "00000000-0000-4000-8000-000000000001",
+          "name": "Pollo asado",
+          "slug": "pollo-asado",
+          "image": "Xy12",
+          "recipe_servings": 4.0,
+          "recipe_yield_quantity": 0.0,
+          "recipe_yield": "",
+          "total_time": "1 hour 30 minutes",
+          "prep_time": "15 minutes",
+          "cook_time": null,
+          "perform_time": "1 hour 15 minutes",
+          "description": "Domingo en familia.",
+          "recipe_category": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000001",
+              "name": "Principales",
+              "slug": "principales"
+            }
+          ],
+          "tags": [
+            {
+              "id": "t0000000-0000-4000-8000-000000000001",
+              "name": "Horno",
+              "slug": "horno"
+            },
+            {
+              "id": "t0000000-0000-4000-8000-000000000002",
+              "name": "principales",
+              "slug": "principales"
+            }
+          ],
+          "tools": [
+            {
+              "id": "x0000000-0000-4000-8000-000000000001",
+              "name": "Bandeja",
+              "slug": "bandeja"
+            }
+          ],
+          "rating": 4.0,
+          "org_url": "https://www.asados.example/pollo",
+          "date_added": "2024-03-10",
+          "date_updated": "2024-03-11T09:00:00",
+          "created_at": "2024-03-10T12:34:56.789000",
+          "updated_at": "2024-03-11T09:00:00",
+          "last_made": null,
+          "recipe_ingredient": [
+            {
+              "quantity": 1.5,
+              "unit": {
+                "id": "u1",
+                "name": "kilogram",
+                "abbreviation": "kg",
+                "use_abbreviation": true,
+                "plural_name": "kilograms",
+                "plural_abbreviation": ""
+              },
+              "food": {
+                "id": "f1",
+                "name": "pollo",
+                "plural_name": null
+              },
+              "note": "en trozos",
+              "display": "1 1/2 kg pollo en trozos",
+              "title": "Principal",
+              "original_text": "1.5 kg de pollo en trozos",
+              "reference_id": "r0000000-0000-4000-8000-000000000001",
+              "referenced_recipe": null
+            },
+            {
+              "quantity": 2.0,
+              "unit": {
+                "id": "u2",
+                "name": "cucharada",
+                "abbreviation": "cda",
+                "use_abbreviation": false,
+                "plural_name": "cucharadas",
+                "plural_abbreviation": "cdas"
+              },
+              "food": {
+                "id": "f2",
+                "name": "aceite de oliva",
+                "plural_name": null
+              },
+              "note": "",
+              "display": "",
+              "title": "",
+              "original_text": null,
+              "reference_id": "r2",
+              "referenced_recipe": null
+            },
+            {
+              "quantity": 3.0,
+              "unit": null,
+              "food": {
+                "id": "f3",
+                "name": "patata",
+                "plural_name": "patatas"
+              },
+              "note": "",
+              "display": "",
+              "title": null,
+              "original_text": null,
+              "reference_id": "r3"
+            },
+            {
+              "quantity": 0.25,
+              "unit": {
+                "id": "u3",
+                "name": "cucharadita",
+                "abbreviation": "",
+                "use_abbreviation": true,
+                "plural_name": "cucharaditas"
+              },
+              "food": {
+                "id": "f4",
+                "name": "pimienta"
+              },
+              "note": "molida",
+              "display": "",
+              "title": null,
+              "original_text": null,
+              "reference_id": "r4"
+            },
+            {
+              "quantity": 1.0,
+              "unit": null,
+              "food": null,
+              "note": "Sal al gusto",
+              "display": "Sal al gusto",
+              "title": "Para servir",
+              "original_text": "sal",
+              "reference_id": "r5"
+            },
+            {
+              "quantity": 0.0,
+              "unit": null,
+              "food": null,
+              "note": "",
+              "display": "",
+              "title": null,
+              "original_text": "Limón",
+              "reference_id": "r6"
+            }
+          ],
+          "recipe_instructions": [
+            {
+              "id": "i1",
+              "title": "",
+              "summary": "",
+              "text": "Precalienta el horno a 200 °C.",
+              "ingredient_references": []
+            },
+            {
+              "id": "i2",
+              "title": "Asado",
+              "summary": "",
+              "text": "Asa el pollo\ncon las patatas 75 minutos.",
+              "ingredient_references": [
+                {
+                  "reference_id": "r0000000-0000-4000-8000-000000000001"
+                }
+              ]
+            },
+            {
+              "id": "i3",
+              "title": "",
+              "summary": "",
+              "text": "",
+              "ingredient_references": []
+            }
+          ],
+          "nutrition": {
+            "calories": "450",
+            "fat_content": "22",
+            "protein_content": "38",
+            "carbohydrate_content": null,
+            "fiber_content": null,
+            "sodium_content": "800",
+            "sugar_content": null,
+            "cholesterol_content": null,
+            "saturated_fat_content": "6",
+            "trans_fat_content": null,
+            "unsaturated_fat_content": null
+          },
+          "settings": {
+            "public": false,
+            "show_nutrition": true,
+            "show_assets": false,
+            "landscape_view": false,
+            "disable_comments": true,
+            "locked": false
+          },
+          "assets": [],
+          "notes": [
+            {
+              "title": "Truco",
+              "text": "Deja reposar 10 minutos."
+            },
+            {
+              "title": "",
+              "text": "Sirve caliente."
+            }
+          ],
+          "extras": {},
+          "comments": []
+        },
+        "recipes/ensalada/ensalada.json": {
+          "id": "2a3b4c5d-6e7f-4801-9a2b-3c4d5e6f7a8b",
+          "user_id": "00000000-0000-4000-8000-0000000000a1",
+          "group_id": "00000000-0000-4000-8000-000000000001",
+          "name": "Ensalada",
+          "slug": "ensalada",
+          "image": null,
+          "recipe_yield": "2 raciones",
+          "total_time": null,
+          "prep_time": "10",
+          "cook_time": null,
+          "perform_time": null,
+          "description": "",
+          "recipe_category": [],
+          "tags": [],
+          "tools": [],
+          "rating": null,
+          "org_url": null,
+          "date_added": "2023-06-01",
+          "date_updated": null,
+          "recipe_ingredient": [
+            {
+              "title": null,
+              "note": "1 lechuga",
+              "unit": null,
+              "food": null,
+              "disable_amount": true,
+              "quantity": 1.0,
+              "original_text": null,
+              "reference_id": "e1"
+            },
+            {
+              "title": null,
+              "note": "2 tomates",
+              "unit": null,
+              "food": {
+                "id": "f9",
+                "name": "tomate"
+              },
+              "disable_amount": true,
+              "quantity": 2.0,
+              "original_text": null,
+              "reference_id": "e2"
+            }
+          ],
+          "recipe_instructions": [
+            {
+              "id": "e1",
+              "title": "",
+              "text": "Lava y corta.",
+              "ingredient_references": []
+            }
+          ],
+          "nutrition": null,
+          "settings": {
+            "public": true,
+            "disable_amount": true
+          },
+          "assets": [],
+          "notes": [],
+          "extras": {},
+          "comments": []
+        },
+        "recipes/pollo-asado/images/": [
+          "original.webp",
+          "min-original.webp",
+          "tiny-original.webp"
+        ]
+      },
+      "expected": {
+        "format": "mealie",
+        "container": "zip",
+        "recipes": [
+          {
+            "id": "8c1f2e3d-4b5a-4697-8a1b-2c3d4e5f6a7b",
+            "title": "Pollo asado",
+            "summary": "Domingo en familia.",
+            "servings": 4,
+            "prepMinutes": 15,
+            "cookMinutes": 75,
+            "sourceURL": "https://www.asados.example/pollo",
+            "sourceName": "asados.example",
+            "notes": "Truco\nDeja reposar 10 minutos.\n\nSirve caliente.",
+            "nutrition": "Calorías: 450\nGrasas: 22\nGrasas saturadas: 6\nProteínas: 38\nSal: 800",
+            "rating": 4,
+            "isFavorite": false,
+            "tags": [
+              {
+                "name": "Principales",
+                "color": "blue"
+              },
+              {
+                "name": "Horno",
+                "color": "blue"
+              }
+            ],
+            "folders": [],
+            "ingredientsText": "# Principal\n1½ kg pollo, en trozos\n2 cucharadas aceite de oliva\n3 patatas\n¼ cucharadita pimienta, molida\n# Para servir\nSal al gusto\nLimón",
+            "stepsText": "Precalienta el horno a 200 °C.\n# Asado\nAsa el pollo con las patatas 75 minutos.",
+            "createdAt": 1710074096789,
+            "photoCount": 1
+          },
+          {
+            "id": "2a3b4c5d-6e7f-4801-9a2b-3c4d5e6f7a8b",
+            "title": "Ensalada",
+            "summary": "",
+            "servings": 2,
+            "prepMinutes": 10,
+            "cookMinutes": 0,
+            "sourceURL": null,
+            "sourceName": null,
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "1 lechuga\n2 tomates",
+            "stepsText": "Lava y corta.",
+            "createdAt": 1685577600000,
+            "photoCount": 0
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "copia_de_seguridad_v2_ids_hex",
+      "file": "import-fixtures/mealie/mealie_backup_v2.zip",
+      "contents": {
+        "database.json": {
+          "alembic_version": [
+            {
+              "version_num": "0000000000"
+            }
+          ],
+          "recipes": [
+            {
+              "id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "group_id": "00000000-0000-4000-8000-000000000001",
+              "user_id": "00000000-0000-4000-8000-0000000000a1",
+              "name": "Paella",
+              "slug": "paella",
+              "description": "De marisco.",
+              "image": "abcd",
+              "org_url": null,
+              "recipe_yield": "",
+              "recipe_servings": 6.0,
+              "recipe_yield_quantity": 0.0,
+              "prep_time": "20 min",
+              "cook_time": null,
+              "perform_time": "40 min",
+              "total_time": null,
+              "rating": null,
+              "date_added": "2025-05-05",
+              "created_at": "2025-05-05T10:00:00",
+              "update_at": "2025-05-06T10:00:00"
+            },
+            {
+              "id": "5e6f708192a3b4c5d6e7f8091a2b3c4d",
+              "group_id": "00000000-0000-4000-8000-000000000001",
+              "user_id": "00000000-0000-4000-8000-0000000000a1",
+              "name": "Flan",
+              "slug": "flan",
+              "description": null,
+              "image": null,
+              "org_url": "",
+              "recipe_yield": "Serves 8",
+              "recipe_servings": 0.0,
+              "recipe_yield_quantity": 0.0,
+              "prep_time": null,
+              "cook_time": null,
+              "perform_time": null,
+              "total_time": "1 hora",
+              "rating": 0,
+              "date_added": "2025-06-01",
+              "created_at": null
+            }
+          ],
+          "ingredient_units": [
+            {
+              "id": "u-g",
+              "name": "gramo",
+              "abbreviation": "g",
+              "use_abbreviation": true,
+              "plural_name": "gramos",
+              "plural_abbreviation": "g"
+            },
+            {
+              "id": "u-l",
+              "name": "litro",
+              "abbreviation": "l",
+              "use_abbreviation": false,
+              "plural_name": "litros",
+              "plural_abbreviation": ""
+            }
+          ],
+          "ingredient_foods": [
+            {
+              "id": "f-arroz",
+              "name": "arroz",
+              "plural_name": null
+            },
+            {
+              "id": "f-gamba",
+              "name": "gamba",
+              "plural_name": "gambas"
+            },
+            {
+              "id": "f-leche",
+              "name": "leche",
+              "plural_name": null
+            },
+            {
+              "id": "f-huevo",
+              "name": "huevo",
+              "plural_name": "huevos"
+            }
+          ],
+          "recipes_ingredients": [
+            {
+              "id": 1,
+              "recipe_id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "position": 1,
+              "title": null,
+              "note": "",
+              "quantity": 400.0,
+              "unit_id": "u-g",
+              "food_id": "f-arroz",
+              "original_text": null,
+              "reference_id": "a1"
+            },
+            {
+              "id": 2,
+              "recipe_id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "position": 0,
+              "title": "Base",
+              "note": "1 litro de caldo de pescado",
+              "quantity": 1.0,
+              "unit_id": null,
+              "food_id": null,
+              "original_text": null,
+              "reference_id": "a2"
+            },
+            {
+              "id": 3,
+              "recipe_id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "position": 2,
+              "title": null,
+              "note": "grandes",
+              "quantity": 2.0,
+              "unit_id": null,
+              "food_id": "f-gamba",
+              "original_text": null,
+              "reference_id": "a3"
+            },
+            {
+              "id": 4,
+              "recipe_id": "5e6f708192a3b4c5d6e7f8091a2b3c4d",
+              "position": 0,
+              "title": null,
+              "note": null,
+              "quantity": 0.5,
+              "unit_id": "u-l",
+              "food_id": "f-leche",
+              "original_text": null,
+              "reference_id": "b1"
+            },
+            {
+              "id": 5,
+              "recipe_id": "5e6f708192a3b4c5d6e7f8091a2b3c4d",
+              "position": 1,
+              "title": null,
+              "note": null,
+              "quantity": 4.0,
+              "unit_id": null,
+              "food_id": "f-huevo",
+              "original_text": null,
+              "reference_id": "b2"
+            }
+          ],
+          "recipe_instructions": [
+            {
+              "id": "s1",
+              "recipe_id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "position": 1,
+              "type": "",
+              "title": "",
+              "summary": "",
+              "text": "Añade el arroz."
+            },
+            {
+              "id": "s2",
+              "recipe_id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "position": 0,
+              "type": "",
+              "title": "Sofrito",
+              "summary": "",
+              "text": "Haz el sofrito."
+            },
+            {
+              "id": "s3",
+              "recipe_id": "5e6f708192a3b4c5d6e7f8091a2b3c4d",
+              "position": 0,
+              "type": "",
+              "title": null,
+              "summary": null,
+              "text": "Carameliza el molde."
+            }
+          ],
+          "tags": [
+            {
+              "id": "t-arroces",
+              "name": "Arroces",
+              "slug": "arroces",
+              "group_id": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "recipes_to_tags": [
+            {
+              "recipe_id": "4d5e6f70-8192-a3b4-c5d6-e7f8091a2b3c",
+              "tag_id": "t-arroces"
+            }
+          ],
+          "categories": [
+            {
+              "id": "c-domingo",
+              "name": "Domingo",
+              "slug": "domingo",
+              "group_id": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "recipes_to_categories": [
+            {
+              "recipe_id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "category_id": "c-domingo"
+            }
+          ],
+          "tools": [],
+          "recipes_to_tools": [],
+          "notes": [
+            {
+              "id": 1,
+              "recipe_id": "5e6f708192a3b4c5d6e7f8091a2b3c4d",
+              "title": null,
+              "text": "Mejor de un día para otro."
+            }
+          ],
+          "recipe_nutrition": [
+            {
+              "id": 1,
+              "recipe_id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "calories": "520 kcal",
+              "fat_content": null,
+              "protein_content": null,
+              "carbohydrate_content": null,
+              "fiber_content": null,
+              "sodium_content": null,
+              "sugar_content": null
+            }
+          ],
+          "users_to_recipes": [
+            {
+              "id": "x1",
+              "recipe_id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "user_id": "00000000-0000-4000-8000-0000000000a1",
+              "rating": 5.0,
+              "is_favorite": true
+            },
+            {
+              "id": "x2",
+              "recipe_id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "user_id": "00000000-0000-4000-8000-0000000000a2",
+              "rating": 4.0,
+              "is_favorite": false
+            },
+            {
+              "id": "x3",
+              "recipe_id": "5e6f708192a3b4c5d6e7f8091a2b3c4d",
+              "user_id": "00000000-0000-4000-8000-0000000000a1",
+              "rating": null,
+              "is_favorite": false
+            }
+          ],
+          "users": [
+            {
+              "id": "00000000-0000-4000-8000-0000000000a1",
+              "username": "usuario1",
+              "email": "usuario1@example.invalid",
+              "password": "(omitido)"
+            }
+          ]
+        },
+        "data/recipes/4d5e6f70-8192-a3b4-c5d6-e7f8091a2b3c/images/": [
+          "original.webp",
+          "min-original.webp"
+        ]
+      },
+      "expected": {
+        "format": "mealie",
+        "container": "zip",
+        "recipes": [
+          {
+            "id": "4d5e6f70-8192-a3b4-c5d6-e7f8091a2b3c",
+            "title": "Paella",
+            "summary": "De marisco.",
+            "servings": 6,
+            "prepMinutes": 20,
+            "cookMinutes": 40,
+            "sourceURL": null,
+            "sourceName": null,
+            "notes": "",
+            "nutrition": "Calorías: 520 kcal",
+            "rating": 5,
+            "isFavorite": true,
+            "tags": [
+              {
+                "name": "Domingo",
+                "color": "blue"
+              },
+              {
+                "name": "Arroces",
+                "color": "blue"
+              }
+            ],
+            "folders": [],
+            "ingredientsText": "# Base\n1 litro de caldo de pescado\n400 g arroz\n2 gambas, grandes",
+            "stepsText": "# Sofrito\nHaz el sofrito.\nAñade el arroz.",
+            "createdAt": 1746439200000,
+            "photoCount": 1
+          },
+          {
+            "id": "5e6f7081-92a3-b4c5-d6e7-f8091a2b3c4d",
+            "title": "Flan",
+            "summary": "",
+            "servings": 8,
+            "prepMinutes": 0,
+            "cookMinutes": 60,
+            "sourceURL": null,
+            "sourceName": null,
+            "notes": "Mejor de un día para otro.",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "½ litro leche\n4 huevos",
+            "stepsText": "Carameliza el molde.",
+            "createdAt": 1748736000000,
+            "photoCount": 0
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "copia_de_seguridad_v1_favoritas_y_disable_amount",
+      "file": "import-fixtures/mealie/mealie_backup_v1.zip",
+      "contents": {
+        "database.json": {
+          "recipes": [
+            {
+              "id": "6f708192-a3b4-4c5d-8e7f-8091a2b3c4d5",
+              "group_id": "00000000-0000-4000-8000-000000000001",
+              "user_id": "00000000-0000-4000-8000-0000000000a1",
+              "name": "Tostadas",
+              "slug": "tostadas",
+              "description": "",
+              "org_url": "https://desayunos.example/tostadas",
+              "recipe_yield": "1",
+              "prep_time": "5 Minutes",
+              "cook_time": null,
+              "perform_time": "3 Minutes",
+              "total_time": null,
+              "rating": 3,
+              "date_added": "2022-01-15",
+              "created_at": null
+            }
+          ],
+          "recipes_ingredients": [
+            {
+              "id": 1,
+              "recipe_id": "6f708192-a3b4-4c5d-8e7f-8091a2b3c4d5",
+              "position": 0,
+              "title": null,
+              "note": "2 rebanadas de pan",
+              "quantity": 1.0,
+              "unit_id": null,
+              "food_id": "f-pan",
+              "original_text": null,
+              "reference_id": "z1"
+            }
+          ],
+          "ingredient_foods": [
+            {
+              "id": "f-pan",
+              "name": "pan"
+            }
+          ],
+          "ingredient_units": [],
+          "recipe_settings": [
+            {
+              "id": 1,
+              "recipe_id": "6f708192-a3b4-4c5d-8e7f-8091a2b3c4d5",
+              "public": true,
+              "disable_amount": true
+            }
+          ],
+          "recipe_instructions": [
+            {
+              "id": "z1",
+              "recipe_id": "6f708192-a3b4-4c5d-8e7f-8091a2b3c4d5",
+              "position": 0,
+              "title": "",
+              "text": "Tuesta el pan."
+            }
+          ],
+          "tags": [],
+          "recipes_to_tags": [],
+          "categories": [],
+          "recipes_to_categories": [],
+          "notes": [],
+          "recipe_nutrition": [],
+          "users_to_favorites": [
+            {
+              "user_id": "00000000-0000-4000-8000-0000000000a1",
+              "recipe_id": "6f708192-a3b4-4c5d-8e7f-8091a2b3c4d5"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "format": "mealie",
+        "container": "zip",
+        "recipes": [
+          {
+            "id": "6f708192-a3b4-4c5d-8e7f-8091a2b3c4d5",
+            "title": "Tostadas",
+            "summary": "",
+            "servings": 1,
+            "prepMinutes": 5,
+            "cookMinutes": 3,
+            "sourceURL": "https://desayunos.example/tostadas",
+            "sourceName": "desayunos.example",
+            "notes": "",
+            "nutrition": "",
+            "rating": 3,
+            "isFavorite": true,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "2 rebanadas de pan",
+            "stepsText": "Tuesta el pan.",
+            "createdAt": 1642204800000,
+            "photoCount": 1
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "descarga_de_una_receta",
+      "file": "import-fixtures/mealie/garlic-soup.zip",
+      "contents": {
+        "sopa-de-ajo.json": {
+          "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
+          "name": "Sopa de ajo",
+          "slug": "sopa-de-ajo",
+          "recipe_servings": 0,
+          "recipe_yield_quantity": 2.6,
+          "recipe_yield": "",
+          "prep_time": "",
+          "perform_time": "20 min",
+          "total_time": "",
+          "org_url": null,
+          "description": "",
+          "recipe_category": [],
+          "tags": [
+            {
+              "id": "t9",
+              "name": "Cuchara"
+            }
+          ],
+          "recipe_ingredient": [
+            {
+              "quantity": 4,
+              "unit": {
+                "name": "diente",
+                "abbreviation": "",
+                "plural_name": "dientes"
+              },
+              "food": {
+                "name": "ajo"
+              },
+              "note": "",
+              "title": ""
+            },
+            {
+              "quantity": 0,
+              "unit": null,
+              "food": null,
+              "note": "",
+              "display": "",
+              "original_text": "",
+              "referenced_recipe": {
+                "id": "rr1",
+                "name": "Caldo casero",
+                "slug": "caldo-casero"
+              }
+            }
+          ],
+          "recipe_instructions": [
+            {
+              "title": "",
+              "text": "1. Dora el ajo.\n\nAñade el caldo."
+            }
+          ],
+          "date_added": "2026-02-02",
+          "created_at": "2026-02-02T20:15:00Z",
+          "notes": [],
+          "nutrition": {}
+        },
+        "original.webp": "(WebP)"
+      },
+      "expected": {
+        "format": "mealie",
+        "container": "zip",
+        "recipes": [
+          {
+            "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
+            "title": "Sopa de ajo",
+            "summary": "",
+            "servings": 3,
+            "prepMinutes": 0,
+            "cookMinutes": 20,
+            "sourceURL": null,
+            "sourceName": null,
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [
+              {
+                "name": "Cuchara",
+                "color": "blue"
+              }
+            ],
+            "folders": [],
+            "ingredientsText": "4 dientes ajo\nCaldo casero",
+            "stepsText": "Dora el ajo. Añade el caldo.",
+            "createdAt": 1770063300000,
+            "photoCount": 1
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "json_suelto_api_camelcase",
+      "file": "import-fixtures/mealie/rice-pudding.json",
+      "contents": {
+        "id": "9b8a7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+        "name": "Arroz con leche",
+        "slug": "arroz-con-leche",
+        "recipeYield": "4 personas",
+        "prepTime": "5 minutes",
+        "performTime": "45 minutes",
+        "totalTime": "50 minutes",
+        "description": "Postre de cuchara.",
+        "orgURL": "https://postres.example/arroz",
+        "recipeCategory": [
+          {
+            "name": "Postres"
+          }
+        ],
+        "tags": [],
+        "rating": null,
+        "dateAdded": "2024-12-24",
+        "recipeIngredient": [
+          {
+            "quantity": 1,
+            "unit": {
+              "name": "litro",
+              "abbreviation": "l",
+              "useAbbreviation": true
+            },
+            "food": {
+              "name": "leche"
+            },
+            "note": "entera",
+            "title": null,
+            "disableAmount": false
+          },
+          {
+            "quantity": 100,
+            "unit": {
+              "name": "gramo",
+              "abbreviation": "g",
+              "useAbbreviation": true
+            },
+            "food": {
+              "name": "arroz"
+            },
+            "note": "",
+            "title": null,
+            "disableAmount": false
+          }
+        ],
+        "recipeInstructions": [
+          {
+            "title": "",
+            "text": "Cuece a fuego lento."
+          }
+        ],
+        "notes": [],
+        "nutrition": {
+          "calories": "300"
+        }
+      },
+      "expected": {
+        "format": "mealie",
+        "container": "file",
+        "recipes": [
+          {
+            "id": "9b8a7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+            "title": "Arroz con leche",
+            "summary": "Postre de cuchara.",
+            "servings": 4,
+            "prepMinutes": 5,
+            "cookMinutes": 45,
+            "sourceURL": "https://postres.example/arroz",
+            "sourceName": "postres.example",
+            "notes": "",
+            "nutrition": "Calorías: 300",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [
+              {
+                "name": "Postres",
+                "color": "blue"
+              }
+            ],
+            "folders": [],
+            "ingredientsText": "1 l leche, entera\n100 g arroz",
+            "stepsText": "Cuece a fuego lento.",
+            "createdAt": 1734998400000,
+            "photoCount": 0
+          }
+        ],
+        "errors": []
+      }
+    }
+  ]
+}

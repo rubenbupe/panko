@@ -1,0 +1,112 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "language": "es",
+  "pluralRules": {"one": "n = 1", "many": "e = 0 and i != 0 and i % 1000000 = 0 and v = 0 or e != 0..5"},
+  "units": {
+    "g": {"aliases": ["gr", "grs", "gramo", "gramos"]},
+    "kg": {"aliases": ["kilo", "kilos", "kilogramo", "kilogramos"]},
+    "ml": {"aliases": ["mililitro", "mililitros"]},
+    "l": {"aliases": ["litro", "litros"]},
+    "cup": {"aliases": ["taza", "tazas"], "display": {"one": "taza", "other": "tazas"}},
+    "tbsp": {"aliases": ["cucharada", "cucharadas", "cda", "cdas"], "display": {"one": "cda", "other": "cdas"}},
+    "tsp": {
+      "aliases": ["cucharadita", "cucharaditas", "cdta", "cdtas", "cdita", "cditas"],
+      "display": {"one": "cdta", "other": "cdtas"}
+    },
+    "oz": {"aliases": ["onza", "onzas"]},
+    "lb": {"aliases": ["libra", "libras"]},
+    "clove": {"aliases": ["diente", "dientes"], "display": {"one": "diente", "other": "dientes"}},
+    "pinch": {"aliases": ["pizca", "pizcas"], "display": {"one": "pizca", "other": "pizcas"}},
+    "can": {"aliases": ["lata", "latas"], "display": {"one": "lata", "other": "latas"}},
+    "slice": {
+      "aliases": ["rebanada", "rebanadas", "loncha", "lonchas"],
+      "display": {"one": "rebanada", "other": "rebanadas"}
+    },
+    "bunch": {"aliases": ["manojo", "manojos"], "display": {"one": "manojo", "other": "manojos"}},
+    "piece": {"aliases": ["pieza", "piezas"], "display": {"one": "pieza", "other": "piezas"}}
+  },
+  "caseSensitiveUnitAliases": {},
+  "articles": ["un", "una", "uno"],
+  "rangeWords": ["a"],
+  "ofWords": ["de"],
+  "durations": {
+    "day": ["dia", "dias"],
+    "hour": ["hora", "horas"],
+    "minute": ["minuto", "minutos", "min", "mins"],
+    "second": ["segundo", "segundos", "seg", "segs"]
+  },
+  "temperatureWords": ["grados"],
+  "stopwords": [
+    "de", "del", "la", "el", "los", "las", "para", "con", "al", "gusto", "y", "o", "en", "a", "fresco", "fresca",
+    "grande", "pequeno", "pequena", "picado", "picada"
+  ],
+  "ignoredWords": [
+    "por", "un", "una", "unos", "unas", "su", "sus", "lo", "que", "sin", "mas", "muy", "tipo", "aprox", "frescos",
+    "frescas", "picados", "picadas", "grandes", "pequenos", "pequenas", "mediano", "mediana", "medianos", "medianas",
+    "tamano", "cortado", "cortada", "trozo", "trozos", "natural", "extra", "virgen", "molido", "molida", "rallado",
+    "rallada", "maduro", "madura", "maduros", "maduras", "entero", "entera", "tiras", "dados", "opcional", "refrigerado",
+    "refrigerada", "congelado", "congelada", "cocido", "cocida", "cocidos", "cocidas", "seco", "seca", "secos", "secas",
+    "redondo", "redonda", "fino", "fina", "gordo", "taza", "tazas", "cucharada", "cucharadas", "cucharadita",
+    "cucharaditas", "cda", "cdas", "cdta", "cdtas", "gramos", "unidad", "unidades", "lamina", "laminas", "hoja", "hojas",
+    "diente", "dientes", "rama", "ramas", "ramita", "ramitas", "pizca", "pizcas", "chorro", "chorrito", "punado",
+    "punados", "lata", "latas", "bote", "botes", "paquete", "paquetes", "sobre", "sobres", "rodaja", "rodajas", "loncha",
+    "lonchas", "filete", "filetes", "pieza", "piezas", "vaso", "vasos"
+  ],
+  "clauseWords": ["para"],
+  "qualifierWords": ["para"],
+  "stemRules": [{"suffix": "s", "minLength": 4}, {"suffix": "e", "minLength": 5}],
+  "pluralSuffixes": ["s", "es"],
+  "addVerbs": [
+    "anade", "anadir", "anadimos", "incorpora", "incorporar", "incorporamos", "agrega", "agregar", "agregamos", "echa",
+    "echar", "echamos", "vierte", "verter"
+  ],
+  "listConjunctions": ["y"],
+  "textImport": {
+    "ingredientHeaders": [
+      "ingredientes", "que necesitamos", "que necesitas", "lo que necesitas", "lo que necesitamos", "necesitas",
+      "necesitamos", "ingredientes que necesitas"
+    ],
+    "stepHeaders": [
+      "preparacion", "elaboracion", "instrucciones", "pasos", "modo de preparacion", "como lo hacemos", "como se hace",
+      "como hacerlo", "como la hacemos", "como lo hago", "paso a paso", "procedimiento", "receta"
+    ],
+    "noteHeaders": ["notas", "consejos", "trucos"],
+    "notInlineHeaders": ["receta"],
+    "servingsNouns": ["raciones", "racion", "personas", "persona", "porciones", "porcion"],
+    "servingsPrefixes": ["para"],
+    "yieldNouns": ["unidades"],
+    "stepWords": ["paso"]
+  },
+  "nutrition": {
+    "servingSize": {"label": "Ración", "aliases": ["racion", "porcion"]},
+    "calories": {"label": "Calorías", "aliases": ["calorias", "energia", "kcal"]},
+    "fat": {"label": "Grasas", "aliases": ["grasas", "grasa"]},
+    "saturatedFat": {"label": "Grasas saturadas", "aliases": ["grasas saturadas", "saturadas"]},
+    "unsaturatedFat": {"label": "Grasas insaturadas", "aliases": ["grasas insaturadas", "insaturadas"]},
+    "transFat": {"label": "Grasas trans", "aliases": ["grasas trans"]},
+    "carbs": {"label": "Hidratos", "aliases": ["hidratos", "hidratos de carbono", "carbohidratos"]},
+    "sugar": {"label": "Azúcares", "aliases": ["azucares", "azucar"]},
+    "fiber": {"label": "Fibra", "aliases": ["fibra"]},
+    "protein": {"label": "Proteínas", "aliases": ["proteinas", "proteina"]},
+    "sodium": {"label": "Sodio", "aliases": ["sodio"]},
+    "salt": {"label": "Sal", "aliases": ["sal"]},
+    "cholesterol": {"label": "Colesterol", "aliases": ["colesterol"]}
+  },
+  "conversionText": {
+    "rangeWords": ["a", "hasta"],
+    "byWords": ["x", "por"],
+    "degreeWords": ["grado", "grados"],
+    "celsius": ["c", "celsius", "centigrado", "centigrados"],
+    "fahrenheit": ["f", "fahrenheit"],
+    "units": {
+      "floz": ["onza liquida", "onzas liquidas"],
+      "pint": ["pinta", "pintas"],
+      "quart": [],
+      "cl": ["cl", "centilitro", "centilitros"],
+      "dl": ["dl", "decilitro", "decilitros"],
+      "inch": ["pulgada", "pulgadas"],
+      "cm": ["cm", "centimetro", "centimetros"]
+    }
+  },
+  "defaultNames": {"untitledRecipe": "Sin título", "unnamed": "Sin nombre"}
+}

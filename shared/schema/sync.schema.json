@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/sync.schema.json",
+  "title": "Sync protocol",
+  "description": "Bodies of POST /v1/spaces/{spaceId}/sync. Use #/$defs/request and #/$defs/response. See docs/ARCHITECTURE.md §5.",
+  "$defs": {
+    "recordType": {
+      "type": "string",
+      "enum": ["recipe", "collection", "tag", "mealPlanEntry", "shoppingItem", "feed", "feedItemState", "cookLog", "mealSection"]
+    },
+    "fieldValue": {
+      "description": "Value of a field with its HLC. `v` matches the field's schema in shared/schema/records/<type>.schema.json.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["v", "t"],
+      "properties": {
+        "v": {},
+        "t": { "$ref": "common.schema.json#/$defs/hlc" }
+      }
+    },
+    "pushChange": {
+      "description": "Changed fields of a record (only the dirty ones; a new record sends all of them).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "fields"],
+      "properties": {
+        "type": { "$ref": "#/$defs/recordType" },
+        "id": { "$ref": "common.schema.json#/$defs/uuid" },
+        "restoredFrom": {
+          "description": "Optional: id of the revision (GET …/records/{type}/{id}/revisions) this change restores. Only labels the resulting history entry; the change itself is a normal edit.",
+          "$ref": "common.schema.json#/$defs/uuid"
+        },
+        "fields": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]{0,63}$" },
+          "additionalProperties": { "$ref": "#/$defs/fieldValue" }
+        }
+      }
+    },
+    "recordState": {
+      "description": "Full state of a record as returned by the server (every field with its HLC).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "seq", "fields", "meta"],
+      "properties": {
+        "type": { "$ref": "#/$defs/recordType" },
+        "id": { "$ref": "common.schema.json#/$defs/uuid" },
+        "seq": { "type": "integer", "minimum": 1 },
+        "fields": { "type": "object", "additionalProperties": { "$ref": "#/$defs/fieldValue" } },
+        "meta": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["createdBy", "updatedBy", "serverUpdatedAt"],
+          "properties": {
+            "createdBy": { "description": "userId of the record's first push; null if the server created it.", "oneOf": [{ "$ref": "common.schema.json#/$defs/uuid" }, { "type": "null" }] },
+            "updatedBy": { "description": "userId of the last push that changed any field; null if it was the server.", "oneOf": [{ "$ref": "common.schema.json#/$defs/uuid" }, { "type": "null" }] },
+            "serverUpdatedAt": { "$ref": "common.schema.json#/$defs/epochMs" }
+          }
+        }
+      }
+    },
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "reason"],
+      "properties": {
+        "type": { "type": "string" },
+        "id": { "type": "string" },
+        "reason": {
+          "type": "string",
+          "enum": ["invalid_record", "incomplete_record", "unknown_type", "unknown_field", "read_only_field", "clock_skew", "forbidden", "wrong_space"]
+        },
+        "fields": { "type": "array", "items": { "type": "string" } },
+        "detail": { "type": "string" }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cursor", "epoch", "changes"],
+      "properties": {
+        "cursor": { "description": "Last space seq applied by the client (0 = nothing).", "type": "integer", "minimum": 0 },
+        "epoch": { "description": "Space epoch known to the client (null on the first sync).", "type": ["string", "null"] },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 500 },
+        "changes": { "type": "array", "maxItems": 1000, "items": { "$ref": "#/$defs/pushChange" } }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spaceId", "epoch", "serverTime", "cursor", "hasMore", "accepted", "rejected", "changes"],
+      "properties": {
+        "spaceId": { "$ref": "common.schema.json#/$defs/uuid" },
+        "epoch": { "type": "string" },
+        "serverTime": { "$ref": "common.schema.json#/$defs/epochMs" },
+        "cursor": { "description": "seq of the last returned record; if there are no changes, the request's cursor.", "type": "integer", "minimum": 0 },
+        "hasMore": { "type": "boolean" },
+        "accepted": { "description": "Number of pushed records accepted (even if no field won).", "type": "integer", "minimum": 0 },
+        "rejected": { "type": "array", "items": { "$ref": "#/$defs/rejection" } },
+        "changes": { "type": "array", "items": { "$ref": "#/$defs/recordState" } }
+      }
+    }
+  }
+}

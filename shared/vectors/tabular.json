@@ -1,0 +1,322 @@
+{
+  "$comment": "TabularRecipe.build(ingredients, steps). Índices de pasos = pasos numerados (sin cabeceras). Rangos [desde, hasta] inclusivos. Comparación por subconjunto: solo se comprueban las claves presentes en expect (blocksInclude/leaderEndOf/mentioned son comprobaciones parciales). Origen: ios/PankoKit/Tests/PankoKitTests/TabularRecipeTests.swift.",
+  "cases": [
+    {
+      "name": "tortilla-chain",
+      "ingredients": [
+        "600 g de patatas (mejor monalisa)",
+        "1 cebolla grande",
+        "6 huevos",
+        "250 ml de aceite de oliva virgen extra",
+        "Sal al gusto"
+      ],
+      "steps": [
+        "Pela y corta las patatas en láminas finas y la cebolla en juliana.",
+        "Pocha las patatas y la cebolla en el aceite a fuego medio durante 20 minutos.",
+        "Escurre el aceite y mezcla con los huevos batidos y la sal.",
+        "Cuaja la tortilla 3 min por cada lado."
+      ],
+      "expect": {
+        "rows": [
+          0,
+          1,
+          3,
+          2,
+          4
+        ],
+        "leaderEnd": [
+          0,
+          0,
+          1,
+          2,
+          2
+        ],
+        "columnCount": 4,
+        "blocks": [
+          {
+            "step": 0,
+            "rows": [
+              0,
+              1
+            ],
+            "columns": [
+              1,
+              1
+            ]
+          },
+          {
+            "step": 1,
+            "rows": [
+              0,
+              2
+            ],
+            "columns": [
+              2,
+              2
+            ]
+          },
+          {
+            "step": 2,
+            "rows": [
+              0,
+              4
+            ],
+            "columns": [
+              3,
+              3
+            ]
+          },
+          {
+            "step": 3,
+            "rows": [
+              0,
+              4
+            ],
+            "columns": [
+              4,
+              4
+            ]
+          }
+        ],
+        "unused": [],
+        "unanchoredSteps": [],
+        "mentioned": {
+          "2": [
+            2,
+            3,
+            4
+          ],
+          "3": []
+        }
+      }
+    },
+    {
+      "name": "parallel-branches",
+      "ingredients": [
+        "3 huevos",
+        "100 g de azúcar",
+        "Para la masa:",
+        "200 g de harina",
+        "1 sobre de levadura",
+        "Mantequilla para el molde"
+      ],
+      "steps": [
+        "Precalienta el horno a 180 °C.",
+        "Bate los huevos con el azúcar.",
+        "Tamiza la harina con la levadura.",
+        "Mezcla los huevos con la harina.",
+        "Hornea 30 minutos."
+      ],
+      "expect": {
+        "rows": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "columnCount": 3,
+        "unused": [
+          5
+        ],
+        "unanchoredSteps": [
+          0
+        ],
+        "blocks": [
+          {
+            "step": 1,
+            "rows": [
+              0,
+              1
+            ],
+            "columns": [
+              1,
+              1
+            ]
+          },
+          {
+            "step": 2,
+            "rows": [
+              2,
+              3
+            ],
+            "columns": [
+              1,
+              1
+            ]
+          },
+          {
+            "step": 3,
+            "rows": [
+              0,
+              3
+            ],
+            "columns": [
+              2,
+              2
+            ]
+          },
+          {
+            "step": 4,
+            "rows": [
+              0,
+              3
+            ],
+            "columns": [
+              3,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "shallow-group-stretches",
+      "ingredients": [
+        "Espaguetis",
+        "Agua",
+        "Tomate",
+        "Albahaca"
+      ],
+      "steps": [
+        "Hierve el agua.",
+        "Cuece los espaguetis en el agua 9 minutos.",
+        "Tritura el tomate con la albahaca.",
+        "Mezcla los espaguetis con el tomate."
+      ],
+      "expect": {
+        "rows": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "blocksInclude": [
+          {
+            "step": 2,
+            "columns": [
+              1,
+              2
+            ]
+          },
+          {
+            "step": 3,
+            "columns": [
+              3,
+              3
+            ]
+          }
+        ],
+        "leaderEndOf": {
+          "0": 1
+        }
+      }
+    },
+    {
+      "name": "adding-verb-joins-previous",
+      "ingredients": [
+        "1 cebolla",
+        "2 dientes de ajo",
+        "1 cda de curry en polvo",
+        "1 lata de garbanzos (400 g)",
+        "400 ml de leche de coco",
+        "2 tazas de espinacas frescas",
+        "Sal"
+      ],
+      "steps": [
+        "Sofríe la cebolla y el ajo picados 5 minutos.",
+        "Añade el curry y tuesta 30 segundos.",
+        "Incorpora los garbanzos y la leche de coco y cuece 10 minutos.",
+        "Añade las espinacas al final y rectifica de sal."
+      ],
+      "expect": {
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "blocks": [
+          {
+            "step": 0,
+            "rows": [
+              0,
+              1
+            ],
+            "columns": [
+              1,
+              1
+            ]
+          },
+          {
+            "step": 1,
+            "rows": [
+              0,
+              2
+            ],
+            "columns": [
+              2,
+              2
+            ]
+          },
+          {
+            "step": 2,
+            "rows": [
+              0,
+              4
+            ],
+            "columns": [
+              3,
+              3
+            ]
+          },
+          {
+            "step": 3,
+            "rows": [
+              0,
+              6
+            ],
+            "columns": [
+              4,
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "section-only-steps",
+      "ingredients": [],
+      "steps": [
+        "Para el relleno:",
+        "Mezcla todo."
+      ],
+      "expect": {
+        "stepCount": 1,
+        "sections": [
+          "Para el relleno"
+        ],
+        "unanchoredSteps": [
+          0
+        ],
+        "columnCount": 0,
+        "rows": []
+      }
+    },
+    {
+      "name": "no-steps",
+      "ingredients": [
+        "Sal"
+      ],
+      "steps": [],
+      "expect": {
+        "unused": [
+          0
+        ],
+        "blocks": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$comment": "Aisle vocabulary for build_aisles.py (Basque). Every word is normalized like words(): lowercase, no accents. Terms are bare forms: the app strips case endings (tipularekin, tipula).",
+  "overrides": {
+    "produce": ["tomate", "tipula", "tipulin", "tipulina", "baratxuri", "patata", "azenario", "piper", "letxuga", "espinaka", "kalabazin", "alberjinia", "limoi", "lima", "laranja", "sagar", "platano", "banana", "marrubi", "ahuakate", "perrexil", "koriandro", "albahaka", "porru", "apio", "perretxiko", "txanpinoi", "pepino", "brokoli", "azalore", "jengibre", "menda", "errukula", "tofu", "ilar", "kuia", "aza", "erremolatxa", "orburu", "zainzuri", "babarrun", "baratxuri ale", "baratxuri atal", "piper gorri", "piper berde", "piper gorria", "babarrun berde", "limoi zuku", "limoi azala", "laranja azala", "gerezi tomate"],
+    "meat": ["oilasko", "oilaskoa", "haragi", "behiki", "txerriki", "urdaiazpiko", "hirugihar", "txistor", "txorizo", "saltxitxa", "odoloste", "izokin", "hegaluze", "atun", "legatz", "bakailao", "ganba", "otarrain", "arrain", "indioilar", "arkume", "bildots", "txahal", "txuleta", "solomo", "txipiroi", "txibia", "olagarro", "muskuilu", "antxoa", "sardina", "lupia", "lebatz", "zerra", "txitxiki", "xerra", "haragi xehatu", "oilasko bular", "oilasko izter", "txerri saiheski", "behi haragi"],
+    "dairy": ["esne", "gurin", "gazta", "esnegain", "jogurt", "arrautza", "arrautzak", "gaztanbera", "mamia", "mozzarella", "feta", "burrata", "parmesano", "kefir", "gazta birrindua", "gazta freskoa", "krema gazta", "arrautza gorringo", "arrautza zuringo", "almendra esne", "olo esne", "soja esne", "arroz esne", "landare edari", "olo edari", "soja edari"],
+    "bakery": ["ogi", "ogia", "baguette", "panko", "pita", "brioche", "opil", "ogi birrindua", "ogi xerra", "pizza ore", "orri ore", "hojaldre", "gari tortilla"],
+    "pantry": ["irin", "azukre", "arroz", "pasta", "olio", "ozpin", "salda", "dilista", "garbantzu", "legamia", "txokolate", "ezti", "mostaza", "olo", "intxaur", "almendra", "mahaspasa", "kinoa", "gelatina", "makarroi", "espageti", "fideo", "kafe", "kakao", "oliba", "marmelada", "maionesa", "ketchup", "sriracha", "gochujang", "miso", "nori", "tahini", "bikarbonato", "oliba olio", "ekilore olio", "tomate saltsa", "tomate frijitu", "tomate birrindua", "soja saltsa", "koko esne", "esne kondentsatu", "salda pastilla", "agar agar", "koko birrindua", "olo maluta"],
+    "spices": ["gatz", "piperbeltz", "kumino", "piperrauts", "kanela", "ezkai", "erromero", "ereinotz", "banilla", "curry", "oregano", "azafrai", "iltze", "piper beltz", "intxaur muskatu", "ereinotz hosto", "baratxuri hauts", "tipula hauts", "gatz maluta", "za atar", "zaatar", "chipotle", "gatza eta piperra", "gatz eta piper", "gatza eta piper beltza", "piperbeltza"],
+    "frozen": ["izoztu", "izoztua", "izoztuak", "izoztuta", "izozki", "izotz", "ilar izoztuak"],
+    "drinks": ["ardo", "garagardo", "ur", "zuku", "sagardo", "txakolin", "txakoli", "ardo zuri", "ardo beltz", "ardo gorri", "ur gasdun", "laranja zuku"]
+  },
+  "forced": {
+    "frozen": ["izoztu", "izoztua", "izoztuak", "izoztuta", "izozki", "izozkia"],
+    "pantry": ["latan", "latako", "poteko", "potean", "kontserba", "kontserban", "kontserbako"]
+  },
+  "stockWords": ["consome", "fumet", "salda"],
+  "noiseWords": ["aroma", "azido", "bbbarrun", "e", "emultsionatzaile", "erauzkin", "estrakto", "gehigarri", "hidrolizatu", "jatorri", "judasen", "koloratzaile", "kontzentratu", "kontzentratua", "kultibatu", "osagai", "pasteurizatu", "produktu", "proteina"],
+  "genericTerms": ["arrunt", "baratze", "barazki", "belar", "beltz", "berde", "fresko", "fruitu", "gain", "gorri", "handi", "hazi", "hosto", "itsas", "landare", "landu", "lehor", "min", "txiki", "zuri"],
+  "dropTerms": ["aran", "arbi", "ardi", "arto", "asun", "belarri", "boga", "brema", "gari", "gin", "grisola", "hartz", "hur", "izkira", "jator", "jerez", "kai", "kus", "lan", "leka", "liba", "lorau", "oilo", "ore", "porto", "txopa", "udare", "untxi", "uraza", "zaldi", "zerba", "zidra", "ziza"],
+  "produceToSpices": ["ehoa", "ehotako", "hauts", "maluta"],
+  "produceToPantry": ["almibar", "irin", "konpota", "kontserba", "lehor", "lehorra", "lehorrak", "marmelada", "olio", "ozpin", "saltsa", "zuku"],
+  "edgeWords": {
+    "start": ["de", "edo", "eta"],
+    "end": ["de", "edo", "eta"]
+  }
+}

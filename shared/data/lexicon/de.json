@@ -1,0 +1,118 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "language": "de",
+  "pluralRules": {"one": "i = 1 and v = 0"},
+  "units": {
+    "g": {"aliases": ["gramm"]},
+    "kg": {"aliases": ["kilogramm", "kilo"]},
+    "ml": {"aliases": ["milliliter"]},
+    "l": {"aliases": ["liter"]},
+    "cup": {"aliases": ["tasse", "tassen"], "display": {"one": "Tasse", "other": "Tassen"}},
+    "tbsp": {"aliases": ["essloffel", "eßloffel", "essl"], "display": {"one": "EL", "other": "EL"}},
+    "tsp": {"aliases": ["teeloffel", "teel"], "display": {"one": "TL", "other": "TL"}},
+    "oz": {"aliases": ["unze", "unzen"]},
+    "clove": {"aliases": ["zehe", "zehen"], "display": {"one": "Zehe", "other": "Zehen"}},
+    "pinch": {"aliases": ["prise", "prisen"], "display": {"one": "Prise", "other": "Prisen"}},
+    "can": {"aliases": ["dose", "dosen"], "display": {"one": "Dose", "other": "Dosen"}},
+    "slice": {"aliases": ["scheibe", "scheiben"], "display": {"one": "Scheibe", "other": "Scheiben"}},
+    "bunch": {"aliases": ["bund", "bunde"], "display": {"one": "Bund", "other": "Bund"}},
+    "piece": {
+      "aliases": ["stuck", "stucke", "stk"],
+      "display": {"one": "Stück", "other": "Stück"}
+    }
+  },
+  "caseSensitiveUnitAliases": {"EL": "tbsp", "El": "tbsp", "TL": "tsp", "Tl": "tsp"},
+  "articles": ["ein", "eine", "einen"],
+  "rangeWords": ["bis"],
+  "ofWords": [],
+  "durations": {
+    "day": ["tag", "tage", "tagen"],
+    "hour": ["stunde", "stunden", "std"],
+    "minute": ["minute", "minuten", "min"],
+    "second": ["sekunde", "sekunden", "sek"]
+  },
+  "temperatureWords": ["grad"],
+  "stopwords": [
+    "und", "oder", "mit", "der", "die", "das", "den", "dem", "des", "in", "im", "auf", "zu", "zum", "zur", "fur", "von",
+    "vom", "nach", "belieben", "geschmack", "frisch", "frische", "frischer", "frischen", "frisches", "groß", "große",
+    "großen", "großer", "klein", "kleine", "kleinen", "kleiner", "gehackt", "gehackte", "gehackten", "gehackter", "fein"
+  ],
+  "ignoredWords": [
+    "ein", "eine", "einen", "einem", "einer", "etwas", "ca", "circa", "zirka", "je", "pro", "ohne", "sehr", "ganz",
+    "ganze", "ganzen", "ganzer", "mittelgroß", "mittelgroße", "mittelgroßen", "mittelgroßer", "reif", "reife", "reifen",
+    "reifer", "gerieben", "geriebene", "geriebenen", "geriebener", "gemahlen", "gemahlene", "gemahlenen", "gemahlener",
+    "gewurfelt", "gewurfelte", "gewurfelten", "geschnitten", "geschnittene", "geschalt", "geschalte", "geschalten",
+    "gekocht", "gekochte", "gekochten", "getrocknet", "getrocknete", "getrockneten", "getrockneter", "tiefgekuhlt",
+    "tiefgekuhlte", "gefroren", "gefrorene", "weich", "weiche", "weichen", "zimmerwarm", "zimmerwarme", "kalt", "kalte",
+    "kaltes", "kalter", "lauwarm", "lauwarme", "geschmolzen", "geschmolzene", "optional", "gestrichen", "gestrichene",
+    "gestrichener", "gehauft", "gehaufte", "gehaufter", "tasse", "tassen", "essloffel", "teeloffel", "zehe", "zehen",
+    "prise", "prisen", "dose", "dosen", "scheibe", "scheiben", "bund", "stuck", "stucke", "stk", "becher", "packchen",
+    "pck", "pkg", "packung", "packungen", "glas", "glaser", "tute", "msp", "messerspitze", "messerspitzen", "zweig",
+    "zweige", "stiel", "stiele", "stange", "stangen", "blatt", "blatter", "wurfel", "handvoll", "beutel", "schuss",
+    "spritzer", "gramm"
+  ],
+  "clauseWords": ["fur", "zum", "zur", "nach"],
+  "qualifierWords": ["fur"],
+  "stemRules": [{"suffix": "n", "minLength": 6}, {"suffix": "e", "minLength": 4}],
+  "pluralSuffixes": ["n", "en", "e", "s"],
+  "addVerbs": [
+    "hinzufugen", "hinzugeben", "dazugeben", "zugeben", "zufugen", "hinzu", "dazu", "unterruhren", "unterheben",
+    "einruhren", "angießen", "zugießen"
+  ],
+  "listConjunctions": ["und"],
+  "textImport": {
+    "ingredientHeaders": [
+      "zutaten", "zutatenliste", "das brauchst du", "was du brauchst", "du brauchst", "das braucht ihr",
+      "was ihr braucht", "ihr braucht", "man braucht"
+    ],
+    "stepHeaders": [
+      "zubereitung", "anleitung", "schritte", "arbeitsschritte", "zubereitungsschritte", "schritt fur schritt",
+      "so geht s", "so gehts", "und so geht s", "so wird s gemacht", "rezept"
+    ],
+    "noteHeaders": ["notizen", "tipps", "tipp", "hinweise", "hinweis", "anmerkungen"],
+    "notInlineHeaders": ["rezept"],
+    "servingsNouns": ["personen", "person", "portionen", "portion"],
+    "servingsPrefixes": ["fur"],
+    "yieldNouns": ["stuck", "stucke"],
+    "stepWords": ["schritt"]
+  },
+  "nutrition": {
+    "servingSize": {"label": "Portion", "aliases": ["portion", "portionsgroße", "pro portion"]},
+    "calories": {"label": "Kalorien", "aliases": ["kalorien", "brennwert", "energie", "kcal"]},
+    "fat": {"label": "Fett", "aliases": ["fett", "fett gesamt"]},
+    "saturatedFat": {
+      "label": "Gesättigte Fettsäuren",
+      "aliases": ["gesattigte fettsauren", "davon gesattigte fettsauren", "gesattigte fette"]
+    },
+    "unsaturatedFat": {
+      "label": "Ungesättigte Fettsäuren",
+      "aliases": ["ungesattigte fettsauren", "davon ungesattigte fettsauren", "ungesattigte fette"]
+    },
+    "transFat": {"label": "Transfette", "aliases": ["transfette", "transfettsauren"]},
+    "carbs": {"label": "Kohlenhydrate", "aliases": ["kohlenhydrate", "kh"]},
+    "sugar": {"label": "Zucker", "aliases": ["zucker", "davon zucker"]},
+    "fiber": {"label": "Ballaststoffe", "aliases": ["ballaststoffe"]},
+    "protein": {"label": "Eiweiß", "aliases": ["eiweiß", "eiweiss", "protein"]},
+    "sodium": {"label": "Natrium", "aliases": ["natrium"]},
+    "salt": {"label": "Salz", "aliases": ["salz"]},
+    "cholesterol": {"label": "Cholesterin", "aliases": ["cholesterin"]}
+  },
+  "compounds": {"minKeywordLength": 4, "minRestLength": 3, "linkingElements": ["s", "es", "n", "en", "e", "er", "ens"]},
+  "conversionText": {
+    "rangeWords": ["bis"],
+    "byWords": ["x", "mal"],
+    "degreeWords": ["grad"],
+    "celsius": ["c", "celsius"],
+    "fahrenheit": ["f", "fahrenheit"],
+    "units": {
+      "floz": ["fl oz", "flussigunze", "flussigunzen"],
+      "pint": ["pint", "pints"],
+      "quart": ["quart", "quarts"],
+      "cl": ["cl", "zentiliter"],
+      "dl": ["dl", "deziliter"],
+      "inch": ["zoll"],
+      "cm": ["cm", "zentimeter"]
+    }
+  },
+  "defaultNames": {"untitledRecipe": "Ohne Titel", "unnamed": "Ohne Namen"}
+}

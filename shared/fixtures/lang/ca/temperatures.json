@@ -1,0 +1,7 @@
+[
+  {"text": "Escalfa el forn a 180 °C.", "temps": [{"value": 180, "unit": "C", "match": "180 °C"}]},
+  {"text": "Enforna a 200°C i després abaixa a 170 °C.", "temps": [{"value": 200, "unit": "C", "match": "200°C"}, {"value": 170, "unit": "C", "match": "170 °C"}]},
+  {"text": "Forn a 180 graus durant 30 minuts.", "temps": [{"value": 180, "unit": "C", "match": "180 graus"}]},
+  {"text": "Cou-ho a 350 °F.", "temps": [{"value": 350, "unit": "F", "match": "350 °F"}]},
+  {"text": "Afegeix 2 ous i 180 g de farina.", "temps": []}
+]

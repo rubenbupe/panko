@@ -1,0 +1,134 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "language": "ca",
+  "pluralRules": {"one": "i = 1 and v = 0", "many": "e = 0 and i != 0 and i % 1000000 = 0 and v = 0 or e != 0..5"},
+  "units": {
+    "g": {"aliases": ["gr", "grs", "gram", "grams"]},
+    "kg": {"aliases": ["quilo", "quilos", "quilogram", "quilograms", "kilogram", "kilograms"]},
+    "ml": {"aliases": []},
+    "l": {"aliases": ["litre", "litres"]},
+    "cup": {
+      "aliases": ["tassa", "tasses"],
+      "display": {"one": "tassa", "many": "tasses", "other": "tasses"}
+    },
+    "tbsp": {
+      "aliases": ["cullerada", "cullerades", "cull"],
+      "display": {"one": "cullerada", "many": "cullerades", "other": "cullerades"}
+    },
+    "tsp": {
+      "aliases": ["culleradeta", "culleradetes"],
+      "display": {"one": "culleradeta", "many": "culleradetes", "other": "culleradetes"}
+    },
+    "oz": {"aliases": ["unca", "unces"]},
+    "lb": {"aliases": ["lliura", "lliures"]},
+    "clove": {
+      "aliases": ["gra", "grans"],
+      "display": {"one": "gra", "many": "grans", "other": "grans"}
+    },
+    "pinch": {
+      "aliases": ["pessic", "pessics", "polsim", "polsims"],
+      "display": {"one": "pessic", "many": "pessics", "other": "pessics"}
+    },
+    "can": {
+      "aliases": ["llauna", "llaunes"],
+      "display": {"one": "llauna", "many": "llaunes", "other": "llaunes"}
+    },
+    "slice": {
+      "aliases": ["llesca", "llesques", "rodanxa", "rodanxes"],
+      "display": {"one": "llesca", "many": "llesques", "other": "llesques"}
+    },
+    "bunch": {
+      "aliases": ["manat", "manats", "manoll", "manolls"],
+      "display": {"one": "manat", "many": "manats", "other": "manats"}
+    },
+    "piece": {
+      "aliases": ["peca"],
+      "display": {"one": "peça", "many": "peces", "other": "peces"}
+    }
+  },
+  "caseSensitiveUnitAliases": {},
+  "articles": ["un", "una"],
+  "rangeWords": ["a", "o"],
+  "ofWords": ["de"],
+  "durations": {
+    "day": ["dia", "dies"],
+    "hour": ["hora", "hores"],
+    "minute": ["minut", "minuts", "min"],
+    "second": ["segon", "segons", "seg"]
+  },
+  "temperatureWords": ["graus"],
+  "stopwords": [
+    "de", "del", "dels", "la", "el", "els", "les", "l", "d", "per", "amb", "al", "gust", "i", "o", "en", "a", "fresc",
+    "fresca", "gran", "petit", "petita", "picat", "picada"
+  ],
+  "ignoredWords": [
+    "un", "una", "uns", "unes", "seu", "seva", "que", "sense", "mes", "molt", "tipus", "aprox", "frescos", "fresques",
+    "grans", "petits", "petites", "mitja", "mitjana", "mitjans", "mitjanes", "mida", "picats", "picades", "tallat",
+    "tallada", "tallats", "tallades", "tros", "trossos", "verge", "molta", "molts", "moltes", "ratllat", "ratllada",
+    "ratllats", "ratllades", "madur", "madura", "madurs", "madures", "sencer", "sencera", "sencers", "senceres", "tires",
+    "daus", "opcional", "congelat", "congelada", "congelats", "congelades", "cuit", "cuita", "cuits", "cuites", "sec",
+    "secs", "seques", "rodo", "rodona", "fi", "fins", "gruixut", "gruixuda", "pelat", "pelada", "pelats", "pelades",
+    "tassa", "tasses", "cullerada", "cullerades", "culleradeta", "culleradetes", "cull", "sopera", "soperes", "grams",
+    "unitat", "unitats", "fulla", "fulles", "branca", "branques", "branqueta", "branquetes", "gra", "pessic", "pessics",
+    "polsim", "raig", "rajolinet", "grapat", "grapats", "llauna", "llaunes", "pot", "pots", "paquet", "paquets",
+    "sobret", "sobrets", "rodanxa", "rodanxes", "llesca", "llesques", "filet", "filets", "peca", "manat", "manats",
+    "got", "gots", "quilo", "quilos"
+  ],
+  "clauseWords": ["per"],
+  "qualifierWords": ["per"],
+  "stemRules": [{"suffix": "a", "minLength": 4}, {"suffix": "e", "minLength": 4}],
+  "pluralSuffixes": ["s", "es"],
+  "addVerbs": [
+    "afegeix", "afegim", "afegiu", "afegir", "incorpora", "incorporem", "incorporeu", "incorporar", "aboca", "aboquem",
+    "aboqueu", "abocar", "tira", "tirem", "tireu", "posa", "posem", "poseu"
+  ],
+  "listConjunctions": ["i"],
+  "textImport": {
+    "ingredientHeaders": [
+      "ingredients", "que necessitem", "que necessites", "el que necessites", "el que necessitem", "necessites",
+      "necessitem", "ingredients que necessites"
+    ],
+    "stepHeaders": [
+      "preparacio", "elaboracio", "instruccions", "passos", "mode de preparacio", "com ho fem", "com es fa",
+      "com fer ho", "com la fem", "pas a pas", "procediment", "recepta"
+    ],
+    "noteHeaders": ["notes", "consells", "trucs"],
+    "notInlineHeaders": ["recepta"],
+    "servingsNouns": ["racions", "racio", "persones", "persona", "porcions", "porcio", "comensals"],
+    "servingsPrefixes": ["per a", "per"],
+    "yieldNouns": ["unitats"],
+    "stepWords": ["pas"]
+  },
+  "nutrition": {
+    "servingSize": {"label": "Ració", "aliases": ["racio", "porcio"]},
+    "calories": {"label": "Valor energètic", "aliases": ["valor energetic", "energia", "calories", "kcal"]},
+    "fat": {"label": "Greixos", "aliases": ["greixos", "greix", "greixos totals"]},
+    "saturatedFat": {"label": "Greixos saturats", "aliases": ["greixos saturats", "saturats", "dels quals saturats"]},
+    "unsaturatedFat": {"label": "Greixos insaturats", "aliases": ["greixos insaturats", "insaturats"]},
+    "transFat": {"label": "Greixos trans", "aliases": ["greixos trans"]},
+    "carbs": {"label": "Hidrats de carboni", "aliases": ["hidrats de carboni", "hidrats", "carbohidrats"]},
+    "sugar": {"label": "Sucres", "aliases": ["sucres", "sucre", "dels quals sucres"]},
+    "fiber": {"label": "Fibra", "aliases": ["fibra", "fibra alimentaria"]},
+    "protein": {"label": "Proteïnes", "aliases": ["proteines", "proteina"]},
+    "sodium": {"label": "Sodi", "aliases": ["sodi"]},
+    "salt": {"label": "Sal", "aliases": ["sal"]},
+    "cholesterol": {"label": "Colesterol", "aliases": ["colesterol"]}
+  },
+  "conversionText": {
+    "rangeWords": ["a", "fins a"],
+    "byWords": ["x", "per"],
+    "degreeWords": ["grau", "graus"],
+    "celsius": ["c", "celsius", "centigrad", "centigrads"],
+    "fahrenheit": ["f", "fahrenheit"],
+    "units": {
+      "floz": ["unca liquida", "unces liquides"],
+      "pint": ["pinta", "pintes"],
+      "quart": [],
+      "cl": ["cl", "centilitre", "centilitres"],
+      "dl": ["dl", "decilitre", "decilitres"],
+      "inch": ["polzada", "polzades"],
+      "cm": ["cm", "centimetre", "centimetres"]
+    }
+  },
+  "defaultNames": {"untitledRecipe": "Sense títol", "unnamed": "Sense nom"}
+}

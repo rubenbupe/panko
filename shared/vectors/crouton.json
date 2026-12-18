@@ -1,0 +1,361 @@
+{
+  "description": "Crouton .crumb → Panko (docs/IMPORTERS.md §2). `expected.imageCount` = fotos principal+adicionales (images[] + sourceImage). Bytes de imagen omitidos: 'images' usa base64 de 1 píxel.",
+  "cases": [
+    {
+      "name": "completa",
+      "input": {
+        "uuid": "0026813E-486D-4B6D-9A75-21594CD544EB",
+        "name": "Palomitas  de atún",
+        "serves": 4,
+        "duration": 15,
+        "cookingDuration": 10,
+        "defaultScale": 1,
+        "isPublicRecipe": false,
+        "webLink": "https://www.example.com/palomitas",
+        "sourceName": "Example Cocina",
+        "notes": "Aperitivo crujiente.\n",
+        "neutritionalInfo": "Calories: 120",
+        "folderIDs": [],
+        "images": [
+          "/9j/AA=="
+        ],
+        "tags": [
+          {
+            "uuid": "9BBDFF75-3F4C-4C9D-BE6A-42AEC64B2F39",
+            "name": "Fácil",
+            "color": "#3398EE"
+          },
+          {
+            "uuid": "1",
+            "name": "⭐️Favorita",
+            "color": "#FCBE56"
+          },
+          {
+            "uuid": "2",
+            "name": "TikTok",
+            "color": "#73E1D0"
+          },
+          {
+            "uuid": "3",
+            "name": "Picante",
+            "color": "#D8567A"
+          },
+          {
+            "uuid": "4",
+            "name": "Saludable",
+            "color": "#2DCA8C"
+          }
+        ],
+        "ingredients": [
+          {
+            "order": 1,
+            "uuid": "a",
+            "quantity": {
+              "amount": 2,
+              "quantityType": "ITEM"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "huevos"
+            }
+          },
+          {
+            "order": 0,
+            "uuid": "b",
+            "quantity": {
+              "amount": 100,
+              "quantityType": "GRAMS"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "atún en lata"
+            }
+          },
+          {
+            "order": 2,
+            "uuid": "c",
+            "ingredient": {
+              "uuid": "x",
+              "name": "Al gusto Sal"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "order": 2,
+            "uuid": "s3",
+            "isSection": false,
+            "step": "Hornea 10 minutos."
+          },
+          {
+            "order": 0,
+            "uuid": "s1",
+            "isSection": true,
+            "step": "Masa"
+          },
+          {
+            "order": 1,
+            "uuid": "s2",
+            "isSection": false,
+            "step": "Mezcla el atún\ny los huevos."
+          }
+        ]
+      },
+      "expected": {
+        "id": "0026813e-486d-4b6d-9a75-21594cd544eb",
+        "title": "Palomitas de atún",
+        "servings": 4,
+        "prepMinutes": 15,
+        "cookMinutes": 10,
+        "sourceURL": "https://www.example.com/palomitas",
+        "sourceName": "Example Cocina",
+        "notes": "Aperitivo crujiente.",
+        "nutrition": "Calories: 120",
+        "isFavorite": false,
+        "tags": [
+          {
+            "name": "Fácil",
+            "color": "blue"
+          },
+          {
+            "name": "⭐️Favorita",
+            "color": "orange"
+          },
+          {
+            "name": "TikTok",
+            "color": "teal"
+          },
+          {
+            "name": "Picante",
+            "color": "pink"
+          },
+          {
+            "name": "Saludable",
+            "color": "green"
+          }
+        ],
+        "ingredientsText": "100 g atún en lata\n2 huevos\nAl gusto Sal",
+        "stepsText": "# Masa\nMezcla el atún y los huevos.\nHornea 10 minutos.",
+        "imageCount": 1
+      }
+    },
+    {
+      "name": "cantidades",
+      "input": {
+        "uuid": "75c24d20-bbf0-473f-8600-76baf3c7cc37",
+        "name": "Cantidades",
+        "folderIDs": [],
+        "images": [],
+        "tags": [],
+        "steps": [],
+        "ingredients": [
+          {
+            "order": 0,
+            "uuid": "1",
+            "quantity": {
+              "amount": 0.5,
+              "quantityType": "TEASPOON"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "sal"
+            }
+          },
+          {
+            "order": 1,
+            "uuid": "2",
+            "quantity": {
+              "amount": 1.5,
+              "quantityType": "TABLESPOON"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "aceite"
+            }
+          },
+          {
+            "order": 2,
+            "uuid": "3",
+            "quantity": {
+              "amount": 0.25,
+              "quantityType": "KGS"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "harina"
+            }
+          },
+          {
+            "order": 3,
+            "uuid": "4",
+            "quantity": {
+              "amount": 0.3333333,
+              "quantityType": "CUP"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "leche"
+            }
+          },
+          {
+            "order": 4,
+            "uuid": "5",
+            "quantity": {
+              "amount": 2,
+              "quantityType": "CUP"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "agua"
+            }
+          },
+          {
+            "order": 5,
+            "uuid": "6",
+            "quantity": {
+              "amount": 2.2,
+              "quantityType": "LITRES"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "caldo"
+            }
+          },
+          {
+            "order": 6,
+            "uuid": "7",
+            "quantity": {
+              "amount": 750,
+              "secondaryAmount": 1000,
+              "quantityType": "MILLS"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "Caldo de verduras"
+            }
+          },
+          {
+            "order": 7,
+            "uuid": "8",
+            "quantity": {
+              "amount": 2,
+              "secondaryAmount": 3,
+              "quantityType": "ITEM"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "dientes de ajo"
+            }
+          },
+          {
+            "order": 8,
+            "uuid": "9",
+            "quantity": {
+              "amount": 0,
+              "quantityType": "RECIPE"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "Tomate Confitado"
+            }
+          },
+          {
+            "order": 9,
+            "uuid": "10",
+            "quantity": {
+              "amount": 4,
+              "quantityType": "OUNCE"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "queso"
+            }
+          },
+          {
+            "order": 10,
+            "uuid": "11",
+            "quantity": {
+              "amount": 1,
+              "quantityType": "CUP"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "arroz"
+            }
+          },
+          {
+            "order": 11,
+            "uuid": "12",
+            "quantity": {
+              "amount": 3,
+              "quantityType": "SOMETHING_NEW"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "cosas"
+            }
+          },
+          {
+            "order": 12,
+            "uuid": "13",
+            "quantity": {
+              "amount": 1,
+              "secondaryAmount": 1,
+              "quantityType": "ITEM"
+            },
+            "ingredient": {
+              "uuid": "x",
+              "name": "limón"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "id": "75c24d20-bbf0-473f-8600-76baf3c7cc37",
+        "title": "Cantidades",
+        "servings": 0,
+        "prepMinutes": 0,
+        "cookMinutes": 0,
+        "sourceURL": null,
+        "sourceName": null,
+        "notes": "",
+        "nutrition": "",
+        "isFavorite": false,
+        "tags": [],
+        "ingredientsText": "½ cdta sal\n1½ cda aceite\n¼ kg harina\n⅓ taza leche\n2 tazas agua\n2,2 l caldo\n750-1000 ml Caldo de verduras\n2-3 dientes de ajo\nTomate Confitado\n4 oz queso\n1 taza arroz\n3 cosas\n1 limón",
+        "stepsText": "",
+        "imageCount": 0
+      }
+    },
+    {
+      "name": "minima_sin_campos_opcionales",
+      "input": {
+        "uuid": "C882524A-94E9-4462-A973-A7C0B137B997",
+        "name": "Filetes",
+        "folderIDs": [],
+        "images": [],
+        "tags": [],
+        "ingredients": [],
+        "steps": [],
+        "webLink": "https://www.example.com/filetes",
+        "sourceImage": "/9j/AA=="
+      },
+      "expected": {
+        "id": "c882524a-94e9-4462-a973-a7c0b137b997",
+        "title": "Filetes",
+        "servings": 0,
+        "prepMinutes": 0,
+        "cookMinutes": 0,
+        "sourceURL": "https://www.example.com/filetes",
+        "sourceName": "example.com",
+        "notes": "",
+        "nutrition": "",
+        "isFavorite": false,
+        "tags": [],
+        "ingredientsText": "",
+        "stepsText": "",
+        "imageCount": 1
+      }
+    }
+  ]
+}

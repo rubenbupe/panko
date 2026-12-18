@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/records/meal-section.schema.json",
+  "title": "mealSection record",
+  "description": "Meal plan section (breakfast, lunch…), shared by the whole space. The five built-in sections have fixed ids (uuidv5(NS, 'meal-section:<key>'), shared/vectors/ids.json) and exist implicitly until one is edited; custom sections have random ids. See docs/ARCHITECTURE.md §4.5. Each top-level property is an independent LWW field with its own HLC. The `default` values are used when an old record lacks a field added later.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "createdAt",
+    "deleted",
+    "sortIndex",
+    "title"
+  ],
+  "properties": {
+    "deleted": {
+      "description": "Tombstone (LWW field). The UI never shows deleted=true.",
+      "type": "boolean",
+      "default": false
+    },
+    "createdAt": {
+      "$ref": "../common.schema.json#/$defs/epochMs"
+    },
+    "title": {
+      "description": "Name of the section. null = the localized default name of a built-in section (never null on a custom one).",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "sortIndex": {
+      "description": "Position in the plan (ascending). Built-in sections that have no record use their default position 0–4.",
+      "type": "integer",
+      "default": 0
+    }
+  }
+}

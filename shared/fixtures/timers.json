@@ -1,0 +1,8 @@
+[
+  {"step": "Hornea durante 25 minutos hasta que esté dorado.", "lang": "es", "seconds": [1500]},
+  {"step": "Deja reposar 1 hora y luego cuece 10 min.", "lang": "es", "seconds": [3600, 600]},
+  {"step": "Simmer for 1-2 hours.", "lang": "en", "seconds": [7200]},
+  {"step": "Bate 30 segundos.", "lang": "es", "seconds": [30]},
+  {"step": "Cook 1 hr 15 minutes.", "lang": "en", "seconds": [3600, 900]},
+  {"step": "Mezcla todo bien.", "lang": "es", "seconds": []}
+]

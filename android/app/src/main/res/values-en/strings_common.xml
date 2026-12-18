@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_save">Save</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_remove">Remove</string>
+    <string name="common_edit">Edit</string>
+    <string name="common_add">Add</string>
+    <string name="common_done">Done</string>
+    <string name="common_close">Close</string>
+    <string name="common_back">Back</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_undo">Undo</string>
+    <string name="common_share">Share</string>
+    <string name="common_search">Search</string>
+    <string name="common_more">More options</string>
+    <string name="common_create">Create</string>
+    <string name="common_rename">Rename</string>
+    <string name="common_continue">Continue</string>
+    <string name="common_yes">Yes</string>
+    <string name="common_no">No</string>
+    <string name="common_today">Today</string>
+    <string name="common_tomorrow">Tomorrow</string>
+    <string name="common_yesterday">Yesterday</string>
+    <string name="common_loading">Loading…</string>
+    <string name="common_error_generic">Something went wrong</string>
+    <string name="common_error_network">Offline</string>
+
+    <string name="term_recipes">Recipes</string>
+    <string name="term_all_recipes">All Recipes</string>
+    <string name="term_folders">Folders</string>
+    <string name="term_no_folder">No Folder</string>
+    <string name="term_tags">Tags</string>
+    <string name="term_plan">Plan</string>
+    <string name="term_shopping">Shopping</string>
+    <string name="term_shopping_list">Shopping List</string>
+    <string name="term_discover">Discover</string>
+    <string name="term_settings">Settings</string>
+    <string name="term_account">Account</string>
+    <string name="term_ingredients">Ingredients</string>
+    <string name="term_steps">Steps</string>
+    <string name="term_servings">Servings</string>
+    <string name="term_notes">Notes</string>
+    <string name="term_nutrition">Nutrition</string>
+    <string name="term_cook_mode">Cook Mode</string>
+    <string name="term_import">Import</string>
+    <string name="term_import_ai">Import with AI</string>
+
+    <string name="meal_breakfast">Breakfast</string>
+    <string name="meal_lunch">Lunch</string>
+    <string name="meal_dinner">Dinner</string>
+    <string name="meal_dessert">Dessert</string>
+    <string name="meal_snack">Snack</string>
+    <string name="meal_none">No meal</string>
+
+    <string name="aisle_produce">Produce</string>
+    <string name="aisle_meat">Meat &amp; Fish</string>
+    <string name="aisle_dairy">Dairy &amp; Eggs</string>
+    <string name="aisle_bakery">Bakery</string>
+    <string name="aisle_pantry">Pantry</string>
+    <string name="aisle_spices">Spices</string>
+    <string name="aisle_frozen">Frozen</string>
+    <string name="aisle_drinks">Drinks</string>
+    <string name="aisle_other">Other</string>
+
+
+    <plurals name="common_recipes_count">
+        <item quantity="one">%1$d recipe</item>
+        <item quantity="other">%1$d recipes</item>
+    </plurals>
+</resources>

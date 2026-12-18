@@ -1,0 +1,26 @@
+[
+  {
+    "name": "instagram_pancakes_emoji_headings_and_bullets",
+    "text": "PANNENKOEKEN 🥞\n\nSuper makkelijk en snel!\n\n🛒 Wat heb je nodig?\n\t•\t250 g bloem\n\t•\t2 eieren\n\t•\t500 ml melk\n🧂 Snufje zout\n\n👩‍🍳 Zo maak je het:\n\t1.\tMeng de bloem met het zout.\n\t2.\tKlop de eieren en de melk erdoor.\n\t3.\tBak dunne pannenkoeken in een hete pan.\n\nEet smakelijk! 😋\n\n#pannenkoeken #recept #makkelijk",
+    "expected": {
+      "title": "Pannenkoeken",
+      "summary": "Super makkelijk en snel!",
+      "servings": 0,
+      "ingredientsText": "250 g bloem\n2 eieren\n500 ml melk\nSnufje zout",
+      "stepsText": "Meng de bloem met het zout.\nKlop de eieren en de melk erdoor.\nBak dunne pannenkoeken in een hete pan.",
+      "notes": "Eet smakelijk! 😋"
+    }
+  },
+  {
+    "name": "inline_ingredient_list_with_servings",
+    "text": "Pasta aglio e olio\n📝 INGREDIËNTEN (2 personen): 200 g spaghetti, 3 teentjes knoflook, 4 el olijfolie\nBereidingswijze 👇\nStap 1: Kook de spaghetti beetgaar.\nStap 2: Bak de knoflook zachtjes in de olie en schep de pasta erdoor.",
+    "expected": {
+      "title": "Pasta aglio e olio",
+      "summary": "",
+      "servings": 2,
+      "ingredientsText": "200 g spaghetti\n3 teentjes knoflook\n4 el olijfolie",
+      "stepsText": "Kook de spaghetti beetgaar.\nBak de knoflook zachtjes in de olie en schep de pasta erdoor.",
+      "notes": ""
+    }
+  }
+]

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_plan_name">Pla d’àpats</string>
+    <string name="widget_plan_description">Les receptes d’avui o de tota la setmana</string>
+    <string name="widget_shopping_name">Llista de la compra</string>
+    <string name="widget_shopping_description">Marca el que ja tens sense obrir l’app</string>
+    <string name="widget_today">Avui</string>
+    <string name="widget_week">Pròxims 7 dies</string>
+    <string name="widget_plan_empty_today">No hi ha receptes per a avui</string>
+    <string name="widget_plan_empty_day">Sense receptes</string>
+    <string name="widget_shopping_title">Compra</string>
+    <string name="widget_shopping_empty">Tot comprat</string>
+    <string name="widget_shopping_add">Afegir a la compra</string>
+    <string name="widget_shopping_check">Marcar com a comprat</string>
+    <string name="widget_shopping_nothing_pending">No hi ha res pendent</string>
+    <plurals name="widget_shopping_pending">
+        <item quantity="one">%1$d pendent</item>
+        <item quantity="many">%1$d pendents</item>
+        <item quantity="other">%1$d pendents</item>
+    </plurals>
+    <!-- Short widget date ("ds. 5 de des."): "|"-separated abbreviations (Monday first) -->
+    <string name="widget_weekdays_short">dl.|dt.|dc.|dj.|dv.|ds.|dg.</string>
+    <string name="widget_months_short">gen.|febr.|març|abr.|maig|juny|jul.|ag.|set.|oct.|nov.|des.</string>
+    <!-- %1$s weekday, %2$d day of month, %3$s month -->
+    <string name="widget_date_short">%1$s %2$d %3$s</string>
+    <!-- Preview in the widget picker -->
+    <string name="widget_preview_date">ds. 5 des.</string>
+    <string name="widget_preview_recipe_1">Truita de patates</string>
+    <string name="widget_preview_recipe_2">Llenties estofades</string>
+    <string name="widget_preview_pending">4 pendents</string>
+    <string name="widget_preview_item_1">6 ous</string>
+    <string name="widget_preview_item_2">500 g de patates</string>
+    <string name="widget_preview_item_3">1 ceba</string>
+    <string name="widget_preview_item_4">Oli d’oliva</string>
+</resources>

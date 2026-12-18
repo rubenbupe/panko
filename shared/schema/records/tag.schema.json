@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/records/tag.schema.json",
+  "title": "tag record",
+  "description": "Color tag. Each top-level property is an independent LWW field with its own HLC (lists are a single field). The `default` values are used when an old record lacks a field added later.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "color",
+    "createdAt",
+    "deleted",
+    "name"
+  ],
+  "properties": {
+    "deleted": {
+      "description": "Tombstone (LWW field). The UI never shows deleted=true.",
+      "type": "boolean",
+      "default": false
+    },
+    "createdAt": {
+      "$ref": "../common.schema.json#/$defs/epochMs"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "color": {
+      "$ref": "../common.schema.json#/$defs/tagColor",
+      "default": "blue"
+    }
+  }
+}

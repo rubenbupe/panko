@@ -1,0 +1,34 @@
+[
+  {
+    "text": "Empanada de bacallau con pasas\nUnha receita de toda a vida.\nPara 6 persoas\n\nIngredientes:\n- 500 g de fariña\n- 400 g de bacallau desalgado\n• 2 cebolas\nPara o recheo:\n50 g de pasas\n\nPreparación\n1. Prequenta o forno a 180 ºC.\n2) Fai o refrito coa cebola.\nPaso 3: Coce 40 minutos.\n\nConsellos:\nAguanta 2 días na neveira.",
+    "expected": {
+      "title": "Empanada de bacallau con pasas",
+      "summary": "Unha receita de toda a vida.",
+      "servings": 6,
+      "ingredientsText": "500 g de fariña\n400 g de bacallau desalgado\n2 cebolas\nPara o recheo:\n50 g de pasas",
+      "stepsText": "Prequenta o forno a 180 ºC.\nFai o refrito coa cebola.\nCoce 40 minutos.",
+      "notes": "Aguanta 2 días na neveira."
+    }
+  },
+  {
+    "text": "CALDO GALEGO 🥬🥔\n\nO prato máis reconfortante do inverno.\n\n✨ Que necesitamos?\n\t•\t1 mollo de grelos\n\t•\t3 patacas\n\t•\tUnto\n🥄 200 g de fabas\n\n🪄 Como o facemos?\n\t1.\tPon as fabas a remollo a noite anterior.\n\t2.\tCoce todo 1 hora.\n\t3.\tEngade os grelos ao final.\n\n#caldo #receita #galicia",
+    "expected": {
+      "title": "Caldo galego",
+      "summary": "O prato máis reconfortante do inverno.",
+      "servings": 0,
+      "ingredientsText": "1 mollo de grelos\n3 patacas\nUnto\n200 g de fabas",
+      "stepsText": "Pon as fabas a remollo a noite anterior.\nCoce todo 1 hora.\nEngade os grelos ao final."
+    }
+  },
+  {
+    "text": "Crema de cabaza\n📝 INGREDIENTES (4 racións): 1 cabaza, 2 cenorias, 1 l de caldo\nElaboración 👇\nPaso 1: Asa a cabaza.\nPaso 2: Tritura co caldo.",
+    "expected": {
+      "title": "Crema de cabaza",
+      "summary": "",
+      "servings": 4,
+      "ingredientsText": "1 cabaza\n2 cenorias\n1 l de caldo",
+      "stepsText": "Asa a cabaza.\nTritura co caldo.",
+      "notes": ""
+    }
+  }
+]

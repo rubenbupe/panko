@@ -1,0 +1,890 @@
+{
+  "$comment": "Funciones comunes de los importadores (docs/IMPORTERS.md §4.3–§4.6). Cada lista: entrada → expect. null = sin valor. Los UUIDv5 usan NS_IMPORT con el `name` indicado (UTF-8).",
+  "namespace": "b3a0ab17-c776-49fb-8bb2-d7cb8ce56d52",
+  "parseDurationText": [
+    {
+      "text": "PT1H15M",
+      "expect": 75
+    },
+    {
+      "text": "pt20m",
+      "expect": 20
+    },
+    {
+      "text": "PT0H30M0S",
+      "expect": 30
+    },
+    {
+      "text": "PT0S",
+      "expect": 0
+    },
+    {
+      "text": "P1DT2H",
+      "expect": 1560
+    },
+    {
+      "text": "75",
+      "expect": 75
+    },
+    {
+      "text": "75.9",
+      "expect": 75
+    },
+    {
+      "text": " 45 ",
+      "expect": 45
+    },
+    {
+      "text": "0",
+      "expect": 0
+    },
+    {
+      "text": "1:15",
+      "expect": 75
+    },
+    {
+      "text": "0:45",
+      "expect": 45
+    },
+    {
+      "text": "1 hr 15 mins",
+      "expect": 75
+    },
+    {
+      "text": "1 h 15 min",
+      "expect": 75
+    },
+    {
+      "text": "1h15m",
+      "expect": 75
+    },
+    {
+      "text": "1h15",
+      "expect": 75
+    },
+    {
+      "text": "1 hour 30 minutes",
+      "expect": 90
+    },
+    {
+      "text": "1 Hour 15 Minutes",
+      "expect": 75
+    },
+    {
+      "text": "90 minutes",
+      "expect": 90
+    },
+    {
+      "text": "15 mins",
+      "expect": 15
+    },
+    {
+      "text": "20 min",
+      "expect": 20
+    },
+    {
+      "text": "2 h",
+      "expect": 120
+    },
+    {
+      "text": "2 horas",
+      "expect": 120
+    },
+    {
+      "text": "1 hora 10 minutos",
+      "expect": 70
+    },
+    {
+      "text": "1,5 h",
+      "expect": 90
+    },
+    {
+      "text": "1.5 hours",
+      "expect": 90
+    },
+    {
+      "text": "2 días",
+      "expect": 2880
+    },
+    {
+      "text": "1 day 2 hours",
+      "expect": 1560
+    },
+    {
+      "text": "10-15 mins",
+      "expect": 15
+    },
+    {
+      "text": "10 a 15 minutos",
+      "expect": 15
+    },
+    {
+      "text": "10 to 15 minutes",
+      "expect": 15
+    },
+    {
+      "text": "about 20 minutes",
+      "expect": 20
+    },
+    {
+      "text": "Unos 20 minutos",
+      "expect": 20
+    },
+    {
+      "text": "45 min (más reposo)",
+      "expect": 45
+    },
+    {
+      "text": "30 s",
+      "expect": 0
+    },
+    {
+      "text": "1 min 30 s",
+      "expect": 1
+    },
+    {
+      "text": "90 seconds",
+      "expect": 1
+    },
+    {
+      "text": "overnight",
+      "expect": null
+    },
+    {
+      "text": "toda la noche",
+      "expect": null
+    },
+    {
+      "text": "",
+      "expect": null
+    },
+    {
+      "text": "   ",
+      "expect": null
+    },
+    {
+      "text": "4 horneado",
+      "expect": null
+    },
+    {
+      "text": "1 medium",
+      "expect": null
+    },
+    {
+      "text": "P",
+      "expect": null
+    },
+    {
+      "text": null,
+      "expect": null
+    }
+  ],
+  "parseServingsText": [
+    {
+      "value": "4",
+      "expect": 4
+    },
+    {
+      "value": "4 raciones",
+      "expect": 4
+    },
+    {
+      "value": "Serves 4-6",
+      "expect": 4
+    },
+    {
+      "value": "Para 2 personas",
+      "expect": 2
+    },
+    {
+      "value": "Makes 24 cookies",
+      "expect": 24
+    },
+    {
+      "value": "1 molde",
+      "expect": 1
+    },
+    {
+      "value": "makes 1½ cups",
+      "expect": 1
+    },
+    {
+      "value": "2.5",
+      "expect": 2
+    },
+    {
+      "value": "0",
+      "expect": 0
+    },
+    {
+      "value": "0 raciones, 3 personas",
+      "expect": 3
+    },
+    {
+      "value": "una docena",
+      "expect": 0
+    },
+    {
+      "value": "",
+      "expect": 0
+    },
+    {
+      "value": "2000",
+      "expect": 0
+    },
+    {
+      "value": "1000",
+      "expect": 1000
+    },
+    {
+      "value": 6,
+      "expect": 6
+    },
+    {
+      "value": 6.7,
+      "expect": 6
+    },
+    {
+      "value": 0,
+      "expect": 0
+    },
+    {
+      "value": null,
+      "expect": 0
+    },
+    {
+      "value": [
+        "4",
+        "4 raciones"
+      ],
+      "expect": 4
+    },
+    {
+      "value": [
+        "Una bandeja",
+        "8 porciones"
+      ],
+      "expect": 8
+    }
+  ],
+  "parseDate": [
+    {
+      "text": "2023-04-05 18:30:00",
+      "expect": 1680719400000
+    },
+    {
+      "text": "2023-04-05T18:30:00Z",
+      "expect": 1680719400000
+    },
+    {
+      "text": "2024-10-01T08:00:00+02:00",
+      "expect": 1727762400000
+    },
+    {
+      "text": "2025-02-03T10:00:00+0000",
+      "expect": 1738576800000
+    },
+    {
+      "text": "2024-03-10T12:34:56.789000",
+      "expect": 1710074096789
+    },
+    {
+      "text": "2024-03-10T12:34:56.7891234Z",
+      "expect": 1710074096789
+    },
+    {
+      "text": "2023-06-01",
+      "expect": 1685577600000
+    },
+    {
+      "text": "2023-06-01T10:00",
+      "expect": 1685613600000
+    },
+    {
+      "text": "01/06/2023",
+      "expect": null
+    },
+    {
+      "text": "ayer",
+      "expect": null
+    },
+    {
+      "text": "",
+      "expect": null
+    },
+    {
+      "text": null,
+      "expect": null
+    },
+    {
+      "text": "2023-13-01",
+      "expect": null
+    }
+  ],
+  "melaDate": [
+    {
+      "value": 700000000,
+      "expect": 1678307200000
+    },
+    {
+      "value": 0,
+      "expect": 978307200000
+    },
+    {
+      "value": 700000000.75,
+      "expect": 1678307200750
+    },
+    {
+      "value": null,
+      "expect": null
+    },
+    {
+      "value": "700000000",
+      "expect": null
+    }
+  ],
+  "cleanIngredientLine": [
+    {
+      "line": "  6 huevos ",
+      "expect": "6 huevos"
+    },
+    {
+      "line": "- 1/2 cebolla",
+      "expect": "1/2 cebolla"
+    },
+    {
+      "line": "* 1 chorizo",
+      "expect": "1 chorizo"
+    },
+    {
+      "line": "• sal",
+      "expect": "sal"
+    },
+    {
+      "line": "**2** dientes de ajo",
+      "expect": "2 dientes de ajo"
+    },
+    {
+      "line": "[harina](https://x.example) 200 g",
+      "expect": "harina 200 g"
+    },
+    {
+      "line": "#Sofrito",
+      "expect": "# Sofrito"
+    },
+    {
+      "line": "## Relleno ",
+      "expect": "# Relleno"
+    },
+    {
+      "line": "#",
+      "expect": null
+    },
+    {
+      "line": "Para la salsa:",
+      "expect": "Para la salsa:"
+    },
+    {
+      "line": "1. huevo",
+      "expect": "1. huevo"
+    },
+    {
+      "line": "2\ttazas\n de agua",
+      "expect": "2 tazas de agua"
+    },
+    {
+      "line": "",
+      "expect": null
+    },
+    {
+      "line": "   ",
+      "expect": null
+    },
+    {
+      "line": "-",
+      "expect": "-"
+    }
+  ],
+  "cleanStepLine": [
+    {
+      "line": "1. Pela las patatas.",
+      "expect": "Pela las patatas."
+    },
+    {
+      "line": "2) Fríe.",
+      "expect": "Fríe."
+    },
+    {
+      "line": "10.Hornea.",
+      "expect": "10.Hornea."
+    },
+    {
+      "line": "1.5 kg de harina al bol.",
+      "expect": "1.5 kg de harina al bol."
+    },
+    {
+      "line": "Paso 1: Mezcla.",
+      "expect": "Mezcla."
+    },
+    {
+      "line": "Step 2 - Bake.",
+      "expect": "Bake."
+    },
+    {
+      "line": "STEP 3. Serve",
+      "expect": "Serve"
+    },
+    {
+      "line": "Paso 1",
+      "expect": null
+    },
+    {
+      "line": "- Remueve.",
+      "expect": "Remueve."
+    },
+    {
+      "line": "Haz un **sofrito**.",
+      "expect": "Haz un sofrito."
+    },
+    {
+      "line": "# Preparación",
+      "expect": "# Preparación"
+    },
+    {
+      "line": "Asa el pollo\ncon patatas",
+      "expect": "Asa el pollo con patatas"
+    },
+    {
+      "line": "2 huevos batidos al bol.",
+      "expect": "2 huevos batidos al bol."
+    },
+    {
+      "line": "",
+      "expect": null
+    }
+  ],
+  "sourceUuid": [
+    {
+      "value": "5F0E8D7A-1B2C-4D3E-8F90-A1B2C3D4E5F6",
+      "expect": "5f0e8d7a-1b2c-4d3e-8f90-a1b2c3d4e5f6"
+    },
+    {
+      "value": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+      "expect": "4d5e6f70-8192-a3b4-c5d6-e7f8091a2b3c"
+    },
+    {
+      "value": "urn:uuid:3E4F5A6B-7C8D-4E9F-A0B1-C2D3E4F5A6B7",
+      "expect": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7"
+    },
+    {
+      "value": "{6B1D2E3F-4A5B-4C6D-8E7F-901234567890}",
+      "expect": "6b1d2e3f-4a5b-4c6d-8e7f-901234567890"
+    },
+    {
+      "value": " 6b1d2e3f-4a5b-4c6d-8e7f-901234567890 ",
+      "expect": "6b1d2e3f-4a5b-4c6d-8e7f-901234567890"
+    },
+    {
+      "value": "ABC123-paprika-legacy",
+      "expect": null
+    },
+    {
+      "value": "17",
+      "expect": null
+    },
+    {
+      "value": "https://x.example/r#recipe",
+      "expect": null
+    },
+    {
+      "value": "",
+      "expect": null
+    },
+    {
+      "value": "00000000-0000-0000-0000-000000000000",
+      "expect": null
+    }
+  ],
+  "nativeId": [
+    {
+      "format": "paprika",
+      "nativeId": "ABC123-paprika-legacy",
+      "name": "paprika\nABC123-paprika-legacy",
+      "expect": "e85b7e5f-93a0-545e-b7d1-0c9817571fda"
+    },
+    {
+      "format": "mela",
+      "nativeId": "www.webrecetas.example/pollo-al-curry",
+      "name": "mela\nwww.webrecetas.example/pollo-al-curry",
+      "expect": "f1f07682-5885-5d8a-beca-c1287b9df3f0"
+    },
+    {
+      "format": "recipekeeper",
+      "nativeId": "rk-0001",
+      "name": "recipekeeper\nrk-0001",
+      "expect": "9ec1d041-6899-5c4f-ae2f-343ee881b4a3"
+    }
+  ],
+  "fallbackId": [
+    {
+      "format": "paprika",
+      "title": "Gazpacho",
+      "sourceURL": null,
+      "occurrence": 0,
+      "name": "paprika\ngazpacho\n",
+      "expect": "f272d74b-97e8-5c56-acd3-2a31f2c437ef"
+    },
+    {
+      "format": "schemaorg",
+      "title": "Pan rápido",
+      "sourceURL": "https://pan.example/rapido",
+      "occurrence": 0,
+      "name": "schemaorg\npan rapido\nhttps://pan.example/rapido",
+      "expect": "1f54fdb3-f58f-5c15-907f-e2cb1c66e387"
+    },
+    {
+      "format": "mela",
+      "title": "  Tortilla   de PATATAS! ",
+      "sourceURL": null,
+      "occurrence": 0,
+      "name": "mela\ntortilla de patatas\n",
+      "expect": "b8f94260-f3f4-5f23-8377-520d8adea28d"
+    },
+    {
+      "format": "mela",
+      "title": "Tortilla de patatas",
+      "sourceURL": null,
+      "occurrence": 1,
+      "name": "mela\ntortilla de patatas\n\n1",
+      "expect": "2b7aba8e-d166-51a7-924b-f243dc0fddd2"
+    },
+    {
+      "format": "recipekeeper",
+      "title": "",
+      "sourceURL": null,
+      "occurrence": 0,
+      "name": "recipekeeper\n\n",
+      "expect": "e97ac269-5824-5609-b2fe-6d8fff3aac32"
+    },
+    {
+      "format": "mealie",
+      "title": "Crème brûlée",
+      "sourceURL": "https://x.example/c",
+      "occurrence": 2,
+      "name": "mealie\ncreme brulee\nhttps://x.example/c\n2",
+      "expect": "d2525106-9da9-53ae-a9c8-d569ace8e248"
+    }
+  ],
+  "source": [
+    {
+      "input": {
+        "url": [
+          "https://www.cocinatest.example/tortilla"
+        ],
+        "name": "Cocina Test"
+      },
+      "expect": {
+        "sourceURL": "https://www.cocinatest.example/tortilla",
+        "sourceName": "Cocina Test"
+      }
+    },
+    {
+      "input": {
+        "url": [
+          "",
+          "https://cocinatest.example/x"
+        ],
+        "name": "https://cocinatest.example/x"
+      },
+      "expect": {
+        "sourceURL": "https://cocinatest.example/x",
+        "sourceName": "cocinatest.example"
+      }
+    },
+    {
+      "input": {
+        "url": [
+          "Libro de la abuela"
+        ],
+        "name": "Libro de la abuela"
+      },
+      "expect": {
+        "sourceURL": null,
+        "sourceName": "Libro de la abuela"
+      }
+    },
+    {
+      "input": {
+        "url": [
+          "www.sin-esquema.example/r"
+        ],
+        "name": "www.sin-esquema.example/r"
+      },
+      "expect": {
+        "sourceURL": null,
+        "sourceName": "www.sin-esquema.example/r"
+      }
+    },
+    {
+      "input": {
+        "url": [
+          "  HTTP://Mayus.Example/R  "
+        ],
+        "name": "  "
+      },
+      "expect": {
+        "sourceURL": "HTTP://Mayus.Example/R",
+        "sourceName": "mayus.example"
+      }
+    },
+    {
+      "input": {
+        "url": [],
+        "name": null
+      },
+      "expect": {
+        "sourceURL": null,
+        "sourceName": null
+      }
+    }
+  ],
+  "quantityText": [
+    {
+      "value": 1.5,
+      "expect": "1½"
+    },
+    {
+      "value": 0.25,
+      "expect": "¼"
+    },
+    {
+      "value": 0.333,
+      "expect": "⅓"
+    },
+    {
+      "value": 2,
+      "expect": "2"
+    },
+    {
+      "value": 2.2,
+      "expect": "2,2"
+    },
+    {
+      "value": 0.1,
+      "expect": "0,1"
+    },
+    {
+      "value": 2.75,
+      "expect": "2¾"
+    },
+    {
+      "value": 400,
+      "expect": "400"
+    },
+    {
+      "value": 0.5,
+      "expect": "½"
+    }
+  ],
+  "dedupe": [
+    {
+      "name": "mismo_id",
+      "existing": [
+        {
+          "id": "a",
+          "title": "Tortilla",
+          "sourceURL": null,
+          "deleted": false
+        }
+      ],
+      "incoming": [
+        {
+          "id": "a",
+          "title": "Otra cosa",
+          "sourceURL": null
+        }
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "name": "mismo_id_en_papelera_se_restaura",
+      "existing": [
+        {
+          "id": "a",
+          "title": "Tortilla",
+          "sourceURL": null,
+          "deleted": true
+        }
+      ],
+      "incoming": [
+        {
+          "id": "a",
+          "title": "Tortilla",
+          "sourceURL": null
+        }
+      ],
+      "expect": [
+        "restore"
+      ]
+    },
+    {
+      "name": "misma_url",
+      "existing": [
+        {
+          "id": "a",
+          "title": "Tortilla",
+          "sourceURL": "https://x.example/t",
+          "deleted": false
+        }
+      ],
+      "incoming": [
+        {
+          "id": "b",
+          "title": "Tortilla española",
+          "sourceURL": "https://x.example/t/"
+        }
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "name": "misma_url_pero_borrada_no_cuenta",
+      "existing": [
+        {
+          "id": "a",
+          "title": "T",
+          "sourceURL": "https://x.example/t",
+          "deleted": true
+        }
+      ],
+      "incoming": [
+        {
+          "id": "b",
+          "title": "Otra",
+          "sourceURL": "https://x.example/t"
+        }
+      ],
+      "expect": [
+        "import"
+      ]
+    },
+    {
+      "name": "mismo_titulo_sin_url",
+      "existing": [
+        {
+          "id": "a",
+          "title": "Tortilla de patatas",
+          "sourceURL": null,
+          "deleted": false
+        }
+      ],
+      "incoming": [
+        {
+          "id": "b",
+          "title": "  tortilla de PATATAS!",
+          "sourceURL": "https://x.example/t"
+        }
+      ],
+      "expect": [
+        "skip"
+      ]
+    },
+    {
+      "name": "mismo_titulo_urls_distintas_se_importa",
+      "existing": [
+        {
+          "id": "a",
+          "title": "Tortilla",
+          "sourceURL": "https://uno.example/t",
+          "deleted": false
+        }
+      ],
+      "incoming": [
+        {
+          "id": "b",
+          "title": "Tortilla",
+          "sourceURL": "https://dos.example/t"
+        }
+      ],
+      "expect": [
+        "import"
+      ]
+    },
+    {
+      "name": "dentro_del_mismo_fichero_titulo_repetido_se_importa",
+      "existing": [],
+      "incoming": [
+        {
+          "id": "b",
+          "title": "Tortilla",
+          "sourceURL": null
+        },
+        {
+          "id": "c",
+          "title": "Tortilla",
+          "sourceURL": null
+        }
+      ],
+      "expect": [
+        "import",
+        "import"
+      ]
+    },
+    {
+      "name": "dentro_del_mismo_fichero_url_repetida_se_omite",
+      "existing": [],
+      "incoming": [
+        {
+          "id": "b",
+          "title": "A",
+          "sourceURL": "https://x.example/a"
+        },
+        {
+          "id": "c",
+          "title": "B",
+          "sourceURL": "https://x.example/a"
+        }
+      ],
+      "expect": [
+        "import",
+        "skip"
+      ]
+    },
+    {
+      "name": "reimportar_el_mismo_fichero_no_duplica",
+      "existing": [
+        {
+          "id": "b",
+          "title": "Tortilla",
+          "sourceURL": null,
+          "deleted": false
+        },
+        {
+          "id": "c",
+          "title": "Tortilla",
+          "sourceURL": null,
+          "deleted": false
+        }
+      ],
+      "incoming": [
+        {
+          "id": "b",
+          "title": "Tortilla",
+          "sourceURL": null
+        },
+        {
+          "id": "c",
+          "title": "Tortilla",
+          "sourceURL": null
+        }
+      ],
+      "expect": [
+        "skip",
+        "skip"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[
+  {"step": "Im vorgeheizten Ofen 25 Minuten backen.", "seconds": [1500]},
+  {"step": "Den Teig 1 Stunde gehen lassen, dann 10 Min. ruhen lassen.", "seconds": [3600, 600]},
+  {"step": "Bei schwacher Hitze 1-2 Stunden köcheln lassen.", "seconds": [7200]},
+  {"step": "Die Nudeln 8 bis 10 Minuten kochen.", "seconds": [600]},
+  {"step": "Die Sahne 30 Sekunden aufschlagen.", "seconds": [30]},
+  {"step": "Das Fleisch 2 Std. schmoren und 15 Min abgedeckt ziehen lassen.", "seconds": [7200, 900]},
+  {"step": "Die Eier 45 Sek. abschrecken.", "seconds": [45]},
+  {"step": "Den Braten 1,5 Stunden garen.", "seconds": [5400]},
+  {"step": "Den Teig 1 Minute kneten.", "seconds": [60]},
+  {"step": "Im Kühlschrank 2 Tage marinieren.", "seconds": []},
+  {"step": "Alles gut verrühren.", "seconds": []}
+]

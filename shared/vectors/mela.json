@@ -1,0 +1,149 @@
+{
+  "$comment": "Mela (.melarecipes / .melarecipe). Cada caso: `file` (relativo a este fichero) → `expected` = { format, container, recipes: [ImportedRecipe], errors: [nombre de entrada] }. Los `recipes` se casan por `id` (el orden no se comprueba; el número sí) y cada receta se compara COMPLETA (todas las claves). `photoCount` = fotos con bytes de imagen válidos (firma JPEG/PNG/WebP/HEIC/GIF) que se guardarían, antes de recodificar. `createdAt` en ms epoch o null (= momento de la importación). `errors` lista las entradas que fallaron (orden no comprobado). docs/IMPORTERS.md §4.",
+  "cases": [
+    {
+      "name": "zip_dos_recetas",
+      "file": "import-fixtures/mela/export.melarecipes",
+      "contents": {
+        "6B1D2E3F-….melarecipe": {
+          "id": "6B1D2E3F-4A5B-4C6D-8E7F-901234567890",
+          "title": "Lentejas",
+          "text": "Receta de la [abuela](https://abuela.example).",
+          "images": [
+            "/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgAAQABAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMABAQEBAQEBgQEBgkGBgYJDAkJCQkMDwwMDAwMDxIPDw8PDw8SEhISEhISEhUVFRUVFRkZGRkZHBwcHBwcHBwcHP/bAEMBBAUFBwcHDAcHDB0UEBQdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHf/dAAQAAf/aAAwDAQACEQMRAD8A3KKKK/AT90P/2Q==",
+            "UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=="
+          ],
+          "categories": [
+            "Cuchara",
+            "Invierno"
+          ],
+          "yield": "6",
+          "prepTime": "10 min",
+          "cookTime": "1 h",
+          "totalTime": "1 h 10 min",
+          "ingredients": "# Guiso\n300 g lentejas\n* 1 chorizo\n#Sofrito\n1 cebolla\n**2** dientes de ajo",
+          "instructions": "# Preparación\n1. Pon las lentejas en remojo.\n2. Haz un **sofrito**.\n\n3. Cuece 1 hora.",
+          "notes": "Se congelan bien.",
+          "nutrition": "Calorías: 400",
+          "link": "https://www.lentejas.example/receta",
+          "favorite": true,
+          "wantToCook": true,
+          "date": 700000000
+        },
+        "pollo-al-curry.melarecipe": {
+          "id": "www.webrecetas.example/pollo-al-curry",
+          "title": "Pollo al curry",
+          "text": "",
+          "images": [],
+          "categories": [],
+          "yield": "Para 2 personas",
+          "prepTime": "",
+          "cookTime": "25 minutes",
+          "totalTime": "",
+          "ingredients": "500 g pollo\n1 cda curry",
+          "instructions": "Dora el pollo.\nAñade el curry.",
+          "notes": "",
+          "nutrition": "",
+          "link": "Libro de la abuela",
+          "favorite": false,
+          "wantToCook": false
+        }
+      },
+      "expected": {
+        "format": "mela",
+        "container": "zip",
+        "recipes": [
+          {
+            "id": "6b1d2e3f-4a5b-4c6d-8e7f-901234567890",
+            "title": "Lentejas",
+            "summary": "Receta de la abuela.",
+            "servings": 6,
+            "prepMinutes": 10,
+            "cookMinutes": 60,
+            "sourceURL": "https://www.lentejas.example/receta",
+            "sourceName": "lentejas.example",
+            "notes": "Se congelan bien.",
+            "nutrition": "Calorías: 400",
+            "rating": 0,
+            "isFavorite": true,
+            "tags": [
+              {
+                "name": "Cuchara",
+                "color": "blue"
+              },
+              {
+                "name": "Invierno",
+                "color": "blue"
+              },
+              {
+                "name": "Por probar",
+                "color": "blue"
+              }
+            ],
+            "folders": [],
+            "ingredientsText": "# Guiso\n300 g lentejas\n1 chorizo\n# Sofrito\n1 cebolla\n2 dientes de ajo",
+            "stepsText": "# Preparación\nPon las lentejas en remojo.\nHaz un sofrito.\nCuece 1 hora.",
+            "createdAt": 1678307200000,
+            "photoCount": 2
+          },
+          {
+            "id": "f1f07682-5885-5d8a-beca-c1287b9df3f0",
+            "title": "Pollo al curry",
+            "summary": "",
+            "servings": 2,
+            "prepMinutes": 0,
+            "cookMinutes": 25,
+            "sourceURL": null,
+            "sourceName": "Libro de la abuela",
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "500 g pollo\n1 cda curry",
+            "stepsText": "Dora el pollo.\nAñade el curry.",
+            "createdAt": null,
+            "photoCount": 0
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "suelta_campos_ausentes",
+      "file": "import-fixtures/mela/single.melarecipe",
+      "contents": {
+        "id": "1F2E3D4C-5B6A-4978-8695-A4B3C2D1E0F9",
+        "title": "Solo título"
+      },
+      "expected": {
+        "format": "mela",
+        "container": "file",
+        "recipes": [
+          {
+            "id": "1f2e3d4c-5b6a-4978-8695-a4b3c2d1e0f9",
+            "title": "Solo título",
+            "summary": "",
+            "servings": 0,
+            "prepMinutes": 0,
+            "cookMinutes": 0,
+            "sourceURL": null,
+            "sourceName": null,
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "",
+            "stepsText": "",
+            "createdAt": null,
+            "photoCount": 0
+          }
+        ],
+        "errors": []
+      }
+    }
+  ]
+}

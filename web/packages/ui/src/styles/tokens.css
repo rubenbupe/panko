@@ -1,0 +1,294 @@
+/*
+ * @panko/ui design tokens — plain CSS custom properties, usable with or
+ * without Tailwind. Panko's look: toasted amber (#E08A1E, the native apps'
+ * default accent), warm flour-and-crust neutrals and Allo.
+ *
+ * Roles: navy/ink = text and headings; panel = dark sections; accent = the
+ * action amber (buttons, links, checks, brush); brand = tomato red, the second
+ * brand colour (the illustrations' cloth). Settings → App color swaps the
+ * accent and its neutrals (accents.css); dark mode lives in dark.css.
+ */
+:root {
+  /* fonts (fonts.css): Allo (Inter redrawn with rounded terminals), text at
+     roundness 50; titles at roundness 100 with the single-storey «a», like the logo */
+  --font-sans: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Allo Rounded", "Allo", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* a spring without the bounce (iOS sheets): dialogs, sheets, page transitions */
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* colour channels for translucent colour: rgb(var(--x-rgb) / a) */
+  --accent-rgb: 224 138 30;
+  --glow-rgb: 242 164 58;
+  --glow2-rgb: 0 182 28;
+  --ink-rgb: 52 32 10;
+
+  /* surfaces */
+  --color-background: #fffdf9;
+  --color-surface: #fbf7f1;
+  --color-paper: #fffdf9;
+  /* the inside of sunken things (fields, checks, the tabs track) */
+  --color-field: #ffffff;
+  --color-ink-soft: #f5eee4;
+
+  /* text */
+  --color-navy: #2c1e10;
+  --color-ink: #2c1e10;
+  --color-body: #5e4d3c;
+  --color-muted: #86735f;
+
+  /* brand and panels */
+  --color-brand: #c4462c;
+  --color-panel: #3b2812;
+
+  /* the action amber */
+  --color-accent: #e08a1e;
+  --color-accent-dark: #c27212;
+  --color-accent-ink: #8f5200;
+  --color-accent-soft: #fdf5ea;
+  --color-accent-pale: #fae4c6;
+  --color-accent-glow: #fcecd7;
+
+  /* lines */
+  --color-line: #ece2d4;
+  --color-line-soft: #f3ebe0;
+  --color-line-strong: #dfcfba;
+
+  /* extras */
+  --color-blue: #3d8bd4;
+  --color-warning: #ffb000;
+  --color-quote: #85c7f1;
+  /* text and icons on the accent (white; a dark ink for light accents, accents.css) */
+  --color-on-accent: #ffffff;
+  /* text and icons laid over a photo (a recipe card's caption): white in light
+     and dark, over --color-photo-scrim, a faint dark wash under the blur that
+     keeps it legible on bright photos */
+  --color-on-photo: #ffffff;
+  --color-photo-scrim: rgb(0 0 0 / 0.12);
+  --color-destructive: #d4544d;
+  /* positive / good: green whatever the accent.
+     -ink is AA small text on white, -soft the wash behind it */
+  --color-success: #16a361;
+  --color-success-ink: #08703f;
+  --color-success-soft: #ebf7f0;
+  /* text and icons on a strong fill of each meaning colour (a heat map's best
+     band, a solid status bead). Fixed like the hues, unlike --color-on-accent:
+     a near-black green ink on success (6.1:1 —
+     white would be 3.3:1, under AA for normal text); white on destructive
+     (4.1:1: bold or large text only, as in badge-destructive; dark.css turns
+     it dark on the lifted red, 6.5:1); --color-on-warning is derived below */
+  --color-on-success: color-mix(in oklab, var(--color-success) 22%, black);
+  --color-on-destructive: #ffffff;
+  --color-sidebar-primary-foreground: #ffffff;
+
+  /* charts: categorical extension after --color-chart-1..5 (which follow the
+     accent/brand, below). Fixed hues the base five don't use, none of
+     them red (red is destructive). Each one is >= 3:1 against both white and
+     the dark paper, so the same value works in light and dark. Ten is
+     the useful ceiling for a categorical palette: past it, group the tail
+     into "Other" (--color-muted) instead of adding hues */
+  --color-chart-6: #8a63e0; /* violet */
+  --color-chart-7: #c2449c; /* magenta */
+  --color-chart-8: #13998c; /* teal (orange would echo the amber accent) */
+  --color-chart-9: #869a1a; /* olive */
+  --color-chart-10: #738299; /* slate */
+
+  /* ---- spacing: the distances of an app layout, by role, not by number ----
+     Utilities: p-page, gap-section, gap-group, gap-item, p-card, p-card-sm
+     (and px-/py-/m-/space- variants). The layout components (Page, Section,
+     Stack, Grid, Card) use them; apps use those components or these names,
+     never raw numbers (ds-check flags them). */
+  --space-page: 1rem; /* a page's padding: from its edge to the cards */
+  --space-section: 1.5rem; /* between the sections of a page */
+  --space-group: 0.75rem; /* between cards or blocks of one section */
+  --space-item: 0.5rem; /* between small things in a row or a list */
+  --space-card: 1.5rem; /* inside a card */
+  --space-card-sm: 1rem; /* inside a compact card */
+  --card-pad: var(--space-card); /* what Card sets for its parts (size md / sm) */
+
+  /* ---- shape knobs ----
+     --radius-scale  the corner radius scale (1.25)
+     --corner        the corner shape: soft squircles
+     --depth         relief: 1 = the physical bevels and shadows, 0 = flat */
+  --radius-scale: 1.25;
+  --corner: superellipse(1.5);
+  /* the --corner superellipse's bottom corners as mask images (a backdrop blur is clipped to a plain round
+     corner whatever the corner-shape, so the caption's blur layers cut their corners with these instead) */
+  --corner-mask-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0.0 0.0 L0.15 14.54 L0.61 23.7 L1.36 31.49 L2.42 38.45 L3.78 44.82 L5.44 50.7 L7.41 56.17 L9.67 61.25 L12.23 65.99 L15.1 70.4 L18.27 74.49 L21.73 78.27 L25.51 81.73 L29.6 84.9 L34.01 87.77 L38.75 90.33 L43.83 92.59 L49.3 94.56 L55.18 96.22 L61.55 97.58 L68.51 98.64 L76.3 99.39 L85.46 99.85 L100.0 100.0 L100 0Z'/%3E%3C/svg%3E");
+  --corner-mask-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100.0 0.0 L99.85 14.54 L99.39 23.7 L98.64 31.49 L97.58 38.45 L96.22 44.82 L94.56 50.7 L92.59 56.17 L90.33 61.25 L87.77 65.99 L84.9 70.4 L81.73 74.49 L78.27 78.27 L74.49 81.73 L70.4 84.9 L65.99 87.77 L61.25 90.33 L56.17 92.59 L50.7 94.56 L44.82 96.22 L38.45 97.58 L31.49 98.64 L23.7 99.39 L14.54 99.85 L0.0 100.0 L0 0Z'/%3E%3C/svg%3E");
+  --depth: 1;
+  /* light and dark: the bevels' white top edge, and the lit lip under sunken
+     things (both much fainter on a dark page) */
+  --highlight: 1;
+  --lip: #ffffff;
+  /* how strong drop shadows and coloured glows are (dark.css retunes both:
+     black shadows need more weight on a dark page, glows much less) */
+  --shadow-strength: 1;
+  --glow-strength: 1;
+
+  /* tag colours (the apps' TagColor palette), for tag dots and chips */
+  --color-tag-red: #ff3b30;
+  --color-tag-orange: #ff9500;
+  --color-tag-yellow: #ffcc00;
+  --color-tag-green: #34c759;
+  --color-tag-teal: #30b0c7;
+  --color-tag-blue: #009bf4;
+  --color-tag-indigo: #5856d6;
+  --color-tag-purple: #af52de;
+  --color-tag-pink: #ff2d55;
+  --color-tag-gray: #8e8e93;
+}
+
+/* on Panko's root the text on the amber stays white, whatever the app derives
+   for the elements inside it */
+:root[data-theme="panko"] {
+  --color-on-accent: #ffffff;
+}
+
+/* values made from other tokens: re-declared on every element that sets the
+   theme, an accent or a mode, so a subtree recomputes them there */
+:root,
+[data-theme],
+[data-mode],
+.dark {
+  /* shadcn/ui's semantic names, on our palette (its components use them) */
+  --color-foreground: var(--color-ink);
+  --color-primary: var(--color-accent);
+  --color-primary-foreground: var(--color-on-accent);
+  --color-secondary: var(--color-ink-soft);
+  --color-secondary-foreground: var(--color-navy);
+  --color-muted-foreground: var(--color-muted);
+  --color-popover: var(--color-paper);
+  --color-popover-foreground: var(--color-ink);
+  --color-card: var(--color-paper);
+  --color-card-foreground: var(--color-ink);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line);
+  --color-ring: var(--color-accent);
+  /* shadcn's "accent" is the hover wash of menus; ours is the action colour */
+  --color-accent-foreground: var(--color-navy);
+  /* dark amber text on the warning fill (white doesn't read on it) */
+  --color-on-warning: color-mix(in oklab, var(--color-warning) 22%, black);
+
+  /* charts: the brand's own colours (6..10 are fixed hues, above) */
+  --color-chart-1: var(--color-accent);
+  --color-chart-2: var(--color-brand);
+  --color-chart-3: var(--color-blue);
+  --color-chart-4: var(--color-warning);
+  --color-chart-5: var(--color-quote);
+
+  /* app tint: a very light tint of the lines, for the app components'
+     sunken and secondary fills */
+  --color-tint: color-mix(in oklab, var(--color-line-soft) 45%, var(--color-paper));
+
+  /* the app sidebar: the app tint, a white raised active row */
+  --color-sidebar: var(--color-tint);
+  --color-sidebar-foreground: var(--color-navy);
+  --color-sidebar-primary: var(--color-accent);
+  /* the hover wash: the pale accent (the soft one hardly shows on the tint) */
+  --color-sidebar-accent: var(--color-accent-pale);
+  --color-sidebar-accent-foreground: var(--color-navy);
+  --color-sidebar-border: var(--color-line);
+  --color-sidebar-ring: var(--color-accent);
+
+  /* the bevel: raised things go from a lit top (--bevel-top) to a shaded
+     bottom (paper mixed with --bevel-shade); sunken things the other way. On
+     white the shade is the line colour; dark.css turns it to black */
+  --bevel-top: var(--color-paper);
+  --bevel-shade: var(--color-line);
+
+  /* ---- relief: the one physical recipe, shared by every component ----
+     A flat face; a lit lip along the top, a deeper band along the foot and a
+     fine rim; a soft shadow under it. Pressed, the lip flips (the foot's band
+     moves to the top) and the thing sinks 1px. Sunken things (fields, tracks)
+     are the inverse: the band along the top inside, the rim, a lit lip under.
+     Containers (cards, menus, dialogs) wear the same rim and foot, calmer.
+     The parts are tokens so a component can retint one (--relief-rim on hover)
+     and the composites so most need only one line. dark.css retunes the parts. */
+  --relief-face: var(--color-paper);
+  --relief-face-hover: var(--color-paper);
+  --relief-lip: inset 0 1px 0 rgb(255 255 255 / calc(var(--highlight) * var(--depth)));
+  --relief-rim: var(--color-line-strong);
+  --relief-foot: color-mix(in oklab, var(--color-line-strong) calc(85% * var(--depth)), transparent);
+  /* hover moves the rim and foot to the accent */
+  --relief-rim-hover: color-mix(in oklab, var(--color-accent) 60%, var(--color-line-strong));
+  --relief-foot-hover: color-mix(in oklab, var(--color-accent) calc(55% * var(--depth)), var(--color-line-strong));
+  --relief-drop:
+    0 1px 2px rgb(var(--ink-rgb) / calc(0.06 * var(--depth) * var(--shadow-strength))),
+    0 6px 14px -8px rgb(var(--ink-rgb) / calc(0.2 * var(--depth) * var(--shadow-strength)));
+  --relief-drop-sm: 0 1px 2px rgb(var(--ink-rgb) / calc(0.1 * var(--depth) * var(--shadow-strength)));
+  --relief-glow:
+    0 2px 4px rgb(var(--accent-rgb) / calc(0.14 * var(--depth) * var(--glow-strength))),
+    0 10px 20px -10px rgb(var(--accent-rgb) / calc(0.4 * var(--depth) * var(--glow-strength)));
+  /* the speed of the press: it lands at once, the release eases back */
+  --relief-ease: 0.18s ease-out;
+  --relief-press-ease: 0.04s;
+
+  /* raised neutral key (outline buttons, the picked segment, knobs, chips) */
+  --relief-raised: var(--relief-lip), inset 0 -2px 0 var(--relief-foot), 0 0 0 1px var(--relief-rim), var(--relief-drop);
+  --relief-raised-hover: var(--relief-lip), inset 0 -2px 0 var(--relief-foot-hover), 0 0 0 1px var(--relief-rim-hover), var(--relief-glow);
+  --relief-pressed: inset 0 2px 0 var(--relief-foot), 0 0 0 1px var(--relief-rim);
+  /* small things (chips, knobs, keycaps): a thinner foot, a tighter shadow */
+  --relief-raised-sm: var(--relief-lip), inset 0 -1.5px 0 var(--relief-foot), 0 0 0 1px var(--relief-rim), var(--relief-drop-sm);
+
+  /* raised accent key (primary, checked boxes, the active pill, selected day) */
+  --relief-accent-rim: color-mix(in oklab, var(--color-accent-ink) 60%, var(--color-accent));
+  --relief-accent-foot: color-mix(in oklab, var(--color-accent-ink) calc(55% * var(--depth)), var(--color-accent));
+  --relief-accent-lip:
+    inset 0 1px 0 rgb(255 255 255 / calc(0.75 * var(--depth) * var(--highlight))),
+    inset 0 2px 1px -1px rgb(255 255 255 / calc(0.35 * var(--depth) * var(--highlight)));
+  --relief-accent:
+    var(--relief-accent-lip), inset 0 -2px 0 var(--relief-accent-foot), 0 0 0 1px var(--relief-accent-rim),
+    0 1px 2px rgb(var(--accent-rgb) / calc(0.4 * var(--depth) * var(--glow-strength))),
+    0 8px 16px -6px rgb(var(--accent-rgb) / calc(0.65 * var(--depth) * var(--glow-strength)));
+  --relief-accent-sm:
+    inset 0 1px 0 rgb(255 255 255 / calc(0.6 * var(--depth) * var(--highlight))), inset 0 -1.5px 0 var(--relief-accent-foot),
+    0 0 0 1px var(--relief-accent-rim), 0 1px 2px rgb(var(--accent-rgb) / calc(0.35 * var(--depth) * var(--glow-strength)));
+  --relief-accent-band: color-mix(in oklab, var(--color-accent-ink) calc(50% * var(--depth)), var(--color-accent));
+  --relief-accent-pressed:
+    inset 0 2px 0 var(--relief-accent-band), 0 0 0 1px var(--relief-accent-rim),
+    0 1px 2px rgb(var(--accent-rgb) / calc(0.2 * var(--depth) * var(--glow-strength)));
+
+  /* sunken well (fields, tracks, unchecked boxes): the band along the top
+     inside, the rim, the lit lip under it; hover takes the accent's rim,
+     focus the accent and its ring */
+  --relief-well-band: color-mix(in oklab, var(--color-line-strong) calc(60% * var(--depth)), transparent);
+  --relief-well-rim: var(--color-line-strong);
+  --relief-well: inset 0 2px 0 var(--relief-well-band), inset 0 0 0 1px var(--relief-well-rim), 0 1px 0 var(--lip);
+  --relief-well-hover: inset 0 2px 0 var(--relief-well-band), inset 0 0 0 1px var(--relief-rim-hover), 0 1px 0 var(--lip);
+  --relief-well-focus:
+    inset 0 2px 0 var(--relief-well-band), inset 0 0 0 1px var(--color-accent),
+    0 0 0 4px rgb(var(--accent-rgb) / calc(0.15 * var(--depth) * var(--glow-strength)));
+  --relief-well-invalid:
+    inset 0 2px 0 var(--relief-well-band), inset 0 0 0 1px var(--color-destructive),
+    0 0 0 4px color-mix(in oklab, var(--color-destructive) 12%, transparent);
+
+  /* containers (cards, menus, popovers, dialogs): the same lip, rim and foot,
+     calm (a hairline rim and foot in the line colour), plus the container's own shadow */
+  --relief-surface-rim: var(--color-line);
+  --relief-surface-foot: var(--color-line);
+  --relief-surface: var(--relief-lip), inset 0 -2px 0 var(--relief-surface-foot), inset 0 0 0 1px var(--relief-surface-rim);
+
+  /* radii (Tailwind's names, so rounded-* utilities follow --radius-scale) */
+  --radius-xs: calc(0.125rem * var(--radius-scale));
+  --radius-sm: calc(0.25rem * var(--radius-scale));
+  --radius-md: calc(0.375rem * var(--radius-scale));
+  --radius-lg: calc(0.5rem * var(--radius-scale));
+  --radius-xl: calc(0.75rem * var(--radius-scale));
+  --radius-2xl: calc(1rem * var(--radius-scale));
+  --radius-3xl: calc(1.5rem * var(--radius-scale));
+  --radius-4xl: calc(2rem * var(--radius-scale));
+
+  /* shadows */
+  --shadow-card: 0 18px 50px rgb(var(--ink-rgb) / calc(0.07 * var(--depth) * var(--shadow-strength)));
+  --shadow-soft: 0 14px 38px rgb(var(--ink-rgb) / calc(0.05 * var(--depth) * var(--shadow-strength)));
+  /* under what sticks while the page scrolls under it (the lowest stuck bar):
+     the hairline and a short soft drop, so it reads as floating over the page */
+  --shadow-stuck-drop: 0 6px 14px -10px rgb(var(--ink-rgb) / calc(0.22 * var(--depth) * var(--shadow-strength)));
+  --shadow-stuck: 0 1px 0 var(--color-line-soft), var(--shadow-stuck-drop);
+  --shadow-float:
+    0 1px 1px rgb(var(--ink-rgb) / calc(0.05 * var(--depth) * var(--shadow-strength))), 0 6px 12px -2px rgb(var(--ink-rgb) / calc(0.07 * var(--depth) * var(--shadow-strength))),
+    0 22px 40px -12px rgb(var(--ink-rgb) / calc(0.16 * var(--depth) * var(--shadow-strength))), 0 50px 90px -30px rgb(var(--ink-rgb) / calc(0.28 * var(--depth) * var(--shadow-strength)));
+}
+

@@ -1,0 +1,27 @@
+{
+  "$comment": "Aisle vocabulary for build_aisles.py. Every word is normalized like words(): lowercase, no accents.",
+  "overrides": {
+    "produce": ["tomate", "tomates cherry", "cebolla", "cebolleta", "cebolleta china", "ajo", "ajos", "diente de ajo", "patata", "zanahoria", "pimiento", "pimiento rojo", "pimiento verde", "lechuga", "espinaca", "calabacin", "berenjena", "limon", "lima", "naranja", "manzana", "platano", "fresa", "aguacate", "perejil", "cilantro", "albahaca", "puerro", "apio", "champinon", "seta", "pepino", "brocoli", "coliflor", "jengibre", "guindilla", "chile", "jalapeno", "hierbabuena", "menta", "cebollino", "eneldo", "rucula", "canonigos", "ensalada", "brotes", "lombarda", "zumo de limon", "zumo de lima", "ralladura de limon", "ralladura de naranja", "piel de limon", "tofu"],
+    "meat": ["pollo", "ternera", "cerdo", "carne", "carne picada", "bacon", "beicon", "panceta", "guanciale", "jamon", "jamon serrano", "chorizo", "salchicha", "morcilla", "salmon", "atun", "merluza", "bacalao", "gamba", "langostino", "pescado", "pavo", "cordero", "pechuga", "muslo", "solomillo", "lomo", "costilla", "chuleta", "lubina", "rape", "paletilla", "carrillera", "secreto iberico", "presa iberica", "sobrasada", "lacon", "codillo", "rabo de toro"],
+    "dairy": ["leche", "leche entera", "mantequilla", "queso", "nata", "nata para montar", "nata liquida", "yogur", "huevo", "crema", "crema fresca", "queso crema", "requeson", "mozzarella", "feta", "burrata", "leche de almendras", "leche de avena", "leche de soja", "leche de arroz", "bebida de avena", "bebida de soja", "bebida de almendras", "bebida de arroz", "bebida vegetal"],
+    "bakery": ["pan", "pan rallado", "baguette", "tortilla de trigo", "tortillas de trigo", "masa de pizza", "hojaldre", "masa quebrada", "panko", "pita", "brioche", "pan de hamburguesa", "pan de perrito"],
+    "pantry": ["harina", "azucar", "arroz", "pasta", "aceite", "aceite de oliva", "vinagre", "caldo", "tomate triturado", "tomate frito", "tomate concentrado", "tomates secos", "lenteja", "garbanzo", "alubia", "levadura", "chocolate", "miel", "salsa de soja", "mostaza", "avena", "leche de coco", "leche condensada", "leche evaporada", "leche en polvo", "maicena", "pan de molde", "nueces", "almendras", "pasas", "quinoa", "nori", "miso", "tahini", "chipotle en adobo", "bicarbonato", "bicarbonato sodico", "gelatina", "hojas de gelatina", "agar agar", "macarrones", "macarron", "passata", "pepinillo", "pepinillos", "coco rallado", "fumet", "sriracha", "gochujang", "salsa sriracha", "pastilla de caldo"],
+    "spices": ["sal", "pimienta", "comino", "pimenton", "oregano", "canela", "curry", "nuez moscada", "tomillo", "romero", "laurel", "vainilla", "ajo en polvo", "cebolla en polvo", "guindilla seca", "chipotle", "pimienta negra", "hoja de laurel", "hojas de laurel", "za atar", "zaatar", "sal en escamas", "cilantro molido", "semillas de cilantro"],
+    "frozen": ["congelado", "congelada", "helado", "guisantes congelados", "hielo"],
+    "drinks": ["vino", "cerveza", "agua", "zumo"]
+  },
+  "forced": {
+    "frozen": ["congelado", "congelada", "ultracongelado", "ultracongelada", "helado"],
+    "pantry": ["en lata", "enlatado", "enlatada", "en conserva", "de bote", "en bote"]
+  },
+  "stockWords": ["caldo", "caldos", "consome", "fumet"],
+  "noiseWords": ["acido", "aditivo", "aislado", "aroma", "aromas", "aromatizante", "aromatizantes", "calcio", "categoria", "color", "colorante", "concentrada", "concentrado", "concentrados", "conservante", "cultivo", "cultivos", "derivados", "dextrina", "dextrosa", "e", "emulsionante", "enzima", "estabilizante", "esteres", "extracto", "extractos", "fermentos", "fibra", "fosfato", "fructosa", "glucosa", "goma", "hidrolizada", "hidrolizado", "infantil", "ingredientes", "lecitina", "magnesio", "maltodextrina", "mecanicamente", "modificada", "modificado", "nitrito", "oleorresina", "origen", "pasteurizada", "pasteurizado", "pectina", "potasio", "preparacion", "preparado", "procedente", "procedentes", "producto", "productos", "proporcion", "proporciones", "proteina", "proteinas", "reconstituida", "reconstituido", "sodio", "solidos", "uht", "variable", "variables", "yoduro"],
+  "genericTerms": ["aceites", "alga", "algas", "amarillo", "animal", "ave", "aves", "bio", "blanco", "carnes", "cereal", "cereales", "cocida", "cocido", "condimento", "condimentos", "cruda", "crudo", "dulce", "ecologico", "entera", "entero", "extracto", "fresca", "fresco", "fruta", "frutas", "grasa", "grasas", "hierba", "hierbas", "hoja", "hojas", "hortaliza", "hortalizas", "jugo", "lacteo", "lacteos", "ligero", "light", "liquido", "masa", "mezcla", "mezclas", "natural", "negro", "otras", "otros", "pepita", "pepitas", "piel", "pipa", "pipas", "planta", "polvo", "pulpa", "pure", "rojo", "rosa", "sal_de", "salado", "sales", "salvaje", "seca", "seco", "semilla", "semillas", "vegetal", "vegetales", "verde", "verdura", "verduras"],
+  "dropTerms": ["mechar"],
+  "produceToSpices": ["copos", "granulada", "granulado", "molida", "molido", "polvo"],
+  "produceToPantry": ["aceite", "almibar", "almidon", "compota", "confitada", "confitadas", "confitado", "confitados", "conserva", "crema", "deshidratada", "deshidratadas", "deshidratado", "deshidratados", "encurtida", "encurtido", "encurtidos", "fecula", "frito", "harina", "jarabe", "lata", "mermelada", "pasta", "pure", "salsa", "secas", "secos", "sirope", "vinagre"],
+  "edgeWords": {
+    "start": ["a", "al", "con", "de", "en", "y"],
+    "end": ["a", "al", "con", "de", "del", "el", "en", "la", "y"]
+  }
+}

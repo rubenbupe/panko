@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_recent_title">Recente zoekopdrachten</string>
+    <string name="search_recent_clear">Wissen</string>
+    <string name="search_recent_remove">Verwijderen uit recent</string>
+    <string name="shopping_added_manually">Zelf toegevoegd</string>
+    <string name="shopping_group_by">Groeperen</string>
+    <string name="shopping_group_aisle">Per afdeling</string>
+    <string name="shopping_group_recipe">Per recept</string>
+    <string name="shopping_uncheck_all">Alles uitvinken</string>
+    <plurals name="shopping_unchecked_count">
+        <item quantity="one">%1$d item uitgevinkt</item>
+        <item quantity="other">%1$d items uitgevinkt</item>
+    </plurals>
+    <string name="organize_mixed">bij sommige</string>
+    <string name="organize_bulk_hint">%1$d recepten. Vink aan om aan alle toe te voegen, vink uit om bij alle te verwijderen; wat half is aangevinkt, blijft ongewijzigd.</string>
+    <string name="bulk_more_actions">Meer acties</string>
+    <string name="bulk_add_to_plan">Aan planning toevoegen…</string>
+    <string name="bulk_add_to_shopping">Ingrediënten op de boodschappenlijst…</string>
+    <string name="bulk_export_panko">.panko exporteren</string>
+    <string name="bulk_nothing_to_add">Niets om toe te voegen</string>
+    <plurals name="bulk_added_to_plan">
+        <item quantity="one">%1$d recept toegevoegd aan de planning: %2$s</item>
+        <item quantity="other">%1$d recepten toegevoegd aan de planning: %2$s</item>
+    </plurals>
+    <plurals name="bulk_pdf_title">
+        <item quantity="one">%1$d recept</item>
+        <item quantity="other">%1$d recepten</item>
+    </plurals>
+    <plurals name="bulk_exported">
+        <item quantity="one">%1$d recept geëxporteerd</item>
+        <item quantity="other">%1$d recepten geëxporteerd</item>
+    </plurals>
+    <string name="bulk_export_file">panko-%1$d-recepten-%2$s.panko</string>
+    <string name="export_recipe_panko">.panko exporteren</string>
+    <string name="export_recipe_done">Recept geëxporteerd</string>
+    <string name="export_recipe_missing">Recept niet gevonden</string>
+    <string name="library_add_from_media">Van foto of pdf…</string>
+    <string name="import_media_title">Van foto of pdf</string>
+    <string name="import_media_message">Panko opent een concept in de editor: haalt de tekst uit pdf’s als dat lukt en voegt de foto’s toe, zodat jij het recept kunt uitschrijven. Met een account met AI leest Panko het recept voor je.</string>
+    <string name="import_media_message_ai">Panko leest het recept uit de foto of pdf met AI en opent het in de editor, zodat je het kunt controleren.</string>
+    <string name="import_media_camera">Foto maken</string>
+    <string name="import_media_gallery">Foto’s kiezen</string>
+    <string name="import_media_pdf">PDF kiezen</string>
+    <string name="import_no_camera">Er is geen camera-app</string>
+</resources>

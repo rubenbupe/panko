@@ -1,0 +1,20 @@
+[
+  {"line": "200 g de harina", "lang": "es", "quantity": 200, "quantityMax": null, "unit": "g", "name": "harina", "isSection": false},
+  {"line": "200g harina de trigo", "lang": "es", "quantity": 200, "quantityMax": null, "unit": "g", "name": "harina de trigo", "isSection": false},
+  {"line": "1 1/2 tazas de leche", "lang": "es", "quantity": 1.5, "quantityMax": null, "unit": "cup", "name": "leche", "isSection": false},
+  {"line": "½ cucharadita de sal", "lang": "es", "quantity": 0.5, "quantityMax": null, "unit": "tsp", "name": "sal", "isSection": false},
+  {"line": "1½ cups flour", "lang": "en", "quantity": 1.5, "quantityMax": null, "unit": "cup", "name": "flour", "isSection": false},
+  {"line": "1,5 kg patatas", "lang": "es", "quantity": 1.5, "quantityMax": null, "unit": "kg", "name": "patatas", "isSection": false},
+  {"line": "2-3 dientes de ajo", "lang": "es", "quantity": 2, "quantityMax": 3, "unit": "clove", "name": "ajo", "isSection": false},
+  {"line": "2 cdas. de aceite de oliva", "lang": "es", "quantity": 2, "quantityMax": null, "unit": "tbsp", "name": "aceite de oliva", "isSection": false},
+  {"line": "1 T butter", "lang": "en", "quantity": 1, "quantityMax": null, "unit": "tbsp", "name": "butter", "isSection": false},
+  {"line": "3 huevos", "lang": "es", "quantity": 3, "quantityMax": null, "unit": null, "name": "huevos", "isSection": false},
+  {"line": "una cebolla", "lang": "es", "quantity": 1, "quantityMax": null, "unit": null, "name": "cebolla", "isSection": false},
+  {"line": "Sal y pimienta al gusto", "lang": "es", "quantity": null, "quantityMax": null, "unit": null, "name": "Sal y pimienta al gusto", "isSection": false},
+  {"line": "Para la salsa:", "lang": "es", "quantity": null, "quantityMax": null, "unit": null, "name": "Para la salsa", "isSection": true},
+  {"line": "# Masa", "lang": "es", "quantity": null, "quantityMax": null, "unit": null, "name": "Masa", "isSection": true},
+  {"line": "1 to 2 tsp chili flakes", "lang": "en", "quantity": 1, "quantityMax": 2, "unit": "tsp", "name": "chili flakes", "isSection": false},
+  {"line": "250 ml de caldo", "lang": "es", "quantity": 250, "quantityMax": null, "unit": "ml", "name": "caldo", "isSection": false},
+  {"line": "1 lata de tomate triturado", "lang": "es", "quantity": 1, "quantityMax": null, "unit": "can", "name": "tomate triturado", "isSection": false},
+  {"line": "¾ cup sugar", "lang": "en", "quantity": 0.75, "quantityMax": null, "unit": "cup", "name": "sugar", "isSection": false}
+]

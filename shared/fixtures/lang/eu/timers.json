@@ -1,0 +1,62 @@
+[
+  {
+    "step": "Egosi 20 minutuz.",
+    "seconds": [
+      1200
+    ]
+  },
+  {
+    "step": "Utzi pausatzen 2 orduz hozkailuan.",
+    "seconds": [
+      7200
+    ]
+  },
+  {
+    "step": "Labean 15-20 minutu.",
+    "seconds": [
+      1200
+    ]
+  },
+  {
+    "step": "Frijitu 5 edo 6 minutuz eta gero 30 segundoz.",
+    "seconds": [
+      360,
+      30
+    ]
+  },
+  {
+    "step": "Erre 1,5 orduz.",
+    "seconds": [
+      5400
+    ]
+  },
+  {
+    "step": "Egosi 10 min eta atera.",
+    "seconds": [
+      600
+    ]
+  },
+  {
+    "step": "Sukaldatu 45 minututan.",
+    "seconds": [
+      2700
+    ]
+  },
+  {
+    "step": "Eman 10 minutuko atsedena.",
+    "seconds": [
+      600
+    ]
+  },
+  {
+    "step": "Irabiatu 30 segundotan eta utzi 2 orduko atsedena.",
+    "seconds": [
+      30,
+      7200
+    ]
+  },
+  {
+    "step": "Utzi 3 egunez marinatzen.",
+    "seconds": []
+  }
+]

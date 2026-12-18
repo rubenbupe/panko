@@ -1,0 +1,13 @@
+[
+  {"step": "Couràs durant 20 minuts.", "seconds": [1200]},
+  {"step": "Deixa reposar 1 hora i després cou-ho 10 min.", "seconds": [3600, 600]},
+  {"step": "Deixa fermentar 2-3 hores.", "seconds": [10800]},
+  {"step": "Bat durant 30 segons.", "seconds": [30]},
+  {"step": "Cou-ho 1 h 15 minuts.", "seconds": [3600, 900]},
+  {"step": "Fes-ho bullir a foc lent 10 o 15 minuts.", "seconds": [900]},
+  {"step": "Munta la nata 45 seg.", "seconds": [45]},
+  {"step": "Enforna 1,5 hores.", "seconds": [5400]},
+  {"step": "Couràs 1 minut per cada costat.", "seconds": [60]},
+  {"step": "Deixa marinar 2 dies a la nevera.", "seconds": []},
+  {"step": "Remena-ho bé.", "seconds": []}
+]

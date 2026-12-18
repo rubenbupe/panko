@@ -1,0 +1,28 @@
+{
+  "description": "Realce de ingredientes em passos em português (Portugal e Brasil): só o nome do ingrediente, sem unidades de contagem nem palavras vazias; singular/plural pelo radical.",
+  "ingredients": [
+    "500 g de batatas",
+    "3 dentes de alho",
+    "1 cebola picada",
+    "200 ml de natas",
+    "1 lata de tomate pelado",
+    "150 g de queijo ralado",
+    "1 molho de salsa",
+    "4 ovos",
+    "1 xícara de leite",
+    "Azeite q.b."
+  ],
+  "cases": [
+    {"step": "Descasque as batatas e corte-as em cubos.", "highlighted": ["batatas"]},
+    {"step": "Pique a cebola e os dentes de alho.", "highlighted": ["cebola", "alho"]},
+    {"step": "Junte o azeite e deixe aquecer.", "highlighted": ["azeite"]},
+    {"step": "Acrescente o tomate pelado e as natas.", "highlighted": ["tomate pelado", "natas"]},
+    {"step": "Bata os ovos com o leite.", "highlighted": ["ovos", "leite"]},
+    {"step": "Polvilhe com o queijo ralado e a salsa picada.", "highlighted": ["queijo", "salsa"]},
+    {"step": "Leve ao forno a 200 ºC durante 25 minutos.", "highlighted": []},
+    {"step": "Tempere com pimenta e noz-moscada.", "highlighted": []},
+    {"step": "Adicione mais leite se for necessário.", "highlighted": ["leite"]},
+    {"step": "Retire do lume e sirva com o queijo por cima.", "highlighted": ["queijo"]},
+    {"step": "Junte um ovo de cada vez.", "highlighted": ["ovo"]}
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "instagram_emojis_fragen_und_hashtags",
+    "text": "ZUCCHINI-PUFFER 🥒✨\n\nKnusprig, schnell und richtig lecker.\n\n🛒 Was du brauchst?\n\t•\t2 Zucchini\n\t•\t1 Ei\n\t•\tSalz\n🧀 50 g Parmesan\n\n👩‍🍳 So geht’s:\n\t1.\tZucchini raspeln und gut ausdrücken.\n\t2.\tMit Ei und Parmesan mischen.\n\t3.\tIn der Pfanne 3 Min. pro Seite braten.\n\n😍 Probierst du’s aus?\n\n#zucchini #rezept #schnellerezepte",
+    "expected": {
+      "title": "Zucchini-puffer",
+      "summary": "Knusprig, schnell und richtig lecker.",
+      "servings": 0,
+      "ingredientsText": "2 Zucchini\n1 Ei\nSalz\n50 g Parmesan",
+      "stepsText": "Zucchini raspeln und gut ausdrücken.\nMit Ei und Parmesan mischen.\nIn der Pfanne 3 Min. pro Seite braten.",
+      "notes": "😍 Probierst du’s aus?"
+    }
+  },
+  {
+    "name": "tiktok_zutaten_inline_mit_portionen",
+    "text": "Kürbissuppe\n📝 ZUTATEN (für 4 Personen): 1 Hokkaido-Kürbis, 2 Möhren, 1 l Gemüsebrühe\nZubereitung 👇\nSchritt 1: Den Kürbis rösten.\nSchritt 2: Mit der Brühe pürieren.",
+    "expected": {
+      "title": "Kürbissuppe",
+      "summary": "",
+      "servings": 4,
+      "ingredientsText": "1 Hokkaido-Kürbis\n2 Möhren\n1 l Gemüsebrühe",
+      "stepsText": "Den Kürbis rösten.\nMit der Brühe pürieren.",
+      "notes": ""
+    }
+  }
+]

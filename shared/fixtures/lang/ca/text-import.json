@@ -1,0 +1,35 @@
+[
+  {
+    "text": "Coca de llardons de Sant Joan\nLa coca de tota la vida, cruixent i ben ensucrada.\nPer a 8 persones\n\nIngredients:\n- 500 g de farina de força\n- 3 ous\n- 150 g de sucre\n- 200 g de llardons\nPer a la cobertura:\n2 cullerades de pinyons\n\nPreparació\n1. Escalfa el forn a 180 °C.\n2) Barreja la farina amb els ous i el sucre.\nPas 3: Enforna durant 25 minuts.\n\nNotes:\nEs conserva 3 dies tapada amb un drap.",
+    "expected": {
+      "title": "Coca de llardons de Sant Joan",
+      "summary": "La coca de tota la vida, cruixent i ben ensucrada.",
+      "servings": 8,
+      "ingredientsText": "500 g de farina de força\n3 ous\n150 g de sucre\n200 g de llardons\nPer a la cobertura:\n2 cullerades de pinyons",
+      "stepsText": "Escalfa el forn a 180 °C.\nBarreja la farina amb els ous i el sucre.\nEnforna durant 25 minuts.",
+      "notes": "Es conserva 3 dies tapada amb un drap."
+    }
+  },
+  {
+    "text": "ESCALIVADA 🍆🫑\n\nEl clàssic de l’estiu a casa.\n\n🛒 Ingredients (per a 4 persones): 2 albergínies, 2 pebrots vermells, 2 cebes, oli d’oliva\n\n👩‍🍳 Elaboració 👇\n\t1.\tCou les verdures al forn a 200 °C durant 45 minuts.\n\t2.\tPela-les i talla-les a tires.\n\t3.\tAmaneix-les amb oli i sal.\n\nUs agrada? Digueu-m’ho!\n\n#escalivada #receptes #cuinacatalana",
+    "expected": {
+      "title": "Escalivada",
+      "summary": "El clàssic de l’estiu a casa.",
+      "servings": 4,
+      "ingredientsText": "2 albergínies\n2 pebrots vermells\n2 cebes\noli d’oliva",
+      "stepsText": "Cou les verdures al forn a 200 °C durant 45 minuts.\nPela-les i talla-les a tires.\nAmaneix-les amb oli i sal.",
+      "notes": "Us agrada? Digueu-m’ho!"
+    }
+  },
+  {
+    "text": "Crema catalana\nPer a 6 racions\n✨ Què necessites?\n• 1 l de llet\n• 8 rovells d’ou\n• 200 g de sucre\n✨ Com es fa?\nPas 1: Bull la llet amb la pell de llimona.\nPas 2: Barreja els rovells amb el sucre.\nConsells: crema el sucre just abans de servir.",
+    "expected": {
+      "title": "Crema catalana",
+      "summary": "",
+      "servings": 6,
+      "ingredientsText": "1 l de llet\n8 rovells d’ou\n200 g de sucre",
+      "stepsText": "Bull la llet amb la pell de llimona.\nBarreja els rovells amb el sucre.",
+      "notes": "crema el sucre just abans de servir."
+    }
+  }
+]

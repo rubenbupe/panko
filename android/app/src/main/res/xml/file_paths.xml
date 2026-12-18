@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files shared via FileProvider: exported recipe PDFs, and the camera's output when importing a photo. -->
+<paths>
+    <cache-path name="pdf" path="pdf/" />
+    <!-- Photos taken with the camera from "Add recipe → From photo or PDF" (read back by the app only). -->
+    <cache-path name="camera" path="camera/" />
+</paths>

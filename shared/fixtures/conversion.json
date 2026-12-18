@@ -1,0 +1,21 @@
+[
+  {"line": "8 oz flour", "lang": "en", "system": "metric", "expected": "227 g flour"},
+  {"line": "2,5 lb patatas", "lang": "es", "system": "metric", "expected": "1,13 kg patatas"},
+  {"line": "2 cups milk", "lang": "en", "system": "metric", "expected": "480 ml milk"},
+  {"line": "1-2 cups milk", "lang": "en", "system": "metric", "expected": "240–480 ml milk"},
+  {"line": "2 cdas de aceite", "lang": "es", "system": "metric", "expected": "2 cdas de aceite"},
+  {"line": "200 g de harina", "lang": "es", "system": "metric", "expected": "200 g de harina"},
+  {"line": "Sal al gusto", "lang": "es", "system": "metric", "expected": "Sal al gusto"},
+  {"line": "113 g de mantequilla", "lang": "es", "system": "imperial", "expected": "4 oz mantequilla"},
+  {"line": "500 g de carne picada", "lang": "es", "system": "imperial", "expected": "1,1 lb carne picada"},
+  {"line": "1 kg patatas", "lang": "es", "system": "imperial", "expected": "2¼ lb patatas"},
+  {"line": "120 ml de leche", "system": "imperial", "expected": "½ taza leche"},
+  {"line": "30 ml de aceite", "lang": "es", "system": "imperial", "expected": "2 cdas aceite"},
+  {"line": "1 l de caldo", "system": "imperial", "expected": "4¼ tazas caldo"},
+  {"line": "3 huevos", "lang": "es", "system": "imperial", "expected": "3 huevos"},
+  {"line": "8 oz flour", "lang": "en", "system": "imperial", "expected": "8 oz flour"},
+  {"line": "Para la salsa:", "lang": "es", "system": "imperial", "expected": "Para la salsa:"},
+  {"line": "2,5 lb patatas", "lang": "es", "system": "metric", "locale": "en", "expected": "1.13 kg patatas"},
+  {"line": "120 ml milk", "lang": "en", "system": "imperial", "locale": "en", "expected": "½ cup milk"},
+  {"line": "1 l stock", "lang": "en", "system": "imperial", "locale": "en-GB", "expected": "4¼ cups stock"}
+]

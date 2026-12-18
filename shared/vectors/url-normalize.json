@@ -1,0 +1,112 @@
+{
+  "$comment": "normalizeUrl(input) -> {url, platform, videoId, shortLink} o null si no es http(s). Reglas en docs/ARCHITECTURE.md §8.3. Clave de caché de importación = url normalizada. shortLink=true: el servidor sigue redirecciones (con la protección SSRF) y vuelve a normalizar.",
+  "cases": [
+    {
+      "input": "https://WWW.Example.com:443/recetas/tortilla/?utm_source=x&b=2&a=1#comentarios",
+      "expect": {
+        "url": "https://www.example.com/recetas/tortilla?a=1&b=2",
+        "platform": null,
+        "videoId": null,
+        "shortLink": false
+      }
+    },
+    {
+      "input": "example.com/receta",
+      "expect": {
+        "url": "https://example.com/receta",
+        "platform": null,
+        "videoId": null,
+        "shortLink": false
+      }
+    },
+    {
+      "input": "http://example.com:80/",
+      "expect": {
+        "url": "http://example.com/",
+        "platform": null,
+        "videoId": null,
+        "shortLink": false
+      }
+    },
+    {
+      "input": "https://example.com/r?fbclid=abc&gclid=1&ref=home&id=7",
+      "expect": {
+        "url": "https://example.com/r?id=7",
+        "platform": null,
+        "videoId": null,
+        "shortLink": false
+      }
+    },
+    {
+      "input": "https://youtu.be/dQw4w9WgXcQ?si=abc&t=42",
+      "expect": {
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "platform": "youtube",
+        "videoId": "dQw4w9WgXcQ",
+        "shortLink": false
+      }
+    },
+    {
+      "input": "https://m.youtube.com/watch?v=dQw4w9WgXcQ&feature=share&list=PL1",
+      "expect": {
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "platform": "youtube",
+        "videoId": "dQw4w9WgXcQ",
+        "shortLink": false
+      }
+    },
+    {
+      "input": "https://www.youtube.com/shorts/aBcDeFgHiJk",
+      "expect": {
+        "url": "https://www.youtube.com/watch?v=aBcDeFgHiJk",
+        "platform": "youtube",
+        "videoId": "aBcDeFgHiJk",
+        "shortLink": false
+      }
+    },
+    {
+      "input": "https://www.tiktok.com/@cocinera/video/7301234567890123456?is_from_webapp=1&sender_device=pc",
+      "expect": {
+        "url": "https://www.tiktok.com/@cocinera/video/7301234567890123456",
+        "platform": "tiktok",
+        "videoId": "7301234567890123456",
+        "shortLink": false
+      }
+    },
+    {
+      "input": "https://vm.tiktok.com/ZMabc123/",
+      "expect": {
+        "url": "https://vm.tiktok.com/ZMabc123",
+        "platform": "tiktok",
+        "videoId": null,
+        "shortLink": true
+      }
+    },
+    {
+      "input": "https://www.instagram.com/reels/C1a2B3c4D5e/?igsh=xyz",
+      "expect": {
+        "url": "https://www.instagram.com/reel/C1a2B3c4D5e/",
+        "platform": "instagram",
+        "videoId": "C1a2B3c4D5e",
+        "shortLink": false
+      }
+    },
+    {
+      "input": "https://instagram.com/p/C1a2B3c4D5e",
+      "expect": {
+        "url": "https://www.instagram.com/p/C1a2B3c4D5e/",
+        "platform": "instagram",
+        "videoId": "C1a2B3c4D5e",
+        "shortLink": false
+      }
+    },
+    {
+      "input": "ftp://example.com/x",
+      "expect": null
+    },
+    {
+      "input": "not a url",
+      "expect": null
+    }
+  ]
+}

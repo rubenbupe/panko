@@ -1,0 +1,53 @@
+{
+  "$comment": "Ids deterministas UUIDv5 (SHA-1, RFC 9562) con el espacio de nombres NS_PANKO = 6f0b6c1e-7a52-4c1f-9a0d-3c2b8f1e5a10. feedItemStateId(itemId) = uuidv5(NS, itemId). feedItemId(sourceId, guid) = uuidv5(NS, sourceId + '\\n' + guid). Salida en minúsculas. mealSectionId(key) = uuidv5(NS, 'meal-section:' + key) (ids of the built-in meal sections, docs/ARCHITECTURE.md §4.5).",
+  "namespace": "6f0b6c1e-7a52-4c1f-9a0d-3c2b8f1e5a10",
+  "cases": [
+    {
+      "fn": "feedItemStateId",
+      "itemId": "bbcd6651-6563-5570-bb6d-c6a0645d408d",
+      "expect": "5bbab43c-501f-5b40-8f39-a7456154f881"
+    },
+    {
+      "fn": "feedItemStateId",
+      "itemId": "18781bcd-4555-529d-8760-e4e63371e737",
+      "expect": "fda22f18-7895-53f5-9a20-5fdfaffee625"
+    },
+    {
+      "fn": "feedItemId",
+      "sourceId": "0d4c2b1a-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+      "guid": "post-101",
+      "expect": "f6770f64-eb45-5215-a462-782d351bfef8"
+    },
+    {
+      "fn": "feedItemId",
+      "sourceId": "0d4c2b1a-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+      "guid": "https://www.cocinatest.com/tarta",
+      "expect": "330826a8-2fdc-5335-a96c-ae3d45d43a72"
+    },
+    {
+      "fn": "mealSectionId",
+      "key": "breakfast",
+      "expect": "1eaedf5c-321e-5410-a035-8282b006eb7a"
+    },
+    {
+      "fn": "mealSectionId",
+      "key": "lunch",
+      "expect": "4052b5dd-aa82-5c79-9788-c946af5fdbf6"
+    },
+    {
+      "fn": "mealSectionId",
+      "key": "dinner",
+      "expect": "c74eded9-8263-5563-8b96-e9196ee076d8"
+    },
+    {
+      "fn": "mealSectionId",
+      "key": "dessert",
+      "expect": "6bc88bdd-c2e7-5417-ab4c-ca8752fbb46c"
+    },
+    {
+      "fn": "mealSectionId",
+      "key": "snack",
+      "expect": "5ea7691b-6e11-5d74-a10e-5665ca58d130"
+    }
+  ]
+}

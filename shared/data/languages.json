@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema/languages.schema.json",
+  "$comment": "Languages of the apps' interface (docs/I18N.md). A system tag picks the entry with the same code (`pt-BR`), else the first entry of its language (`pt-AO` → `pt-PT`, `es-MX` → `es`), else `fallback`. Display (units, numbers) uses the lexicon of the code's language (`pt-BR` → pt). Text detection uses every lexicon in shared/data/lexicon, whatever the UI language.",
+  "ui": [
+    {
+      "code": "es",
+      "region": "es-ES",
+      "name": "Español"
+    },
+    {
+      "code": "en",
+      "region": "en-US",
+      "name": "English"
+    },
+    {
+      "code": "ca",
+      "region": "ca-ES",
+      "name": "Català"
+    },
+    {
+      "code": "de",
+      "region": "de-DE",
+      "name": "Deutsch"
+    },
+    {
+      "code": "eu",
+      "region": "eu-ES",
+      "name": "Euskara"
+    },
+    {
+      "code": "fr",
+      "region": "fr-FR",
+      "name": "Français"
+    },
+    {
+      "code": "gl",
+      "region": "gl-ES",
+      "name": "Galego"
+    },
+    {
+      "code": "it",
+      "region": "it-IT",
+      "name": "Italiano"
+    },
+    {
+      "code": "nl",
+      "region": "nl-NL",
+      "name": "Nederlands"
+    },
+    {
+      "code": "pt-PT",
+      "region": "pt-PT",
+      "name": "Português (Portugal)"
+    },
+    {
+      "code": "pt-BR",
+      "region": "pt-BR",
+      "name": "Português (Brasil)"
+    }
+  ],
+  "default": "es",
+  "fallback": "en"
+}

@@ -1,0 +1,18 @@
+// Local signing overrides. Copy to `Local.xcconfig` (gitignored) and fill in your own values.
+// Leave out any line you don't need: the defaults are in Panko.xcconfig.
+
+// Your bundle ID (extensions become <id>.widgets and <id>.share).
+// PANKO_BUNDLE_ID = com.example.panko
+
+// Your Apple team ID (10 characters, from developer.apple.com → Membership).
+// DEVELOPMENT_TEAM = ABCDE12345
+
+// Paid Apple Developer team: App Group for widgets and the share extension, and silent push (APNs) for sync.
+// The server then needs APNS_KEY_FILE / APNS_KEY_ID / APNS_TEAM_ID / APNS_TOPIC (server/README.md).
+// PANKO_PAID_TEAM = YES
+
+// Optional. Defaults to group.$(PANKO_BUNDLE_ID).
+// PANKO_APP_GROUP = group.com.example.panko
+
+// Optional. Universal Links / password autofill host; set APPLE_APP_ID=<TEAM_ID>.<bundle id> on the server.
+// PANKO_ASSOCIATED_DOMAIN = recipes.example.com

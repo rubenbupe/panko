@@ -1,0 +1,6 @@
+[
+  {"text": "Prequenta o forno a 180 ºC.", "temps": [{"value": 180, "unit": "C", "match": "180 ºC"}]},
+  {"text": "Forno a 220 graos con ventilador.", "temps": [{"value": 220, "unit": "C", "match": "220 graos"}]},
+  {"text": "Coce a 200°C e logo baixa a 170 °C.", "temps": [{"value": 200, "unit": "C", "match": "200°C"}, {"value": 170, "unit": "C", "match": "170 °C"}]},
+  {"text": "Engade 2 ovos e 180 g de fariña.", "temps": []}
+]

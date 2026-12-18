@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_recent_title">Búsquedas recientes</string>
+    <string name="search_recent_clear">Borrar</string>
+    <string name="search_recent_remove">Quitar de recientes</string>
+    <string name="shopping_added_manually">Añadido a mano</string>
+    <string name="shopping_group_by">Agrupar</string>
+    <string name="shopping_group_aisle">Por pasillo</string>
+    <string name="shopping_group_recipe">Por receta</string>
+    <string name="shopping_uncheck_all">Desmarcar todo</string>
+    <plurals name="shopping_unchecked_count">
+        <item quantity="one">%1$d artículo desmarcado</item>
+        <item quantity="other">%1$d artículos desmarcados</item>
+    </plurals>
+    <string name="organize_mixed">en algunas</string>
+    <string name="organize_bulk_hint">%1$d recetas. Marca para añadir a todas, desmarca para quitar de todas; lo que está a medias no cambia.</string>
+    <string name="bulk_more_actions">Más acciones</string>
+    <string name="bulk_add_to_plan">Añadir al plan…</string>
+    <string name="bulk_add_to_shopping">Añadir ingredientes a la compra…</string>
+    <string name="bulk_export_panko">Exportar .panko</string>
+    <string name="bulk_nothing_to_add">Nada que añadir</string>
+    <plurals name="bulk_added_to_plan">
+        <item quantity="one">%1$d receta añadida al plan: %2$s</item>
+        <item quantity="other">%1$d recetas añadidas al plan: %2$s</item>
+    </plurals>
+    <plurals name="bulk_pdf_title">
+        <item quantity="one">%1$d receta</item>
+        <item quantity="other">%1$d recetas</item>
+    </plurals>
+    <plurals name="bulk_exported">
+        <item quantity="one">%1$d receta exportada</item>
+        <item quantity="other">%1$d recetas exportadas</item>
+    </plurals>
+    <string name="bulk_export_file">panko-%1$d-recetas-%2$s.panko</string>
+    <string name="export_recipe_panko">Exportar .panko</string>
+    <string name="export_recipe_done">Receta exportada</string>
+    <string name="export_recipe_missing">No se encontró la receta</string>
+    <string name="library_add_from_media">Desde foto o PDF…</string>
+    <string name="import_media_title">Desde foto o PDF</string>
+    <string name="import_media_message">Panko abre un borrador en el editor: saca el texto de los PDF cuando puede y adjunta las fotos para que escribas la receta. Con una cuenta con IA, Panko la lee por ti.</string>
+    <string name="import_media_message_ai">Panko lee la receta de la foto o del PDF con IA y la abre en el editor para revisarla.</string>
+    <string name="import_media_camera">Hacer una foto</string>
+    <string name="import_media_gallery">Elegir fotos</string>
+    <string name="import_media_pdf">Elegir un PDF</string>
+    <string name="import_no_camera">No hay ninguna app de cámara</string>
+</resources>

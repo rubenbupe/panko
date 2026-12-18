@@ -1,0 +1,199 @@
+{
+  "$comment": "Generado con la implementación de referencia; ver README.md §hlc.json",
+  "constants": {
+    "T": 1764900000000,
+    "nodes": {
+      "A": "aaaaaaaaaaaaaaaa",
+      "B": "bbbbbbbbbbbbbbbb",
+      "S": "5e5e5e5e5e5e5e5e"
+    }
+  },
+  "clock": [
+    {
+      "name": "now-monotonic",
+      "description": "Reloj normal: avanza con el tiempo físico; mismo ms → contador+1; reloj que retrocede no hace retroceder el HLC.",
+      "node": "aaaaaaaaaaaaaaaa",
+      "initial": null,
+      "steps": [
+        {
+          "op": "now",
+          "pt": 1764900000000,
+          "expect": "1764900000000-0000-aaaaaaaaaaaaaaaa",
+          "state": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "now",
+          "pt": 1764900000000,
+          "expect": "1764900000000-0001-aaaaaaaaaaaaaaaa",
+          "state": "1764900000000-0001-aaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "now",
+          "pt": 1764899999000,
+          "expect": "1764900000000-0002-aaaaaaaaaaaaaaaa",
+          "state": "1764900000000-0002-aaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "now",
+          "pt": 1764900000005,
+          "expect": "1764900000005-0000-aaaaaaaaaaaaaaaa",
+          "state": "1764900000005-0000-aaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "observe-remote-ahead",
+      "description": "Tras observar un HLC remoto adelantado, el siguiente evento local queda por encima aunque el reloj físico vaya por detrás.",
+      "node": "bbbbbbbbbbbbbbbb",
+      "initial": null,
+      "steps": [
+        {
+          "op": "now",
+          "pt": 1764900000000,
+          "expect": "1764900000000-0000-bbbbbbbbbbbbbbbb",
+          "state": "1764900000000-0000-bbbbbbbbbbbbbbbb"
+        },
+        {
+          "op": "observe",
+          "hlc": "1764900060000-0003-aaaaaaaaaaaaaaaa",
+          "state": "1764900060000-0003-bbbbbbbbbbbbbbbb"
+        },
+        {
+          "op": "now",
+          "pt": 1764900000100,
+          "expect": "1764900060000-0004-bbbbbbbbbbbbbbbb",
+          "state": "1764900060000-0004-bbbbbbbbbbbbbbbb"
+        },
+        {
+          "op": "now",
+          "pt": 1764900061000,
+          "expect": "1764900061000-0000-bbbbbbbbbbbbbbbb",
+          "state": "1764900061000-0000-bbbbbbbbbbbbbbbb"
+        }
+      ]
+    },
+    {
+      "name": "observe-remote-behind",
+      "description": "Observar un HLC remoto más antiguo no cambia el estado.",
+      "node": "aaaaaaaaaaaaaaaa",
+      "initial": null,
+      "steps": [
+        {
+          "op": "now",
+          "pt": 1764900000000,
+          "expect": "1764900000000-0000-aaaaaaaaaaaaaaaa",
+          "state": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "observe",
+          "hlc": "1764899995000-0009-bbbbbbbbbbbbbbbb",
+          "state": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "now",
+          "pt": 1764900000000,
+          "expect": "1764900000000-0001-aaaaaaaaaaaaaaaa",
+          "state": "1764900000000-0001-aaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "counter-overflow",
+      "description": "Si el contador pasaría de ffff, se suma 1 ms lógico y el contador vuelve a 0.",
+      "node": "aaaaaaaaaaaaaaaa",
+      "initial": "1764900000000-fffe-aaaaaaaaaaaaaaaa",
+      "steps": [
+        {
+          "op": "now",
+          "pt": 1764900000000,
+          "expect": "1764900000000-ffff-aaaaaaaaaaaaaaaa",
+          "state": "1764900000000-ffff-aaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "now",
+          "pt": 1764900000000,
+          "expect": "1764900000001-0000-aaaaaaaaaaaaaaaa",
+          "state": "1764900000001-0000-aaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "observe-same-wall",
+      "description": "Observar un HLC con el mismo ms y contador mayor adopta ese contador.",
+      "node": "aaaaaaaaaaaaaaaa",
+      "initial": "1764900000000-0002-aaaaaaaaaaaaaaaa",
+      "steps": [
+        {
+          "op": "observe",
+          "hlc": "1764900000000-0007-bbbbbbbbbbbbbbbb",
+          "state": "1764900000000-0007-aaaaaaaaaaaaaaaa"
+        },
+        {
+          "op": "now",
+          "pt": 1764900000000,
+          "expect": "1764900000000-0008-aaaaaaaaaaaaaaaa",
+          "state": "1764900000000-0008-aaaaaaaaaaaaaaaa"
+        }
+      ]
+    }
+  ],
+  "compare": [
+    {
+      "a": "1764900000000-0000-aaaaaaaaaaaaaaaa",
+      "b": "1764900000000-0000-bbbbbbbbbbbbbbbb",
+      "expect": -1
+    },
+    {
+      "a": "1764900000000-0001-aaaaaaaaaaaaaaaa",
+      "b": "1764900000000-0000-bbbbbbbbbbbbbbbb",
+      "expect": 1
+    },
+    {
+      "a": "1764900000000-0000-aaaaaaaaaaaaaaaa",
+      "b": "1764900000001-0000-aaaaaaaaaaaaaaaa",
+      "expect": -1
+    },
+    {
+      "a": "1764900000000-0010-aaaaaaaaaaaaaaaa",
+      "b": "1764900000000-0009-aaaaaaaaaaaaaaaa",
+      "expect": 1
+    },
+    {
+      "a": "1764900000000-0000-aaaaaaaaaaaaaaaa",
+      "b": "1764900000000-0000-aaaaaaaaaaaaaaaa",
+      "expect": 0
+    },
+    {
+      "a": "0999999999999-0000-aaaaaaaaaaaaaaaa",
+      "b": "1000000000000-0000-aaaaaaaaaaaaaaaa",
+      "expect": -1
+    }
+  ],
+  "parse": {
+    "valid": [
+      "1764900000000-0000-aaaaaaaaaaaaaaaa",
+      "0000000000000-0000-0000000000000000"
+    ],
+    "invalid": [
+      "1764900000000-0000-AAAAAAAAAAAAAAAA",
+      "1764900000000-00000-aaaaaaaaaaaaaaaa",
+      "176490000000-0000-aaaaaaaaaaaaaaaa",
+      "1764900000000-0000-aaaaaaaaaaaaaaa",
+      "2025-01-01T00:00:00Z",
+      ""
+    ]
+  },
+  "fromMs": [
+    {
+      "ms": 1764900000000,
+      "node": "aaaaaaaaaaaaaaaa",
+      "expect": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+    },
+    {
+      "ms": 0,
+      "node": "bbbbbbbbbbbbbbbb",
+      "expect": "0000000000000-0000-bbbbbbbbbbbbbbbb"
+    }
+  ],
+  "zero": "0000000000000-0000-0000000000000000"
+}

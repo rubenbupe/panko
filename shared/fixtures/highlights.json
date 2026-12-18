@@ -1,0 +1,63 @@
+{
+  "description": "Resaltado de ingredientes en pasos: solo el nombre del ingrediente (sin paréntesis, tras coma ni «para …»), sin unidades de recuento ni palabras vacías, y singular/plural exacto (sin prefijos).",
+  "ingredients": [
+    "1 lámina de hojaldre redondo refrigerado (230 g, de unos 32 cm de diámetro)",
+    "120 g de compota de manzana espesa y fría",
+    "2 manzanas medianas (unos 400 g en total antes de retirar el corazón)",
+    "1 yema de huevo mediano (tamaño M), para pincelar",
+    "2 g de canela molida",
+    "5 g de eritritol en polvo, para decorar",
+    "3 tomates maduros",
+    "1 limón",
+    "1 pimiento rojo"
+  ],
+  "cases": [
+    {
+      "step": "Colocamos un cuenco de unos 14 cm de diámetro, boca abajo y centrado.",
+      "lang": "es",
+      "highlighted": []
+    },
+    {
+      "step": "Lavamos las manzanas. Las cortamos en cuartos, retiramos el corazón y hacemos láminas finas.",
+      "lang": "es",
+      "highlighted": [
+        "manzanas"
+      ]
+    },
+    {
+      "step": "Batimos la yema y pincelamos las partes visibles del hojaldre, especialmente el borde.",
+      "lang": "es",
+      "highlighted": [
+        "yema",
+        "hojaldre"
+      ]
+    },
+    {
+      "step": "Horneamos en la parte media durante 25 minutos.",
+      "lang": "es",
+      "highlighted": []
+    },
+    {
+      "step": "Añade el tomate y el zumo de los limones.",
+      "lang": "es",
+      "highlighted": [
+        "tomate",
+        "limones"
+      ]
+    },
+    {
+      "step": "Repartimos la canela y la compota.",
+      "lang": "es",
+      "highlighted": [
+        "canela",
+        "compota"
+      ]
+    },
+    {
+      "step": "Añade una pizca de pimienta y el pimiento troceado.",
+      "highlighted": [
+        "pimiento"
+      ]
+    }
+  ]
+}

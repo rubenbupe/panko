@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App languages: the UI languages of shared/data/languages.json (docs/I18N.md; TranslationResourcesTest checks the list).
+     Android 13+ per-app language picker. Spanish is the default language (res/values). -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="es" />
+    <locale android:name="en" />
+    <locale android:name="ca" />
+    <locale android:name="de" />
+    <locale android:name="eu" />
+    <locale android:name="fr" />
+    <locale android:name="gl" />
+    <locale android:name="it" />
+    <locale android:name="nl" />
+    <locale android:name="pt-PT" />
+    <locale android:name="pt-BR" />
+</locale-config>

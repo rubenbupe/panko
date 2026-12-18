@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static launcher shortcuts (res/xml/shortcuts.xml) -->
+    <string name="shortcut_plan_short">Pla d’avui</string>
+    <string name="shortcut_plan_long">Veure el pla d’avui</string>
+    <string name="shortcut_shopping_short">Llista de la compra</string>
+    <string name="shortcut_shopping_long">Obrir la llista de la compra</string>
+    <string name="shortcut_add_short">Afegir a la compra</string>
+    <string name="shortcut_add_long">Afegir un article a la compra</string>
+    <string name="shortcut_search_short">Cercar una recepta</string>
+    <string name="shortcut_search_long">Cercar a les meves receptes</string>
+    <string name="shortcut_import_short">Importar una recepta</string>
+    <string name="shortcut_import_long">Importar una recepta des d’un enllaç</string>
+    <string name="shortcut_discover_short">Descobrir</string>
+    <string name="shortcut_settings_short">Configuració</string>
+    <!-- Dynamic shortcut for the most recently opened recipes -->
+    <string name="shortcut_cook_recipe">Cuinar %1$s</string>
+
+    <!-- Synonyms for App Actions (OPEN_APP_FEATURE) -->
+    <string-array name="feature_plan">
+        <item>pla</item>
+        <item>pla d’àpats</item>
+        <item>menú setmanal</item>
+        <item>pla d’avui</item>
+    </string-array>
+    <string-array name="feature_shopping">
+        <item>compra</item>
+        <item>llista de la compra</item>
+        <item>llista de compres</item>
+    </string-array>
+    <string-array name="feature_discover">
+        <item>descobrir</item>
+        <item>idees</item>
+        <item>blogs de receptes</item>
+    </string-array>
+    <string-array name="feature_settings">
+        <item>configuració</item>
+        <item>ajustos</item>
+    </string-array>
+    <string-array name="feature_recipes">
+        <item>receptes</item>
+        <item>les meves receptes</item>
+        <item>receptari</item>
+    </string-array>
+    <string name="tile_shopping">Llista de la compra</string>
+    <string name="tile_new_timer">Nou temporitzador</string>
+</resources>

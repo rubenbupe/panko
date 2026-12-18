@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static launcher shortcuts (res/xml/shortcuts.xml) -->
+    <string name="shortcut_plan_short">Plan für heute</string>
+    <string name="shortcut_plan_long">Plan für heute ansehen</string>
+    <string name="shortcut_shopping_short">Einkaufsliste</string>
+    <string name="shortcut_shopping_long">Einkaufsliste öffnen</string>
+    <string name="shortcut_add_short">Zum Einkauf</string>
+    <string name="shortcut_add_long">Etwas zur Einkaufsliste hinzufügen</string>
+    <string name="shortcut_search_short">Rezept suchen</string>
+    <string name="shortcut_search_long">In meinen Rezepten suchen</string>
+    <string name="shortcut_import_short">Rezept importieren</string>
+    <string name="shortcut_import_long">Rezept über Link importieren</string>
+    <string name="shortcut_discover_short">Entdecken</string>
+    <string name="shortcut_settings_short">Einstellungen</string>
+    <!-- Dynamic shortcut for the most recently opened recipes -->
+    <string name="shortcut_cook_recipe">%1$s kochen</string>
+
+    <!-- Synonyms for App Actions (OPEN_APP_FEATURE) -->
+    <string-array name="feature_plan">
+        <item>plan</item>
+        <item>essensplan</item>
+        <item>wochenplan</item>
+        <item>plan für heute</item>
+    </string-array>
+    <string-array name="feature_shopping">
+        <item>einkauf</item>
+        <item>einkaufsliste</item>
+        <item>einkaufszettel</item>
+    </string-array>
+    <string-array name="feature_discover">
+        <item>entdecken</item>
+        <item>ideen</item>
+        <item>rezeptblogs</item>
+    </string-array>
+    <string-array name="feature_settings">
+        <item>einstellungen</item>
+        <item>konfiguration</item>
+    </string-array>
+    <string-array name="feature_recipes">
+        <item>rezepte</item>
+        <item>meine rezepte</item>
+        <item>kochbuch</item>
+    </string-array>
+    <string name="tile_shopping">Einkaufsliste</string>
+    <string name="tile_new_timer">Neuer Timer</string>
+</resources>

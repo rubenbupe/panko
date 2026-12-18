@@ -1,0 +1,128 @@
+/*
+ * Dark mode: <html data-mode="dark"> (or class="dark", or on any subtree). It
+ * swaps the neutrals and the light effects; the amber lifts (#F2A43A, the
+ * native apps' dark accent) and the neutrals take a whisper of the accent, so
+ * each accent's dark keeps its own tint.
+ *
+ * The page is the darkest layer, paper (cards, menus, fields) one step up and
+ * lines another; text turns light. Shadows go pure black, the bevels' white
+ * top edge and the lip under sunken things nearly vanish.
+ */
+:root[data-mode="dark"],
+[data-mode="dark"],
+.dark {
+  color-scheme: dark;
+  --ink-rgb: 0 0 0;
+  --highlight: 0.2;
+  /* the lit lower edge of a sunken field (light catches its bottom rim) */
+  --lip: rgb(255 255 255 / 0.07);
+  /* black shadows barely show on a dark page: weigh them more */
+  --shadow-strength: 2.6;
+
+  --accent-rgb: 242 164 58;
+  --color-accent: #f2a43a;
+  --color-accent-dark: #e08a1e;
+  --color-on-accent: #ffffff;
+
+  --color-background: color-mix(in oklab, #0d1015 94%, var(--color-accent));
+  --color-surface: color-mix(in oklab, #0b0e12 94%, var(--color-accent));
+  --color-paper: color-mix(in oklab, #161a21 94%, var(--color-accent));
+  /* sunken things go darker than the paper they sit on */
+  --color-field: color-mix(in oklab, #07090c 94%, var(--color-accent));
+  --color-ink-soft: color-mix(in oklab, #1c212a 94%, var(--color-accent));
+  --color-panel: color-mix(in oklab, #10141b 90%, var(--color-accent));
+
+  --color-navy: #eef1f5;
+  --color-ink: #e7ebf0;
+  --color-body: #b8c1cc;
+  --color-muted: #8c97a5;
+
+  --color-line: color-mix(in oklab, #2b313b 92%, var(--color-accent));
+  --color-line-soft: color-mix(in oklab, #232831 92%, var(--color-accent));
+  --color-line-strong: color-mix(in oklab, #48515f 90%, var(--color-accent));
+
+  /* bevels: lit top a touch lighter than the paper, shade towards black (the
+     light lines would light raised things from below and look sunken) */
+  /* a raised key on a dark page is lighter than the page: a lit face that
+     shades only slightly towards its bottom */
+  --bevel-top: color-mix(in oklab, var(--color-paper) 84%, white);
+  --bevel-shade: color-mix(in oklab, var(--color-paper) 70%, black);
+
+  /* the accent's washes, mixed into the dark paper instead of white */
+  --color-accent-soft: color-mix(in oklab, var(--color-accent) 13%, var(--color-paper));
+  --color-accent-pale: color-mix(in oklab, var(--color-accent) 24%, var(--color-paper));
+  --color-accent-glow: color-mix(in oklab, var(--color-accent) 18%, var(--color-paper));
+  /* small accent text must stay readable on dark */
+  --color-accent-ink: color-mix(in oklab, var(--color-accent) 62%, white);
+  --color-destructive: #ef6b64;
+  /* success lifts like destructive; its ink and wash follow the accent's */
+  --color-success: #22b56f;
+  --color-success-ink: color-mix(in oklab, var(--color-success) 62%, white);
+  --color-success-soft: color-mix(in oklab, var(--color-success) 13%, var(--color-paper));
+  /* white falls to 3:1 on the lifted red: a near-black red ink (6.5:1), like
+     the green ink on success (tokens.css) */
+  --color-on-destructive: color-mix(in oklab, var(--color-destructive) 22%, black);
+}
+
+/* Raised things in the dark — buttons, the picked segment, toggles, chips,
+   knobs, tooltips… — are not a shaded bevel (a gradient towards black reads
+   as mud on a dark page) but the relief's flat face a few steps lighter than
+   the page, its rim, a faint lit lip, a foot band towards black and a real
+   shadow underneath, like keys on a dark keyboard. The components read the
+   --relief-* tokens (tokens.css); only the tokens change here, so every state
+   (hover, pressed, on) stays the components' own. */
+:is(:root[data-mode="dark"], [data-mode="dark"], .dark) {
+  --dark-face: color-mix(in oklab, var(--color-paper) 90%, white);
+  --dark-face-hover: color-mix(in oklab, var(--color-accent) 8%, color-mix(in oklab, var(--color-paper) 86%, white));
+  /* the relief parts (tokens.css) for a dark page: the face a step lighter
+     than the paper, the foot and the well's band towards black (a light band
+     would light things from below), the accent's foot and rim its own deeper
+     tone (its -ink is lighter here) */
+  --relief-face: var(--dark-face);
+  --relief-face-hover: var(--dark-face-hover);
+  /* quiet edges: a barely lit rim and top lip (a bright ring and a glossy
+     top line read as plastic on a dark page), a soft foot towards black */
+  --relief-rim: rgb(255 255 255 / 0.08);
+  --relief-lip: inset 0 1px 0 rgb(255 255 255 / calc(0.05 * var(--depth)));
+  --relief-foot: rgb(0 0 0 / calc(0.3 * var(--depth)));
+  --relief-rim-hover: color-mix(in oklab, var(--color-accent) 50%, var(--color-line-strong));
+  --relief-foot-hover: color-mix(in oklab, var(--color-accent) calc(45% * var(--depth)), black);
+  --relief-drop:
+    0 1px 2px rgb(0 0 0 / calc(0.3 * var(--depth))),
+    0 3px 8px -4px rgb(0 0 0 / calc(0.4 * var(--depth)));
+  --relief-drop-sm: 0 1px 2px rgb(0 0 0 / calc(0.3 * var(--depth)));
+  --relief-glow:
+    0 1px 2px rgb(0 0 0 / calc(0.45 * var(--depth))),
+    0 6px 14px -5px rgb(0 0 0 / calc(0.55 * var(--depth)));
+  --relief-accent-rim: color-mix(in oklab, var(--color-accent) 62%, black);
+  --relief-accent-foot: color-mix(in oklab, var(--color-accent) calc(100% - 38% * var(--depth)), black);
+  --relief-accent-band: color-mix(in oklab, var(--color-accent) calc(100% - 42% * var(--depth)), black);
+  --relief-well-band: rgb(0 0 0 / calc(0.45 * var(--depth)));
+  --relief-well-rim: var(--color-line);
+  --relief-surface-foot: rgb(0 0 0 / calc(0.4 * var(--depth)));
+  /* the same recipe under its old names, for an app's own raised things */
+  --dark-raised: var(--relief-raised);
+  --dark-raised-hover: var(--relief-raised-hover);
+  --dark-pressed: var(--relief-pressed);
+  /* the tooltip's caret takes the face colour */
+  --tooltip-mid: var(--dark-face);
+  --tooltip-bottom: var(--dark-face);
+}
+/* (a picker's trigger in a ghost Field or a Fact is a ghost field, not a
+   raised button: components.css styles it) */
+:is(:root[data-mode="dark"], [data-mode="dark"], .dark) .btn-outline:not(:is([data-appearance="ghost"], .fact-value, .app-page-title) .btn[aria-haspopup]) {
+  color: var(--color-navy);
+}
+:is(:root[data-mode="dark"], [data-mode="dark"], .dark) .btn-outline::before {
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.06) 50%, transparent 70%);
+}
+:is(:root[data-mode="dark"], [data-mode="dark"], .dark) .btn-destructive-outline::before {
+  background: linear-gradient(110deg, transparent 30%, color-mix(in oklab, var(--color-destructive) 12%, transparent) 50%, transparent 70%);
+}
+:is(:root[data-mode="dark"], [data-mode="dark"], .dark) .tooltip-caret .caret-fill {
+  fill: var(--relief-face);
+}
+/* sunken tracks go darker than the page so the raised segment stands out */
+:is(:root[data-mode="dark"], [data-mode="dark"], .dark) .segmented {
+  background: var(--color-field);
+}

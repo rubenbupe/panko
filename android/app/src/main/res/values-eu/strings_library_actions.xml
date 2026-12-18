@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_recent_title">Azken bilaketak</string>
+    <string name="search_recent_clear">Garbitu</string>
+    <string name="search_recent_remove">Kendu azkenetatik</string>
+    <string name="shopping_added_manually">Eskuz gehitua</string>
+    <string name="shopping_group_by">Taldekatu</string>
+    <string name="shopping_group_aisle">Sailka</string>
+    <string name="shopping_group_recipe">Errezetaka</string>
+    <string name="shopping_uncheck_all">Desmarkatu guztiak</string>
+    <plurals name="shopping_unchecked_count">
+        <item quantity="one">Elementu %1$d desmarkatu da</item>
+        <item quantity="other">%1$d elementu desmarkatu dira</item>
+    </plurals>
+    <string name="organize_mixed">batzuetan</string>
+    <string name="organize_bulk_hint">%1$d errezeta. Markatu guztiei gehitzeko, desmarkatu guztietatik kentzeko; erdizka dagoena ez da aldatzen.</string>
+    <string name="bulk_more_actions">Ekintza gehiago</string>
+    <string name="bulk_add_to_plan">Gehitu planera…</string>
+    <string name="bulk_add_to_shopping">Gehitu osagaiak erosketetara…</string>
+    <string name="bulk_export_panko">Esportatu .panko</string>
+    <string name="bulk_nothing_to_add">Ez dago ezer gehitzeko</string>
+    <plurals name="bulk_added_to_plan">
+        <item quantity="one">Errezeta %1$d planera gehitu da: %2$s</item>
+        <item quantity="other">%1$d errezeta planera gehitu dira: %2$s</item>
+    </plurals>
+    <plurals name="bulk_pdf_title">
+        <item quantity="one">Errezeta %1$d</item>
+        <item quantity="other">%1$d errezeta</item>
+    </plurals>
+    <plurals name="bulk_exported">
+        <item quantity="one">Errezeta %1$d esportatu da</item>
+        <item quantity="other">%1$d errezeta esportatu dira</item>
+    </plurals>
+    <string name="bulk_export_file">panko-%1$d-errezeta-%2$s.panko</string>
+    <string name="export_recipe_panko">Esportatu .panko</string>
+    <string name="export_recipe_done">Errezeta esportatu da</string>
+    <string name="export_recipe_missing">Ez da errezeta aurkitu</string>
+    <string name="library_add_from_media">Argazkitik edo PDFtik…</string>
+    <string name="import_media_title">Argazkitik edo PDFtik</string>
+    <string name="import_media_message">Pankok zirriborro bat irekitzen du editorean: ahal duenean PDFetako testua ateratzen du eta argazkiak eransten ditu, zuk errezeta idatz dezazun. AA duen kontu batekin, Pankok irakurriko dizu.</string>
+    <string name="import_media_message_ai">Pankok argazkiko edo PDFko errezeta AArekin irakurtzen du eta editorean irekitzen du, berrikus dezazun.</string>
+    <string name="import_media_camera">Atera argazki bat</string>
+    <string name="import_media_gallery">Aukeratu argazkiak</string>
+    <string name="import_media_pdf">Aukeratu PDF bat</string>
+    <string name="import_no_camera">Ez dago kamera-aplikaziorik</string>
+</resources>

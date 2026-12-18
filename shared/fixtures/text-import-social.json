@@ -1,0 +1,28 @@
+[
+  {
+    "name": "descripcion_tiktok_con_preguntas_y_vinetas",
+    "lang": "es",
+    "text": "TORTILLA DE CALABACÍN 🥒🥚\n\nLa versión ligera de un clásico.\n\n✨ ¿Qué necesitamos?\n\t•\t2 calabacines\n\t•\t4 huevos\n\t•\tSal\n🥄 1 cebolla\n\n🪄 ¿Cómo lo hacemos?\n\t1.\tCorta el calabacín en láminas finas.\n\t2.\tPocha la cebolla 10 min.\n\t3.\tCuaja la tortilla a fuego medio.\n\n😈 ¿Te animas?\n\n#tortilla #receta #facil",
+    "expected": {
+      "title": "Tortilla de calabacín",
+      "summary": "La versión ligera de un clásico.",
+      "servings": 0,
+      "ingredientsText": "2 calabacines\n4 huevos\nSal\n1 cebolla",
+      "stepsText": "Corta el calabacín en láminas finas.\nPocha la cebolla 10 min.\nCuaja la tortilla a fuego medio.",
+      "notes": "😈 ¿Te animas?"
+    }
+  },
+  {
+    "name": "titulos_con_emoji_raciones_y_lista_en_linea",
+    "lang": "es",
+    "text": "Crema de calabaza\n📝 INGREDIENTES (4 personas): 1 calabaza, 2 zanahorias, 1 l de caldo\nElaboración 👇\nPaso 1: Asa la calabaza.\nPaso 2: Tritura con el caldo.",
+    "expected": {
+      "title": "Crema de calabaza",
+      "summary": "",
+      "servings": 4,
+      "ingredientsText": "1 calabaza\n2 zanahorias\n1 l de caldo",
+      "stepsText": "Asa la calabaza.\nTritura con el caldo.",
+      "notes": ""
+    }
+  }
+]

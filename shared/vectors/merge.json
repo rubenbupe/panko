@@ -1,0 +1,660 @@
+{
+  "$comment": "Fusión por campo (LWW con HLC). Ver README.md §merge.json",
+  "cases": [
+    {
+      "name": "new-record",
+      "description": "Registro remoto que no existe en local: se crea con todos sus campos.",
+      "type": "recipe",
+      "local": null,
+      "localDirty": [],
+      "remote": {
+        "title": {
+          "v": "Tortilla",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          }
+        },
+        "dirty": [],
+        "changed": [
+          "deleted",
+          "summary",
+          "title"
+        ],
+        "visible": true
+      }
+    },
+    {
+      "name": "remote-newer-wins",
+      "description": "Campo remoto con HLC mayor sustituye al local no modificado.",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [],
+      "remote": {
+        "title": {
+          "v": "Tortilla de patatas",
+          "t": "1764900000010-0000-bbbbbbbbbbbbbbbb"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla de patatas",
+            "t": "1764900000010-0000-bbbbbbbbbbbbbbbb"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          }
+        },
+        "dirty": [],
+        "changed": [
+          "title"
+        ],
+        "visible": true
+      }
+    },
+    {
+      "name": "local-newer-kept",
+      "description": "Edición local pendiente más reciente que la remota: se conserva y sigue dirty.",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla jugosa",
+          "t": "1764900000020-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [
+        "title"
+      ],
+      "remote": {
+        "title": {
+          "v": "Tortilla de patatas",
+          "t": "1764900000010-0000-bbbbbbbbbbbbbbbb"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla jugosa",
+            "t": "1764900000020-0000-aaaaaaaaaaaaaaaa"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          }
+        },
+        "dirty": [
+          "title"
+        ],
+        "changed": [],
+        "visible": true
+      }
+    },
+    {
+      "name": "local-dirty-loses",
+      "description": "Edición local pendiente más antigua que la remota: gana la remota y el campo deja de estar dirty (la edición local se pierde, LWW).",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla jugosa",
+          "t": "1764900000005-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [
+        "title"
+      ],
+      "remote": {
+        "title": {
+          "v": "Tortilla de patatas",
+          "t": "1764900000010-0000-bbbbbbbbbbbbbbbb"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla de patatas",
+            "t": "1764900000010-0000-bbbbbbbbbbbbbbbb"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          }
+        },
+        "dirty": [],
+        "changed": [
+          "title"
+        ],
+        "visible": true
+      }
+    },
+    {
+      "name": "concurrent-different-fields",
+      "description": "Ediciones concurrentes en campos distintos del mismo registro: se conservan ambas.",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla jugosa",
+          "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [
+        "title"
+      ],
+      "remote": {
+        "summary": {
+          "v": "La de casa",
+          "t": "1764900000010-0000-bbbbbbbbbbbbbbbb"
+        },
+        "title": {
+          "v": "Tortilla",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla jugosa",
+            "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+          },
+          "summary": {
+            "v": "La de casa",
+            "t": "1764900000010-0000-bbbbbbbbbbbbbbbb"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          }
+        },
+        "dirty": [
+          "title"
+        ],
+        "changed": [
+          "summary"
+        ],
+        "visible": true
+      }
+    },
+    {
+      "name": "concurrent-same-field-node-tiebreak",
+      "description": "Mismo ms y contador en dos nodos: decide el nodo (bbbb… > aaaa…).",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Versión A",
+          "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [
+        "title"
+      ],
+      "remote": {
+        "title": {
+          "v": "Versión B",
+          "t": "1764900000010-0000-bbbbbbbbbbbbbbbb"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Versión B",
+            "t": "1764900000010-0000-bbbbbbbbbbbbbbbb"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          }
+        },
+        "dirty": [],
+        "changed": [
+          "title"
+        ],
+        "visible": true
+      }
+    },
+    {
+      "name": "tie-identical",
+      "description": "Mismo HLC y mismo valor (eco del propio push): no cambia nada.",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla jugosa",
+          "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [
+        "title"
+      ],
+      "remote": {
+        "title": {
+          "v": "Tortilla jugosa",
+          "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla jugosa",
+            "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          }
+        },
+        "dirty": [
+          "title"
+        ],
+        "changed": [],
+        "visible": true
+      }
+    },
+    {
+      "name": "tie-different-values",
+      "description": "Mismo HLC con valores distintos (no debería ocurrir): gana el JSON canónico mayor en bytes UTF-8. '\"Tortilla\"' > '\"Tortilla de patatas\"' porque '\"' (0x22) > ' ' (0x20).",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla de patatas",
+          "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [],
+      "remote": {
+        "title": {
+          "v": "Tortilla",
+          "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla",
+            "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          }
+        },
+        "dirty": [],
+        "changed": [
+          "title"
+        ],
+        "visible": true
+      }
+    },
+    {
+      "name": "delete-vs-edit",
+      "description": "Borrado local (pendiente) concurrente con una edición remota posterior del título: el registro sigue borrado (deleted es un campo aparte) y el título se actualiza dentro del tombstone.",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": true,
+          "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [
+        "deleted"
+      ],
+      "remote": {
+        "title": {
+          "v": "Tortilla de patatas",
+          "t": "1764900000012-0000-bbbbbbbbbbbbbbbb"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla de patatas",
+            "t": "1764900000012-0000-bbbbbbbbbbbbbbbb"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": true,
+            "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+          }
+        },
+        "dirty": [
+          "deleted"
+        ],
+        "changed": [
+          "title"
+        ],
+        "visible": false
+      }
+    },
+    {
+      "name": "edit-vs-delete",
+      "description": "Edición local pendiente y borrado remoto posterior: el registro queda borrado; la edición local del título sigue pendiente y se sube (queda en el tombstone).",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla jugosa",
+          "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [
+        "title"
+      ],
+      "remote": {
+        "deleted": {
+          "v": true,
+          "t": "1764900000012-0000-bbbbbbbbbbbbbbbb"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla jugosa",
+            "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": true,
+            "t": "1764900000012-0000-bbbbbbbbbbbbbbbb"
+          }
+        },
+        "dirty": [
+          "title"
+        ],
+        "changed": [
+          "deleted"
+        ],
+        "visible": false
+      }
+    },
+    {
+      "name": "restore-after-delete",
+      "description": "Restaurar (deleted=false con HLC mayor) vuelve a mostrar el registro con los últimos valores de cada campo.",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla de patatas",
+          "t": "1764900000012-0000-bbbbbbbbbbbbbbbb"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": true,
+          "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [],
+      "remote": {
+        "deleted": {
+          "v": false,
+          "t": "1764900000030-0000-bbbbbbbbbbbbbbbb"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla de patatas",
+            "t": "1764900000012-0000-bbbbbbbbbbbbbbbb"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000030-0000-bbbbbbbbbbbbbbbb"
+          }
+        },
+        "dirty": [],
+        "changed": [
+          "deleted"
+        ],
+        "visible": true
+      }
+    },
+    {
+      "name": "list-is-single-field",
+      "description": "Las listas son un único campo: dos dispositivos añaden carpetas distintas a la vez y gana la lista con HLC mayor entera (no se unen).",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "collectionIds": {
+          "v": [
+            "11111111-1111-4111-8111-111111111111",
+            "22222222-2222-4222-8222-222222222222"
+          ],
+          "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [
+        "collectionIds"
+      ],
+      "remote": {
+        "collectionIds": {
+          "v": [
+            "11111111-1111-4111-8111-111111111111",
+            "33333333-3333-4333-8333-333333333333"
+          ],
+          "t": "1764900000011-0000-bbbbbbbbbbbbbbbb"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "collectionIds": {
+            "v": [
+              "11111111-1111-4111-8111-111111111111",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "t": "1764900000011-0000-bbbbbbbbbbbbbbbb"
+          }
+        },
+        "dirty": [],
+        "changed": [
+          "collectionIds"
+        ],
+        "visible": true
+      }
+    },
+    {
+      "name": "slow-clock-after-observe",
+      "description": "El dispositivo B tiene el reloj 10 min atrasado pero ya observó la edición de A (HLC 1764900000000-0000-aaaaaaaaaaaaaaaa); su edición posterior obtiene 1764900000000-0001-bbbbbbbbbbbbbbbb y gana.",
+      "type": "recipe",
+      "local": {
+        "title": {
+          "v": "Tortilla",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "summary": {
+          "v": "",
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        },
+        "deleted": {
+          "v": false,
+          "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+        }
+      },
+      "localDirty": [],
+      "remote": {
+        "title": {
+          "v": "Tortilla (B)",
+          "t": "1764900000000-0001-bbbbbbbbbbbbbbbb"
+        }
+      },
+      "expect": {
+        "fields": {
+          "title": {
+            "v": "Tortilla (B)",
+            "t": "1764900000000-0001-bbbbbbbbbbbbbbbb"
+          },
+          "summary": {
+            "v": "",
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          },
+          "deleted": {
+            "v": false,
+            "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+          }
+        },
+        "dirty": [],
+        "changed": [
+          "title"
+        ],
+        "visible": true
+      }
+    }
+  ]
+}

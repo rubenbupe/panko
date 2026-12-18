@@ -1,0 +1,21 @@
+[
+  {"line": "200 g de fariña", "quantity": 200, "quantityMax": null, "unit": "g", "name": "fariña", "isSection": false},
+  {"line": "1 1/2 cuncas de leite", "quantity": 1.5, "quantityMax": null, "unit": "cup", "name": "leite", "isSection": false},
+  {"line": "½ culleriña de sal", "quantity": 0.5, "quantityMax": null, "unit": "tsp", "name": "sal", "isSection": false},
+  {"line": "2 culleres de aceite de oliva", "quantity": 2, "quantityMax": null, "unit": "tbsp", "name": "aceite de oliva", "isSection": false},
+  {"line": "1 cullerada de pemento doce", "quantity": 1, "quantityMax": null, "unit": "tbsp", "name": "pemento doce", "isSection": false},
+  {"line": "2-3 dentes de allo", "quantity": 2, "quantityMax": 3, "unit": "clove", "name": "allo", "isSection": false},
+  {"line": "2 a 3 dentes de allo", "quantity": 2, "quantityMax": 3, "unit": "clove", "name": "allo", "isSection": false},
+  {"line": "1,5 kg de patacas", "quantity": 1.5, "quantityMax": null, "unit": "kg", "name": "patacas", "isSection": false},
+  {"line": "1 quilo de mexillóns", "quantity": 1, "quantityMax": null, "unit": "kg", "name": "mexillóns", "isSection": false},
+  {"line": "unha cebola", "quantity": 1, "quantityMax": null, "unit": null, "name": "cebola", "isSection": false},
+  {"line": "4 ovos", "quantity": 4, "quantityMax": null, "unit": null, "name": "ovos", "isSection": false},
+  {"line": "1 chisco de pementa", "quantity": 1, "quantityMax": null, "unit": "pinch", "name": "pementa", "isSection": false},
+  {"line": "1 mollo de perexil", "quantity": 1, "quantityMax": null, "unit": "bunch", "name": "perexil", "isSection": false},
+  {"line": "2 latas de tomate triturado", "quantity": 2, "quantityMax": null, "unit": "can", "name": "tomate triturado", "isSection": false},
+  {"line": "4 rebandas de pan", "quantity": 4, "quantityMax": null, "unit": "slice", "name": "pan", "isSection": false},
+  {"line": "250 ml de nata", "quantity": 250, "quantityMax": null, "unit": "ml", "name": "nata", "isSection": false},
+  {"line": "1 litro de caldo de peixe", "quantity": 1, "quantityMax": null, "unit": "l", "name": "caldo de peixe", "isSection": false},
+  {"line": "Sal e pementa ao gusto", "quantity": null, "quantityMax": null, "unit": null, "name": "Sal e pementa ao gusto", "isSection": false},
+  {"line": "Para a masa:", "quantity": null, "quantityMax": null, "unit": null, "name": "Para a masa", "isSection": true}
+]

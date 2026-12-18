@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/records/cook-log.schema.json",
+  "title": "cookLog record",
+  "description": "A recipe \"cooked\" event (history; the UI shows \"Carmen cooked it yesterday\"). The author comes from meta.createdBy. Each top-level property is an independent LWW field with its own HLC (lists are a single field). The `default` values are used when an old record lacks a field added later.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cookedAt",
+    "createdAt",
+    "deleted",
+    "note",
+    "recipeId",
+    "servings"
+  ],
+  "properties": {
+    "deleted": {
+      "description": "Tombstone (LWW field). The UI never shows deleted=true.",
+      "type": "boolean",
+      "default": false
+    },
+    "createdAt": {
+      "$ref": "../common.schema.json#/$defs/epochMs"
+    },
+    "recipeId": {
+      "$ref": "../common.schema.json#/$defs/uuid"
+    },
+    "cookedAt": {
+      "$ref": "../common.schema.json#/$defs/epochMs"
+    },
+    "servings": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 1000,
+      "default": null
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 2000,
+      "default": ""
+    }
+  }
+}

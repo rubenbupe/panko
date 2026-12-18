@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/units.schema.json",
+  "title": "Panko units",
+  "description": "Language-independent unit data: shared/data/units.json (docs/UNITS.md). Unit words and names are in the lexicons.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "units",
+    "conversions",
+    "durations"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "units": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/unitId"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dimension",
+          "system",
+          "symbols"
+        ],
+        "properties": {
+          "dimension": {
+            "enum": [
+              "mass",
+              "volume",
+              "count"
+            ]
+          },
+          "system": {
+            "description": "metric and us units convert to the other system; none never converts.",
+            "enum": [
+              "metric",
+              "us",
+              "none"
+            ]
+          },
+          "toBase": {
+            "description": "Grams or millilitres in one unit (informative; conversions use `conversions`).",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "symbols": {
+            "description": "Language-independent symbols (\"g\", \"kg\"); shown as is.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "format": {
+            "description": "Decimal quantities (default: fractions or two decimals by style).",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "maxFractionDigits"
+            ],
+            "properties": {
+              "maxFractionDigits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "wholeFrom": {
+                "description": "From this value on, rounded to a whole number.",
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "conversions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric",
+        "imperial"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "metric": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/unitId"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unit"
+              ],
+              "properties": {
+                "unit": {
+                  "$ref": "#/$defs/unitId"
+                },
+                "multiply": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "divide": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "min": {
+                  "description": "Candidate applies if the converted value is ≥ min.",
+                  "type": "number"
+                },
+                "below": {
+                  "description": "Candidate applies if the converted value is < below.",
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "imperial": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/unitId"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unit"
+              ],
+              "properties": {
+                "unit": {
+                  "$ref": "#/$defs/unitId"
+                },
+                "multiply": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "divide": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "min": {
+                  "description": "Candidate applies if the converted value is ≥ min.",
+                  "type": "number"
+                },
+                "below": {
+                  "description": "Candidate applies if the converted value is < below.",
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "durations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "day",
+        "hour",
+        "minute",
+        "second"
+      ],
+      "properties": {
+        "day": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seconds",
+            "inSteps",
+            "symbols",
+            "stepSymbols"
+          ],
+          "properties": {
+            "seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "inSteps": {
+              "description": "Detected as a timer in step text.",
+              "type": "boolean"
+            },
+            "symbols": {
+              "description": "Symbols read in duration fields of imports (\"1h 30m\").",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "stepSymbols": {
+              "description": "Symbols also detected in step text.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "hour": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seconds",
+            "inSteps",
+            "symbols",
+            "stepSymbols"
+          ],
+          "properties": {
+            "seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "inSteps": {
+              "description": "Detected as a timer in step text.",
+              "type": "boolean"
+            },
+            "symbols": {
+              "description": "Symbols read in duration fields of imports (\"1h 30m\").",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "stepSymbols": {
+              "description": "Symbols also detected in step text.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "minute": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seconds",
+            "inSteps",
+            "symbols",
+            "stepSymbols"
+          ],
+          "properties": {
+            "seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "inSteps": {
+              "description": "Detected as a timer in step text.",
+              "type": "boolean"
+            },
+            "symbols": {
+              "description": "Symbols read in duration fields of imports (\"1h 30m\").",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "stepSymbols": {
+              "description": "Symbols also detected in step text.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "second": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seconds",
+            "inSteps",
+            "symbols",
+            "stepSymbols"
+          ],
+          "properties": {
+            "seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "inSteps": {
+              "description": "Detected as a timer in step text.",
+              "type": "boolean"
+            },
+            "symbols": {
+              "description": "Symbols read in duration fields of imports (\"1h 30m\").",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "stepSymbols": {
+              "description": "Symbols also detected in step text.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "unitId": {
+      "enum": [
+        "g",
+        "kg",
+        "ml",
+        "l",
+        "cup",
+        "tbsp",
+        "tsp",
+        "oz",
+        "lb",
+        "clove",
+        "pinch",
+        "can",
+        "slice",
+        "bunch",
+        "piece"
+      ]
+    }
+  }
+}

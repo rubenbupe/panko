@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_recent_title">Recent searches</string>
+    <string name="search_recent_clear">Clear</string>
+    <string name="search_recent_remove">Remove from recents</string>
+    <string name="shopping_added_manually">Added manually</string>
+    <string name="shopping_group_by">Group</string>
+    <string name="shopping_group_aisle">By aisle</string>
+    <string name="shopping_group_recipe">By recipe</string>
+    <string name="shopping_uncheck_all">Uncheck all</string>
+    <plurals name="shopping_unchecked_count">
+        <item quantity="one">%1$d item unchecked</item>
+        <item quantity="other">%1$d items unchecked</item>
+    </plurals>
+    <string name="organize_mixed">in some</string>
+    <string name="organize_bulk_hint">%1$d recipes. Check to add to all, uncheck to remove from all; anything half-checked stays as it is.</string>
+    <string name="bulk_more_actions">More actions</string>
+    <string name="bulk_add_to_plan">Add to plan…</string>
+    <string name="bulk_add_to_shopping">Add ingredients to shopping list…</string>
+    <string name="bulk_export_panko">Export .panko</string>
+    <string name="bulk_nothing_to_add">Nothing to add</string>
+    <plurals name="bulk_added_to_plan">
+        <item quantity="one">%1$d recipe added to the plan: %2$s</item>
+        <item quantity="other">%1$d recipes added to the plan: %2$s</item>
+    </plurals>
+    <plurals name="bulk_pdf_title">
+        <item quantity="one">%1$d recipe</item>
+        <item quantity="other">%1$d recipes</item>
+    </plurals>
+    <plurals name="bulk_exported">
+        <item quantity="one">%1$d recipe exported</item>
+        <item quantity="other">%1$d recipes exported</item>
+    </plurals>
+    <string name="bulk_export_file">panko-%1$d-recipes-%2$s.panko</string>
+    <string name="export_recipe_panko">Export .panko</string>
+    <string name="export_recipe_done">Recipe exported</string>
+    <string name="export_recipe_missing">Recipe not found</string>
+    <string name="library_add_from_media">From photo or PDF…</string>
+    <string name="import_media_title">From photo or PDF</string>
+    <string name="import_media_message">Panko opens a draft in the editor: it takes the text out of PDFs when it can and attaches photos for you to type the recipe. With an account that has AI, Panko reads it for you.</string>
+    <string name="import_media_message_ai">Panko reads the recipe from the photo or PDF with AI and opens it in the editor to review.</string>
+    <string name="import_media_camera">Take a photo</string>
+    <string name="import_media_gallery">Choose photos</string>
+    <string name="import_media_pdf">Choose a PDF</string>
+    <string name="import_no_camera">No camera app available</string>
+</resources>

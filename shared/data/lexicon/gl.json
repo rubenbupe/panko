@@ -1,0 +1,112 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "language": "gl",
+  "pluralRules": {"one": "i = 1 and v = 0"},
+  "units": {
+    "g": {"aliases": ["gr", "grs", "gramo", "gramos"]},
+    "kg": {"aliases": ["quilo", "quilos", "quilogramo", "quilogramos", "kilo", "kilos"]},
+    "ml": {"aliases": ["mililitro", "mililitros"]},
+    "l": {"aliases": ["litro", "litros"]},
+    "cup": {"aliases": ["cunca", "cuncas", "taza", "tazas"], "display": {"one": "cunca", "other": "cuncas"}},
+    "tbsp": {
+      "aliases": ["culler", "culleres", "cullerada", "culleradas", "cda", "cdas"],
+      "display": {"one": "culler", "other": "culleres"}
+    },
+    "tsp": {
+      "aliases": ["cullerina", "cullerinas", "cdta", "cdtas"],
+      "display": {"one": "culleriña", "other": "culleriñas"}
+    },
+    "oz": {"aliases": ["onza", "onzas"]},
+    "lb": {"aliases": ["libra", "libras"]},
+    "clove": {"aliases": ["dente", "dentes"], "display": {"one": "dente", "other": "dentes"}},
+    "pinch": {"aliases": ["chisco", "chiscos", "pizca", "pizcas"], "display": {"one": "chisco", "other": "chiscos"}},
+    "can": {"aliases": ["lata", "latas"], "display": {"one": "lata", "other": "latas"}},
+    "slice": {"aliases": ["rebanda", "rebandas", "rodaxa", "rodaxas"], "display": {"one": "rebanda", "other": "rebandas"}},
+    "bunch": {"aliases": ["mollo", "mollos", "mangado", "mangados"], "display": {"one": "mollo", "other": "mollos"}},
+    "piece": {"aliases": ["peza", "pezas"], "display": {"one": "peza", "other": "pezas"}}
+  },
+  "caseSensitiveUnitAliases": {},
+  "articles": ["un", "unha"],
+  "rangeWords": ["a", "ou"],
+  "ofWords": ["de", "do", "da", "dos", "das"],
+  "durations": {
+    "day": ["dia", "dias"],
+    "hour": ["hora", "horas"],
+    "minute": ["minuto", "minutos", "min", "mins"],
+    "second": ["segundo", "segundos", "seg", "segs"]
+  },
+  "temperatureWords": ["graos"],
+  "stopwords": [
+    "de", "do", "da", "dos", "das", "o", "a", "os", "as", "e", "ou", "en", "no", "na", "nos", "nas", "para", "con", "co",
+    "coa", "cos", "coas", "ao", "aos", "gusto", "fresco", "fresca", "grande", "pequeno", "pequena", "picado", "picada"
+  ],
+  "ignoredWords": [
+    "por", "un", "unha", "uns", "unhas", "seu", "sua", "seus", "suas", "que", "sen", "moi", "tipo", "aprox", "frescos",
+    "frescas", "picados", "picadas", "grandes", "pequenos", "pequenas", "mediano", "mediana", "medianos", "medianas",
+    "tamano", "cortado", "cortada", "anaco", "anacos", "natural", "extra", "virxe", "moido", "moida", "relado", "relada",
+    "maduro", "madura", "maduros", "maduras", "enteiro", "enteira", "tiras", "dados", "opcional", "refrixerado",
+    "refrixerada", "conxelado", "conxelada", "cocido", "cocida", "cocidos", "cocidas", "seco", "seca", "secos", "secas",
+    "redondo", "redonda", "fino", "fina", "cunca", "cuncas", "culler", "culleres", "cullerada", "culleradas",
+    "cullerina", "cullerinas", "gramos", "unidade", "unidades", "lamina", "laminas", "folla", "follas", "dente",
+    "dentes", "rama", "ramas", "chisco", "chiscos", "chorro", "chorrino", "mancheo", "lata", "latas", "bote", "botes",
+    "paquete", "paquetes", "sobre", "sobres", "rebanda", "rebandas", "rodaxa", "rodaxas", "filete", "filetes", "peza",
+    "pezas", "vaso", "vasos", "mollo", "mollos", "mangado", "mangados"
+  ],
+  "clauseWords": ["para"],
+  "qualifierWords": ["para"],
+  "stemRules": [{"suffix": "s", "minLength": 4}, {"suffix": "e", "minLength": 5}],
+  "pluralSuffixes": ["s", "es"],
+  "addVerbs": [
+    "engade", "engadir", "engadimos", "incorpora", "incorporar", "incorporamos", "bota", "botar", "botamos", "verte",
+    "verter", "vertemos"
+  ],
+  "listConjunctions": ["e"],
+  "textImport": {
+    "ingredientHeaders": [
+      "ingredientes", "que necesitamos", "que necesitas", "o que necesitas", "o que necesitamos", "necesitas",
+      "necesitamos", "ingredientes que necesitas"
+    ],
+    "stepHeaders": [
+      "preparacion", "elaboracion", "instrucions", "pasos", "modo de preparacion", "como o facemos", "como se fai",
+      "como facelo", "como a facemos", "como o fago", "paso a paso", "procedemento", "receita"
+    ],
+    "noteHeaders": ["notas", "consellos", "trucos"],
+    "notInlineHeaders": ["receita"],
+    "servingsNouns": ["racions", "racion", "persoas", "persoa", "porcions", "porcion", "comensais"],
+    "servingsPrefixes": ["para"],
+    "yieldNouns": ["unidades"],
+    "stepWords": ["paso"]
+  },
+  "nutrition": {
+    "servingSize": {"label": "Ración", "aliases": ["racion", "porcion"]},
+    "calories": {"label": "Calorías", "aliases": ["calorias", "valor enerxetico", "enerxia", "kcal"]},
+    "fat": {"label": "Graxas", "aliases": ["graxas", "graxa", "lipidos"]},
+    "saturatedFat": {"label": "Graxas saturadas", "aliases": ["graxas saturadas", "das cales saturadas", "saturadas"]},
+    "unsaturatedFat": {"label": "Graxas insaturadas", "aliases": ["graxas insaturadas", "insaturadas"]},
+    "transFat": {"label": "Graxas trans", "aliases": ["graxas trans"]},
+    "carbs": {"label": "Hidratos de carbono", "aliases": ["hidratos de carbono", "hidratos", "carbohidratos"]},
+    "sugar": {"label": "Azucres", "aliases": ["azucres", "azucre", "dos cales azucres"]},
+    "fiber": {"label": "Fibra", "aliases": ["fibra", "fibra alimentaria"]},
+    "protein": {"label": "Proteínas", "aliases": ["proteinas", "proteina"]},
+    "sodium": {"label": "Sodio", "aliases": ["sodio"]},
+    "salt": {"label": "Sal", "aliases": ["sal"]},
+    "cholesterol": {"label": "Colesterol", "aliases": ["colesterol"]}
+  },
+  "conversionText": {
+    "rangeWords": ["a", "ata"],
+    "byWords": ["x", "por"],
+    "degreeWords": ["grao", "graos"],
+    "celsius": ["c", "celsius", "centigrado", "centigrados"],
+    "fahrenheit": ["f", "fahrenheit"],
+    "units": {
+      "floz": ["onza liquida", "onzas liquidas"],
+      "pint": ["pinta", "pintas"],
+      "quart": [],
+      "cl": ["cl", "centilitro", "centilitros"],
+      "dl": ["dl", "decilitro", "decilitros"],
+      "inch": ["polgada", "polgadas"],
+      "cm": ["cm", "centimetro", "centimetros"]
+    }
+  },
+  "defaultNames": {"untitledRecipe": "Sen título", "unnamed": "Sen nome"}
+}

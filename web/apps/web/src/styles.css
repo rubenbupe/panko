@@ -1,0 +1,178 @@
+@import "@panko/ui/tailwind.css";
+/* logo: the icon gradient for each accent colour (brand/accents.json) */
+:root[data-accent="peach"] {--logo-0: #FFBA8C; --logo-1: #FFAF84; --logo-2: #F9A47C; --logo-3: #F29975; --logo-4: #EC8D6F; --logo-5: #E5826A; }
+:root[data-accent="apricot"], :root:not([data-accent]) {--logo-0: #FFD180; --logo-1: #FDC673; --logo-2: #F9BA68; --logo-3: #F4AF5D; --logo-4: #EFA352; --logo-5: #EA9748; }
+:root[data-accent="butter"] {--logo-0: #F3E37E; --logo-1: #F0D76E; --logo-2: #ECCC5E; --logo-3: #E9C04E; --logo-4: #E5B53C; --logo-5: #E1A928; }
+:root[data-accent="pistachio"] {--logo-0: #B5E39A; --logo-1: #B0D98B; --logo-2: #ACCF7B; --logo-3: #A8C56B; --logo-4: #A5BB5B; --logo-5: #A1B149; }
+:root[data-accent="mint"] {--logo-0: #97DECC; --logo-1: #8ED6BF; --logo-2: #85CDB3; --logo-3: #7DC4A6; --logo-4: #75BC99; --logo-5: #6DB38C; }
+:root[data-accent="sky"] {--logo-0: #A1CCFA; --logo-1: #93C4F2; --logo-2: #85BDE9; --logo-3: #77B5E0; --logo-4: #69ADD7; --logo-5: #59A6CD; }
+:root[data-accent="lavender"] {--logo-0: #CDB4F4; --logo-1: #C1ACEF; --logo-2: #B5A3E9; --logo-3: #A89BE4; --logo-4: #9C94DE; --logo-5: #8F8CD8; }
+:root[data-accent="blush"] {--logo-0: #FEADC0; --logo-1: #F5A3BB; --logo-2: #EC99B6; --logo-3: #E28FB2; --logo-4: #D986AE; --logo-5: #CF7CAA; }
+:root[data-accent="coral"] {--logo-0: #FFA38C; --logo-1: #F89886; --logo-2: #F18D80; --logo-3: #E9827C; --logo-4: #E27777; --logo-5: #DA6C73; }
+:root[data-accent="peach"][data-mode="dark"] {--logo-0: #532D1A; --logo-1: #4C2714; --logo-2: #45210E; --logo-3: #3E1B08; --logo-4: #381503; --logo-5: #310F00; }
+:root[data-accent="apricot"][data-mode="dark"], :root:not([data-accent])[data-mode="dark"] {--logo-0: #4C330D; --logo-1: #452C05; --logo-2: #3F2600; --logo-3: #382000; --logo-4: #321A00; --logo-5: #2C1500; }
+:root[data-accent="butter"][data-mode="dark"] {--logo-0: #43380A; --logo-1: #3D3102; --logo-2: #372B00; --logo-3: #302500; --logo-4: #2A1F00; --logo-5: #251900; }
+:root[data-accent="pistachio"][data-mode="dark"] {--logo-0: #2F3F19; --logo-1: #293812; --logo-2: #23320C; --logo-3: #1D2C05; --logo-4: #172601; --logo-5: #122000; }
+:root[data-accent="mint"][data-mode="dark"] {--logo-0: #164134; --logo-1: #0F3B2E; --logo-2: #073528; --logo-3: #002E22; --logo-4: #00281D; --logo-5: #002217; }
+:root[data-accent="sky"][data-mode="dark"] {--logo-0: #1D3B53; --logo-1: #17354D; --logo-2: #102F46; --logo-3: #09293F; --logo-4: #042339; --logo-5: #001D33; }
+:root[data-accent="lavender"][data-mode="dark"] {--logo-0: #3C3155; --logo-1: #352B4E; --logo-2: #2F2548; --logo-3: #291F41; --logo-4: #24193B; --logo-5: #1E1334; }
+:root[data-accent="blush"][data-mode="dark"] {--logo-0: #522A38; --logo-1: #4B2332; --logo-2: #441D2C; --logo-3: #3E1726; --logo-4: #371120; --logo-5: #300B1B; }
+:root[data-accent="coral"][data-mode="dark"] {--logo-0: #552B25; --logo-1: #4E251F; --logo-2: #471E19; --logo-3: #401813; --logo-4: #39120E; --logo-5: #320C08; }
+
+/* ------------------------------------------------------------------ motion
+   Route changes run in a view transition (router.tsx sets <html data-nav="forward|back|fade"> for its
+   length): the page slides a little and cross-fades while the sidebar and the bars stay put; a recipe's
+   photo (view-transition-name: recipe-<id>, motion.ts) morphs between its card and its page. */
+:root[data-nav] .app-page {
+	view-transition-name: page;
+}
+::view-transition-group(*) {
+	animation-duration: 320ms;
+	animation-timing-function: var(--ease-spring);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 160ms;
+}
+::view-transition-old(page) {
+	animation: 180ms ease-in both nav-out;
+}
+::view-transition-new(page) {
+	animation: 320ms var(--ease-spring) both nav-in;
+}
+:root[data-nav="forward"] {
+	--nav-from: 1.5rem;
+	--nav-to: -0.75rem;
+}
+:root[data-nav="back"] {
+	--nav-from: -1.5rem;
+	--nav-to: 0.75rem;
+}
+@keyframes nav-out {
+	to {
+		opacity: 0;
+		transform: translateX(var(--nav-to, 0)) translateY(var(--nav-y, 0));
+	}
+}
+@keyframes nav-in {
+	from {
+		opacity: 0;
+		transform: translateX(var(--nav-from, 0)) translateY(var(--nav-y-in, 0.5rem));
+	}
+}
+:root[data-nav="forward"],
+:root[data-nav="back"] {
+	--nav-y-in: 0;
+}
+/* grids and lists fading up the first time they show (the delay comes from motion.ts stagger()) */
+@keyframes rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(0.75rem) scale(0.98);
+	}
+}
+.rise-in {
+	animation: rise-in 420ms var(--ease-spring) backwards;
+}
+
+/* a card that lifts a little under the pointer and gives under the finger */
+.lift {
+	transition:
+		transform 220ms var(--ease-spring),
+		box-shadow 220ms var(--ease-spring);
+}
+@media (hover: hover) {
+	.lift:hover {
+		transform: translateY(-2px);
+	}
+}
+.lift:active {
+	transform: scale(0.98);
+	transition-duration: 90ms;
+}
+
+/* the week in Plan sliding to the side it moved to */
+@keyframes week-from-right {
+	from {
+		opacity: 0;
+		transform: translateX(2rem);
+	}
+}
+@keyframes week-from-left {
+	from {
+		opacity: 0;
+		transform: translateX(-2rem);
+	}
+}
+.week-next {
+	animation: week-from-right 320ms var(--ease-spring) backwards;
+}
+.week-prev {
+	animation: week-from-left 320ms var(--ease-spring) backwards;
+}
+
+/* shopping: a check draws a line through the name; a row that leaves the list holds a moment and closes */
+.strike {
+	background-image: linear-gradient(currentColor, currentColor);
+	background-repeat: no-repeat;
+	background-position: 0 55%;
+	background-size: 0% 1.5px;
+	transition:
+		background-size 260ms var(--ease-spring),
+		color 260ms ease;
+}
+.strike[data-on] {
+	background-size: 100% 1.5px;
+}
+.row-presence {
+	display: grid;
+	grid-template-rows: 1fr;
+	transition:
+		grid-template-rows 280ms var(--ease-spring) 240ms,
+		opacity 280ms ease 200ms;
+}
+.row-presence > * {
+	min-height: 0;
+}
+/* clipped only while it opens or closes, so focus rings aren't cut the rest of the time */
+.row-presence:not([data-state="idle"]) > * {
+	overflow: hidden;
+}
+.row-presence[data-state="leave"] {
+	grid-template-rows: 0fr;
+	opacity: 0;
+}
+.row-presence[data-state="leave"] > * {
+	border-color: transparent;
+}
+@starting-style {
+	.row-presence[data-state="enter"] {
+		grid-template-rows: 0fr;
+		opacity: 0;
+	}
+}
+.row-presence[data-state="enter"] {
+	transition-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+	.rise-in,
+	.week-next,
+	.week-prev {
+		animation: none;
+	}
+	.lift,
+	.strike,
+	.row-presence {
+		transition: none;
+	}
+	.lift:hover,
+	.lift:active {
+		transform: none;
+	}
+}

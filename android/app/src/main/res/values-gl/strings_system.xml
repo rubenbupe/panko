@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts outside Compose (docs/I18N.md): notifications, PDF, errors, sync, services. values-gl/ = Galician. -->
+<resources>
+    <!-- API errors -->
+    <string name="error_session_invalid">Sesión non válida</string>
+    <string name="error_not_found_server">Non atopado (revisa o enderezo do servidor)</string>
+    <string name="error_server_status">Erro do servidor (%1$d)</string>
+    <string name="error_status">Erro (%1$d)</string>
+    <string name="error_sign_in">Inicia sesión</string>
+    <string name="error_sign_in_discover">Inicia sesión para usar Descubrir</string>
+    <string name="error_no_feed_found">Non se atopou ningún feed RSS ou Atom nesta web</string>
+    <string name="error_feed_check_failed">Non se puido comprobar o feed</string>
+
+    <!-- Import with AI -->
+    <string name="ai_error_sign_in">Inicia sesión para importar con IA</string>
+    <string name="ai_error_save_failed">Non se puido gardar a receita</string>
+    <string name="ai_error_timeout">A importación está tardando demasiado. Téntao máis tarde.</string>
+    <string name="ai_error_import_failed">Non se puido importar a receita</string>
+    <string name="ai_error_not_allowed">A importación con IA non está dispoñible na túa conta.</string>
+    <string name="ai_error_quota">Esgotaches as importacións con IA de hoxe.</string>
+    <string name="ai_error_quota_reset">Esgotaches as importacións con IA de hoxe. Renóvanse %1$s.</string>
+    <string name="ai_quota_reset_pattern">EEEE \'ás\' HH:mm</string>
+    <string name="ai_error_signed_out">Pechouse a sesión neste dispositivo.</string>
+    <string name="ai_error_server">Erro do servidor</string>
+    <string name="ai_error_network">Non se puido conectar co servidor. Comproba a túa conexión.</string>
+    <string name="ai_stage_sending">Enviando…</string>
+    <string name="ai_stage_saving">Gardando…</string>
+    <string name="ai_stage_fetching_page">Descargando a páxina…</string>
+    <string name="ai_stage_reading">Lendo…</string>
+    <string name="ai_stage_reading_images">Lendo as imaxes…</string>
+    <string name="ai_stage_extracting">Extraendo a receita con IA…</string>
+    <string name="ai_stage_validating">Revisando…</string>
+    <string name="ai_stage_saving_photos">Gardando as fotos…</string>
+    <string name="ai_stage_queued">Na cola…</string>
+
+    <!-- Sync -->
+    <string name="sync_offline">Sen conexión</string>
+    <string name="sync_error_connect">Non se puido conectar co servidor</string>
+    <string name="sync_error_generic">Erro de sincronización</string>
+    <string name="sync_error_server">Erro do servidor</string>
+    <string name="sync_error_token">Token non válido</string>
+    <string name="sync_error_server_not_found">Servidor non atopado (revisa o URL)</string>
+    <string name="sync_error_sign_in">Inicia sesión para sincronizar</string>
+    <string name="sync_error_device_revoked">Pechouse a sesión neste dispositivo</string>
+    <string name="sync_issue_photo_too_large">Foto demasiado grande</string>
+    <string name="sync_issue_photo_invalid">Foto non válida</string>
+
+    <!-- Notification channels -->
+    <string name="notif_channel_timers">Temporizadores en marcha</string>
+    <string name="notif_channel_timers_desc">Conta atrás dos temporizadores de cociña</string>
+    <string name="notif_channel_alarm">Temporizador rematado</string>
+    <string name="notif_channel_alarm_desc">Alarma cando remata un temporizador de cociña</string>
+    <string name="notif_channel_cook">Receita en curso</string>
+    <string name="notif_channel_cook_desc">Paso actual da receita que estás cociñando</string>
+
+    <!-- Timer notifications -->
+    <string name="timer_notif_default_label">Temporizador</string>
+    <string name="timer_notif_add_minute">+1 min</string>
+    <string name="timer_notif_paused">En pausa · quedan %1$s</string>
+    <string name="timer_notif_resume">Retomar</string>
+    <string name="timer_notif_running">Temporizador de %1$s</string>
+    <string name="timer_notif_pause">Pausar</string>
+    <string name="timer_notif_finished_title">Tempo!</string>
+    <string name="timer_notif_finished_text">%1$s: %2$s completados</string>
+    <string name="timer_notif_stop">Deter</string>
+
+    <!-- "Recipe in progress" notification -->
+    <string name="cook_notif_no_steps">Sen pasos</string>
+    <string name="cook_notif_step_of">Paso %1$d de %2$d</string>
+    <string name="cook_notif_recipe_fallback">Receita</string>
+    <plurals name="cook_notif_more_recipes">
+        <item quantity="one">+%1$d receita</item>
+        <item quantity="other">+%1$d receitas</item>
+    </plurals>
+    <string name="cook_notif_previous">Anterior</string>
+    <string name="cook_notif_next">Seguinte</string>
+    <string name="cook_notif_next_recipe">Seguinte receita</string>
+    <string name="cook_notif_finish">Rematar</string>
+
+    <!-- Exported PDF -->
+    <string name="pdf_export_chooser">Exportar PDF</string>
+    <string name="pdf_recipe_fallback">Receita</string>
+    <string name="pdf_footer_page">Panko · %1$d</string>
+    <string name="pdf_prep_label">Preparación</string>
+    <string name="pdf_cook_label">Cocción</string>
+    <string name="pdf_total_label">Total</string>
+
+    <!-- Backup -->
+    <string name="backup_error_not_panko_file">Non é un ficheiro de Panko</string>
+    <string name="backup_error_unsupported_version">Versión de exportación non compatible</string>
+
+    <!-- Data: Discover, import, images -->
+    <string name="data_feeds_refresh_failed">Non se puideron actualizar os feeds. Comproba a túa conexión.</string>
+    <string name="data_feeds_refresh_some_failed">Non se puido actualizar: %1$s</string>
+    <string name="data_discover_refresh_failed">Non se puido actualizar Descubrir. Comproba a túa conexión.</string>
+    <string name="data_feed_open_failed">Non se puido abrir %1$s. Comproba o enderezo e a túa conexión.</string>
+    <string name="data_feed_invalid">O feed non é válido</string>
+    <string name="data_feed_already_following">Xa segues este feed</string>
+    <string name="data_suggested_directo_al_paladar">Receitas e gastronomía en castelán</string>
+    <string name="data_suggested_rechupete">Cociña caseira española paso a paso</string>
+    <string name="data_suggested_pequerecetas">Receitas fáciles para toda a familia</string>
+    <string name="data_suggested_javirecetas">Receitas de cociña fáciles e caseiras</string>
+    <string name="data_suggested_anna">Repostaría e cociña sinxela</string>
+    <string name="data_suggested_in_bloom">Repostaría caseira (en inglés)</string>
+    <string name="data_suggested_love_lemons">Receitas vexetarianas de tempada (en inglés)</string>
+    <string name="data_suggested_recipetin">Receitas internacionais probadas (en inglés)</string>
+    <string name="data_suggested_minimalist">Receitas sinxelas con poucos ingredientes (en inglés)</string>
+    <string name="data_suggested_woks">Cociña chinesa caseira (en inglés)</string>
+    <string name="data_file_fallback">ficheiro</string>
+    <string name="data_open_failed">Non se puido abrir</string>
+    <string name="data_image_read_failed">Non se puido ler a imaxe</string>
+    <string name="data_pdf_open_failed">Non se puido abrir o PDF</string>
+    <string name="data_pdf_no_pages">O PDF non ten páxinas</string>
+    <string name="data_redirect_no_target">Redirección sen destino</string>
+    <string name="data_page_error">A páxina respondeu cun erro (%1$d)</string>
+    <string name="data_too_many_redirects">Demasiadas redireccións</string>
+    <string name="data_image_save_failed">Non se puido gardar a imaxe</string>
+    <string name="data_untitled_recipe">Receita sen título</string>
+
+    <!-- core: relative time, parser errors -->
+    <string name="core_ago_moment">hai un momento</string>
+    <string name="core_ago_minutes">hai %1$d min</string>
+    <plurals name="core_ago_hours">
+        <item quantity="one">hai %1$d hora</item>
+        <item quantity="other">hai %1$d horas</item>
+    </plurals>
+    <string name="core_yesterday">onte</string>
+    <plurals name="core_ago_days">
+        <item quantity="one">hai %1$d día</item>
+        <item quantity="other">hai %1$d días</item>
+    </plurals>
+    <plurals name="core_ago_weeks">
+        <item quantity="one">hai %1$d semana</item>
+        <item quantity="other">hai %1$d semanas</item>
+    </plurals>
+    <string name="core_last_month">o mes pasado</string>
+    <plurals name="core_ago_months">
+        <item quantity="one">hai %1$d mes</item>
+        <item quantity="other">hai %1$d meses</item>
+    </plurals>
+    <plurals name="core_ago_years">
+        <item quantity="one">hai %1$d ano</item>
+        <item quantity="other">hai %1$d anos</item>
+    </plurals>
+    <string name="core_on_date">o %1$s</string>
+    <string name="core_date_medium_pattern">d MMM yyyy</string>
+    <string name="core_feed_invalid_xml">O feed non é XML válido</string>
+    <string name="core_feed_empty">Feed baleiro</string>
+    <string name="core_feed_not_rss">Non é un feed RSS ou Atom</string>
+    <string name="core_crouton_not_recipe">O ficheiro non é unha receita de Crouton</string>
+    <string name="core_recipe_not_found">Non se atopou ningunha receita nesta páxina</string>
+    <string name="search_index_keyword">receita</string>
+</resources>

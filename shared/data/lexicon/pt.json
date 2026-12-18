@@ -1,0 +1,146 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "language": "pt",
+  "pluralRules": {"one": "i = 0..1", "many": "e = 0 and i != 0 and i % 1000000 = 0 and v = 0 or e != 0..5"},
+  "regionalPluralRules": {
+    "pt-PT": {"one": "i = 1 and v = 0", "many": "e = 0 and i != 0 and i % 1000000 = 0 and v = 0 or e != 0..5"}
+  },
+  "units": {
+    "g": {"aliases": ["gr", "grs", "grama", "gramas"]},
+    "kg": {"aliases": ["kilo", "kilos", "quilo", "quilos", "quilograma", "quilogramas"]},
+    "ml": {"aliases": ["mililitro", "mililitros"]},
+    "l": {"aliases": ["litro", "litros", "lt", "lts"]},
+    "cup": {
+      "aliases": ["chavena", "chavenas", "xicara", "xicaras", "xic", "xics"],
+      "display": {"one": "chávena", "many": "chávenas", "other": "chávenas"}
+    },
+    "tbsp": {
+      "aliases": [],
+      "display": {"one": "c. de sopa", "many": "c. de sopa", "other": "c. de sopa"}
+    },
+    "tsp": {
+      "aliases": [],
+      "display": {"one": "c. de chá", "many": "c. de chá", "other": "c. de chá"}
+    },
+    "oz": {"aliases": ["onca", "oncas"]},
+    "lb": {"aliases": ["libra", "libras"]},
+    "clove": {
+      "aliases": ["dente", "dentes"],
+      "display": {"one": "dente", "many": "dentes", "other": "dentes"}
+    },
+    "pinch": {
+      "aliases": ["pitada", "pitadas"],
+      "display": {"one": "pitada", "many": "pitadas", "other": "pitadas"}
+    },
+    "can": {
+      "aliases": ["lata", "latas"],
+      "display": {"one": "lata", "many": "latas", "other": "latas"}
+    },
+    "slice": {
+      "aliases": ["fatia", "fatias"],
+      "display": {"one": "fatia", "many": "fatias", "other": "fatias"}
+    },
+    "bunch": {
+      "aliases": ["molho", "molhos", "maco", "macos"],
+      "display": {"one": "molho", "many": "molhos", "other": "molhos"}
+    },
+    "piece": {
+      "aliases": ["pedaco", "pedacos"],
+      "display": {"one": "pedaço", "many": "pedaços", "other": "pedaços"}
+    }
+  },
+  "caseSensitiveUnitAliases": {},
+  "articles": ["um", "uma"],
+  "rangeWords": ["a", "ou"],
+  "ofWords": ["de"],
+  "durations": {
+    "day": ["dia", "dias"],
+    "hour": ["hora", "horas"],
+    "minute": ["minuto", "minutos", "min", "mins"],
+    "second": ["segundo", "segundos", "seg", "segs"]
+  },
+  "temperatureWords": ["graus"],
+  "stopwords": [
+    "de", "do", "da", "dos", "das", "o", "a", "os", "as", "e", "ou", "com", "em", "no", "na", "nos", "nas", "para",
+    "gosto", "qb", "fresco", "fresca", "grande", "pequeno", "pequena", "picado", "picada"
+  ],
+  "ignoredWords": [
+    "um", "uma", "uns", "umas", "por", "pelo", "pela", "seu", "sua", "que", "sem", "muito", "tipo", "aprox", "frescos",
+    "frescas", "picados", "picadas", "grandes", "pequenos", "pequenas", "medio", "media", "medios", "medias", "tamanho",
+    "cortado", "cortada", "cortados", "cortadas", "natural", "extra", "virgem", "moido", "moida", "ralado", "ralada",
+    "maduro", "madura", "maduros", "maduras", "inteiro", "inteira", "inteiros", "inteiras", "tiras", "cubos", "cubinhos",
+    "opcional", "congelado", "congelada", "cozido", "cozida", "cozidos", "cozidas", "seco", "seca", "secos", "secas",
+    "fino", "fina", "picadinho", "picadinha", "chavena", "chavenas", "xicara", "xicaras", "colher", "colheres", "gramas",
+    "unidade", "unidades", "dente", "dentes", "pitada", "pitadas", "lata", "latas", "fatia", "fatias", "rodela",
+    "rodelas", "folha", "folhas", "raminho", "raminhos", "ramo", "ramos", "punhado", "punhados", "pedaco", "pedacos",
+    "pacote", "pacotes", "embalagem", "frasco", "frascos", "copo", "copos", "saqueta", "saquetas", "fio", "quanto",
+    "baste"
+  ],
+  "clauseWords": ["para"],
+  "qualifierWords": ["para"],
+  "stemRules": [{"suffix": "s", "minLength": 4}, {"suffix": "e", "minLength": 5}],
+  "pluralSuffixes": ["s", "es"],
+  "addVerbs": [
+    "junte", "juntar", "juntamos", "junta", "adicione", "adicionar", "adicionamos", "adiciona", "acrescente",
+    "acrescentar", "acrescentamos", "acrescenta", "incorpore", "incorporar", "incorporamos", "deite", "deitar",
+    "deitamos", "despeje", "despejar", "despejamos", "verta"
+  ],
+  "listConjunctions": ["e"],
+  "textImport": {
+    "ingredientHeaders": [
+      "ingredientes", "o que precisa", "do que precisa", "vai precisar", "o que vai precisar", "voce vai precisar",
+      "o que voce vai precisar", "lista de ingredientes"
+    ],
+    "stepHeaders": [
+      "preparacao", "modo de preparo", "modo de preparacao", "modo de fazer", "confecao", "confeccao", "instrucoes",
+      "passos", "passo a passo", "como fazer", "como se faz", "procedimento", "receita"
+    ],
+    "noteHeaders": ["notas", "dicas", "observacoes", "sugestoes"],
+    "notInlineHeaders": ["receita"],
+    "servingsNouns": ["porcoes", "porcao", "pessoas", "pessoa", "doses", "dose"],
+    "servingsPrefixes": ["para", "rende", "serve"],
+    "yieldNouns": ["unidades", "fatias"],
+    "stepWords": ["passo"]
+  },
+  "nutrition": {
+    "servingSize": {"label": "Porção", "aliases": ["porcao", "por porcao", "dose"]},
+    "calories": {"label": "Calorias", "aliases": ["calorias", "energia", "valor energetico", "kcal"]},
+    "fat": {"label": "Gorduras", "aliases": ["gorduras", "gordura", "lipidos", "gorduras totais", "gordura total"]},
+    "saturatedFat": {
+      "label": "Gorduras saturadas",
+      "aliases": [
+        "gorduras saturadas", "gordura saturada", "saturados", "dos quais saturados", "das quais saturadas",
+        "acidos gordos saturados"
+      ]
+    },
+    "unsaturatedFat": {
+      "label": "Gorduras insaturadas",
+      "aliases": ["gorduras insaturadas", "gordura insaturada", "insaturados", "acidos gordos insaturados"]
+    },
+    "transFat": {"label": "Gorduras trans", "aliases": ["gorduras trans", "gordura trans"]},
+    "carbs": {"label": "Hidratos de carbono", "aliases": ["hidratos de carbono", "carboidratos", "hidratos", "glicidos"]},
+    "sugar": {"label": "Açúcares", "aliases": ["acucares", "acucar", "dos quais acucares"]},
+    "fiber": {"label": "Fibra", "aliases": ["fibra", "fibras", "fibra alimentar", "fibras alimentares"]},
+    "protein": {"label": "Proteínas", "aliases": ["proteinas", "proteina"]},
+    "sodium": {"label": "Sódio", "aliases": ["sodio"]},
+    "salt": {"label": "Sal", "aliases": ["sal"]},
+    "cholesterol": {"label": "Colesterol", "aliases": ["colesterol"]}
+  },
+  "conversionText": {
+    "rangeWords": ["a", "ate"],
+    "byWords": ["x", "por"],
+    "degreeWords": ["grau", "graus"],
+    "celsius": ["c", "celsius", "centigrado", "centigrados"],
+    "fahrenheit": ["f", "fahrenheit"],
+    "units": {
+      "floz": ["onca liquida", "oncas liquidas", "onca fluida", "oncas fluidas"],
+      "pint": ["pinta", "pintas", "quartilho", "quartilhos"],
+      "quart": [],
+      "cl": ["cl", "centilitro", "centilitros"],
+      "dl": ["dl", "decilitro", "decilitros"],
+      "inch": ["polegada", "polegadas"],
+      "cm": ["cm", "centimetro", "centimetros"]
+    }
+  },
+  "defaultNames": {"untitledRecipe": "Sem título", "unnamed": "Sem nome"}
+}

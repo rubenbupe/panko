@@ -1,0 +1,8 @@
+[
+  {"iso": "PT1H30M", "minutes": 90},
+  {"iso": "PT45M", "minutes": 45},
+  {"iso": "P0DT1H", "minutes": 60},
+  {"iso": "PT20M30S", "minutes": 20},
+  {"iso": "P1DT2H", "minutes": 1560},
+  {"iso": "garbage", "minutes": 0}
+]

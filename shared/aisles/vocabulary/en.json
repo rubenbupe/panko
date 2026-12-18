@@ -1,0 +1,27 @@
+{
+  "$comment": "Aisle vocabulary for build_aisles.py. Every word is normalized like words(): lowercase, no accents.",
+  "overrides": {
+    "produce": ["tomato", "onion", "red onion", "garlic", "garlic clove", "potato", "carrot", "bell pepper", "red pepper", "green pepper", "yellow pepper", "sweet pepper", "red bell pepper", "green bell pepper", "lettuce", "spinach", "zucchini", "lemon", "lime", "orange", "apple", "banana", "avocado", "parsley", "basil", "celery", "mushroom", "cucumber", "broccoli", "ginger", "cilantro", "coriander", "fresh coriander", "scallion", "green onion", "spring onion", "shallot", "chives", "mint", "dill", "jalapeno", "chili", "chilli", "chile pepper", "arugula", "rocket", "lemon juice", "lime juice", "lemon zest", "orange zest", "lime zest", "tofu", "fresh ginger"],
+    "meat": ["chicken", "beef", "ground beef", "pork", "meat", "ham", "bacon", "pancetta", "prosciutto", "tuna", "fish", "shrimp", "prawn", "turkey", "lamb", "sausage", "chicken breast", "chicken thigh", "salmon", "chorizo"],
+    "dairy": ["milk", "butter", "cheese", "cream", "heavy cream", "sour cream", "cream cheese", "yogurt", "egg", "parmesan", "mozzarella", "buttermilk", "feta", "burrata", "creme fraiche", "almond milk", "oat milk", "soy milk", "rice milk", "plant milk"],
+    "bakery": ["bread", "breadcrumbs", "panko", "bun", "pita", "brioche", "baguette", "tortilla wrap", "flour tortilla", "burger buns", "hot dog buns"],
+    "pantry": ["flour", "sugar", "rice", "pasta", "oil", "olive oil", "vinegar", "stock", "broth", "lentil", "chickpea", "bean", "yeast", "honey", "soy sauce", "mustard", "oats", "coconut milk", "coconut cream", "condensed milk", "evaporated milk", "milk powder", "tomato paste", "canned tomatoes", "crushed tomatoes", "sun dried tomatoes", "quinoa", "nori", "miso", "tahini", "cornstarch", "baking soda", "baking powder", "peanut butter", "chipotle in adobo", "gelatin", "gelatine", "agar agar", "macaroni", "passata", "tomato passata", "pickle", "pickles", "gherkins", "desiccated coconut", "shredded coconut", "bread flour", "cake flour", "pastry flour", "sriracha", "gochujang", "bouillon cube", "stock cube", "chocolate", "fumet"],
+    "spices": ["salt", "cumin", "paprika", "cinnamon", "nutmeg", "thyme", "rosemary", "chili flakes", "vanilla", "bay leaf", "bay leaves", "garlic powder", "onion powder", "chili powder", "red pepper flakes", "black pepper", "za atar", "zaatar", "flaky salt", "pepper", "ground pepper", "ground coriander", "coriander seeds", "curry", "oregano", "chipotle"],
+    "frozen": ["frozen", "ice cream", "ice"],
+    "drinks": ["wine", "beer", "water", "juice"]
+  },
+  "forced": {
+    "frozen": ["frozen", "ice cream"],
+    "pantry": ["canned", "tinned"]
+  },
+  "stockWords": ["bouillon", "broth", "consomme", "stock"],
+  "noiseWords": ["acid", "additive", "aroma", "aromas", "baby", "calcium", "category", "color", "colour", "concentrate", "concentrated", "culture", "derivative", "derivatives", "dextrin", "dextrose", "e", "emulsifier", "enzyme", "ester", "extract", "extracts", "ferment", "fiber", "fibre", "flavor", "flavoring", "flavors", "flavour", "flavouring", "flavourings", "flavours", "from", "fructose", "glucose", "grade", "gum", "hydrolysed", "hydrolyzed", "ingredients", "iodide", "isolate", "lecithin", "magnesium", "maltodextrin", "mechanically", "mix", "modified", "nitrite", "oleoresin", "origin", "pasteurised", "pasteurized", "pectin", "phosphate", "potassium", "powdered", "preparation", "preservative", "product", "products", "proportion", "proportions", "protein", "reconstituted", "residue", "sodium", "solids", "stabiliser", "starch_syrup", "syrup_solids", "uht", "variable", "variables"],
+  "genericTerms": ["animal", "bio", "black", "blend", "brown", "cereal", "cooked", "dairy", "dough", "dried", "fat", "fresh", "fruit", "fruits", "green", "herb", "herbs", "leaf", "leaves", "light", "liquid", "natural", "oils", "organic", "other", "pink", "plant", "poultry", "powder", "pulp", "puree", "raw", "red", "seed", "seeds", "skin", "sweet", "vegetable", "vegetables", "white", "whole", "wild", "yellow"],
+  "dropTerms": ["bib", "dishcloth", "gud", "must", "pulse", "pulses", "rose"],
+  "produceToSpices": ["flakes", "granules", "ground", "powder"],
+  "produceToPantry": ["candied", "canned", "chips", "compote", "cream", "crisps", "dehydrated", "dried", "flour", "fried", "jam", "juice", "oil", "paste", "pickle", "pickled", "puree", "sauce", "starch", "syrup", "tinned", "vinegar"],
+  "edgeWords": {
+    "start": ["a", "and", "in", "of", "with"],
+    "end": ["a", "and", "in", "of", "with"]
+  }
+}

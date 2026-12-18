@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/panko-archive-manifest.schema.json",
+  "title": "Panko archive manifest",
+  "description": "`manifest.json` inside a `.panko` library archive (docs/PANKO-FORMAT.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "createdAt", "app", "platform"],
+  "properties": {
+    "format": { "const": "panko-archive" },
+    "version": { "const": 1 },
+    "createdAt": { "$ref": "common.schema.json#/$defs/epochMs" },
+    "app": { "const": "panko" },
+    "platform": { "description": "Who wrote the archive (the server writes it for GET /v1/me/export).", "enum": ["ios", "android", "web", "server"] }
+  }
+}

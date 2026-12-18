@@ -1,0 +1,135 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "language": "eu",
+  "pluralRules": {"one": "n = 1"},
+  "units": {
+    "g": {"aliases": ["gr", "gramo", "gramoak"]},
+    "kg": {"aliases": ["kilo", "kiloak", "kilogramo", "kilogramoak"]},
+    "ml": {"aliases": ["mililitro", "mililitroak"]},
+    "l": {"aliases": ["litro", "litroak"]},
+    "cup": {
+      "aliases": ["katilu", "katiluak", "katilukada", "katilukadak", "kikara", "kikarak"],
+      "display": {"one": "katilu", "other": "katilu"}
+    },
+    "tbsp": {
+      "aliases": ["koilarakada", "koilarakadak", "koilara", "koilarak"],
+      "display": {"one": "koilarakada", "other": "koilarakada"}
+    },
+    "tsp": {
+      "aliases": ["koilarakadatxo", "koilarakadatxoak", "koilaratxo", "koilaratxoak"],
+      "display": {"one": "koilarakadatxo", "other": "koilarakadatxo"}
+    },
+    "oz": {"aliases": ["ontza", "ontzak"]},
+    "lb": {"aliases": ["libra", "librak"]},
+    "clove": {"aliases": ["ale", "aleak", "atal", "atalak"], "display": {"one": "ale", "other": "ale"}},
+    "pinch": {"aliases": ["pittin", "pixka", "pizka"], "display": {"one": "pittin", "other": "pittin"}},
+    "can": {"aliases": ["lata", "latak", "poto", "potoak"], "display": {"one": "lata", "other": "lata"}},
+    "slice": {"aliases": ["xerra", "xerrak"], "display": {"one": "xerra", "other": "xerra"}},
+    "bunch": {"aliases": ["sorta", "sortak"], "display": {"one": "sorta", "other": "sorta"}},
+    "piece": {"aliases": ["zati", "zatiak", "puska", "puskak"], "display": {"one": "zati", "other": "zati"}}
+  },
+  "caseSensitiveUnitAliases": {},
+  "articles": [],
+  "rangeWords": ["edo"],
+  "ofWords": [],
+  "durations": {
+    "day": ["egun", "egunez", "egunean", "egunetan", "eguneko"],
+    "hour": ["ordu", "orduz", "ordutan", "orduko", "orduan"],
+    "minute": ["minutu", "minutuz", "minututan", "minutuko", "minutuan", "min"],
+    "second": ["segundo", "segundoz", "segundotan", "segundoko", "seg"]
+  },
+  "temperatureWords": ["gradu", "gradutan", "graduan", "graduetan", "graduko", "gradura"],
+  "stopwords": [
+    "eta", "edo", "bat", "batzuk", "gustura", "gustuko", "fresko", "freskoa", "handi", "handia", "txiki", "txikia",
+    "txikitu", "txikitua", "arte", "gero", "ondoren", "batera", "ondo", "ere", "baina", "berriz", "hau", "hori", "dena",
+    "guztia", "gainean", "barruan", "gehitu", "bota", "nahastu", "nahasi", "frijitu", "erre", "moztu", "irabiatu",
+    "berotu", "zuritu", "garbitu", "jarri", "utzi", "atera", "sartu", "kendu", "estali", "hoztu", "zerbitzatu", "labean",
+    "zartaginean", "lapikoan", "kazolan", "gorde", "hartu", "eman", "egin", "prestatu", "beratu", "irakin"
+  ],
+  "ignoredWords": [
+    "nahi", "adina", "gutxi", "gorabehera", "aukerakoa", "hautazkoa", "freskoak", "handiak", "txikiak", "ertain",
+    "ertaina", "ertainak", "txikituak", "xehatu", "xehatua", "xehatuak", "birrindu", "birrindua", "birrinduak", "zatitu",
+    "zatitua", "zatituak", "ebaki", "ebakia", "ebakiak", "heldu", "heldua", "helduak", "egosi", "egosia", "egosiak",
+    "lehor", "lehorra", "lehorrak", "izoztu", "izoztua", "izoztuak", "birjina", "estra", "erdi", "erdia", "osoa",
+    "osorik", "frijitzeko", "apaintzeko", "katilu", "katiluak", "katilukada", "koilara", "koilarak", "koilarakada",
+    "koilarakadak", "koilarakadatxo", "koilarakadatxoak", "koilaratxo", "pittin", "pixka", "pizka", "atal", "atala",
+    "atalak", "xerra", "xerrak", "sorta", "sortak", "zati", "zatiak", "zatitan", "puska", "puskak", "latak", "hosto",
+    "hostoak", "adar", "adarra", "adarrak", "gramo", "gramoak", "unitate", "unitateak", "pakete", "paketea", "ontzi",
+    "ontzia"
+  ],
+  "clauseWords": ["nahi"],
+  "qualifierWords": [],
+  "stemRules": [],
+  "pluralSuffixes": [],
+  "addVerbs": [
+    "gehitu", "gehituko", "gehitzen", "gehituz", "erantsi", "eransten", "bota", "botatzen", "botako", "isuri",
+    "isurtzen"
+  ],
+  "listConjunctions": ["eta"],
+  "textImport": {
+    "ingredientHeaders": ["osagaiak", "zer behar dugu", "zer behar duzu", "behar duguna", "behar duzuna", "behar dena", "beharko duzu"],
+    "stepHeaders": [
+      "prestaketa", "prestaketa modua", "prestatzeko modua", "egiteko modua", "egiteko era", "nola egin",
+      "nola egiten da", "nola prestatu", "argibideak", "jarraibideak", "urratsak", "pausoak", "urratsez urrats",
+      "pausoz pauso", "elaborazioa", "errezeta"
+    ],
+    "noteHeaders": ["oharrak", "oharra", "aholkuak", "trikimailuak", "trukoak"],
+    "notInlineHeaders": ["errezeta"],
+    "servingsNouns": [
+      "laguntzako", "lagunentzat", "lagun", "pertsonentzat", "pertsonarentzat", "pertsona", "anoa", "anoak", "errazio",
+      "errazioak", "razio", "razioak"
+    ],
+    "servingsPrefixes": [],
+    "yieldNouns": ["ale", "unitate"],
+    "stepWords": ["urratsa", "urrats", "pausoa", "pauso"]
+  },
+  "nutrition": {
+    "servingSize": {"label": "Anoa", "aliases": ["anoa", "anoako", "errazioa", "razioa"]},
+    "calories": {"label": "Kaloriak", "aliases": ["kaloriak", "energia", "energia balioa", "energia-balioa", "kcal"]},
+    "fat": {"label": "Gantzak", "aliases": ["gantzak", "gantza", "gantz guztiak"]},
+    "saturatedFat": {
+      "label": "Gantz saturatuak",
+      "aliases": ["gantz saturatuak", "horietatik saturatuak", "saturatuak", "horietatik gantz saturatuak"]
+    },
+    "unsaturatedFat": {"label": "Gantz asegabeak", "aliases": ["gantz asegabeak", "asegabeak", "gantz insaturatuak"]},
+    "transFat": {"label": "Trans gantzak", "aliases": ["trans gantzak", "gantz transak"]},
+    "carbs": {"label": "Karbohidratoak", "aliases": ["karbohidratoak", "karbono hidratoak", "karbono-hidratoak", "hidratoak"]},
+    "sugar": {"label": "Azukreak", "aliases": ["azukreak", "azukrea", "horietatik azukreak"]},
+    "fiber": {"label": "Zuntza", "aliases": ["zuntza", "zuntz dietetikoa"]},
+    "protein": {"label": "Proteinak", "aliases": ["proteinak", "proteina"]},
+    "sodium": {"label": "Sodioa", "aliases": ["sodioa"]},
+    "salt": {"label": "Gatza", "aliases": ["gatza"]},
+    "cholesterol": {"label": "Kolesterola", "aliases": ["kolesterola"]}
+  },
+  "inflectionSuffixes": {
+    "suffixes": [
+      "a", "ak", "k", "ek", "z", "az", "n", "an", "tan", "etan", "ko", "ra", "etara", "tik", "etatik", "ri", "ari", "ei",
+      "ren", "aren", "en", "rekin", "arekin", "ekin", "rik", "rako", "arako", "zko", "dun", "ez", "ean", "eko", "era",
+      "etik", "ik", "erako", "ezko", "rak", "rek", "rez", "rean", "retan", "reko", "rera", "retik", "rari", "rei",
+      "raren", "rarekin", "rerako", "rezko", "ea", "eak", "eek", "eaz", "eetan", "eetara", "eetatik", "eri", "eari",
+      "eei", "eren", "earen", "een", "erekin", "earekin", "eekin", "erik", "earako", "edun", "ia", "iak", "iek", "iz",
+      "iaz", "in", "ian", "itan", "ietan", "iko", "ira", "ietara", "itik", "ietatik", "iri", "iari", "iei", "iren",
+      "iaren", "ien", "irekin", "iarekin", "iekin", "irik", "irako", "iarako", "izko", "idun", "oa", "oak", "ok", "oek",
+      "oz", "oaz", "on", "oan", "otan", "oetan", "oko", "ora", "oetara", "otik", "oetatik", "ori", "oari", "oei", "oren",
+      "oaren", "oen", "orekin", "oarekin", "oekin", "orik", "orako", "oarako", "ozko", "odun"
+    ],
+    "minStemLength": 3
+  },
+  "conversionText": {
+    "rangeWords": ["edo"],
+    "byWords": ["x", "bider"],
+    "degreeWords": ["gradu", "graduak", "gradutan"],
+    "celsius": ["c", "celsius", "zentigradu", "zentigraduak"],
+    "fahrenheit": ["f", "fahrenheit"],
+    "units": {
+      "floz": [],
+      "pint": ["pinta", "pintak"],
+      "quart": [],
+      "cl": ["cl", "zentilitro", "zentilitroak"],
+      "dl": ["dl", "dezilitro", "dezilitroak"],
+      "inch": ["hazbete", "hazbeteak"],
+      "cm": ["cm", "zentimetro", "zentimetroak"]
+    }
+  },
+  "defaultNames": {"untitledRecipe": "Izenbururik gabe", "unnamed": "Izenik gabe"}
+}

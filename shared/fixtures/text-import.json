@@ -1,0 +1,38 @@
+[
+  {
+    "text": "Bizcocho de yogur\nUn clásico de merienda.\n4 raciones\n\nIngredientes:\n- 1 yogur natural\n- 3 huevos\n• 250 g de harina\nPara la cobertura:\n100 g de chocolate\n\nPreparación\n1. Precalienta el horno a 180 ºC.\n2) Mezcla todo.\nPaso 3: Hornea 35 minutos.\n\nNotas:\nAguanta 3 días.",
+    "lang": "es",
+    "expected": {
+      "title": "Bizcocho de yogur",
+      "summary": "Un clásico de merienda.",
+      "servings": 4,
+      "ingredientsText": "1 yogur natural\n3 huevos\n250 g de harina\nPara la cobertura:\n100 g de chocolate",
+      "stepsText": "Precalienta el horno a 180 ºC.\nMezcla todo.\nHornea 35 minutos.",
+      "notes": "Aguanta 3 días."
+    }
+  },
+  {
+    "text": "Pancakes\nServes 2\nIngredients\n* 1 cup flour\n* 1 egg\nMethod\nStep 1: Whisk everything.\nStep 2: Fry in a hot pan.",
+    "lang": "en",
+    "expected": {
+      "title": "Pancakes",
+      "summary": "",
+      "servings": 2,
+      "ingredientsText": "1 cup flour\n1 egg",
+      "stepsText": "Whisk everything.\nFry in a hot pan.",
+      "notes": ""
+    }
+  },
+  {
+    "text": "Sopa rápida\n\nCalienta el caldo.\nAñade los fideos.",
+    "lang": "es",
+    "expected": {
+      "title": "Sopa rápida",
+      "summary": "",
+      "servings": 0,
+      "ingredientsText": "",
+      "stepsText": "Calienta el caldo.\nAñade los fideos.",
+      "notes": ""
+    }
+  }
+]

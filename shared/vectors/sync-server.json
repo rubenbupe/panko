@@ -1,0 +1,503 @@
+{
+  "$comment": "Escenarios del servidor de sync (solo TS core/servidor). Ver README.md §sync-server.json. serverNow fijo; maxSkewMs=300000; espacio vacío al inicio de cada escenario; el usuario es editor.",
+  "serverNow": 1764900001000,
+  "maxSkewMs": 300000,
+  "scenarios": [
+    {
+      "name": "create-minimal-recipe",
+      "description": "Un registro nuevo con solo los campos sin default es válido: el servidor rellena el resto con su default y HLC cero.",
+      "steps": [
+        {
+          "request": {
+            "cursor": 0,
+            "epoch": null,
+            "changes": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "fields": {
+                  "title": {
+                    "v": "Tortilla",
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "createdAt": {
+                    "v": 1764900000000,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "deleted": {
+                    "v": false,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "accepted": 1,
+            "rejected": [],
+            "cursor": 1,
+            "hasMore": false,
+            "changes": [
+              {
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "seq": 1,
+                "fieldsInclude": {
+                  "title": {
+                    "v": "Tortilla",
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "rating": {
+                    "v": 0,
+                    "t": "0000000000000-0000-0000000000000000"
+                  },
+                  "ingredients": {
+                    "v": [],
+                    "t": "0000000000000-0000-0000000000000000"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "incomplete-unknown-record",
+      "description": "Campos sueltos de un registro que el servidor no tiene y sin los obligatorios → incomplete_record; no se aplica nada.",
+      "steps": [
+        {
+          "request": {
+            "cursor": 0,
+            "epoch": null,
+            "changes": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "fields": {
+                  "summary": {
+                    "v": "x",
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "accepted": 0,
+            "rejected": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "reason": "incomplete_record",
+                "fields": [
+                  "createdAt",
+                  "title"
+                ]
+              }
+            ],
+            "cursor": 0,
+            "changes": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "clock-skew",
+      "description": "HLC más de maxSkewMs por delante de serverNow → clock_skew (todo el registro); justo en el límite se acepta.",
+      "steps": [
+        {
+          "request": {
+            "cursor": 0,
+            "epoch": null,
+            "changes": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "fields": {
+                  "title": {
+                    "v": "Futuro",
+                    "t": "1764900301001-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "createdAt": {
+                    "v": 1764900000000,
+                    "t": "1764900301001-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "deleted": {
+                    "v": false,
+                    "t": "1764900301001-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              },
+              {
+                "type": "recipe",
+                "id": "1c0a7b4f-3d2e-4f60-9b8c-0d1e2f3a4b5c",
+                "fields": {
+                  "title": {
+                    "v": "Límite",
+                    "t": "1764900301000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "createdAt": {
+                    "v": 1764900000000,
+                    "t": "1764900301000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "deleted": {
+                    "v": false,
+                    "t": "1764900301000-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "accepted": 1,
+            "rejected": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "reason": "clock_skew"
+              }
+            ],
+            "cursor": 1,
+            "changes": [
+              {
+                "id": "1c0a7b4f-3d2e-4f60-9b8c-0d1e2f3a4b5c",
+                "seq": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalid-value",
+      "description": "Valor fuera de esquema → invalid_record y no se aplica ningún campo de ese registro.",
+      "steps": [
+        {
+          "request": {
+            "cursor": 0,
+            "epoch": null,
+            "changes": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "fields": {
+                  "title": {
+                    "v": "Tortilla",
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "createdAt": {
+                    "v": 1764900000000,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "deleted": {
+                    "v": false,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "rating": {
+                    "v": 7,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "accepted": 0,
+            "rejected": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "reason": "invalid_record",
+                "fields": [
+                  "rating"
+                ]
+              }
+            ],
+            "cursor": 0,
+            "changes": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "server-field-read-only",
+      "description": "Los clientes no pueden escribir campos x-panko-writer=server.",
+      "steps": [
+        {
+          "request": {
+            "cursor": 0,
+            "epoch": null,
+            "changes": [
+              {
+                "type": "feed",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "fields": {
+                  "url": {
+                    "v": "https://example.com/feed",
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "createdAt": {
+                    "v": 1764900000000,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "deleted": {
+                    "v": false,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "status": {
+                    "v": "ok",
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "accepted": 0,
+            "rejected": [
+              {
+                "type": "feed",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "reason": "read_only_field",
+                "fields": [
+                  "status"
+                ]
+              }
+            ],
+            "cursor": 0,
+            "changes": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "older-write-no-seq",
+      "description": "Un push cuyos campos pierden todos contra lo guardado se acepta pero no crea seq nuevo.",
+      "steps": [
+        {
+          "request": {
+            "cursor": 0,
+            "epoch": null,
+            "changes": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "fields": {
+                  "title": {
+                    "v": "Nueva",
+                    "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "createdAt": {
+                    "v": 1764900000000,
+                    "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "deleted": {
+                    "v": false,
+                    "t": "1764900000010-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "accepted": 1,
+            "cursor": 1
+          }
+        },
+        {
+          "request": {
+            "cursor": 1,
+            "epoch": "$epoch",
+            "changes": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "fields": {
+                  "title": {
+                    "v": "Vieja",
+                    "t": "1764900000005-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "accepted": 1,
+            "rejected": [],
+            "cursor": 1,
+            "hasMore": false,
+            "changes": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "description": "Pull paginado por seq ascendente: limit=2 sobre 3 registros.",
+      "steps": [
+        {
+          "request": {
+            "cursor": 0,
+            "epoch": null,
+            "limit": 1000,
+            "changes": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "fields": {
+                  "title": {
+                    "v": "Uno",
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "createdAt": {
+                    "v": 1764900000000,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "deleted": {
+                    "v": false,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              },
+              {
+                "type": "recipe",
+                "id": "1c0a7b4f-3d2e-4f60-9b8c-0d1e2f3a4b5c",
+                "fields": {
+                  "title": {
+                    "v": "Dos",
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "createdAt": {
+                    "v": 1764900000000,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "deleted": {
+                    "v": false,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              },
+              {
+                "type": "recipe",
+                "id": "2d1b8c50-4e3f-4071-ac9d-1e2f3a4b5c6d",
+                "fields": {
+                  "title": {
+                    "v": "Tres",
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "createdAt": {
+                    "v": 1764900000000,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "deleted": {
+                    "v": false,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "accepted": 3,
+            "cursor": 3,
+            "hasMore": false
+          }
+        },
+        {
+          "request": {
+            "cursor": 0,
+            "epoch": "$epoch",
+            "limit": 2,
+            "changes": []
+          },
+          "expect": {
+            "cursor": 2,
+            "hasMore": true,
+            "changeIds": [
+              "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+              "1c0a7b4f-3d2e-4f60-9b8c-0d1e2f3a4b5c"
+            ]
+          }
+        },
+        {
+          "request": {
+            "cursor": 2,
+            "epoch": "$epoch",
+            "limit": 2,
+            "changes": []
+          },
+          "expect": {
+            "cursor": 3,
+            "hasMore": false,
+            "changeIds": [
+              "2d1b8c50-4e3f-4071-ac9d-1e2f3a4b5c6d"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "epoch-mismatch",
+      "description": "Época desconocida (servidor restaurado o espacio recreado) → 409 epoch_mismatch; el cliente hace resync completo.",
+      "steps": [
+        {
+          "request": {
+            "cursor": 5,
+            "epoch": "00000000-0000-4000-8000-000000000000",
+            "changes": []
+          },
+          "expectError": {
+            "status": 409,
+            "code": "epoch_mismatch"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cursor-ahead",
+      "description": "Cursor mayor que el seq del espacio con la época correcta → 409 cursor_ahead (resync completo).",
+      "steps": [
+        {
+          "request": {
+            "cursor": 0,
+            "epoch": null,
+            "changes": [
+              {
+                "type": "recipe",
+                "id": "0b9f6a3e-2c1d-4e5f-8a7b-9c0d1e2f3a4b",
+                "fields": {
+                  "title": {
+                    "v": "Uno",
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "createdAt": {
+                    "v": 1764900000000,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  },
+                  "deleted": {
+                    "v": false,
+                    "t": "1764900000000-0000-aaaaaaaaaaaaaaaa"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "cursor": 1
+          }
+        },
+        {
+          "request": {
+            "cursor": 99,
+            "epoch": "$epoch",
+            "changes": []
+          },
+          "expectError": {
+            "status": 409,
+            "code": "cursor_ahead"
+          }
+        }
+      ]
+    }
+  ]
+}

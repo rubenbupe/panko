@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_plan_name">Meal Plan</string>
+    <string name="widget_plan_description">Today\'s recipes or the whole week</string>
+    <string name="widget_shopping_name">Shopping List</string>
+    <string name="widget_shopping_description">Check off what you already have without opening the app</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_week">Next 7 days</string>
+    <string name="widget_plan_empty_today">No recipes for today</string>
+    <string name="widget_plan_empty_day">No recipes</string>
+    <string name="widget_shopping_title">Shopping</string>
+    <string name="widget_shopping_empty">All bought</string>
+    <string name="widget_shopping_add">Add to Shopping List</string>
+    <string name="widget_shopping_check">Mark as bought</string>
+    <string name="widget_shopping_nothing_pending">Nothing left</string>
+    <plurals name="widget_shopping_pending">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
+    <string name="widget_weekdays_short">Mon|Tue|Wed|Thu|Fri|Sat|Sun</string>
+    <string name="widget_months_short">Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec</string>
+    <string name="widget_date_short">%1$s, %3$s %2$d</string>
+    <!-- Preview in the widget picker -->
+    <string name="widget_preview_date">Sat, Dec 5</string>
+    <string name="widget_preview_recipe_1">Spanish omelette</string>
+    <string name="widget_preview_recipe_2">Lentil stew</string>
+    <string name="widget_preview_pending">4 left</string>
+    <string name="widget_preview_item_1">6 eggs</string>
+    <string name="widget_preview_item_2">1 lb potatoes</string>
+    <string name="widget_preview_item_3">1 onion</string>
+    <string name="widget_preview_item_4">Olive oil</string>
+</resources>

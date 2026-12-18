@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/records/recipe.schema.json",
+  "title": "recipe record",
+  "description": "Recipe in a space's library. Content = Panko Recipe JSON (without tags by name or image urls) + library fields. Each top-level property is an independent LWW field with its own HLC (lists are a single field). The `default` values are used when an old record lacks a field added later.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "author",
+    "categories",
+    "collectionIds",
+    "cookTime",
+    "createdAt",
+    "cuisines",
+    "deleted",
+    "images",
+    "ingredients",
+    "isFavorite",
+    "language",
+    "notes",
+    "nutrition",
+    "prepTime",
+    "rating",
+    "source",
+    "steps",
+    "summary",
+    "tagIds",
+    "title",
+    "totalTime",
+    "video",
+    "yield"
+  ],
+  "properties": {
+    "deleted": {
+      "description": "Tombstone (LWW field). The UI never shows deleted=true.",
+      "type": "boolean",
+      "default": false
+    },
+    "createdAt": {
+      "$ref": "../common.schema.json#/$defs/epochMs"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 5000,
+      "default": ""
+    },
+    "language": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 35,
+      "default": null
+    },
+    "source": {
+      "oneOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/source"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "author": {
+      "oneOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/person"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "yield": {
+      "oneOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/yield"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "prepTime": {
+      "$ref": "../common.schema.json#/$defs/nullableIsoDuration",
+      "default": null
+    },
+    "cookTime": {
+      "$ref": "../common.schema.json#/$defs/nullableIsoDuration",
+      "default": null
+    },
+    "totalTime": {
+      "$ref": "../common.schema.json#/$defs/nullableIsoDuration",
+      "default": null
+    },
+    "ingredients": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/ingredientSection"
+      },
+      "maxItems": 50,
+      "default": []
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/stepSection"
+      },
+      "maxItems": 50,
+      "default": []
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 20000,
+      "default": ""
+    },
+    "nutrition": {
+      "oneOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/nutrition"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "images": {
+      "description": "The first one is the cover.",
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/storedImageRef"
+      },
+      "maxItems": 20,
+      "default": []
+    },
+    "video": {
+      "oneOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/video"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "maxItems": 20,
+      "default": []
+    },
+    "cuisines": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "maxItems": 20,
+      "default": []
+    },
+    "rating": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5,
+      "default": 0
+    },
+    "isFavorite": {
+      "description": "Shared across the space.",
+      "type": "boolean",
+      "default": false
+    },
+    "collectionIds": {
+      "description": "Folders (ids of collections in the same space). List = one field.",
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/uuid"
+      },
+      "uniqueItems": true,
+      "maxItems": 200,
+      "default": []
+    },
+    "tagIds": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/uuid"
+      },
+      "uniqueItems": true,
+      "maxItems": 100,
+      "default": []
+    }
+  }
+}

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API errors -->
+    <string name="error_session_invalid">Invalid session</string>
+    <string name="error_not_found_server">Not found (check the server address)</string>
+    <string name="error_server_status">Server error (%1$d)</string>
+    <string name="error_status">Error (%1$d)</string>
+    <string name="error_sign_in">Sign in</string>
+    <string name="error_sign_in_discover">Sign in to use Discover</string>
+    <string name="error_no_feed_found">No RSS or Atom feed was found on this website</string>
+    <string name="error_feed_check_failed">Couldn\'t check the feed</string>
+
+    <!-- Import with AI -->
+    <string name="ai_error_sign_in">Sign in to import with AI</string>
+    <string name="ai_error_save_failed">Couldn\'t save the recipe</string>
+    <string name="ai_error_timeout">The import is taking too long. Try again later.</string>
+    <string name="ai_error_import_failed">Couldn\'t import the recipe</string>
+    <string name="ai_error_not_allowed">Import with AI isn\'t available on your account.</string>
+    <string name="ai_error_quota">You\'ve used up today\'s AI imports.</string>
+    <string name="ai_error_quota_reset">You\'ve used up today\'s AI imports. They reset %1$s.</string>
+    <string name="ai_quota_reset_pattern">EEEE \'at\' h:mm a</string>
+    <string name="ai_error_signed_out">You\'ve been signed out on this device.</string>
+    <string name="ai_error_server">Server error</string>
+    <string name="ai_error_network">Couldn\'t connect to the server. Check your connection.</string>
+    <string name="ai_stage_sending">Sending…</string>
+    <string name="ai_stage_saving">Saving…</string>
+    <string name="ai_stage_fetching_page">Downloading the page…</string>
+    <string name="ai_stage_reading">Reading…</string>
+    <string name="ai_stage_reading_images">Reading the images…</string>
+    <string name="ai_stage_extracting">Extracting the recipe with AI…</string>
+    <string name="ai_stage_validating">Reviewing…</string>
+    <string name="ai_stage_saving_photos">Saving the photos…</string>
+    <string name="ai_stage_queued">Queued…</string>
+
+    <!-- Sync -->
+    <string name="sync_offline">Offline</string>
+    <string name="sync_error_connect">Couldn\'t connect to the server</string>
+    <string name="sync_error_generic">Sync error</string>
+    <string name="sync_error_server">Server error</string>
+    <string name="sync_error_token">Invalid token</string>
+    <string name="sync_error_server_not_found">Server not found (check the URL)</string>
+    <string name="sync_error_sign_in">Sign in to sync</string>
+    <string name="sync_error_device_revoked">You\'ve been signed out on this device</string>
+    <string name="sync_issue_photo_too_large">Photo too large</string>
+    <string name="sync_issue_photo_invalid">Invalid photo</string>
+
+    <!-- Notification channels -->
+    <string name="notif_channel_timers">Running timers</string>
+    <string name="notif_channel_timers_desc">Countdown of your cooking timers</string>
+    <string name="notif_channel_alarm">Timer finished</string>
+    <string name="notif_channel_alarm_desc">Alarm when a cooking timer finishes</string>
+    <string name="notif_channel_cook">Recipe in progress</string>
+    <string name="notif_channel_cook_desc">Current step of the recipe you\'re cooking</string>
+
+    <!-- Timer notifications -->
+    <string name="timer_notif_default_label">Timer</string>
+    <string name="timer_notif_add_minute">+1 min</string>
+    <string name="timer_notif_paused">Paused · %1$s left</string>
+    <string name="timer_notif_resume">Resume</string>
+    <string name="timer_notif_running">%1$s timer</string>
+    <string name="timer_notif_pause">Pause</string>
+    <string name="timer_notif_finished_title">Time\'s up!</string>
+    <string name="timer_notif_finished_text">%1$s: %2$s done</string>
+    <string name="timer_notif_stop">Stop</string>
+
+    <!-- "Recipe in progress" notification -->
+    <string name="cook_notif_no_steps">No steps</string>
+    <string name="cook_notif_step_of">Step %1$d of %2$d</string>
+    <string name="cook_notif_recipe_fallback">Recipe</string>
+    <plurals name="cook_notif_more_recipes">
+        <item quantity="one">+%1$d recipe</item>
+        <item quantity="other">+%1$d recipes</item>
+    </plurals>
+    <string name="cook_notif_previous">Previous</string>
+    <string name="cook_notif_next">Next</string>
+    <string name="cook_notif_next_recipe">Next recipe</string>
+    <string name="cook_notif_finish">Finish</string>
+
+    <!-- Exported PDF -->
+    <string name="pdf_export_chooser">Export PDF</string>
+    <string name="pdf_recipe_fallback">Recipe</string>
+    <string name="pdf_footer_page">Panko · %1$d</string>
+    <string name="pdf_prep_label">Prep time</string>
+    <string name="pdf_cook_label">Cook time</string>
+    <string name="pdf_total_label">Total time</string>
+
+    <!-- Backup -->
+    <string name="backup_error_not_panko_file">It isn\'t a Panko file</string>
+    <string name="backup_error_unsupported_version">Unsupported export version</string>
+
+    <!-- Data: Discover, import, images -->
+    <string name="data_feeds_refresh_failed">Couldn\'t refresh the feeds. Check your connection.</string>
+    <string name="data_feeds_refresh_some_failed">Couldn\'t refresh: %1$s</string>
+    <string name="data_discover_refresh_failed">Couldn\'t refresh Discover. Check your connection.</string>
+    <string name="data_feed_open_failed">Couldn\'t open %1$s. Check the address and your connection.</string>
+    <string name="data_feed_invalid">The feed isn\'t valid</string>
+    <string name="data_feed_already_following">You already follow this feed</string>
+    <string name="data_suggested_directo_al_paladar">Recipes and food culture (in Spanish)</string>
+    <string name="data_suggested_rechupete">Step-by-step Spanish home cooking (in Spanish)</string>
+    <string name="data_suggested_pequerecetas">Easy recipes for the whole family (in Spanish)</string>
+    <string name="data_suggested_javirecetas">Easy home-style recipes (in Spanish)</string>
+    <string name="data_suggested_anna">Baking and simple cooking (in Spanish)</string>
+    <string name="data_suggested_in_bloom">Home baking</string>
+    <string name="data_suggested_love_lemons">Seasonal vegetarian recipes</string>
+    <string name="data_suggested_recipetin">Tested recipes from around the world</string>
+    <string name="data_suggested_minimalist">Simple recipes with few ingredients</string>
+    <string name="data_suggested_woks">Chinese home cooking</string>
+    <string name="data_file_fallback">file</string>
+    <string name="data_open_failed">Couldn\'t open the file</string>
+    <string name="data_image_read_failed">Couldn\'t read the image</string>
+    <string name="data_pdf_open_failed">Couldn\'t open the PDF</string>
+    <string name="data_pdf_no_pages">The PDF has no pages</string>
+    <string name="data_redirect_no_target">Redirect without a destination</string>
+    <string name="data_page_error">The page responded with an error (%1$d)</string>
+    <string name="data_too_many_redirects">Too many redirects</string>
+    <string name="data_image_save_failed">Couldn\'t save the image</string>
+    <string name="data_untitled_recipe">Untitled recipe</string>
+
+    <!-- core: relative time, parser errors -->
+    <string name="core_ago_moment">just now</string>
+    <string name="core_ago_minutes">%1$d min ago</string>
+    <plurals name="core_ago_hours">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <string name="core_yesterday">yesterday</string>
+    <plurals name="core_ago_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <plurals name="core_ago_weeks">
+        <item quantity="one">%1$d week ago</item>
+        <item quantity="other">%1$d weeks ago</item>
+    </plurals>
+    <string name="core_last_month">last month</string>
+    <plurals name="core_ago_months">
+        <item quantity="one">%1$d month ago</item>
+        <item quantity="other">%1$d months ago</item>
+    </plurals>
+    <plurals name="core_ago_years">
+        <item quantity="one">%1$d year ago</item>
+        <item quantity="other">%1$d years ago</item>
+    </plurals>
+    <string name="core_on_date">on %1$s</string>
+    <string name="core_date_medium_pattern">MMM d, yyyy</string>
+    <string name="core_feed_invalid_xml">The feed isn\'t valid XML</string>
+    <string name="core_feed_empty">Empty feed</string>
+    <string name="core_feed_not_rss">Not an RSS or Atom feed</string>
+    <string name="core_crouton_not_recipe">The file isn\'t a Crouton recipe</string>
+    <string name="core_recipe_not_found">No recipe was found on this page</string>
+    <string name="search_index_keyword">recipe</string>
+</resources>

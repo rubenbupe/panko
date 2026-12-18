@@ -1,0 +1,211 @@
+{
+  "$comment": "toSchemaOrg(pankoRecipe) -> JSON-LD. Reglas en docs/ARCHITECTURE.md §9.2. exact=true: igualdad profunda exacta (sin claves extra); si no, subconjunto.",
+  "cases": [
+    {
+      "name": "full",
+      "description": "Panko → schema.org Recipe JSON-LD.",
+      "input": {
+        "title": "Tortilla de patatas",
+        "summary": "La de casa.",
+        "language": "es",
+        "author": {
+          "name": "Lucía Martín",
+          "url": null
+        },
+        "source": {
+          "kind": "web",
+          "url": "https://www.cocinatest.com/recetas/tortilla",
+          "name": "cocinatest.com"
+        },
+        "yield": {
+          "servings": 4,
+          "text": "4 raciones"
+        },
+        "prepTime": "PT15M",
+        "cookTime": "PT30M",
+        "totalTime": null,
+        "ingredients": [
+          {
+            "name": null,
+            "items": [
+              {
+                "text": "600 g de patatas"
+              },
+              {
+                "text": "6 huevos"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "name": "Preparación",
+            "items": [
+              {
+                "text": "Pela las patatas.",
+                "video": {
+                  "start": 12,
+                  "end": null
+                }
+              }
+            ]
+          },
+          {
+            "name": "Cuajado",
+            "items": [
+              {
+                "text": "Cuaja 3 min por cada lado."
+              }
+            ]
+          }
+        ],
+        "notes": "",
+        "nutrition": {
+          "calories": "320 kcal"
+        },
+        "images": [
+          {
+            "url": "https://example.com/t.jpg"
+          }
+        ],
+        "video": {
+          "url": "https://www.youtube.com/watch?v=aBcDeFgHiJk",
+          "platform": "youtube",
+          "durationSec": null
+        },
+        "categories": [
+          "Plato principal"
+        ],
+        "cuisines": [
+          "Española"
+        ],
+        "tags": [
+          "huevos",
+          "clásicos"
+        ]
+      },
+      "expect": {
+        "@context": "https://schema.org",
+        "@type": "Recipe",
+        "name": "Tortilla de patatas",
+        "description": "La de casa.",
+        "inLanguage": "es",
+        "author": {
+          "@type": "Person",
+          "name": "Lucía Martín"
+        },
+        "url": "https://www.cocinatest.com/recetas/tortilla",
+        "image": [
+          "https://example.com/t.jpg"
+        ],
+        "recipeYield": [
+          "4",
+          "4 raciones"
+        ],
+        "prepTime": "PT15M",
+        "cookTime": "PT30M",
+        "totalTime": "PT45M",
+        "recipeIngredient": [
+          "600 g de patatas",
+          "6 huevos"
+        ],
+        "recipeInstructions": [
+          {
+            "@type": "HowToSection",
+            "name": "Preparación",
+            "itemListElement": [
+              {
+                "@type": "HowToStep",
+                "text": "Pela las patatas.",
+                "video": {
+                  "@type": "Clip",
+                  "startOffset": 12,
+                  "url": "https://www.youtube.com/watch?v=aBcDeFgHiJk&t=12s"
+                }
+              }
+            ]
+          },
+          {
+            "@type": "HowToSection",
+            "name": "Cuajado",
+            "itemListElement": [
+              {
+                "@type": "HowToStep",
+                "text": "Cuaja 3 min por cada lado."
+              }
+            ]
+          }
+        ],
+        "nutrition": {
+          "@type": "NutritionInformation",
+          "calories": "320 kcal"
+        },
+        "recipeCategory": [
+          "Plato principal"
+        ],
+        "recipeCuisine": [
+          "Española"
+        ],
+        "keywords": "huevos, clásicos",
+        "video": {
+          "@type": "VideoObject",
+          "contentUrl": "https://www.youtube.com/watch?v=aBcDeFgHiJk"
+        }
+      }
+    },
+    {
+      "name": "minimal",
+      "description": "Sin secciones con nombre → recipeInstructions como lista plana de HowToStep; campos vacíos se omiten; yield sin texto → string del número.",
+      "input": {
+        "title": "Pan",
+        "ingredients": [
+          {
+            "name": null,
+            "items": [
+              {
+                "text": "500 g de harina"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "name": null,
+            "items": [
+              {
+                "text": "Amasa."
+              },
+              {
+                "text": "Hornea."
+              }
+            ]
+          }
+        ],
+        "yield": {
+          "servings": 1,
+          "text": null
+        }
+      },
+      "expect": {
+        "@context": "https://schema.org",
+        "@type": "Recipe",
+        "name": "Pan",
+        "recipeYield": "1",
+        "recipeIngredient": [
+          "500 g de harina"
+        ],
+        "recipeInstructions": [
+          {
+            "@type": "HowToStep",
+            "text": "Amasa."
+          },
+          {
+            "@type": "HowToStep",
+            "text": "Hornea."
+          }
+        ]
+      },
+      "exact": true
+    }
+  ]
+}

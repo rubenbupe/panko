@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_recent_title">Cerques recents</string>
+    <string name="search_recent_clear">Esborrar</string>
+    <string name="search_recent_remove">Treure de les recents</string>
+    <string name="shopping_added_manually">Afegit a mà</string>
+    <string name="shopping_group_by">Agrupar</string>
+    <string name="shopping_group_aisle">Per secció</string>
+    <string name="shopping_group_recipe">Per recepta</string>
+    <string name="shopping_uncheck_all">Desmarcar-ho tot</string>
+    <plurals name="shopping_unchecked_count">
+        <item quantity="one">%1$d article desmarcat</item>
+        <item quantity="many">%1$d articles desmarcats</item>
+        <item quantity="other">%1$d articles desmarcats</item>
+    </plurals>
+    <string name="organize_mixed">en algunes</string>
+    <string name="organize_bulk_hint">%1$d receptes. Marca per afegir a totes, desmarca per treure de totes; el que està a mitges no canvia.</string>
+    <string name="bulk_more_actions">Més accions</string>
+    <string name="bulk_add_to_plan">Afegir al pla…</string>
+    <string name="bulk_add_to_shopping">Afegir els ingredients a la compra…</string>
+    <string name="bulk_export_panko">Exportar .panko</string>
+    <string name="bulk_nothing_to_add">No hi ha res per afegir</string>
+    <plurals name="bulk_added_to_plan">
+        <item quantity="one">%1$d recepta afegida al pla: %2$s</item>
+        <item quantity="many">%1$d receptes afegides al pla: %2$s</item>
+        <item quantity="other">%1$d receptes afegides al pla: %2$s</item>
+    </plurals>
+    <plurals name="bulk_pdf_title">
+        <item quantity="one">%1$d recepta</item>
+        <item quantity="many">%1$d receptes</item>
+        <item quantity="other">%1$d receptes</item>
+    </plurals>
+    <plurals name="bulk_exported">
+        <item quantity="one">%1$d recepta exportada</item>
+        <item quantity="many">%1$d receptes exportades</item>
+        <item quantity="other">%1$d receptes exportades</item>
+    </plurals>
+    <string name="bulk_export_file">panko-%1$d-receptes-%2$s.panko</string>
+    <string name="export_recipe_panko">Exportar .panko</string>
+    <string name="export_recipe_done">S’ha exportat la recepta</string>
+    <string name="export_recipe_missing">No s’ha trobat la recepta</string>
+    <string name="library_add_from_media">Des d’una foto o un PDF…</string>
+    <string name="import_media_title">Des d’una foto o un PDF</string>
+    <string name="import_media_message">Panko obre un esborrany a l’editor: treu el text dels PDF quan pot i adjunta les fotos perquè escriguis la recepta. Amb un compte amb IA, Panko la llegeix per tu.</string>
+    <string name="import_media_message_ai">Panko llegeix la recepta de la foto o del PDF amb IA i l’obre a l’editor perquè la revisis.</string>
+    <string name="import_media_camera">Fer una foto</string>
+    <string name="import_media_gallery">Triar fotos</string>
+    <string name="import_media_pdf">Triar un PDF</string>
+    <string name="import_no_camera">No hi ha cap app de càmera</string>
+</resources>

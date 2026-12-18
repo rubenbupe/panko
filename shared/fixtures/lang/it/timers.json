@@ -1,0 +1,12 @@
+[
+  {"step": "Cuoci per 20 minuti.", "seconds": [1200]},
+  {"step": "Lascia riposare 1 ora e poi cuoci 10 min.", "seconds": [3600, 600]},
+  {"step": "Lascia lievitare 2-3 ore.", "seconds": [10800]},
+  {"step": "Frulla per 30 secondi.", "seconds": [30]},
+  {"step": "Cuoci 1 h 15 minuti.", "seconds": [3600, 900]},
+  {"step": "Fai sobbollire per 10 o 15 minuti.", "seconds": [900]},
+  {"step": "Monta per 45 sec.", "seconds": [45]},
+  {"step": "Cuoci per 1,5 ore.", "seconds": [5400]},
+  {"step": "Lascia marinare 2 giorni in frigorifero.", "seconds": []},
+  {"step": "Mescola bene.", "seconds": []}
+]

@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/import-job.schema.json",
+  "title": "Import job",
+  "description": "Request (POST /v1/imports) and state (GET /v1/imports/{id}). See docs/ARCHITECTURE.md §8.",
+  "$defs": {
+    "input": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "url"],
+          "properties": { "kind": { "const": "url" }, "url": { "type": "string", "minLength": 1, "maxLength": 2000 } }
+        },
+        {
+          "description": "Page already downloaded by the client (AR §8.1.1). The server does not fetch the URL again. Requires html, text or uploadId (large HTML uploaded with POST /v1/uploads).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "url"],
+          "anyOf": [
+            { "properties": { "html": { "type": "string" } }, "required": ["html"] },
+            { "properties": { "text": { "type": "string" } }, "required": ["text"] },
+            { "properties": { "uploadId": { "type": "string" } }, "required": ["uploadId"] }
+          ],
+          "properties": {
+            "kind": { "const": "page" },
+            "url": { "type": "string", "minLength": 1, "maxLength": 2000 },
+            "html": { "description": "Full HTML of the page (≤ 2 MB; if larger, uploadId).", "type": "string", "maxLength": 2000000 },
+            "text": { "description": "Readable text already extracted by the client (if it does not send HTML).", "type": "string", "maxLength": 200000 },
+            "imageUrls": {
+              "description": "Candidate image URLs seen by the client (cover first).",
+              "type": "array",
+              "maxItems": 20,
+              "items": { "type": "string", "maxLength": 2000 }
+            },
+            "uploadId": { "description": "text/html upload with the HTML (pages over 2 MB).", "type": "string" }
+          }
+        },
+        {
+          "description": "Video. url only: the server fetches the content as a last resort (AR §8.5). With content from the client, the server downloads nothing from the platform (AR §8.5.1).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "url"],
+          "properties": {
+            "kind": { "const": "video" },
+            "url": { "type": "string", "minLength": 1, "maxLength": 2000 },
+            "platform": { "type": ["string", "null"], "enum": ["youtube", "tiktok", "instagram", null] },
+            "title": { "type": ["string", "null"], "maxLength": 1000 },
+            "author": { "description": "Channel or account.", "type": ["string", "null"], "maxLength": 300 },
+            "authorUrl": { "type": ["string", "null"], "maxLength": 2000 },
+            "caption": { "description": "Description or text of the post.", "type": ["string", "null"], "maxLength": 50000 },
+            "transcript": {
+              "description": "Subtitles or transcript obtained by the client: plain text or WebVTT.",
+              "type": ["string", "null"],
+              "maxLength": 500000
+            },
+            "audioUploadId": {
+              "description": "Audio upload (m4a/aac/mp3/ogg/webm/wav) to transcribe on the server.",
+              "type": ["string", "null"]
+            },
+            "frameUploadIds": {
+              "description": "Frames (uploaded images), in chronological order.",
+              "type": "array",
+              "maxItems": 12,
+              "items": { "type": "string" }
+            },
+            "frameTimesSec": {
+              "description": "Second of the video for each frame (same order as frameUploadIds).",
+              "type": "array",
+              "maxItems": 12,
+              "items": { "type": "number", "minimum": 0 }
+            },
+            "thumbnailUploadId": { "description": "Platform thumbnail/cover.", "type": ["string", "null"] },
+            "durationSec": { "type": ["number", "null"], "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "text"],
+          "properties": { "kind": { "const": "text" }, "text": { "type": "string", "minLength": 1, "maxLength": 100000 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "uploadIds"],
+          "properties": {
+            "kind": { "const": "image" },
+            "uploadIds": {
+              "description": "1–6 photos (e.g. several pages of a book).",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": { "type": "string" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "uploadId"],
+          "properties": { "kind": { "const": "file" }, "uploadId": { "type": "string" } }
+        }
+      ]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spaceId", "input", "locale"],
+      "properties": {
+        "locale": {
+          "description": "Device BCP 47 tag (e.g. es-ES). The recipe is always extracted in this language and it is part of the cache key (AR §8.2, §8.7).",
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 35
+        },
+        "units": {
+          "description": "The user's measurement system. The recipe is returned converted to it (AR §8.7) and it is part of the cache key (AR §8.2). If missing, the account setting (users.units) is used.",
+          "enum": ["metric", "imperial"]
+        },
+        "spaceId": {
+          "description": "Space where the draft's images (and the recipe, if save=true) will be stored.",
+          "$ref": "common.schema.json#/$defs/uuid"
+        },
+        "input": { "$ref": "#/$defs/input" },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ai": { "description": "false = structured data only (never AI, does not consume quota).", "type": "boolean", "default": true },
+            "language": { "description": "DEPRECATED: use locale. Only used if locale is missing.", "type": ["string", "null"] },
+            "hint": {
+              "description": "User instruction (\"it's the second recipe in the video\"). Never changes the format.",
+              "type": ["string", "null"],
+              "maxLength": 500
+            },
+            "force": { "description": "Ignore the cache.", "type": "boolean", "default": false },
+            "save": {
+              "description": "true = the server saves the recipe in the space when done (MCP). Clients use false and open the editor.",
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    "status": { "type": "string", "enum": ["queued", "downloading", "transcribing", "extracting", "done", "failed", "canceled"] },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "spaceId", "status", "stage", "progress", "input", "result", "error", "cached", "createdAt", "updatedAt"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/uuid" },
+        "spaceId": { "$ref": "common.schema.json#/$defs/uuid" },
+        "status": { "$ref": "#/$defs/status" },
+        "stage": {
+          "description": "Human-readable detail of the current step (stable key; the UI translates it).",
+          "type": ["string", "null"],
+          "enum": [
+            null,
+            "fetching_page",
+            "reading_client_content",
+            "reading_structured_data",
+            "reading_metadata",
+            "reading_description",
+            "downloading_media",
+            "extracting_audio",
+            "transcribing_audio",
+            "selecting_frames",
+            "reading_frames",
+            "ocr",
+            "ai_extraction",
+            "ai_escalation",
+            "validating",
+            "saving_images",
+            "saving_recipe"
+          ]
+        },
+        "progress": { "type": "number", "minimum": 0, "maximum": 1 },
+        "input": { "$ref": "#/$defs/input" },
+        "cached": { "type": "boolean" },
+        "locale": { "description": "Extraction language (the one from the request).", "type": "string" },
+        "units": { "description": "Measurement system applied (the request's or the account's).", "enum": ["metric", "imperial"] },
+        "source": {
+          "description": "Original material kept for review (texts trimmed to 50,000 characters). null if none.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": { "type": ["string", "null"] },
+                "text": { "description": "Readable text of the page or input text.", "type": ["string", "null"] },
+                "caption": { "description": "Description of the video/post.", "type": ["string", "null"] },
+                "transcript": { "description": "Subtitles or transcript.", "type": ["string", "null"] },
+                "language": { "description": "Detected language of the original (BCP 47), if known.", "type": ["string", "null"] }
+              }
+            }
+          ]
+        },
+        "result": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["recipe", "method", "warnings", "recipeId"],
+              "properties": {
+                "recipe": {
+                  "description": "Full draft. images[] carry a hash (blob already stored in the space) and the source url.",
+                  "$ref": "panko-recipe.schema.json"
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "json-ld",
+                    "microdata",
+                    "text-parser",
+                    "ai-cheap",
+                    "ai-strong",
+                    "video-description",
+                    "video-full",
+                    "video-gemini-url"
+                  ]
+                },
+                "warnings": { "type": "array", "items": { "type": "string" } },
+                "recipeId": {
+                  "description": "If options.save=true, id of the created record.",
+                  "oneOf": [{ "$ref": "common.schema.json#/$defs/uuid" }, { "type": "null" }]
+                },
+                "candidates": {
+                  "description": "Other recipes detected in the same source (titles), if any.",
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          ]
+        },
+        "error": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "message"],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "not_a_recipe",
+                    "fetch_failed",
+                    "blocked_url",
+                    "too_large",
+                    "timeout",
+                    "unsupported_media",
+                    "video_unavailable",
+                    "video_import_unavailable",
+                    "extraction_failed",
+                    "ai_not_allowed",
+                    "quota_exceeded",
+                    "canceled",
+                    "internal"
+                  ]
+                },
+                "message": { "type": "string" }
+              }
+            }
+          ]
+        },
+        "createdAt": { "$ref": "common.schema.json#/$defs/epochMs" },
+        "updatedAt": { "$ref": "common.schema.json#/$defs/epochMs" }
+      }
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "$comment": "Recipe Keeper (.zip con recipes.html + images/). Cada caso: `file` (relativo a este fichero) → `expected` = { format, container, recipes: [ImportedRecipe], errors: [nombre de entrada] }. Los `recipes` se casan por `id` (el orden no se comprueba; el número sí) y cada receta se compara COMPLETA (todas las claves). `photoCount` = fotos con bytes de imagen válidos (firma JPEG/PNG/WebP/HEIC/GIF) que se guardarían, antes de recodificar. `createdAt` en ms epoch o null (= momento de la importación). `errors` lista las entradas que fallaron (orden no comprobado). docs/IMPORTERS.md §4.",
+  "cases": [
+    {
+      "name": "zip_html_con_microdatos",
+      "file": "import-fixtures/recipekeeper/RecipeKeeper_20260101_120000.zip",
+      "contents": {
+        "recipes.html": "(ver el fichero; HTML no estricto como el real: atributos sin comillas, <meta> sin cerrar)",
+        "images/": [
+          "0c9a7f6e-2b1d-5e3c-9a8b-7f6e5d4c3b2a_0.jpg",
+          "0c9a7f6e-2b1d-5e3c-9a8b-7f6e5d4c3b2a_1.png"
+        ]
+      },
+      "expected": {
+        "format": "recipekeeper",
+        "container": "zip",
+        "recipes": [
+          {
+            "id": "0c9a7f6e-2b1d-5e3c-9a8b-7f6e5d4c3b2a",
+            "title": "Tarta de limón",
+            "summary": "",
+            "servings": 6,
+            "prepMinutes": 30,
+            "cookMinutes": 60,
+            "sourceURL": "https://www.limones.example/tarta",
+            "sourceName": "limones.example",
+            "notes": "Aguanta 3 días.\nEn nevera.",
+            "nutrition": "Ración: 1 porción\nCalorías: 450\nGrasas: 20.5 g\nProteínas: 6 g\nSal: 120 mg",
+            "rating": 3,
+            "isFavorite": true,
+            "tags": [
+              {
+                "name": "Postre",
+                "color": "blue"
+              },
+              {
+                "name": "Merienda",
+                "color": "blue"
+              },
+              {
+                "name": "Tartas",
+                "color": "blue"
+              }
+            ],
+            "folders": [
+              "Navidad"
+            ],
+            "ingredientsText": "# Para la base\n200 g galletas\n80 g mantequilla\n# Para el relleno\n3 limones\n1 1/2 tazas de azúcar",
+            "stepsText": "Tritura las galletas.\nMezcla con la mantequilla & hornea 10 min a 180°C.\n# Relleno\nMezcla el resto.",
+            "createdAt": null,
+            "photoCount": 2
+          },
+          {
+            "id": "1d0b8a7f-3c2e-5f4d-8b9c-8a7f6e5d4c3b",
+            "title": "Hummus",
+            "summary": "",
+            "servings": 4,
+            "prepMinutes": 10,
+            "cookMinutes": 0,
+            "sourceURL": null,
+            "sourceName": "Recipe Keeper",
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "400 g garbanzos cocidos",
+            "stepsText": "Tritura todo.",
+            "createdAt": null,
+            "photoCount": 0
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "zip_con_carpeta_envoltorio_y_foto_que_falta",
+      "file": "import-fixtures/recipekeeper/wrapped.zip",
+      "expected": {
+        "format": "recipekeeper",
+        "container": "zip",
+        "recipes": [
+          {
+            "id": "0c9a7f6e-2b1d-5e3c-9a8b-7f6e5d4c3b2a",
+            "title": "Tarta de limón",
+            "summary": "",
+            "servings": 6,
+            "prepMinutes": 30,
+            "cookMinutes": 60,
+            "sourceURL": "https://www.limones.example/tarta",
+            "sourceName": "limones.example",
+            "notes": "Aguanta 3 días.\nEn nevera.",
+            "nutrition": "Ración: 1 porción\nCalorías: 450\nGrasas: 20.5 g\nProteínas: 6 g\nSal: 120 mg",
+            "rating": 3,
+            "isFavorite": true,
+            "tags": [
+              {
+                "name": "Postre",
+                "color": "blue"
+              },
+              {
+                "name": "Merienda",
+                "color": "blue"
+              },
+              {
+                "name": "Tartas",
+                "color": "blue"
+              }
+            ],
+            "folders": [
+              "Navidad"
+            ],
+            "ingredientsText": "# Para la base\n200 g galletas\n80 g mantequilla\n# Para el relleno\n3 limones\n1 1/2 tazas de azúcar",
+            "stepsText": "Tritura las galletas.\nMezcla con la mantequilla & hornea 10 min a 180°C.\n# Relleno\nMezcla el resto.",
+            "createdAt": null,
+            "photoCount": 1
+          },
+          {
+            "id": "1d0b8a7f-3c2e-5f4d-8b9c-8a7f6e5d4c3b",
+            "title": "Hummus",
+            "summary": "",
+            "servings": 4,
+            "prepMinutes": 10,
+            "cookMinutes": 0,
+            "sourceURL": null,
+            "sourceName": "Recipe Keeper",
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "400 g garbanzos cocidos",
+            "stepsText": "Tritura todo.",
+            "createdAt": null,
+            "photoCount": 0
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "html_suelto_sin_fotos",
+      "file": "import-fixtures/recipekeeper/recipes.html",
+      "expected": {
+        "format": "recipekeeper",
+        "container": "file",
+        "recipes": [
+          {
+            "id": "0c9a7f6e-2b1d-5e3c-9a8b-7f6e5d4c3b2a",
+            "title": "Tarta de limón",
+            "summary": "",
+            "servings": 6,
+            "prepMinutes": 30,
+            "cookMinutes": 60,
+            "sourceURL": "https://www.limones.example/tarta",
+            "sourceName": "limones.example",
+            "notes": "Aguanta 3 días.\nEn nevera.",
+            "nutrition": "Ración: 1 porción\nCalorías: 450\nGrasas: 20.5 g\nProteínas: 6 g\nSal: 120 mg",
+            "rating": 3,
+            "isFavorite": true,
+            "tags": [
+              {
+                "name": "Postre",
+                "color": "blue"
+              },
+              {
+                "name": "Merienda",
+                "color": "blue"
+              },
+              {
+                "name": "Tartas",
+                "color": "blue"
+              }
+            ],
+            "folders": [
+              "Navidad"
+            ],
+            "ingredientsText": "# Para la base\n200 g galletas\n80 g mantequilla\n# Para el relleno\n3 limones\n1 1/2 tazas de azúcar",
+            "stepsText": "Tritura las galletas.\nMezcla con la mantequilla & hornea 10 min a 180°C.\n# Relleno\nMezcla el resto.",
+            "createdAt": null,
+            "photoCount": 0
+          },
+          {
+            "id": "1d0b8a7f-3c2e-5f4d-8b9c-8a7f6e5d4c3b",
+            "title": "Hummus",
+            "summary": "",
+            "servings": 4,
+            "prepMinutes": 10,
+            "cookMinutes": 0,
+            "sourceURL": null,
+            "sourceName": "Recipe Keeper",
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "400 g garbanzos cocidos",
+            "stepsText": "Tritura todo.",
+            "createdAt": null,
+            "photoCount": 0
+          }
+        ],
+        "errors": []
+      }
+    }
+  ]
+}

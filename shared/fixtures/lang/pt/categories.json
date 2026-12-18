@@ -1,0 +1,81 @@
+{
+  "description": "Aisle of shopping items written in this language (see shared/fixtures/categories.json for the rules). Includes compound words (de, nl) and suffixed nouns (eu) where the language has them.",
+  "cases": [
+    {
+      "name": "cebolas",
+      "category": "produce"
+    },
+    {
+      "name": "dentes de alho",
+      "category": "produce"
+    },
+    {
+      "name": "pimento vermelho",
+      "category": "produce"
+    },
+    {
+      "name": "peito de frango",
+      "category": "meat"
+    },
+    {
+      "name": "leite meio-gordo",
+      "category": "dairy"
+    },
+    {
+      "name": "queijo ralado",
+      "category": "dairy"
+    },
+    {
+      "name": "pão de forma",
+      "category": "bakery"
+    },
+    {
+      "name": "farinha",
+      "category": "pantry"
+    },
+    {
+      "name": "azeite",
+      "category": "pantry"
+    },
+    {
+      "name": "sal",
+      "category": "spices"
+    },
+    {
+      "name": "pimenta preta",
+      "category": "spices"
+    },
+    {
+      "name": "ervilhas congeladas",
+      "category": "frozen"
+    },
+    {
+      "name": "atum em lata",
+      "category": "pantry"
+    },
+    {
+      "name": "vinho tinto",
+      "category": "drinks"
+    },
+    {
+      "name": "iogurte natural",
+      "category": "dairy"
+    },
+    {
+      "name": "limão",
+      "category": "produce"
+    },
+    {
+      "name": "abacaxi",
+      "category": "produce"
+    },
+    {
+      "name": "requeijão",
+      "category": "dairy"
+    },
+    {
+      "name": "creme de leite",
+      "category": "dairy"
+    }
+  ]
+}

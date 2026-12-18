@@ -1,0 +1,69 @@
+{
+  "description": "Aisle of shopping items written in this language (see shared/fixtures/categories.json for the rules). Includes compound words (de, nl) and suffixed nouns (eu) where the language has them.",
+  "cases": [
+    {
+      "name": "oignons",
+      "category": "produce"
+    },
+    {
+      "name": "gousses d’ail",
+      "category": "produce"
+    },
+    {
+      "name": "poivron rouge",
+      "category": "produce"
+    },
+    {
+      "name": "blanc de poulet",
+      "category": "meat"
+    },
+    {
+      "name": "lait entier",
+      "category": "dairy"
+    },
+    {
+      "name": "gruyère râpé",
+      "category": "dairy"
+    },
+    {
+      "name": "pain de mie",
+      "category": "bakery"
+    },
+    {
+      "name": "farine",
+      "category": "pantry"
+    },
+    {
+      "name": "huile d’olive",
+      "category": "pantry"
+    },
+    {
+      "name": "sel",
+      "category": "spices"
+    },
+    {
+      "name": "poivre noir",
+      "category": "spices"
+    },
+    {
+      "name": "petits pois surgelés",
+      "category": "frozen"
+    },
+    {
+      "name": "thon en conserve",
+      "category": "pantry"
+    },
+    {
+      "name": "vin rouge",
+      "category": "drinks"
+    },
+    {
+      "name": "yaourt nature",
+      "category": "dairy"
+    },
+    {
+      "name": "citron",
+      "category": "produce"
+    }
+  ]
+}

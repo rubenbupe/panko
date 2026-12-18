@@ -1,0 +1,69 @@
+{
+  "description": "Aisle of shopping items written in this language (see shared/fixtures/categories.json for the rules). Includes compound words (de, nl) and suffixed nouns (eu) where the language has them.",
+  "cases": [
+    {
+      "name": "cipolle",
+      "category": "produce"
+    },
+    {
+      "name": "spicchi d’aglio",
+      "category": "produce"
+    },
+    {
+      "name": "peperone rosso",
+      "category": "produce"
+    },
+    {
+      "name": "petto di pollo",
+      "category": "meat"
+    },
+    {
+      "name": "latte intero",
+      "category": "dairy"
+    },
+    {
+      "name": "parmigiano grattugiato",
+      "category": "dairy"
+    },
+    {
+      "name": "pane",
+      "category": "bakery"
+    },
+    {
+      "name": "farina",
+      "category": "pantry"
+    },
+    {
+      "name": "olio extravergine d’oliva",
+      "category": "pantry"
+    },
+    {
+      "name": "sale",
+      "category": "spices"
+    },
+    {
+      "name": "pepe nero",
+      "category": "spices"
+    },
+    {
+      "name": "piselli surgelati",
+      "category": "frozen"
+    },
+    {
+      "name": "tonno in scatola",
+      "category": "pantry"
+    },
+    {
+      "name": "vino rosso",
+      "category": "drinks"
+    },
+    {
+      "name": "yogurt bianco",
+      "category": "dairy"
+    },
+    {
+      "name": "limone",
+      "category": "produce"
+    }
+  ]
+}

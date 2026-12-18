@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_plan_name">Planning des repas</string>
+    <string name="widget_plan_description">Les recettes du jour ou de toute la semaine</string>
+    <string name="widget_shopping_name">Liste de courses</string>
+    <string name="widget_shopping_description">Cochez ce que vous avez déjà sans ouvrir l’app</string>
+    <string name="widget_today">Aujourd’hui</string>
+    <string name="widget_week">7 prochains jours</string>
+    <string name="widget_plan_empty_today">Aucune recette aujourd’hui</string>
+    <string name="widget_plan_empty_day">Aucune recette</string>
+    <string name="widget_shopping_title">Courses</string>
+    <string name="widget_shopping_empty">Tout est acheté</string>
+    <string name="widget_shopping_add">Ajouter aux courses</string>
+    <string name="widget_shopping_check">Marquer comme acheté</string>
+    <string name="widget_shopping_nothing_pending">Rien en attente</string>
+    <plurals name="widget_shopping_pending">
+        <item quantity="one">%1$d en attente</item>
+        <item quantity="many">%1$d en attente</item>
+        <item quantity="other">%1$d en attente</item>
+    </plurals>
+    <!-- Short widget date ("sáb 5 dic"): "|"-separated abbreviations (Monday first) -->
+    <string name="widget_weekdays_short">lun.|mar.|mer.|jeu.|ven.|sam.|dim.</string>
+    <string name="widget_months_short">janv.|févr.|mars|avr.|mai|juin|juil.|août|sept.|oct.|nov.|déc.</string>
+    <!-- %1$s weekday, %2$d day of month, %3$s month -->
+    <string name="widget_date_short">%1$s %2$d %3$s</string>
+    <!-- Preview in the widget picker -->
+    <string name="widget_preview_date">sam. 5 déc.</string>
+    <string name="widget_preview_recipe_1">Quiche lorraine</string>
+    <string name="widget_preview_recipe_2">Lentilles mijotées</string>
+    <string name="widget_preview_pending">4 en attente</string>
+    <string name="widget_preview_item_1">6 œufs</string>
+    <string name="widget_preview_item_2">500 g de pommes de terre</string>
+    <string name="widget_preview_item_3">1 oignon</string>
+    <string name="widget_preview_item_4">Huile d’olive</string>
+</resources>

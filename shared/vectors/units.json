@@ -1,0 +1,342 @@
+{
+  "$comment": "formatQuantity(value, unit, style) y displayUnit(unit, quantity) de docs/SPEC.md. Complementa shared/fixtures/conversion.json y scaling.json. Optional `locale` (formatQuantity: decimal separator) and `lang` (displayUnit: unit names, CLDR plural form; unknown language → en); without them, es. pluralCategory(quantity, lang): CLDR category from the lexicon's pluralRules, quantity rounded to 3 decimals and fractions below 1 read as 1.",
+  "formatQuantity": [
+    {
+      "value": 300,
+      "unit": "g",
+      "style": "fractions",
+      "expect": "300"
+    },
+    {
+      "value": 3.5,
+      "unit": "g",
+      "style": "fractions",
+      "expect": "3,5"
+    },
+    {
+      "value": 12.4,
+      "unit": "ml",
+      "style": "fractions",
+      "expect": "12"
+    },
+    {
+      "value": 0.75,
+      "unit": "kg",
+      "style": "fractions",
+      "expect": "0,75"
+    },
+    {
+      "value": 2.25,
+      "unit": "l",
+      "style": "fractions",
+      "expect": "2,25"
+    },
+    {
+      "value": 1.5,
+      "unit": "cup",
+      "style": "fractions",
+      "expect": "1½"
+    },
+    {
+      "value": 0.333,
+      "unit": "cup",
+      "style": "fractions",
+      "expect": "⅓"
+    },
+    {
+      "value": 2.66,
+      "unit": null,
+      "style": "fractions",
+      "expect": "2⅔"
+    },
+    {
+      "value": 1.98,
+      "unit": null,
+      "style": "fractions",
+      "expect": "2"
+    },
+    {
+      "value": 0.1,
+      "unit": "tsp",
+      "style": "fractions",
+      "expect": "0,1"
+    },
+    {
+      "value": 1.4,
+      "unit": null,
+      "style": "fractions",
+      "expect": "1,4"
+    },
+    {
+      "value": 1.5,
+      "unit": "cup",
+      "style": "decimals",
+      "expect": "1,5"
+    },
+    {
+      "value": 0.97,
+      "unit": null,
+      "style": "fractions",
+      "expect": "1"
+    },
+    {
+      "value": 3,
+      "unit": null,
+      "style": "fractions",
+      "expect": "3"
+    },
+    {
+      "value": 0.25,
+      "unit": "tbsp",
+      "style": "fractions",
+      "expect": "¼"
+    },
+    {
+      "value": 3.5,
+      "unit": "g",
+      "style": "fractions",
+      "locale": "en",
+      "expect": "3.5"
+    },
+    {
+      "value": 0.75,
+      "unit": "kg",
+      "style": "fractions",
+      "locale": "en-US",
+      "expect": "0.75"
+    },
+    {
+      "value": 1.4,
+      "unit": null,
+      "style": "fractions",
+      "locale": "en",
+      "expect": "1.4"
+    },
+    {
+      "value": 1.4,
+      "unit": null,
+      "style": "fractions",
+      "locale": "de-DE",
+      "expect": "1,4"
+    },
+    {
+      "value": 2.5,
+      "unit": "tsp",
+      "style": "decimals",
+      "locale": "es-MX",
+      "expect": "2.5"
+    }
+  ],
+  "displayUnit": [
+    {
+      "unit": "cup",
+      "quantity": 1,
+      "expect": "taza"
+    },
+    {
+      "unit": "cup",
+      "quantity": 2,
+      "expect": "tazas"
+    },
+    {
+      "unit": "cup",
+      "quantity": null,
+      "expect": "taza"
+    },
+    {
+      "unit": "tbsp",
+      "quantity": 1.5,
+      "expect": "cdas"
+    },
+    {
+      "unit": "tsp",
+      "quantity": 0.5,
+      "expect": "cdta"
+    },
+    {
+      "unit": "g",
+      "quantity": 500,
+      "expect": "g"
+    },
+    {
+      "unit": "clove",
+      "quantity": 3,
+      "expect": "dientes"
+    },
+    {
+      "unit": "pinch",
+      "quantity": 1,
+      "expect": "pizca"
+    },
+    {
+      "unit": "can",
+      "quantity": 2,
+      "expect": "latas"
+    },
+    {
+      "unit": "slice",
+      "quantity": 1,
+      "expect": "rebanada"
+    },
+    {
+      "unit": "bunch",
+      "quantity": 2,
+      "expect": "manojos"
+    },
+    {
+      "unit": "piece",
+      "quantity": 1,
+      "expect": "pieza"
+    },
+    {
+      "unit": "lb",
+      "quantity": 2,
+      "expect": "lb"
+    },
+    {
+      "unit": null,
+      "quantity": 2,
+      "expect": null
+    },
+    {
+      "unit": "cup",
+      "quantity": 0,
+      "expect": "tazas"
+    },
+    {
+      "unit": "cup",
+      "quantity": 1.0004,
+      "expect": "taza"
+    },
+    {
+      "unit": "cup",
+      "quantity": 1000000,
+      "expect": "tazas"
+    },
+    {
+      "unit": "cup",
+      "quantity": 1,
+      "lang": "en",
+      "expect": "cup"
+    },
+    {
+      "unit": "cup",
+      "quantity": 0.5,
+      "lang": "en",
+      "expect": "cup"
+    },
+    {
+      "unit": "cup",
+      "quantity": 1.5,
+      "lang": "en",
+      "expect": "cups"
+    },
+    {
+      "unit": "cup",
+      "quantity": 0,
+      "lang": "en",
+      "expect": "cups"
+    },
+    {
+      "unit": "tbsp",
+      "quantity": 3,
+      "lang": "en",
+      "expect": "tbsp"
+    },
+    {
+      "unit": "clove",
+      "quantity": 2,
+      "lang": "ja",
+      "expect": "cloves"
+    },
+    {
+      "unit": "clove",
+      "quantity": 2,
+      "lang": "fr",
+      "expect": "gousses"
+    },
+    {
+      "unit": "g",
+      "quantity": 2,
+      "lang": "en",
+      "expect": "g"
+    }
+  ],
+  "pluralCategory": [
+    {
+      "lang": "es",
+      "quantity": 0,
+      "expect": "other"
+    },
+    {
+      "lang": "es",
+      "quantity": 0.5,
+      "expect": "one"
+    },
+    {
+      "lang": "es",
+      "quantity": 1,
+      "expect": "one"
+    },
+    {
+      "lang": "es",
+      "quantity": 1.0004,
+      "expect": "one"
+    },
+    {
+      "lang": "es",
+      "quantity": 1.5,
+      "expect": "other"
+    },
+    {
+      "lang": "es",
+      "quantity": 2,
+      "expect": "other"
+    },
+    {
+      "lang": "es",
+      "quantity": 1000000,
+      "expect": "many"
+    },
+    {
+      "lang": "en",
+      "quantity": 0,
+      "expect": "other"
+    },
+    {
+      "lang": "en",
+      "quantity": 0.25,
+      "expect": "one"
+    },
+    {
+      "lang": "en",
+      "quantity": 1,
+      "expect": "one"
+    },
+    {
+      "lang": "en",
+      "quantity": 1.5,
+      "expect": "other"
+    },
+    {
+      "lang": "en",
+      "quantity": 21,
+      "expect": "other"
+    },
+    {
+      "lang": "en",
+      "quantity": 1000000,
+      "expect": "other"
+    },
+    {
+      "lang": "xx",
+      "quantity": 1,
+      "expect": "one"
+    },
+    {
+      "lang": "xx",
+      "quantity": 3,
+      "expect": "other"
+    }
+  ]
+}

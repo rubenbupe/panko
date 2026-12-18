@@ -1,0 +1,349 @@
+{
+  "$comment": "detectFormat(fileName, bytes) → { format: crouton|paprika|mela|recipekeeper|schemaorg|mealie|unknown, container: zip|file|null }. `file` es relativo a este fichero. Reglas y precedencia: docs/IMPORTERS.md §4.2. `container` es null solo si format es unknown y no se pudo ni leer (no ocurre en estos casos).",
+  "cases": [
+    {
+      "fileName": "export.paprikarecipes",
+      "file": "import-fixtures/paprika/export.paprikarecipes",
+      "expect": {
+        "format": "paprika",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "single.paprikarecipe",
+      "file": "import-fixtures/paprika/single.paprikarecipe",
+      "expect": {
+        "format": "paprika",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "export.melarecipes",
+      "file": "import-fixtures/mela/export.melarecipes",
+      "expect": {
+        "format": "mela",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "single.melarecipe",
+      "file": "import-fixtures/mela/single.melarecipe",
+      "expect": {
+        "format": "mela",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "RecipeKeeper_20260101_120000.zip",
+      "file": "import-fixtures/recipekeeper/RecipeKeeper_20260101_120000.zip",
+      "expect": {
+        "format": "recipekeeper",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "wrapped.zip",
+      "file": "import-fixtures/recipekeeper/wrapped.zip",
+      "expect": {
+        "format": "recipekeeper",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "recipes.html",
+      "file": "import-fixtures/recipekeeper/recipes.html",
+      "expect": {
+        "format": "recipekeeper",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "graph.json",
+      "file": "import-fixtures/schemaorg/graph.json",
+      "expect": {
+        "format": "schemaorg",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "array.json",
+      "file": "import-fixtures/schemaorg/array.json",
+      "expect": {
+        "format": "schemaorg",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "nextcloud-cookbook.zip",
+      "file": "import-fixtures/schemaorg/nextcloud-cookbook.zip",
+      "expect": {
+        "format": "schemaorg",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "page.html",
+      "file": "import-fixtures/schemaorg/page.html",
+      "expect": {
+        "format": "schemaorg",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "recipes-export.zip",
+      "file": "import-fixtures/mealie/recipes-export.zip",
+      "expect": {
+        "format": "mealie",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "mealie_backup_v2.zip",
+      "file": "import-fixtures/mealie/mealie_backup_v2.zip",
+      "expect": {
+        "format": "mealie",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "mealie_backup_v1.zip",
+      "file": "import-fixtures/mealie/mealie_backup_v1.zip",
+      "expect": {
+        "format": "mealie",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "garlic-soup.zip",
+      "file": "import-fixtures/mealie/garlic-soup.zip",
+      "expect": {
+        "format": "mealie",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "rice-pudding.json",
+      "file": "import-fixtures/mealie/rice-pudding.json",
+      "expect": {
+        "format": "mealie",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "recipe.crumb",
+      "file": "import-fixtures/detect/recipe.crumb",
+      "why": "extensión .crumb",
+      "expect": {
+        "format": "crouton",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "crouton.zip",
+      "file": "import-fixtures/detect/crouton.zip",
+      "why": "zip con .crumb",
+      "expect": {
+        "format": "crouton",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "all-together.zip",
+      "file": "import-fixtures/detect/all-together.zip",
+      "why": "precedencia: .crumb gana a database.json",
+      "expect": {
+        "format": "crouton",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "only-mac-junk.zip",
+      "file": "import-fixtures/detect/only-mac-junk.zip",
+      "why": "__MACOSX/ y ._* no cuentan",
+      "expect": {
+        "format": "unknown",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "photos.zip",
+      "file": "import-fixtures/detect/photos.zip",
+      "why": "zip sin nada reconocible",
+      "expect": {
+        "format": "unknown",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "no-extension",
+      "file": "import-fixtures/detect/no-extension",
+      "why": "gzip (1F 8B) → Paprika aunque no tenga extensión",
+      "expect": {
+        "format": "paprika",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "flat.paprikarecipe",
+      "file": "import-fixtures/detect/flat.paprikarecipe",
+      "why": "JSON sin comprimir con extensión .paprikarecipe",
+      "expect": {
+        "format": "paprika",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "paprika-recipe.json",
+      "file": "import-fixtures/detect/paprika-recipe.json",
+      "why": "JSON con uid + directions",
+      "expect": {
+        "format": "paprika",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "recipe.melarecipe",
+      "file": "import-fixtures/detect/recipe.melarecipe",
+      "why": "extensión .melarecipe (contenido mínimo)",
+      "expect": {
+        "format": "mela",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "mela.json",
+      "file": "import-fixtures/detect/mela.json",
+      "why": "JSON con title + ingredients/instructions y sin name",
+      "expect": {
+        "format": "mela",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "bom.json",
+      "file": "import-fixtures/detect/bom.json",
+      "why": "BOM UTF-8 y espacios antes del JSON",
+      "expect": {
+        "format": "schemaorg",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "no-type.json",
+      "file": "import-fixtures/detect/no-type.json",
+      "why": "schema.org sin @type",
+      "expect": {
+        "format": "schemaorg",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "mealie-api.json",
+      "file": "import-fixtures/detect/mealie-api.json",
+      "why": "recipeIngredient con objetos → Mealie (API camelCase)",
+      "expect": {
+        "format": "mealie",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "empty-list.json",
+      "file": "import-fixtures/detect/empty-list.json",
+      "why": "JSON sin objetos",
+      "expect": {
+        "format": "unknown",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "broken.json",
+      "file": "import-fixtures/detect/broken.json",
+      "why": "JSON inválido",
+      "expect": {
+        "format": "unknown",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "notes.txt",
+      "file": "import-fixtures/detect/notes.txt",
+      "why": "texto que no es JSON/HTML",
+      "expect": {
+        "format": "unknown",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "empty.json",
+      "file": "import-fixtures/detect/empty.json",
+      "why": "fichero vacío",
+      "expect": {
+        "format": "unknown",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "recipe.html",
+      "file": "import-fixtures/detect/recipe.html",
+      "why": "HTML con microdatos schema.org/Recipe",
+      "expect": {
+        "format": "schemaorg",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "other.html",
+      "file": "import-fixtures/detect/other.html",
+      "why": "HTML sin receta",
+      "expect": {
+        "format": "unknown",
+        "container": "file"
+      }
+    },
+    {
+      "fileName": "mealie-folders.zip",
+      "file": "import-fixtures/detect/mealie-folders.zip",
+      "why": "zip de .json con forma Mealie (snake_case)",
+      "expect": {
+        "format": "mealie",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "mealie-wrapped.zip",
+      "file": "import-fixtures/detect/mealie-wrapped.zip",
+      "why": "database.json dentro de una carpeta envoltorio",
+      "expect": {
+        "format": "mealie",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "cookbook.zip",
+      "file": "import-fixtures/detect/cookbook.zip",
+      "why": "zip de .json schema.org",
+      "expect": {
+        "format": "schemaorg",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "nested.zip",
+      "file": "import-fixtures/detect/nested.zip",
+      "why": "recipes.html a más de una carpeta de profundidad no cuenta",
+      "expect": {
+        "format": "unknown",
+        "container": "zip"
+      }
+    },
+    {
+      "fileName": "Export.PAPRIKARECIPES",
+      "file": "import-fixtures/detect/Export.PAPRIKARECIPES",
+      "why": "mayúsculas en extensiones",
+      "expect": {
+        "format": "paprika",
+        "container": "zip"
+      }
+    }
+  ]
+}

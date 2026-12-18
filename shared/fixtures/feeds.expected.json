@@ -1,0 +1,19 @@
+{
+  "feed-rss.xml": {
+    "title": "Cocina Test & Co",
+    "siteUrl": "https://www.cocinatest.com",
+    "items": [
+      {"id": "post-101", "title": "Lentejas con chorizo", "link": "https://www.cocinatest.com/lentejas", "imageUrl": "https://www.cocinatest.com/img/lentejas.jpg", "publishedAt": 1796121000000},
+      {"id": "https://www.cocinatest.com/tarta", "title": "Tarta de queso al horno", "link": "https://www.cocinatest.com/tarta", "imageUrl": "https://www.cocinatest.com/img/tarta.jpg", "publishedAt": 1796025600000},
+      {"id": "https://www.cocinatest.com/sin-imagen", "title": "Sin imagen", "link": "https://www.cocinatest.com/sin-imagen", "imageUrl": null, "publishedAt": null}
+    ]
+  },
+  "feed-atom.xml": {
+    "title": "Recipe Blog",
+    "siteUrl": "https://recipeblog.example/",
+    "items": [
+      {"id": "tag:recipeblog.example,2026:1", "title": "Banana Bread", "link": "https://recipeblog.example/banana-bread", "imageUrl": "https://recipeblog.example/banana.jpg", "publishedAt": 1795867200000},
+      {"id": "tag:recipeblog.example,2026:2", "title": "Pad Thai", "link": "https://recipeblog.example/pad-thai", "imageUrl": "https://recipeblog.example/padthai.jpg", "publishedAt": 1795162500000}
+    ]
+  }
+}

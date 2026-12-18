@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recipes: library, folders, filters, recipe page, history, editor and table view (docs/I18N.md). -->
+<resources>
+    <!-- Recipe library -->
+    <string name="library_new_fab">Nova</string>
+    <string name="library_new_recipe">Recepta nova</string>
+    <string name="library_select_recipes">Seleccionar receptes</string>
+    <plurals name="library_selected_count">
+        <item quantity="one">%1$d seleccionada</item>
+        <item quantity="many">%1$d seleccionades</item>
+        <item quantity="other">%1$d seleccionades</item>
+    </plurals>
+    <string name="library_end_selection">Acabar la selecció</string>
+    <string name="library_select_none">Cap</string>
+    <string name="library_select_all">Totes</string>
+    <string name="library_search_placeholder">Cercar receptes o ingredients</string>
+    <string name="library_clear_search">Esborrar la cerca</string>
+    <string name="library_sort_options">Ordenació i opcions</string>
+    <string name="library_options">Opcions</string>
+    <string name="library_empty_title">Encara no tens receptes</string>
+    <string name="library_empty_message">Importa una recepta de qualsevol web, enganxa-la com a text o escriu la teva amb «Nova».</string>
+    <string name="library_discover_recipes">Descobrir receptes</string>
+    <string name="library_recent_cooked">Cuinades fa poc</string>
+    <string name="library_recent_viewed">Vistes recentment</string>
+    <string name="library_all_count">Totes · %1$d</string>
+    <string name="library_results_count">Resultats · %1$d</string>
+    <string name="library_no_results">Sense resultats</string>
+    <string name="library_no_match_query">Cap recepta no coincideix amb «%1$s».</string>
+    <string name="library_no_match_filters">Cap recepta no compleix els filtres triats.</string>
+    <string name="library_tag_new">Etiqueta nova</string>
+    <string name="library_tag_edit">Editar l’etiqueta</string>
+    <string name="library_tag_delete">Suprimir l’etiqueta</string>
+    <string name="library_tag_delete_confirm_title">Vols suprimir l’etiqueta «%1$s»?</string>
+    <string name="library_tag_delete_confirm_message">Es traurà de totes les receptes. Les receptes no s’esborren.</string>
+    <string name="library_sort_by">Ordenar per</string>
+    <string name="library_sort_name">Nom</string>
+    <string name="library_sort_date">Data d’alta</string>
+    <string name="library_sort_ascending">Ascendent</string>
+    <string name="library_sort_descending">Descendent</string>
+    <string name="library_layout_grid">Quadrícula</string>
+    <string name="library_layout_list">Llista</string>
+    <string name="library_folders_and_tags">Carpetes i etiquetes</string>
+    <string name="library_fab_collapsed">Plegat</string>
+    <string name="library_fab_expanded">Desplegat</string>
+    <string name="library_add_manual">Afegir manualment</string>
+    <string name="library_add_from_link">Des d’un enllaç…</string>
+    <string name="library_add_from_text">Des d’un text…</string>
+    <string name="library_add_from_file">Importar un fitxer…</string>
+
+    <!-- Filtered lists -->
+    <string name="recipes_none">Sense receptes</string>
+    <string name="recipes_empty_here">Aquí no hi ha receptes</string>
+    <string name="recipes_empty_folder">Afegeix receptes a aquesta carpeta des del menú de cada recepta (mantén-la premuda).</string>
+    <string name="recipes_empty_tag">Encara no hi ha cap recepta amb aquesta etiqueta.</string>
+    <string name="recipes_empty_all">Fes servir «Nova» per afegir la teva primera recepta.</string>
+
+    <!-- Folders -->
+    <string name="folders_new">Carpeta nova</string>
+    <string name="folders_rename">Canviar el nom de la carpeta</string>
+    <string name="folders_delete">Suprimir la carpeta</string>
+    <string name="folders_delete_confirm_title">Vols suprimir «%1$s»?</string>
+    <string name="folders_delete_confirm_message">Les receptes no s’esborren, només la carpeta.</string>
+    <string name="folders_empty_title">Crea la teva primera carpeta</string>
+    <string name="folders_empty_message">Agrupa receptes: sopars ràpids, postres, cuina per a tota la setmana…</string>
+
+    <!-- Quick filters -->
+    <string name="filter_folder">Carpeta</string>
+    <string name="filter_tag">Etiqueta</string>
+    <string name="filter_all">Totes</string>
+    <plurals name="filter_tags_count">
+        <item quantity="one">%1$d etiqueta</item>
+        <item quantity="many">%1$d etiquetes</item>
+        <item quantity="other">%1$d etiquetes</item>
+    </plurals>
+    <string name="filter_quick">&lt; %1$d min</string>
+    <string name="filter_clear">Treure els filtres</string>
+    <string name="filter_by_tags_title">Filtrar per etiquetes</string>
+    <string name="filter_clear_all">Esborrar-ho tot</string>
+    <string name="filter_apply">Aplicar</string>
+
+    <!-- Recipe detail -->
+    <string name="detail_photo_open">Veure la foto en gran</string>
+    <string name="detail_untitled">Sense títol</string>
+    <string name="detail_pdf_error">No s’ha pogut crear el PDF</string>
+    <string name="detail_ingredients_copied">S’han copiat els ingredients</string>
+    <string name="detail_timer_started">Temporitzador de %1$s en marxa</string>
+    <string name="detail_share_text">Text</string>
+    <string name="detail_export_pdf">Exportar en PDF</string>
+    <string name="detail_options">Opcions de la recepta</string>
+    <string name="detail_add_to_plan">Afegir al pla</string>
+    <string name="detail_duplicate">Duplicar</string>
+    <string name="detail_edit">Editar la recepta</string>
+    <string name="detail_create_timer">Crear un temporitzador</string>
+    <string name="detail_copy_ingredients">Copiar els ingredients</string>
+    <string name="detail_open_web">Obrir el web</string>
+    <string name="detail_cook">Cuinar</string>
+    <string name="detail_fact_prep">Preparació</string>
+    <string name="detail_fact_cook">Cocció</string>
+    <string name="detail_fact_total">Total</string>
+    <string name="detail_scale">Escalar</string>
+    <string name="detail_ingredient_settings">Configuració dels ingredients</string>
+    <string name="detail_units">Unitats</string>
+    <string name="detail_units_original">Original</string>
+    <string name="detail_units_metric">Mètric</string>
+    <string name="detail_units_imperial">Imperial</string>
+    <string name="detail_no_ingredients">Sense ingredients</string>
+    <string name="detail_add_to_shopping">Afegir a la compra</string>
+    <plurals name="scale_servings_unit">
+        <item quantity="one">ració</item>
+        <item quantity="many">racions</item>
+        <item quantity="other">racions</item>
+    </plurals>
+    <string name="scale_amount">quantitat</string>
+    <string name="scale_multiply_by">Multiplicar per %1$s</string>
+    <string name="scale_adjusted_to_ingredient">ajustat a un ingredient</string>
+    <string name="scale_reset">Restablir</string>
+    <string name="ingredient_adjust">Ajustar</string>
+    <string name="ingredient_adjust_title">Ajustar a %1$s</string>
+    <string name="ingredient_adjust_message_unit">Quant en tens (%1$s)? Les altres quantitats s’ajusten en proporció.</string>
+    <string name="ingredient_adjust_message">Quant en tens? Les altres quantitats s’ajusten en proporció.</string>
+    <string name="detail_no_steps">Sense passos</string>
+    <string name="detail_step_timer_label">%1$s · Pas %2$d</string>
+    <string name="detail_nutrition">Nutrició</string>
+
+    <!-- Cooking history -->
+    <string name="history_title">Activitat</string>
+    <string name="history_planned">Planificada</string>
+    <string name="history_made">Feta</string>
+    <string name="history_last_edit">Última edició</string>
+    <string name="history_imported_from">Importada de %1$s</string>
+    <string name="history_imported">Importada</string>
+    <string name="history_created">Creada</string>
+    <string name="history_upcoming">Properament</string>
+    <plurals name="history_made_summary">
+        <item quantity="one">%1$d vegada al pla · l’última, %2$s</item>
+        <item quantity="many">%1$d vegades al pla · l’última, %2$s</item>
+        <item quantity="other">%1$d vegades al pla · l’última, %2$s</item>
+    </plurals>
+    <string name="history_relative_yesterday">ahir</string>
+    <plurals name="history_relative_days">
+        <item quantity="one">fa %1$d dia</item>
+        <item quantity="many">fa %1$d dies</item>
+        <item quantity="other">fa %1$d dies</item>
+    </plurals>
+    <plurals name="history_relative_weeks">
+        <item quantity="one">fa %1$d setmana</item>
+        <item quantity="many">fa %1$d setmanes</item>
+        <item quantity="other">fa %1$d setmanes</item>
+    </plurals>
+    <plurals name="history_relative_months">
+        <item quantity="one">fa %1$d mes</item>
+        <item quantity="many">fa %1$d mesos</item>
+        <item quantity="other">fa %1$d mesos</item>
+    </plurals>
+    <string name="history_relative_over_year">fa més d’un any</string>
+    <string name="history_day_pattern">EEE d MMM yyyy</string>
+    <string name="history_time_pattern">d MMM yyyy, HH:mm</string>
+
+    <!-- Editor -->
+    <string name="editor_title_new">Afegir una recepta</string>
+    <string name="editor_update">Actualitzar</string>
+    <string name="editor_mode_rows">Edició per files</string>
+    <string name="editor_mode_bulk">Edició en bloc</string>
+    <string name="editor_add_photos">Afegir fotos</string>
+    <string name="editor_field_title">Títol de la recepta</string>
+    <string name="editor_field_summary">Descripció (opcional)</string>
+    <string name="editor_servings_less">Menys racions</string>
+    <string name="editor_servings_more">Més racions</string>
+    <string name="editor_field_website">Lloc web</string>
+    <string name="editor_clear_website">Esborrar el lloc web</string>
+    <string name="editor_bulk_ingredients_hint">Un ingredient per línia.\nAcaba una línia amb «:» per crear una secció.</string>
+    <string name="editor_ingredient_placeholder">Ingredient</string>
+    <string name="editor_add_ingredient">Afegir un ingredient</string>
+    <string name="editor_bulk_steps_hint">Un pas per línia.\nAcaba una línia amb «:» per crear una secció.</string>
+    <string name="editor_step_placeholder">Descriu el pas</string>
+    <string name="editor_add_step">Afegir un pas</string>
+    <string name="editor_notes_hint">Consells, variacions, com conservar-la…</string>
+    <string name="editor_nutrition_hint">Una dada per línia, p. ex. «Calories: 320 kcal».</string>
+    <string name="editor_organize">Organitzar</string>
+    <string name="editor_none">Cap</string>
+    <string name="editor_prep_time">Temps de preparació</string>
+    <string name="editor_cook_time">Temps de cocció</string>
+    <string name="editor_discard_recipe_title">Vols descartar la recepta?</string>
+    <string name="editor_discard_changes_title">Vols descartar els canvis?</string>
+    <string name="editor_discard_recipe_message">La recepta no es desarà.</string>
+    <string name="editor_discard_changes_message">Perdràs els canvis que no has desat.</string>
+    <string name="editor_discard">Descartar</string>
+    <string name="editor_keep_editing">Continuar editant</string>
+    <string name="editor_photo_n">Foto %1$d</string>
+    <string name="editor_photo_main">Principal</string>
+    <string name="editor_photo_use_main">Fer servir com a principal</string>
+    <string name="editor_photo_move_left">Moure a l’esquerra</string>
+    <string name="editor_photo_move_right">Moure a la dreta</string>
+    <string name="editor_photo_delete">Suprimir la foto</string>
+    <string name="editor_section_name">Nom de la secció</string>
+    <string name="editor_empty">Buit</string>
+    <string name="editor_drag_to_reorder">Arrossegar per reordenar</string>
+    <string name="editor_row_options">Opcions de la fila</string>
+    <string name="editor_row_move_up">Pujar</string>
+    <string name="editor_row_move_down">Baixar</string>
+    <string name="editor_row_to_normal">Convertir en fila normal</string>
+    <string name="editor_row_to_section">Convertir en secció</string>
+    <string name="editor_add_section">Afegir una secció</string>
+
+    <!-- Table view -->
+    <string name="tabular_title">Vista de taula</string>
+    <string name="tabular_close">Tancar la vista de taula</string>
+    <string name="tabular_no_ingredients_found">No s’han trobat ingredients al text dels passos.</string>
+    <string name="tabular_empty">Aquesta recepta no té ni ingredients ni passos.</string>
+    <string name="tabular_ingredient_used_in_step">%1$s. Es fa servir al pas %2$d</string>
+    <string name="tabular_show_full_step">mostrar el pas complet</string>
+    <string name="tabular_list_last">%1$s i %2$s</string>
+    <string name="tabular_unused">No apareixen als passos</string>
+    <string name="tabular_from_previous_step">D’un pas anterior</string>
+
+    <!-- Steps -->
+    <string name="step_summary">Pas %1$d: %2$s</string>
+    <string name="step_summary_with">Pas %1$d: %2$s. Amb: %3$s</string>
+    <string name="step_previous">Pas anterior</string>
+    <string name="step_next">Pas següent</string>
+    <string name="step_n_of_total">Pas %1$d de %2$d</string>
+    <string name="detail_add_to_shopping_ellipsis">Afegir a la compra…</string>
+    <string name="detail_share_link">Enllaç</string>
+    <string name="library_sort">Ordenar</string>
+    <string name="library_select">Seleccionar</string>
+
+    <!-- Recipe edit history (server revisions) -->
+    <string name="revisions_title">Historial</string>
+    <string name="revisions_you">Tu</string>
+    <string name="revisions_someone">Algú</string>
+    <string name="revisions_created">Ha creat la recepta</string>
+    <string name="revisions_deleted">L’ha moguda a la paperera</string>
+    <string name="revisions_restored_trash">L’ha recuperada de la paperera</string>
+    <string name="revisions_restored_version">Ha restaurat una versió del %1$s</string>
+    <string name="revisions_restored_earlier">Ha restaurat una versió anterior</string>
+    <string name="revisions_changed">Ha canviat %1$s</string>
+    <string name="revisions_changed_nothing">Ha editat la recepta</string>
+    <string name="revisions_list_two">%1$s i %2$s</string>
+    <string name="revisions_list_more">%1$s, %2$s i %3$d més</string>
+    <string name="revisions_list_three">%1$s, %2$s i %3$s</string>
+    <string name="revisions_now">ara mateix</string>
+    <string name="revisions_empty_title">Encara no hi ha historial</string>
+    <string name="revisions_empty_message">Els canvis d’aquesta recepta apareixeran aquí.</string>
+    <string name="revisions_error_title">No s’ha pogut carregar l’historial</string>
+    <string name="revisions_offline_title">Sense connexió</string>
+    <string name="revisions_offline_message">Connecta’t per veure l’historial.</string>
+    <string name="revisions_before">Abans</string>
+    <string name="revisions_after">Després</string>
+    <string name="revisions_deleted_tag">Etiqueta suprimida</string>
+    <string name="revisions_deleted_folder">Carpeta suprimida</string>
+    <string name="revisions_restore">Restaurar aquesta versió</string>
+    <string name="revisions_restore_confirm_title">Vols restaurar aquesta versió?</string>
+    <string name="revisions_restore_confirm_message">Es desarà com una edició nova; no es perd res.</string>
+    <string name="revisions_restore_action">Restaurar</string>
+    <string name="revisions_restored_toast">S’ha restaurat la versió</string>
+    <string name="revisions_already_current">La recepta ja és igual que aquesta versió</string>
+    <string name="revisions_restore_failed">No s’ha pogut restaurar la versió</string>
+    <string name="revisions_deleted_note">En aquesta versió, la recepta es va moure a la paperera.</string>
+    <string name="revisions_restored_trash_note">La recepta es va recuperar de la paperera.</string>
+    <string name="revisions_added">Afegit</string>
+    <string name="revisions_removed">Tret</string>
+    <string name="revisions_day_pattern">EEEE, d MMMM</string>
+    <string name="revisions_day_year_pattern">EEEE, d MMMM \'de\' yyyy</string>
+    <string name="revisions_short_date_pattern">d MMM</string>
+    <string name="revisions_detail_title">Canvi</string>
+    <string name="revisions_read_only">Només pots veure aquest espai</string>
+    <string name="revisions_photo">Foto</string>
+    <string name="field_title">Títol</string>
+    <string name="field_summary">Descripció</string>
+    <string name="field_notes">Notes</string>
+    <string name="field_language">Idioma</string>
+    <string name="field_source">Font</string>
+    <string name="field_author">Autor</string>
+    <string name="field_yield">Racions</string>
+    <string name="field_prepTime">Preparació</string>
+    <string name="field_cookTime">Cocció</string>
+    <string name="field_totalTime">Temps total</string>
+    <string name="field_ingredients">Ingredients</string>
+    <string name="field_steps">Passos</string>
+    <string name="field_nutrition">Nutrició</string>
+    <string name="field_images">Fotos</string>
+    <string name="field_video">Vídeo</string>
+    <string name="field_categories">Categories</string>
+    <string name="field_cuisines">Cuines</string>
+    <string name="field_rating">Valoració</string>
+    <string name="field_collectionIds">Carpetes</string>
+    <string name="field_tagIds">Etiquetes</string>
+    <string name="history_past">Historial</string>
+    <plurals name="revisions_unchanged_lines">
+        <item quantity="one">%1$d línia sense canvis</item>
+        <item quantity="many">%1$d línies sense canvis</item>
+        <item quantity="other">%1$d línies sense canvis</item>
+    </plurals>
+    <plurals name="revisions_minutes_ago">
+        <item quantity="one">fa %1$d min</item>
+        <item quantity="many">fa %1$d min</item>
+        <item quantity="other">fa %1$d min</item>
+    </plurals>
+    <plurals name="revisions_hours_ago">
+        <item quantity="one">fa %1$d h</item>
+        <item quantity="many">fa %1$d h</item>
+        <item quantity="other">fa %1$d h</item>
+    </plurals>
+    <plurals name="revisions_ingredient_count">
+        <item quantity="one">%1$d ingredient</item>
+        <item quantity="many">%1$d ingredients</item>
+        <item quantity="other">%1$d ingredients</item>
+    </plurals>
+    <plurals name="revisions_step_count">
+        <item quantity="one">%1$d pas</item>
+        <item quantity="many">%1$d passos</item>
+        <item quantity="other">%1$d passos</item>
+    </plurals>
+
+    <!-- Global search (Search tab) -->
+    <string name="search_placeholder_scoped">Cercar aquí</string>
+    <string name="search_remove_filter">Treure el filtre %1$s</string>
+    <string name="search_empty_title">Cerca a les teves receptes</string>
+    <string name="search_empty_message">Per nom o ingredient. Escriu el nom d’una carpeta o etiqueta per afegir-la com a filtre.</string>
+    <!-- Cooking log (cookLog records) -->
+    <string name="cooklog_finish_title">Com ha sortit?</string>
+    <string name="cooklog_finish_note_placeholder">Notes per a la propera vegada (opcional)</string>
+    <string name="cooklog_finish_servings">Racions</string>
+    <string name="cooklog_finish_skip">Ometre</string>
+    <string name="cooklog_finish_note_for">La nota es desa a «%1$s».</string>
+    <string name="cooklog_section_title">Diari de cuina</string>
+    <plurals name="cooklog_summary">
+        <item quantity="one">Cuinada %1$d vegada · l’última %2$s</item>
+        <item quantity="many">Cuinada %1$d vegades · l’última %2$s</item>
+        <item quantity="other">Cuinada %1$d vegades · l’última %2$s</item>
+    </plurals>
+    <string name="cooklog_last_note">Última nota</string>
+    <string name="cooklog_show_all">Mostrar-ho tot (%1$d)</string>
+    <string name="cooklog_show_less">Mostrar-ne menys</string>
+    <plurals name="cooklog_servings">
+        <item quantity="one">%1$d ració</item>
+        <item quantity="many">%1$d racions</item>
+        <item quantity="other">%1$d racions</item>
+    </plurals>
+    <string name="cooklog_delete_title">Vols suprimir aquest registre?</string>
+    <string name="cooklog_delete_message">Es traurà del diari de cuina a tots els teus dispositius.</string>
+    <string name="cooklog_edit_note">Editar la nota</string>
+    <string name="cooklog_note_label">Nota</string>
+    <string name="cooklog_relative_today">avui</string>
+    <string name="cooklog_saved">S’ha desat al diari de cuina</string>
+    <string name="library_random_recipe">Recepta a l’atzar</string>
+    <string name="editor_restore_draft_title">Vols restaurar els canvis sense desar?</string>
+    <string name="editor_restore_draft_message">Aquesta recepta té canvis que no vas desar (%1$s).</string>
+    <string name="editor_restore_draft">Restaurar</string>
+</resources>

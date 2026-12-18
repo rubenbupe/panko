@@ -1,0 +1,13 @@
+[
+  {"line": "200 g de harina", "lang": "es", "factor": 1.5, "expected": "300 g de harina"},
+  {"line": "1 1/2 tazas de leche", "lang": "es", "factor": 2, "expected": "3 tazas de leche"},
+  {"line": "½ cucharadita de sal", "lang": "es", "factor": 1.5, "expected": "¾ cucharadita de sal"},
+  {"line": "2-3 dientes de ajo", "lang": "es", "factor": 2, "expected": "4–6 dientes de ajo"},
+  {"line": "3 huevos", "lang": "es", "factor": 0.5, "expected": "1½ huevos"},
+  {"line": "1,5 kg patatas", "lang": "es", "factor": 0.5, "expected": "0,75 kg patatas"},
+  {"line": "7 g de levadura", "lang": "es", "factor": 0.5, "expected": "3,5 g de levadura"},
+  {"line": "Sal al gusto", "lang": "es", "factor": 2, "expected": "Sal al gusto"},
+  {"line": "1 cup flour", "lang": "en", "factor": 0.3, "expected": "⅓ cup flour"},
+  {"line": "Para la salsa:", "lang": "es", "factor": 2, "expected": "Para la salsa:"},
+  {"line": "1,5 kg potatoes", "lang": "en", "factor": 0.5, "locale": "en", "expected": "0.75 kg potatoes"}
+]

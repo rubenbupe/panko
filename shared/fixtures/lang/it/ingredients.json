@@ -1,0 +1,23 @@
+[
+  {"line": "200 g di farina 00", "quantity": 200, "quantityMax": null, "unit": "g", "name": "farina 00", "isSection": false},
+  {"line": "250 gr di mascarpone", "quantity": 250, "quantityMax": null, "unit": "g", "name": "mascarpone", "isSection": false},
+  {"line": "100 grammi di burro", "quantity": 100, "quantityMax": null, "unit": "g", "name": "burro", "isSection": false},
+  {"line": "1 kg di patate", "quantity": 1, "quantityMax": null, "unit": "kg", "name": "patate", "isSection": false},
+  {"line": "1,5 l di brodo vegetale", "quantity": 1.5, "quantityMax": null, "unit": "l", "name": "brodo vegetale", "isSection": false},
+  {"line": "1 litro di acqua", "quantity": 1, "quantityMax": null, "unit": "l", "name": "acqua", "isSection": false},
+  {"line": "2 cucchiai di olio extravergine di oliva", "quantity": 2, "quantityMax": null, "unit": "tbsp", "name": "olio extravergine di oliva", "isSection": false},
+  {"line": "1 cucch. di zucchero", "quantity": 1, "quantityMax": null, "unit": "tbsp", "name": "zucchero", "isSection": false},
+  {"line": "½ cucchiaino di lievito", "quantity": 0.5, "quantityMax": null, "unit": "tsp", "name": "lievito", "isSection": false},
+  {"line": "1 1/2 tazze di latte", "quantity": 1.5, "quantityMax": null, "unit": "cup", "name": "latte", "isSection": false},
+  {"line": "2-3 spicchi di aglio", "quantity": 2, "quantityMax": 3, "unit": "clove", "name": "aglio", "isSection": false},
+  {"line": "2 o 3 uova", "quantity": 2, "quantityMax": 3, "unit": null, "name": "uova", "isSection": false},
+  {"line": "un uovo", "quantity": 1, "quantityMax": null, "unit": null, "name": "uovo", "isSection": false},
+  {"line": "una cipolla", "quantity": 1, "quantityMax": null, "unit": null, "name": "cipolla", "isSection": false},
+  {"line": "1 scatola di pomodori pelati", "quantity": 1, "quantityMax": null, "unit": "can", "name": "pomodori pelati", "isSection": false},
+  {"line": "4 fette di pane", "quantity": 4, "quantityMax": null, "unit": "slice", "name": "pane", "isSection": false},
+  {"line": "1 mazzetto di basilico", "quantity": 1, "quantityMax": null, "unit": "bunch", "name": "basilico", "isSection": false},
+  {"line": "1 pizzico di noce moscata", "quantity": 1, "quantityMax": null, "unit": "pinch", "name": "noce moscata", "isSection": false},
+  {"line": "3 pezzi di parmigiano", "quantity": 3, "quantityMax": null, "unit": "piece", "name": "parmigiano", "isSection": false},
+  {"line": "Sale e pepe q.b.", "quantity": null, "quantityMax": null, "unit": null, "name": "Sale e pepe q.b.", "isSection": false},
+  {"line": "Per la besciamella:", "quantity": null, "quantityMax": null, "unit": null, "name": "Per la besciamella", "isSection": true}
+]

@@ -1,0 +1,69 @@
+{
+  "description": "Aisle of shopping items written in this language (see shared/fixtures/categories.json for the rules). Includes compound words (de, nl) and suffixed nouns (eu) where the language has them.",
+  "cases": [
+    {
+      "name": "Knoblauchzehen",
+      "category": "produce"
+    },
+    {
+      "name": "Tomatensoße",
+      "category": "pantry"
+    },
+    {
+      "name": "Frühlingszwiebeln",
+      "category": "produce"
+    },
+    {
+      "name": "Hähnchenbrust",
+      "category": "meat"
+    },
+    {
+      "name": "Vollmilch",
+      "category": "dairy"
+    },
+    {
+      "name": "Bergkäse",
+      "category": "dairy"
+    },
+    {
+      "name": "Vollkornbrot",
+      "category": "bakery"
+    },
+    {
+      "name": "Weizenmehl",
+      "category": "pantry"
+    },
+    {
+      "name": "Olivenöl",
+      "category": "pantry"
+    },
+    {
+      "name": "Salz",
+      "category": "spices"
+    },
+    {
+      "name": "Pfeffer",
+      "category": "spices"
+    },
+    {
+      "name": "TK-Erbsen",
+      "category": "frozen"
+    },
+    {
+      "name": "Thunfisch aus der Dose",
+      "category": "pantry"
+    },
+    {
+      "name": "Rotwein",
+      "category": "drinks"
+    },
+    {
+      "name": "Naturjoghurt",
+      "category": "dairy"
+    },
+    {
+      "name": "Zitrone",
+      "category": "produce"
+    }
+  ]
+}

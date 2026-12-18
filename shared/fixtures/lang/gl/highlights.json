@@ -1,0 +1,23 @@
+{
+  "description": "Resaltado de ingredientes en pasos en galego: só o nome do ingrediente, sen unidades nin palabras baleiras (do, da, co, coa…).",
+  "ingredients": [
+    "1 kg de patacas",
+    "1 cebola grande",
+    "4 ovos",
+    "100 ml de aceite de oliva",
+    "2 dentes de allo",
+    "1 mollo de grelos",
+    "200 g de lacón cocido",
+    "Sal"
+  ],
+  "cases": [
+    {"step": "Pela as patacas e córtaas en rodaxas finas.", "highlighted": ["patacas"]},
+    {"step": "Quenta o aceite de oliva nunha tixola grande.", "highlighted": ["aceite de oliva"]},
+    {"step": "Bate os ovos cun chisco de sal.", "highlighted": ["ovos", "sal"]},
+    {"step": "Pica a cebola moi fina.", "highlighted": ["cebola"]},
+    {"step": "Engade o lacón en anacos e os grelos.", "highlighted": ["lacón", "grelos"]},
+    {"step": "Mestura a pataca co ovo.", "highlighted": ["pataca", "ovo"]},
+    {"step": "Coce a tortilla 3 minutos por cada lado.", "highlighted": []},
+    {"step": "Serve quente.", "highlighted": []}
+  ]
+}

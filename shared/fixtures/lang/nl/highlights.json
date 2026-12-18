@@ -1,0 +1,92 @@
+{
+  "description": "Dutch step highlights: compounds match at the start (uienringen ⊃ uien, eierkoeken ⊃ eieren, preiringen ⊃ prei) or the end (lenteuien ⊃ uien, olie ⊂ olijfolie) of a word; uitlekken, kom, bak and eigen are not ingredients.",
+  "ingredients": [
+    "2 uien",
+    "3 eieren",
+    "2 el olijfolie",
+    "1 kg kruimige aardappelen",
+    "1 blik tomatenblokjes (400 g)",
+    "200 ml kookroom",
+    "1 komkommer",
+    "2 teentjes knoflook, geperst",
+    "250 g bloem",
+    "1 tl bakpoeder",
+    "1 prei",
+    "4 kipfilets",
+    "zout en peper naar smaak"
+  ],
+  "cases": [
+    {
+      "step": "Snijd de uien in halve ringen en bak de uienringen glazig in de olijfolie.",
+      "highlighted": [
+        "uien",
+        "uienringen",
+        "olijfolie"
+      ]
+    },
+    {
+      "step": "Klop de eieren los en bak er dunne eierkoeken van.",
+      "highlighted": [
+        "eieren",
+        "eierkoeken"
+      ]
+    },
+    {
+      "step": "Kook de aardappelen in 20 minuten gaar, laat ze uitlekken en stamp ze fijn met de kookroom.",
+      "highlighted": [
+        "aardappelen",
+        "kookroom"
+      ]
+    },
+    {
+      "step": "Doe de komkommer in een kom en schep alles om met je eigen dressing.",
+      "highlighted": [
+        "komkommer"
+      ]
+    },
+    {
+      "step": "Zeef de bloem met het bakpoeder boven een kom.",
+      "highlighted": [
+        "bloem",
+        "bakpoeder"
+      ]
+    },
+    {
+      "step": "Was de prei goed en snijd hem in dunne preiringen.",
+      "highlighted": [
+        "prei",
+        "preiringen"
+      ]
+    },
+    {
+      "step": "Verhit de olie in een pan en bak de kip rondom bruin.",
+      "highlighted": [
+        "olie",
+        "kip"
+      ]
+    },
+    {
+      "step": "Voeg de knoflook en de tomaten toe en laat 10 minuten sudderen.",
+      "highlighted": [
+        "knoflook",
+        "tomaten"
+      ]
+    },
+    {
+      "step": "Breng op smaak met zout en peper.",
+      "highlighted": [
+        "zout en peper"
+      ]
+    },
+    {
+      "step": "Verwarm de oven voor op 200 °C en bak de schotel tot het einde goudbruin.",
+      "highlighted": []
+    },
+    {
+      "step": "Bestrooi met de lenteuien en serveer direct.",
+      "highlighted": [
+        "lenteuien"
+      ]
+    }
+  ]
+}

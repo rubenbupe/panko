@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static launcher shortcuts (res/xml/shortcuts.xml) -->
+    <string name="shortcut_plan_short">Plano de hoje</string>
+    <string name="shortcut_plan_long">Ver o plano de hoje</string>
+    <string name="shortcut_shopping_short">Lista de compras</string>
+    <string name="shortcut_shopping_long">Abrir a lista de compras</string>
+    <string name="shortcut_add_short">Adicionar às compras</string>
+    <string name="shortcut_add_long">Adicionar um item às compras</string>
+    <string name="shortcut_search_short">Buscar receita</string>
+    <string name="shortcut_search_long">Buscar nas minhas receitas</string>
+    <string name="shortcut_import_short">Importar receita</string>
+    <string name="shortcut_import_long">Importar receita de um link</string>
+    <string name="shortcut_discover_short">Descobrir</string>
+    <string name="shortcut_settings_short">Configurações</string>
+    <!-- Dynamic shortcut for the most recently opened recipes -->
+    <string name="shortcut_cook_recipe">Cozinhar %1$s</string>
+
+    <!-- Synonyms for App Actions (OPEN_APP_FEATURE) -->
+    <string-array name="feature_plan">
+        <item>plano</item>
+        <item>plano de refeições</item>
+        <item>cardápio da semana</item>
+        <item>plano de hoje</item>
+    </string-array>
+    <string-array name="feature_shopping">
+        <item>compras</item>
+        <item>lista de compras</item>
+        <item>lista de mercado</item>
+    </string-array>
+    <string-array name="feature_discover">
+        <item>descobrir</item>
+        <item>ideias</item>
+        <item>blogs de receitas</item>
+    </string-array>
+    <string-array name="feature_settings">
+        <item>configurações</item>
+        <item>ajustes</item>
+    </string-array>
+    <string-array name="feature_recipes">
+        <item>receitas</item>
+        <item>minhas receitas</item>
+        <item>livro de receitas</item>
+    </string-array>
+    <string name="tile_shopping">Lista de compras</string>
+    <string name="tile_new_timer">Novo timer</string>
+</resources>

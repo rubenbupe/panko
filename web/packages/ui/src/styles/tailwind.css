@@ -1,0 +1,147 @@
+/*
+ * Tailwind 4 entry: import this once in a project's main CSS
+ *   @import "@panko/ui/tailwind.css";
+ * It brings Tailwind, the fonts, the tokens and the component classes, and
+ * maps the tokens to utilities (text-navy, bg-accent, shadow-float…). The
+ * values live in tokens.css only: `@theme reference` declares the names for
+ * the utilities without emitting values, so an accent (accents.css), dark
+ * mode or any override of the custom properties restyles utilities too.
+ */
+@import "tailwindcss";
+/* the enter/leave animations shadcn/ui components use (animate-in, fade-in…) */
+@import "tw-animate-css";
+@import "./fonts.css";
+@import "./tokens.css";
+@import "./dark.css";
+/* Panko's accent colours: <html data-accent="…"> (scripts/panko-accents.mjs) */
+@import "./accents.css";
+@import "./components.css";
+
+/* this package's components are scanned for the classes they use */
+@source "../react";
+
+@theme reference {
+  /* the layout spacing by role (tokens.css): p-page, gap-section, gap-group… */
+  --spacing-page: var(--space-page);
+  --spacing-section: var(--space-section);
+  --spacing-group: var(--space-group);
+  --spacing-item: var(--space-item);
+  --spacing-card: var(--space-card);
+  --spacing-card-sm: var(--space-card-sm);
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-paper: var(--color-paper);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-tint: var(--color-tint);
+  --color-navy: var(--color-navy);
+  --color-ink: var(--color-ink);
+  --color-body: var(--color-body);
+  --color-muted: var(--color-muted);
+  --color-brand: var(--color-brand);
+  --color-panel: var(--color-panel);
+  --color-accent: var(--color-accent);
+  --color-accent-dark: var(--color-accent-dark);
+  --color-accent-ink: var(--color-accent-ink);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-accent-pale: var(--color-accent-pale);
+  --color-accent-glow: var(--color-accent-glow);
+  --color-line: var(--color-line);
+  --color-line-soft: var(--color-line-soft);
+  --color-line-strong: var(--color-line-strong);
+  --color-blue: var(--color-blue);
+  --color-warning: var(--color-warning);
+  --color-quote: var(--color-quote);
+  --color-foreground: var(--color-foreground);
+  --color-primary: var(--color-primary);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-on-accent: var(--color-on-accent);
+  --color-on-photo: var(--color-on-photo);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-foreground: var(--color-secondary-foreground);
+  --color-muted-foreground: var(--color-muted-foreground);
+  --color-popover: var(--color-popover);
+  --color-popover-foreground: var(--color-popover-foreground);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-card-foreground);
+  --color-border: var(--color-border);
+  --color-input: var(--color-input);
+  --color-ring: var(--color-ring);
+  --color-destructive: var(--color-destructive);
+  --color-success: var(--color-success);
+  --color-success-ink: var(--color-success-ink);
+  --color-success-soft: var(--color-success-soft);
+  --color-on-success: var(--color-on-success);
+  --color-on-destructive: var(--color-on-destructive);
+  --color-on-warning: var(--color-on-warning);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-tag-red: var(--color-tag-red);
+  --color-tag-orange: var(--color-tag-orange);
+  --color-tag-yellow: var(--color-tag-yellow);
+  --color-tag-green: var(--color-tag-green);
+  --color-tag-teal: var(--color-tag-teal);
+  --color-tag-blue: var(--color-tag-blue);
+  --color-tag-indigo: var(--color-tag-indigo);
+  --color-tag-purple: var(--color-tag-purple);
+  --color-tag-pink: var(--color-tag-pink);
+  --color-tag-gray: var(--color-tag-gray);
+  --color-chart-1: var(--color-chart-1);
+  --color-chart-2: var(--color-chart-2);
+  --color-chart-3: var(--color-chart-3);
+  --color-chart-4: var(--color-chart-4);
+  --color-chart-5: var(--color-chart-5);
+  --color-chart-6: var(--color-chart-6);
+  --color-chart-7: var(--color-chart-7);
+  --color-chart-8: var(--color-chart-8);
+  --color-chart-9: var(--color-chart-9);
+  --color-chart-10: var(--color-chart-10);
+  --color-sidebar: var(--color-sidebar);
+  --color-sidebar-foreground: var(--color-sidebar-foreground);
+  --color-sidebar-primary: var(--color-sidebar-primary);
+  --color-sidebar-primary-foreground: var(--color-sidebar-primary-foreground);
+  --color-sidebar-accent: var(--color-sidebar-accent);
+  --color-sidebar-accent-foreground: var(--color-sidebar-accent-foreground);
+  --color-sidebar-border: var(--color-sidebar-border);
+  --color-sidebar-ring: var(--color-sidebar-ring);
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
+  --radius-4xl: var(--radius-4xl);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-serif: var(--font-serif);
+  --shadow-card: var(--shadow-card);
+  --shadow-soft: var(--shadow-soft);
+  --shadow-float: var(--shadow-float);
+  --ease-out-expo: var(--ease-out-expo);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+  /* one visible keyboard focus style, readable on white and on panels */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  /* every rounded-* element (not a pill or circle) takes the system's corner
+     shape, like the component classes; zero specificity, so an explicit
+     [corner-shape:…] or a component class still wins */
+  :where([class~="rounded"], [class*="rounded-"]):where(:not([class*="rounded-full"], [class*="rounded-none"])) {
+    corner-shape: var(--corner);
+  }
+}

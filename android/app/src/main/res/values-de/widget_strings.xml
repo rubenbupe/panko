@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_plan_name">Essensplan</string>
+    <string name="widget_plan_description">Die Rezepte von heute oder der ganzen Woche</string>
+    <string name="widget_shopping_name">Einkaufsliste</string>
+    <string name="widget_shopping_description">Hake ab, was du schon hast, ohne die App zu öffnen</string>
+    <string name="widget_today">Heute</string>
+    <string name="widget_week">Nächste 7 Tage</string>
+    <string name="widget_plan_empty_today">Keine Rezepte für heute</string>
+    <string name="widget_plan_empty_day">Keine Rezepte</string>
+    <string name="widget_shopping_title">Einkauf</string>
+    <string name="widget_shopping_empty">Alles gekauft</string>
+    <string name="widget_shopping_add">Auf die Einkaufsliste</string>
+    <string name="widget_shopping_check">Als gekauft markieren</string>
+    <string name="widget_shopping_nothing_pending">Nichts offen</string>
+    <plurals name="widget_shopping_pending">
+        <item quantity="one">%1$d offen</item>
+        <item quantity="other">%1$d offen</item>
+    </plurals>
+    <!-- Short widget date ("sáb 5 dic"): "|"-separated abbreviations (Monday first) -->
+    <string name="widget_weekdays_short">Mo|Di|Mi|Do|Fr|Sa|So</string>
+    <string name="widget_months_short">Jan|Feb|Mär|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez</string>
+    <!-- %1$s weekday, %2$d day of month, %3$s month -->
+    <string name="widget_date_short">%1$s, %2$d. %3$s</string>
+    <!-- Preview in the widget picker -->
+    <string name="widget_preview_date">Sa, 5. Dez</string>
+    <string name="widget_preview_recipe_1">Kartoffelgratin</string>
+    <string name="widget_preview_recipe_2">Linseneintopf</string>
+    <string name="widget_preview_pending">4 offen</string>
+    <string name="widget_preview_item_1">6 Eier</string>
+    <string name="widget_preview_item_2">500 g Kartoffeln</string>
+    <string name="widget_preview_item_3">1 Zwiebel</string>
+    <string name="widget_preview_item_4">Olivenöl</string>
+</resources>

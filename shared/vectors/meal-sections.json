@@ -1,0 +1,222 @@
+{
+  "$comment": "Meal plan sections (docs/ARCHITECTURE.md §4.5; core/src/domain/meal-sections.ts). `records`: the space's mealSection records (id + fields). `expect`: the live sections in display order (id, ref = what plan entries store in `meal`, title; null = the localized default name). Order: sortIndex, then built-ins in their default order before custom ones, then createdAt, then id. `lookups`: an entry's meal → the ref of the section it shows under (null = no section).",
+  "builtinIds": {
+    "breakfast": "1eaedf5c-321e-5410-a035-8282b006eb7a",
+    "lunch": "4052b5dd-aa82-5c79-9788-c946af5fdbf6",
+    "dinner": "c74eded9-8263-5563-8b96-e9196ee076d8",
+    "dessert": "6bc88bdd-c2e7-5417-ab4c-ca8752fbb46c",
+    "snack": "5ea7691b-6e11-5d74-a10e-5665ca58d130"
+  },
+  "cases": [
+    {
+      "name": "no records: the five built-ins",
+      "records": [],
+      "expect": [
+        {
+          "id": "1eaedf5c-321e-5410-a035-8282b006eb7a",
+          "ref": "breakfast",
+          "title": null
+        },
+        {
+          "id": "4052b5dd-aa82-5c79-9788-c946af5fdbf6",
+          "ref": "lunch",
+          "title": null
+        },
+        {
+          "id": "c74eded9-8263-5563-8b96-e9196ee076d8",
+          "ref": "dinner",
+          "title": null
+        },
+        {
+          "id": "6bc88bdd-c2e7-5417-ab4c-ca8752fbb46c",
+          "ref": "dessert",
+          "title": null
+        },
+        {
+          "id": "5ea7691b-6e11-5d74-a10e-5665ca58d130",
+          "ref": "snack",
+          "title": null
+        }
+      ],
+      "lookups": [
+        {
+          "meal": "dinner",
+          "expect": "dinner"
+        },
+        {
+          "meal": null,
+          "expect": null
+        },
+        {
+          "meal": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5",
+          "expect": null
+        },
+        {
+          "meal": "4052b5dd-aa82-5c79-9788-c946af5fdbf6",
+          "expect": "lunch"
+        }
+      ]
+    },
+    {
+      "name": "rename, delete and add",
+      "records": [
+        {
+          "id": "c74eded9-8263-5563-8b96-e9196ee076d8",
+          "deleted": false,
+          "createdAt": 5,
+          "title": "Supper",
+          "sortIndex": 2
+        },
+        {
+          "id": "6bc88bdd-c2e7-5417-ab4c-ca8752fbb46c",
+          "deleted": true,
+          "createdAt": 5,
+          "title": null,
+          "sortIndex": 3
+        },
+        {
+          "id": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5",
+          "deleted": false,
+          "createdAt": 10,
+          "title": "Pre-workout",
+          "sortIndex": 5
+        }
+      ],
+      "expect": [
+        {
+          "id": "1eaedf5c-321e-5410-a035-8282b006eb7a",
+          "ref": "breakfast",
+          "title": null
+        },
+        {
+          "id": "4052b5dd-aa82-5c79-9788-c946af5fdbf6",
+          "ref": "lunch",
+          "title": null
+        },
+        {
+          "id": "c74eded9-8263-5563-8b96-e9196ee076d8",
+          "ref": "dinner",
+          "title": "Supper"
+        },
+        {
+          "id": "5ea7691b-6e11-5d74-a10e-5665ca58d130",
+          "ref": "snack",
+          "title": null
+        },
+        {
+          "id": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5",
+          "ref": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5",
+          "title": "Pre-workout"
+        }
+      ],
+      "lookups": [
+        {
+          "meal": "dessert",
+          "expect": null
+        },
+        {
+          "meal": "dinner",
+          "expect": "dinner"
+        },
+        {
+          "meal": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5",
+          "expect": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5"
+        }
+      ]
+    },
+    {
+      "name": "reordered, ties and deleted or nameless custom sections",
+      "records": [
+        {
+          "id": "5ea7691b-6e11-5d74-a10e-5665ca58d130",
+          "deleted": false,
+          "createdAt": 1,
+          "title": null,
+          "sortIndex": 0
+        },
+        {
+          "id": "1eaedf5c-321e-5410-a035-8282b006eb7a",
+          "deleted": false,
+          "createdAt": 1,
+          "title": "  Morning  ",
+          "sortIndex": 1
+        },
+        {
+          "id": "1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+          "deleted": false,
+          "createdAt": 20,
+          "title": "Brunch",
+          "sortIndex": 1
+        },
+        {
+          "id": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5",
+          "deleted": false,
+          "createdAt": 10,
+          "title": "Elevenses",
+          "sortIndex": 1
+        },
+        {
+          "id": "2e3f4a5b-6c7d-4e8f-90a1-b2c3d4e5f6a7",
+          "deleted": true,
+          "createdAt": 30,
+          "title": "Gone",
+          "sortIndex": 0
+        },
+        {
+          "id": "3f4a5b6c-7d8e-4f90-a1b2-c3d4e5f6a7b8",
+          "deleted": false,
+          "createdAt": 30,
+          "title": "   ",
+          "sortIndex": 0
+        }
+      ],
+      "expect": [
+        {
+          "id": "5ea7691b-6e11-5d74-a10e-5665ca58d130",
+          "ref": "snack",
+          "title": null
+        },
+        {
+          "id": "1eaedf5c-321e-5410-a035-8282b006eb7a",
+          "ref": "breakfast",
+          "title": "Morning"
+        },
+        {
+          "id": "4052b5dd-aa82-5c79-9788-c946af5fdbf6",
+          "ref": "lunch",
+          "title": null
+        },
+        {
+          "id": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5",
+          "ref": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d4e5",
+          "title": "Elevenses"
+        },
+        {
+          "id": "1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+          "ref": "1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+          "title": "Brunch"
+        },
+        {
+          "id": "c74eded9-8263-5563-8b96-e9196ee076d8",
+          "ref": "dinner",
+          "title": null
+        },
+        {
+          "id": "6bc88bdd-c2e7-5417-ab4c-ca8752fbb46c",
+          "ref": "dessert",
+          "title": null
+        }
+      ],
+      "lookups": [
+        {
+          "meal": "2e3f4a5b-6c7d-4e8f-90a1-b2c3d4e5f6a7",
+          "expect": null
+        },
+        {
+          "meal": "snack",
+          "expect": "snack"
+        }
+      ]
+    }
+  ]
+}

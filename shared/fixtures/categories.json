@@ -1,0 +1,1185 @@
+{
+  "rules": "Aisle dictionary: shared/data/aisles.json (generated from the Open Food Facts ingredients taxonomy; see shared/data/README.md). Names are normalized like words(): lowercase, no accents, split on anything that is not a letter or digit. A term matches as consecutive whole words, each word allowing a plural -s/-es ('tomates' matches 'tomate'; 'sal' does not match 'salsa'). If any FORCED term matches, the longest forced match decides; otherwise the longest regular term (in characters) wins; ties go to the match that starts first. No match → other.",
+  "cases": [
+    {
+      "name": "harina",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "tomates cherry",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "tomate triturado",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "pechuga de pollo",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "huevos",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "sal",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "Sal y pimienta al gusto",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "aceite de oliva",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "pan rallado",
+      "lang": "es",
+      "category": "bakery"
+    },
+    {
+      "name": "papel de horno",
+      "lang": "es",
+      "category": "other"
+    },
+    {
+      "name": "Champiñones",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "chicken thighs",
+      "lang": "en",
+      "category": "meat"
+    },
+    {
+      "name": "leche de coco",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "leche entera",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "guanciale",
+      "category": "meat"
+    },
+    {
+      "name": "pancetta",
+      "lang": "en",
+      "category": "meat"
+    },
+    {
+      "name": "panceta curada",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "tofu",
+      "category": "produce"
+    },
+    {
+      "name": "tofu firme",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "queso feta",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "feta cheese",
+      "lang": "en",
+      "category": "dairy"
+    },
+    {
+      "name": "quinoa",
+      "category": "pantry"
+    },
+    {
+      "name": "quinoa roja",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "cilantro fresco",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "fresh coriander",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "ground coriander",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "scallions",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "cebolletas",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "spring onions",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "chipotle",
+      "category": "spices"
+    },
+    {
+      "name": "chiles chipotle en adobo",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "nori",
+      "category": "pantry"
+    },
+    {
+      "name": "láminas de alga nori",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "miso",
+      "category": "pantry"
+    },
+    {
+      "name": "pasta de miso blanco",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "buttermilk",
+      "lang": "en",
+      "category": "dairy"
+    },
+    {
+      "name": "caldo de pollo",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "chicken broth",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "caldo de verduras",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "vegetable stock",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "pastilla de caldo",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "zumo de limón",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "lemon juice",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "zumo de naranja",
+      "lang": "es",
+      "category": "drinks"
+    },
+    {
+      "name": "orange juice",
+      "lang": "en",
+      "category": "drinks"
+    },
+    {
+      "name": "pimienta negra molida",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "freshly ground black pepper",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "salt and pepper",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "pimentón de la Vera",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "ajo en polvo",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "garlic powder",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "2 dientes de ajo",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "2 cloves garlic",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "tomates secos",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "sun-dried tomatoes",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "leche de almendras",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "oat milk",
+      "lang": "en",
+      "category": "dairy"
+    },
+    {
+      "name": "nata para montar",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "heavy cream",
+      "lang": "en",
+      "category": "dairy"
+    },
+    {
+      "name": "crème fraîche",
+      "category": "dairy"
+    },
+    {
+      "name": "mascarpone",
+      "category": "dairy"
+    },
+    {
+      "name": "burrata",
+      "category": "dairy"
+    },
+    {
+      "name": "parmigiano reggiano",
+      "category": "dairy"
+    },
+    {
+      "name": "yogur griego",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "greek yogurt",
+      "lang": "en",
+      "category": "dairy"
+    },
+    {
+      "name": "yemas de huevo",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "egg whites",
+      "lang": "en",
+      "category": "dairy"
+    },
+    {
+      "name": "mantequilla sin sal",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "unsalted butter",
+      "lang": "en",
+      "category": "dairy"
+    },
+    {
+      "name": "harina de trigo",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "all-purpose flour",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "bread flour",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "azúcar moreno",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "brown sugar",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "bicarbonato",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "baking soda",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "cacao en polvo",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "cocoa powder",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "chocolate negro",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "almendras laminadas",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "pine nuts",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "piñones",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "semillas de sésamo",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "aceite de sésamo",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "salsa de pescado",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "fish sauce",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "mayonesa",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "ketchup",
+      "category": "pantry"
+    },
+    {
+      "name": "passata",
+      "category": "pantry"
+    },
+    {
+      "name": "garbanzos cocidos",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "black beans",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "judías verdes",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "green beans",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "guisantes",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "guisantes congelados",
+      "lang": "es",
+      "category": "frozen"
+    },
+    {
+      "name": "frozen peas",
+      "lang": "en",
+      "category": "frozen"
+    },
+    {
+      "name": "espinacas congeladas",
+      "lang": "es",
+      "category": "frozen"
+    },
+    {
+      "name": "frozen spinach",
+      "lang": "en",
+      "category": "frozen"
+    },
+    {
+      "name": "helado de vainilla",
+      "lang": "es",
+      "category": "frozen"
+    },
+    {
+      "name": "vanilla ice cream",
+      "lang": "en",
+      "category": "frozen"
+    },
+    {
+      "name": "cubitos de hielo",
+      "lang": "es",
+      "category": "frozen"
+    },
+    {
+      "name": "atún en lata",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "canned tuna",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "tomate en conserva",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "fideos de arroz",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "rice noodles",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "espaguetis",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "spaghetti",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "macarrones",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "arroz basmati",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "cuscús",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "copos de avena",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "rolled oats",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "panko",
+      "category": "bakery"
+    },
+    {
+      "name": "pan de hamburguesa",
+      "lang": "es",
+      "category": "bakery"
+    },
+    {
+      "name": "burger buns",
+      "lang": "en",
+      "category": "bakery"
+    },
+    {
+      "name": "masa de hojaldre",
+      "lang": "es",
+      "category": "bakery"
+    },
+    {
+      "name": "puff pastry",
+      "lang": "en",
+      "category": "bakery"
+    },
+    {
+      "name": "pizza dough",
+      "lang": "en",
+      "category": "bakery"
+    },
+    {
+      "name": "tortillas de maíz",
+      "lang": "es",
+      "category": "bakery"
+    },
+    {
+      "name": "salmón ahumado",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "smoked salmon",
+      "lang": "en",
+      "category": "meat"
+    },
+    {
+      "name": "anchoas",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "mejillones",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "calamares",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "gambas",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "langostinos",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "bacalao desalado",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "lubina",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "chuletas de cordero",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "lamb chops",
+      "lang": "en",
+      "category": "meat"
+    },
+    {
+      "name": "costillas de cerdo",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "morcilla",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "sobrasada",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "jamón ibérico",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "alitas de pollo",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "chicken wings",
+      "lang": "en",
+      "category": "meat"
+    },
+    {
+      "name": "ground beef",
+      "lang": "en",
+      "category": "meat"
+    },
+    {
+      "name": "carne picada",
+      "lang": "es",
+      "category": "meat"
+    },
+    {
+      "name": "vino blanco",
+      "lang": "es",
+      "category": "drinks"
+    },
+    {
+      "name": "red wine",
+      "lang": "en",
+      "category": "drinks"
+    },
+    {
+      "name": "cerveza",
+      "lang": "es",
+      "category": "drinks"
+    },
+    {
+      "name": "brandy",
+      "category": "drinks"
+    },
+    {
+      "name": "agua con gas",
+      "lang": "es",
+      "category": "drinks"
+    },
+    {
+      "name": "sparkling water",
+      "lang": "en",
+      "category": "drinks"
+    },
+    {
+      "name": "café molido",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "green tea",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "rúcula",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "kale",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "col rizada",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "lombarda",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "coles de Bruselas",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "alcachofas",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "espárragos trigueros",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "calabaza",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "butternut squash",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "boniato",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "sweet potato",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "remolacha",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "hinojo",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "puerro",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "leek",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "chalotas",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "shallots",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "setas shiitake",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "red onion",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "pimiento rojo",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "red bell pepper",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "jalapeños",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "guindilla",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "chili flakes",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "cayena",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "comino molido",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "ground cumin",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "cúrcuma",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "turmeric",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "jengibre fresco",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "fresh ginger",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "jengibre en polvo",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "canela en rama",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "cinnamon stick",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "clavo",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "anís estrellado",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "cardamomo",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "nuez moscada",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "hojas de laurel",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "bay leaves",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "orégano seco",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "dried oregano",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "tomillo",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "albahaca fresca",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "fresh basil",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "menta",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "eneldo",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "perejil",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "sal en escamas",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "flaky sea salt",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "vinagre de jerez",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "balsamic vinegar",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "mostaza de Dijon",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "miel",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "maple syrup",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "mermelada de fresa",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "extracto de vainilla",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "vanilla extract",
+      "lang": "en",
+      "category": "spices"
+    },
+    {
+      "name": "hojas de gelatina",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "levadura fresca",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "active dry yeast",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "limones",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "limas",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "plátanos",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "fresas",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "arándanos",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "blueberries",
+      "lang": "en",
+      "category": "produce"
+    },
+    {
+      "name": "piña",
+      "lang": "es",
+      "category": "produce"
+    },
+    {
+      "name": "mango",
+      "category": "produce"
+    },
+    {
+      "name": "pasas",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "raisins",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "coco rallado",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "aceitunas negras",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "alcaparras",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "capers",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "pepinillos",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "pickles",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "tahini",
+      "category": "pantry"
+    },
+    {
+      "name": "curry en polvo",
+      "lang": "es",
+      "category": "spices"
+    },
+    {
+      "name": "garam masala",
+      "category": "spices"
+    },
+    {
+      "name": "za'atar",
+      "category": "spices"
+    },
+    {
+      "name": "salsa de soja",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "soy sauce",
+      "lang": "en",
+      "category": "pantry"
+    },
+    {
+      "name": "mirin",
+      "category": "pantry"
+    },
+    {
+      "name": "vinagre de arroz",
+      "lang": "es",
+      "category": "pantry"
+    },
+    {
+      "name": "queso rallado",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "queso de cabra",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "goat cheese",
+      "lang": "en",
+      "category": "dairy"
+    },
+    {
+      "name": "cheddar",
+      "category": "dairy"
+    },
+    {
+      "name": "queso manchego",
+      "lang": "es",
+      "category": "dairy"
+    },
+    {
+      "name": "papel de aluminio",
+      "lang": "es",
+      "category": "other"
+    },
+    {
+      "name": "servilletas",
+      "lang": "es",
+      "category": "other"
+    },
+    {
+      "name": "detergente",
+      "lang": "es",
+      "category": "other"
+    }
+  ]
+}

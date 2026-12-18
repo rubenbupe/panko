@@ -1,0 +1,28 @@
+import { PageBar, PageBarSearch, PageBarTitle, SidebarTrigger, useIsMobile } from "@panko/ui/react";
+import { useApp } from "../shell/AppShell";
+import { t } from "../i18n";
+
+/**
+ * the bar on top of every screen: the menu toggle, the page title (its h1 unless `heading={false}`; no breadcrumbs) and the app's search (⌘K).
+ * Each screen's actions live in its own content, not here.
+ */
+export function ScreenBar({
+	heading = true,
+	children,
+}: {
+	heading?: boolean;
+	children: React.ReactNode;
+}) {
+	const { openSearch } = useApp();
+	// on mobile there's no sidebar: navigation uses the bottom tabs
+	const mobile = useIsMobile();
+	return (
+		<PageBar>
+			{!mobile && <SidebarTrigger label={t("common.ds.toggleSidebar")} />}
+			<PageBarTitle heading={heading}>
+				{children}
+			</PageBarTitle>
+			<PageBarSearch look="pill" placeholder={t("library.search.button")} label={t("library.search.label")} onOpen={openSearch} />
+		</PageBar>
+	);
+}

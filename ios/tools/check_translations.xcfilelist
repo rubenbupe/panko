@@ -1,0 +1,16 @@
+$(SRCROOT)/Panko/AppShortcuts.xcstrings
+$(SRCROOT)/PankoShare/Localizable.xcstrings
+$(SRCROOT)/Shared/InfoPlist.xcstrings
+$(SRCROOT)/Shared/Localizable.xcstrings
+$(SRCROOT)/../shared/data/languages.json
+$(SRCROOT)/tools/check_translations.py
+$(SRCROOT)/../shared/data/lexicon/ca.json
+$(SRCROOT)/../shared/data/lexicon/de.json
+$(SRCROOT)/../shared/data/lexicon/en.json
+$(SRCROOT)/../shared/data/lexicon/es.json
+$(SRCROOT)/../shared/data/lexicon/eu.json
+$(SRCROOT)/../shared/data/lexicon/fr.json
+$(SRCROOT)/../shared/data/lexicon/gl.json
+$(SRCROOT)/../shared/data/lexicon/it.json
+$(SRCROOT)/../shared/data/lexicon/nl.json
+$(SRCROOT)/../shared/data/lexicon/pt.json

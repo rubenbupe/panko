@@ -1,0 +1,20 @@
+node_modules/
+.env
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+server/data/
+.dev-data/
+
+# Deployment secrets (APNs .p8 key, etc.)
+deploy/secrets/
+*.p8
+
+# OCR language data, downloaded and checksum-verified by web/apps/web/ocr-plugin.ts (list in shared/models/ocr.sha256)
+shared/models/ocr/
+# MediaPipe models, downloaded and checksum-verified by web/apps/web/mediapipe-plugin.ts (list in shared/models/mediapipe.sha256)
+shared/models/mediapipe/
+
+# Python bytecode
+__pycache__/
+*.pyc

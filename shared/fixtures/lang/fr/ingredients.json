@@ -1,0 +1,178 @@
+[
+  {
+    "line": "250 g de farine",
+    "quantity": 250,
+    "quantityMax": null,
+    "unit": "g",
+    "name": "farine",
+    "isSection": false
+  },
+  {
+    "line": "1,5 kg de pommes de terre",
+    "quantity": 1.5,
+    "quantityMax": null,
+    "unit": "kg",
+    "name": "pommes de terre",
+    "isSection": false
+  },
+  {
+    "line": "200 grammes de beurre doux",
+    "quantity": 200,
+    "quantityMax": null,
+    "unit": "g",
+    "name": "beurre doux",
+    "isSection": false
+  },
+  {
+    "line": "1 kilo de moules",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "kg",
+    "name": "moules",
+    "isSection": false
+  },
+  {
+    "line": "100 ml de lait entier",
+    "quantity": 100,
+    "quantityMax": null,
+    "unit": "ml",
+    "name": "lait entier",
+    "isSection": false
+  },
+  {
+    "line": "1 cas de sucre",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "tbsp",
+    "name": "sucre",
+    "isSection": false
+  },
+  {
+    "line": "3 càs de crème fraîche",
+    "quantity": 3,
+    "quantityMax": null,
+    "unit": "tbsp",
+    "name": "crème fraîche",
+    "isSection": false
+  },
+  {
+    "line": "1 cs de moutarde",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "tbsp",
+    "name": "moutarde",
+    "isSection": false
+  },
+  {
+    "line": "½ cac de sel",
+    "quantity": 0.5,
+    "quantityMax": null,
+    "unit": "tsp",
+    "name": "sel",
+    "isSection": false
+  },
+  {
+    "line": "2-3 tasses de lait",
+    "quantity": 2,
+    "quantityMax": 3,
+    "unit": "cup",
+    "name": "lait",
+    "isSection": false
+  },
+  {
+    "line": "1 1/2 tasse de bouillon",
+    "quantity": 1.5,
+    "quantityMax": null,
+    "unit": "cup",
+    "name": "bouillon",
+    "isSection": false
+  },
+  {
+    "line": "2 à 3 gousses d’ail",
+    "quantity": 2,
+    "quantityMax": 3,
+    "unit": "clove",
+    "name": "d’ail",
+    "isSection": false
+  },
+  {
+    "line": "2 ou 3 carottes",
+    "quantity": 2,
+    "quantityMax": 3,
+    "unit": null,
+    "name": "carottes",
+    "isSection": false
+  },
+  {
+    "line": "une pincée de sel",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "pinch",
+    "name": "sel",
+    "isSection": false
+  },
+  {
+    "line": "1 boîte de tomates concassées",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "can",
+    "name": "tomates concassées",
+    "isSection": false
+  },
+  {
+    "line": "4 tranches de jambon",
+    "quantity": 4,
+    "quantityMax": null,
+    "unit": "slice",
+    "name": "jambon",
+    "isSection": false
+  },
+  {
+    "line": "1 botte de radis",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": "bunch",
+    "name": "radis",
+    "isSection": false
+  },
+  {
+    "line": "2 morceaux de sucre",
+    "quantity": 2,
+    "quantityMax": null,
+    "unit": "piece",
+    "name": "sucre",
+    "isSection": false
+  },
+  {
+    "line": "3 œufs",
+    "quantity": 3,
+    "quantityMax": null,
+    "unit": null,
+    "name": "œufs",
+    "isSection": false
+  },
+  {
+    "line": "un oignon",
+    "quantity": 1,
+    "quantityMax": null,
+    "unit": null,
+    "name": "oignon",
+    "isSection": false
+  },
+  {
+    "line": "Pour la sauce :",
+    "quantity": null,
+    "quantityMax": null,
+    "unit": null,
+    "name": "Pour la sauce",
+    "isSection": true
+  },
+  {
+    "line": "Sel, poivre",
+    "quantity": null,
+    "quantityMax": null,
+    "unit": null,
+    "name": "Sel, poivre",
+    "isSection": false
+  }
+]

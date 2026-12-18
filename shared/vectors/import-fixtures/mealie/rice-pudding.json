@@ -1,0 +1,59 @@
+{
+ "id": "9b8a7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+ "name": "Arroz con leche",
+ "slug": "arroz-con-leche",
+ "recipeYield": "4 personas",
+ "prepTime": "5 minutes",
+ "performTime": "45 minutes",
+ "totalTime": "50 minutes",
+ "description": "Postre de cuchara.",
+ "orgURL": "https://postres.example/arroz",
+ "recipeCategory": [
+  {
+   "name": "Postres"
+  }
+ ],
+ "tags": [],
+ "rating": null,
+ "dateAdded": "2024-12-24",
+ "recipeIngredient": [
+  {
+   "quantity": 1,
+   "unit": {
+    "name": "litro",
+    "abbreviation": "l",
+    "useAbbreviation": true
+   },
+   "food": {
+    "name": "leche"
+   },
+   "note": "entera",
+   "title": null,
+   "disableAmount": false
+  },
+  {
+   "quantity": 100,
+   "unit": {
+    "name": "gramo",
+    "abbreviation": "g",
+    "useAbbreviation": true
+   },
+   "food": {
+    "name": "arroz"
+   },
+   "note": "",
+   "title": null,
+   "disableAmount": false
+  }
+ ],
+ "recipeInstructions": [
+  {
+   "title": "",
+   "text": "Cuece a fuego lento."
+  }
+ ],
+ "notes": [],
+ "nutrition": {
+  "calories": "300"
+ }
+}

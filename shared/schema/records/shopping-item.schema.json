@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/records/shopping-item.schema.json",
+  "title": "shoppingItem record",
+  "description": "Item of the space's shopping list. Each top-level property is an independent LWW field with its own HLC (lists are a single field). The `default` values are used when an old record lacks a field added later.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "category",
+    "createdAt",
+    "deleted",
+    "isChecked",
+    "name",
+    "quantity",
+    "recipeId",
+    "recipeTitle",
+    "unit"
+  ],
+  "properties": {
+    "deleted": {
+      "description": "Tombstone (LWW field). The UI never shows deleted=true.",
+      "type": "boolean",
+      "default": false
+    },
+    "createdAt": {
+      "$ref": "../common.schema.json#/$defs/epochMs"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "quantity": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "default": null
+    },
+    "unit": {
+      "description": "Canonical if recognized; short free text otherwise.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 30,
+      "default": null
+    },
+    "category": {
+      "$ref": "../common.schema.json#/$defs/shoppingCategory",
+      "default": "other"
+    },
+    "isChecked": {
+      "type": "boolean",
+      "default": false
+    },
+    "recipeId": {
+      "oneOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "recipeTitle": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300,
+      "default": null
+    }
+  }
+}

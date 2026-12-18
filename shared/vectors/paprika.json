@@ -1,0 +1,187 @@
+{
+  "$comment": "Paprika 3 (.paprikarecipes / .paprikarecipe). Cada caso: `file` (relativo a este fichero) → `expected` = { format, container, recipes: [ImportedRecipe], errors: [nombre de entrada] }. Los `recipes` se casan por `id` (el orden no se comprueba; el número sí) y cada receta se compara COMPLETA (todas las claves). `photoCount` = fotos con bytes de imagen válidos (firma JPEG/PNG/WebP/HEIC/GIF) que se guardarían, antes de recodificar. `createdAt` en ms epoch o null (= momento de la importación). `errors` lista las entradas que fallaron (orden no comprobado). docs/IMPORTERS.md §4.",
+  "cases": [
+    {
+      "name": "zip_con_tres_recetas_y_basura",
+      "file": "import-fixtures/paprika/export.paprikarecipes",
+      "contents": {
+        "Tortilla de patatas.paprikarecipe": {
+          "uid": "5F0E8D7A-1B2C-4D3E-8F90-A1B2C3D4E5F6",
+          "name": "Tortilla  de patatas",
+          "description": "La clásica, jugosa.",
+          "ingredients": "Para la tortilla:\n6 huevos\n1 kg patatas\n\n- 1/2 cebolla\nSal",
+          "directions": "1. Pela y corta las patatas.\n\n2) Fríe a fuego lento.\nCuaja la tortilla.",
+          "notes": "Mejor al día siguiente.\r\nCon pimientos también.\n",
+          "nutritional_info": "Calorías: 250 kcal",
+          "servings": "4 raciones",
+          "prep_time": "15 mins",
+          "cook_time": "1 hr 15 mins",
+          "total_time": "1 hr 30 mins",
+          "difficulty": "Fácil",
+          "rating": 4,
+          "categories": [
+            "Cenas",
+            "Huevos",
+            "cenas"
+          ],
+          "source": "Cocina Test",
+          "source_url": "https://www.cocinatest.example/tortilla",
+          "image_url": "https://www.cocinatest.example/t.jpg",
+          "photo": "tortilla.jpg",
+          "photo_hash": "0000",
+          "photo_large": null,
+          "photo_data": "/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAAaADAAQAAAABAAAAAQAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/8AAEQgAAQABAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/bAEMABAQEBAQEBgQEBgkGBgYJDAkJCQkMDwwMDAwMDxIPDw8PDw8SEhISEhISEhUVFRUVFRkZGRkZHBwcHBwcHBwcHP/bAEMBBAUFBwcHDAcHDB0UEBQdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHf/dAAQAAf/aAAwDAQACEQMRAD8A3KKKK/AT90P/2Q==",
+          "photos": [
+            {
+              "name": "1",
+              "filename": "p1.png",
+              "hash": "1111",
+              "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGN4UCUHAAO2AXn8Xqz4AAAAAElFTkSuQmCC"
+            },
+            {
+              "name": "2",
+              "filename": "p2.jpg",
+              "hash": "2222",
+              "data": "ZXN0byBubyBlcyB1bmEgaW1hZ2Vu"
+            }
+          ],
+          "created": "2023-04-05 18:30:00",
+          "on_favorites": true,
+          "hash": "abcd"
+        },
+        "Gazpacho.paprikarecipe": {
+          "name": "Gazpacho",
+          "ingredients": "1 kg tomates\n1 pepino",
+          "directions": "Tritura todo.\nEnfría 2 horas.",
+          "servings": "Serves 4-6",
+          "prep_time": "PT20M",
+          "cook_time": "",
+          "total_time": "2 h",
+          "categories": [],
+          "source": "gazpacho.example.org",
+          "source_url": "",
+          "rating": 0,
+          "photo_data": null,
+          "photos": [],
+          "created": "2022-07-01 09:00:00"
+        },
+        "Roto.paprikarecipe": "(bytes que no son gzip)",
+        "__MACOSX/._…": "(se ignora)"
+      },
+      "expected": {
+        "format": "paprika",
+        "container": "zip",
+        "recipes": [
+          {
+            "id": "5f0e8d7a-1b2c-4d3e-8f90-a1b2c3d4e5f6",
+            "title": "Tortilla de patatas",
+            "summary": "La clásica, jugosa.",
+            "servings": 4,
+            "prepMinutes": 15,
+            "cookMinutes": 75,
+            "sourceURL": "https://www.cocinatest.example/tortilla",
+            "sourceName": "Cocina Test",
+            "notes": "Mejor al día siguiente.\nCon pimientos también.",
+            "nutrition": "Calorías: 250 kcal",
+            "rating": 4,
+            "isFavorite": true,
+            "tags": [
+              {
+                "name": "Cenas",
+                "color": "blue"
+              },
+              {
+                "name": "Huevos",
+                "color": "blue"
+              }
+            ],
+            "folders": [],
+            "ingredientsText": "Para la tortilla:\n6 huevos\n1 kg patatas\n1/2 cebolla\nSal",
+            "stepsText": "Pela y corta las patatas.\nFríe a fuego lento.\nCuaja la tortilla.",
+            "createdAt": 1680719400000,
+            "photoCount": 2
+          },
+          {
+            "id": "f272d74b-97e8-5c56-acd3-2a31f2c437ef",
+            "title": "Gazpacho",
+            "summary": "",
+            "servings": 4,
+            "prepMinutes": 20,
+            "cookMinutes": 100,
+            "sourceURL": null,
+            "sourceName": "gazpacho.example.org",
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "1 kg tomates\n1 pepino",
+            "stepsText": "Tritura todo.\nEnfría 2 horas.",
+            "createdAt": 1656666000000,
+            "photoCount": 0
+          }
+        ],
+        "errors": [
+          "Roto.paprikarecipe"
+        ]
+      }
+    },
+    {
+      "name": "receta_suelta_uid_no_uuid",
+      "file": "import-fixtures/paprika/single.paprikarecipe",
+      "contents": {
+        "uid": "ABC123-paprika-legacy",
+        "name": "Pan de plátano",
+        "ingredients": "3 plátanos maduros\n250 g harina",
+        "directions": "Mezcla.\nHornea 50 min a 180 °C.",
+        "servings": "1 molde",
+        "prep_time": "10 min",
+        "cook_time": "50 min",
+        "total_time": "",
+        "categories": [
+          "Postres"
+        ],
+        "source": "",
+        "source_url": "http://banana.example.com/pan",
+        "rating": 5,
+        "on_favorites": 1,
+        "photo_data": "UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==",
+        "photos": [],
+        "created": "2020-01-02 03:04:05"
+      },
+      "expected": {
+        "format": "paprika",
+        "container": "file",
+        "recipes": [
+          {
+            "id": "e85b7e5f-93a0-545e-b7d1-0c9817571fda",
+            "title": "Pan de plátano",
+            "summary": "",
+            "servings": 1,
+            "prepMinutes": 10,
+            "cookMinutes": 50,
+            "sourceURL": "http://banana.example.com/pan",
+            "sourceName": "banana.example.com",
+            "notes": "",
+            "nutrition": "",
+            "rating": 5,
+            "isFavorite": true,
+            "tags": [
+              {
+                "name": "Postres",
+                "color": "blue"
+              }
+            ],
+            "folders": [],
+            "ingredientsText": "3 plátanos maduros\n250 g harina",
+            "stepsText": "Mezcla.\nHornea 50 min a 180 °C.",
+            "createdAt": 1577934245000,
+            "photoCount": 1
+          }
+        ],
+        "errors": []
+      }
+    }
+  ]
+}

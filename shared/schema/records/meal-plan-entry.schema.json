@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/records/meal-plan-entry.schema.json",
+  "title": "mealPlanEntry record",
+  "description": "Meal plan entry (recipe or free-form note). Each top-level property is an independent LWW field with its own HLC (lists are a single field). The `default` values are used when an old record lacks a field added later.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "createdAt",
+    "day",
+    "deleted",
+    "kind",
+    "meal",
+    "recipeId",
+    "servings",
+    "sortIndex",
+    "title"
+  ],
+  "properties": {
+    "deleted": {
+      "description": "Tombstone (LWW field). The UI never shows deleted=true.",
+      "type": "boolean",
+      "default": false
+    },
+    "createdAt": {
+      "$ref": "../common.schema.json#/$defs/epochMs"
+    },
+    "day": {
+      "$ref": "../common.schema.json#/$defs/day"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "recipe",
+        "note"
+      ],
+      "default": "recipe"
+    },
+    "meal": {
+      "$ref": "../common.schema.json#/$defs/mealRef",
+      "default": null
+    },
+    "recipeId": {
+      "oneOf": [
+        {
+          "$ref": "../common.schema.json#/$defs/uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "title": {
+      "description": "Copy of the recipe title or the note text.",
+      "type": "string",
+      "maxLength": 1000
+    },
+    "servings": {
+      "description": "0 = the recipe's own servings.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "default": 0
+    },
+    "sortIndex": {
+      "type": "integer",
+      "default": 0
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "note"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "recipeId": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

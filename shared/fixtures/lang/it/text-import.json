@@ -1,0 +1,35 @@
+[
+  {
+    "text": "Torta di mele della nonna\nUn dolce semplice e profumato, perfetto per la colazione.\nPer 8 persone\n\nIngredienti:\n- 3 mele\n- 3 uova\n- 200 g di zucchero\n- 250 g di farina 00\nPer la copertura:\n2 cucchiai di zucchero di canna\n\nPreparazione\n1. Preriscalda il forno a 180 °C.\n2) Sbatti le uova con lo zucchero.\nPasso 3: Inforna per 40 minuti.\n\nNote:\nSi conserva 3 giorni sotto una campana di vetro.",
+    "expected": {
+      "title": "Torta di mele della nonna",
+      "summary": "Un dolce semplice e profumato, perfetto per la colazione.",
+      "servings": 8,
+      "ingredientsText": "3 mele\n3 uova\n200 g di zucchero\n250 g di farina 00\nPer la copertura:\n2 cucchiai di zucchero di canna",
+      "stepsText": "Preriscalda il forno a 180 °C.\nSbatti le uova con lo zucchero.\nInforna per 40 minuti.",
+      "notes": "Si conserva 3 giorni sotto una campana di vetro."
+    }
+  },
+  {
+    "text": "PASTA ALLA NORMA 🍆🍝\n\nIl primo siciliano per eccellenza.\n\n🛒 Ingredienti (per 4 persone): 320 g di pasta, 2 melanzane, 400 g di passata di pomodoro, ricotta salata\n\n👩‍🍳 Procedimento 👇\n\t1.\tFriggi le melanzane a cubetti.\n\t2.\tCuoci la passata con l’aglio per 15 minuti.\n\t3.\tCondisci la pasta e completa con la ricotta salata.\n\nVi piace? Fatemelo sapere!\n\n#pastaallanorma #ricetta #cucinaitaliana",
+    "expected": {
+      "title": "Pasta alla norma",
+      "summary": "Il primo siciliano per eccellenza.",
+      "servings": 4,
+      "ingredientsText": "320 g di pasta\n2 melanzane\n400 g di passata di pomodoro\nricotta salata",
+      "stepsText": "Friggi le melanzane a cubetti.\nCuoci la passata con l’aglio per 15 minuti.\nCondisci la pasta e completa con la ricotta salata.",
+      "notes": "Vi piace? Fatemelo sapere!"
+    }
+  },
+  {
+    "text": "Risotto allo zafferano\nDosi per 2 persone\n✨ Cosa ti serve?\n• 160 g di riso Carnaroli\n• 1 bustina di zafferano\n• 1 l di brodo\n✨ Come si prepara?\nFase 1: Tosta il riso.\nFase 2: Aggiungi il brodo poco alla volta.\nConsigli: manteca con burro freddo.",
+    "expected": {
+      "title": "Risotto allo zafferano",
+      "summary": "",
+      "servings": 2,
+      "ingredientsText": "160 g di riso Carnaroli\n1 bustina di zafferano\n1 l di brodo",
+      "stepsText": "Tosta il riso.\nAggiungi il brodo poco alla volta.",
+      "notes": "manteca con burro freddo."
+    }
+  }
+]

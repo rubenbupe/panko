@@ -1,0 +1,70 @@
+# Panko web: everything runs in Docker (nothing installed on the host).
+#   docker compose run --rm install          # bun install (node_modules live in named volumes)
+#   docker compose up -d web                 # Vite dev server → http://localhost:5173
+#   docker compose run --rm build            # typecheck + vite build → apps/web/dist
+#   docker compose run --rm check            # ds-check on apps/web/src
+#   docker compose run --rm test             # bun test (core shims against shared/vectors, store…)
+x-node-modules: &node-modules
+  - .:/app
+  - ../shared:/shared        # shared/models (MediaPipe + OCR data served by apps/web plugins)
+  - ../core:/core            # @panko/core (file:../../../core from apps/web), TypeScript source compiled by Vite
+  - root_node_modules:/app/node_modules
+  - ui_node_modules:/app/packages/ui/node_modules
+  - web_node_modules:/app/apps/web/node_modules
+
+services:
+  install:
+    image: oven/bun:1.2.23
+    working_dir: /app
+    volumes: *node-modules
+    command: sh -c "bun install"
+
+  web:
+    image: node:22-bookworm-slim
+    working_dir: /app/apps/web
+    depends_on:
+      install:
+        condition: service_completed_successfully
+    volumes: *node-modules
+    ports:
+      - "5173:5173"
+    environment:
+      # the API is served on the same origin (AR §6.1): Vite proxies /v1 to the dev server (docker compose up -d server at the repo root)
+      PANKO_API: ${PANKO_API:-http://host.docker.internal:8080}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: sh -c "node /app/node_modules/vite/bin/vite.js --host 0.0.0.0 --port 5173 --strictPort"
+
+  build:
+    image: node:22-bookworm-slim
+    working_dir: /app/apps/web
+    profiles: ["tools"]
+    volumes: *node-modules
+    command: sh -c "node /app/node_modules/typescript/bin/tsc -p . --noEmit && node /app/node_modules/vite/bin/vite.js build"
+
+  check:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    profiles: ["tools"]
+    volumes: *node-modules
+    command: sh -c "node packages/ui/scripts/ds-check.mjs apps/web/src"
+
+  test:
+    image: oven/bun:1.2.23
+    working_dir: /app
+    profiles: ["tools"]
+    volumes:
+      - .:/app
+      - ../core:/core
+      - root_node_modules:/app/node_modules
+      - ui_node_modules:/app/packages/ui/node_modules
+      - web_node_modules:/app/apps/web/node_modules
+      - ../shared:/shared:ro
+    environment:
+      PANKO_SHARED: /shared
+    command: sh -c "bun test apps/web/src"
+
+volumes:
+  root_node_modules:
+  ui_node_modules:
+  web_node_modules:

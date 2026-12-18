@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/records/feed-item-state.schema.json",
+  "title": "feedItemState record",
+  "description": "Per-user state of a Discover item. It only lives in the user's PERSONAL space. id = UUIDv5(NS_FEED_ITEM, itemId) (see README). Each top-level property is an independent LWW field with its own HLC (lists are a single field). The `default` values are used when an old record lacks a field added later.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "createdAt",
+    "deleted",
+    "hidden",
+    "itemId",
+    "read",
+    "saved"
+  ],
+  "properties": {
+    "deleted": {
+      "description": "Tombstone (LWW field). The UI never shows deleted=true.",
+      "type": "boolean",
+      "default": false
+    },
+    "createdAt": {
+      "$ref": "../common.schema.json#/$defs/epochMs"
+    },
+    "itemId": {
+      "description": "Id of the item on the server (feed_items.id).",
+      "$ref": "../common.schema.json#/$defs/uuid"
+    },
+    "read": {
+      "type": "boolean",
+      "default": false
+    },
+    "saved": {
+      "type": "boolean",
+      "default": false
+    },
+    "hidden": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

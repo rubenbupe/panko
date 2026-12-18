@@ -1,0 +1,31 @@
+[
+  {
+    "text": "Bolo de laranja\nUm bolo fofo para o lanche.\nPara 8 pessoas\n\nIngredientes:\n- 3 ovos\n- 1 chávena de açúcar\n• 200 g de farinha\nPara a cobertura:\n100 g de chocolate\n\nPreparação\n1. Pré-aqueça o forno a 180 ºC.\n2) Bata os ovos com o açúcar.\nPasso 3: Leve ao forno 40 minutos.\n\nDicas:\nConserva-se 3 dias numa caixa fechada.",
+    "expected": {
+      "title": "Bolo de laranja",
+      "summary": "Um bolo fofo para o lanche.",
+      "servings": 8,
+      "ingredientsText": "3 ovos\n1 chávena de açúcar\n200 g de farinha\nPara a cobertura:\n100 g de chocolate",
+      "stepsText": "Pré-aqueça o forno a 180 ºC.\nBata os ovos com o açúcar.\nLeve ao forno 40 minutos.",
+      "notes": "Conserva-se 3 dias numa caixa fechada."
+    }
+  },
+  {
+    "text": "BOLO DE CENOURA 🥕\nRende 12 porções\n\n✨ O que você vai precisar:\n• 3 cenouras médias\n• 4 ovos\n• 2 xícaras de farinha de trigo\n\n👩‍🍳 Modo de preparo\nBata no liquidificador as cenouras e os ovos.\nMisture a farinha e leve ao forno por 40 minutos.\n\n#bolo #receitafacil",
+    "expected": {
+      "title": "Bolo de cenoura",
+      "servings": 12,
+      "ingredientsText": "3 cenouras médias\n4 ovos\n2 xícaras de farinha de trigo",
+      "stepsText": "Bata no liquidificador as cenouras e os ovos.\nMisture a farinha e leve ao forno por 40 minutos."
+    }
+  },
+  {
+    "text": "Arroz de pato\nDoses: 4\n\nINGREDIENTES (4 pessoas)\n1 pato\n300 g de arroz carolino\n\nModo de preparação:\nCoza o pato.\nJunte o arroz.",
+    "expected": {
+      "title": "Arroz de pato",
+      "servings": 4,
+      "ingredientsText": "1 pato\n300 g de arroz carolino",
+      "stepsText": "Coza o pato.\nJunte o arroz."
+    }
+  }
+]

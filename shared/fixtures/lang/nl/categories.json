@@ -1,0 +1,73 @@
+{
+  "description": "Aisle of shopping items written in this language (see shared/fixtures/categories.json for the rules). Includes compound words (de, nl) and suffixed nouns (eu) where the language has them.",
+  "cases": [
+    {
+      "name": "uien",
+      "category": "produce"
+    },
+    {
+      "name": "uienringen",
+      "category": "produce"
+    },
+    {
+      "name": "knoflookteentjes",
+      "category": "produce"
+    },
+    {
+      "name": "rode paprika",
+      "category": "produce"
+    },
+    {
+      "name": "kipfilet",
+      "category": "meat"
+    },
+    {
+      "name": "volle melk",
+      "category": "dairy"
+    },
+    {
+      "name": "geraspte kaas",
+      "category": "dairy"
+    },
+    {
+      "name": "volkorenbrood",
+      "category": "bakery"
+    },
+    {
+      "name": "bloem",
+      "category": "pantry"
+    },
+    {
+      "name": "olijfolie",
+      "category": "pantry"
+    },
+    {
+      "name": "zout",
+      "category": "spices"
+    },
+    {
+      "name": "zwarte peper",
+      "category": "spices"
+    },
+    {
+      "name": "diepvriesdoperwten",
+      "category": "frozen"
+    },
+    {
+      "name": "tonijn uit blik",
+      "category": "pantry"
+    },
+    {
+      "name": "rode wijn",
+      "category": "drinks"
+    },
+    {
+      "name": "yoghurt",
+      "category": "dairy"
+    },
+    {
+      "name": "citroen",
+      "category": "produce"
+    }
+  ]
+}

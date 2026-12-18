@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Common texts (docs/I18N.md). values/ = Spanish (default language); values-en/ = English. -->
+<resources>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Annulla</string>
+    <string name="common_save">Salva</string>
+    <string name="common_delete">Elimina</string>
+    <string name="common_remove">Rimuovi</string>
+    <string name="common_edit">Modifica</string>
+    <string name="common_add">Aggiungi</string>
+    <string name="common_done">Fine</string>
+    <string name="common_close">Chiudi</string>
+    <string name="common_back">Indietro</string>
+    <string name="common_retry">Riprova</string>
+    <string name="common_undo">Annulla</string>
+    <string name="common_share">Condividi</string>
+    <string name="common_search">Cerca</string>
+    <string name="common_more">Altre opzioni</string>
+    <string name="common_create">Crea</string>
+    <string name="common_rename">Rinomina</string>
+    <string name="common_continue">Continua</string>
+    <string name="common_yes">Sì</string>
+    <string name="common_no">No</string>
+    <string name="common_today">Oggi</string>
+    <string name="common_tomorrow">Domani</string>
+    <string name="common_yesterday">Ieri</string>
+    <string name="common_loading">Caricamento…</string>
+    <string name="common_error_generic">Si è verificato un errore</string>
+    <string name="common_error_network">Offline</string>
+
+    <!-- Glossary (docs/I18N.md §5) -->
+    <string name="term_recipes">Ricette</string>
+    <string name="term_all_recipes">Tutte le ricette</string>
+    <string name="term_folders">Cartelle</string>
+    <string name="term_no_folder">Senza cartella</string>
+    <string name="term_tags">Tag</string>
+    <string name="term_plan">Piano</string>
+    <string name="term_shopping">Spesa</string>
+    <string name="term_shopping_list">Lista della spesa</string>
+    <string name="term_discover">Scopri</string>
+    <string name="term_settings">Impostazioni</string>
+    <string name="term_account">Account</string>
+    <string name="term_ingredients">Ingredienti</string>
+    <string name="term_steps">Passaggi</string>
+    <string name="term_servings">Porzioni</string>
+    <string name="term_notes">Note</string>
+    <string name="term_nutrition">Valori nutrizionali</string>
+    <string name="term_cook_mode">Modalità cucina</string>
+    <string name="term_import">Importa</string>
+    <string name="term_import_ai">Importa con l’IA</string>
+
+    <!-- Plan meals (stored by id) -->
+    <string name="meal_breakfast">Colazione</string>
+    <string name="meal_lunch">Pranzo</string>
+    <string name="meal_dinner">Cena</string>
+    <string name="meal_dessert">Dessert</string>
+    <string name="meal_snack">Spuntino</string>
+    <string name="meal_none">Senza pasto</string>
+
+    <!-- Shopping aisles (stored by id) -->
+    <string name="aisle_produce">Frutta e verdura</string>
+    <string name="aisle_meat">Carne e pesce</string>
+    <string name="aisle_dairy">Latticini e uova</string>
+    <string name="aisle_bakery">Panetteria</string>
+    <string name="aisle_pantry">Dispensa</string>
+    <string name="aisle_spices">Spezie</string>
+    <string name="aisle_frozen">Surgelati</string>
+    <string name="aisle_drinks">Bevande</string>
+    <string name="aisle_other">Altro</string>
+
+    <!-- Language (Settings) -->
+
+    <plurals name="common_recipes_count">
+        <item quantity="one">%1$d ricetta</item>
+        <item quantity="many">%1$d ricette</item>
+        <item quantity="other">%1$d ricette</item>
+    </plurals>
+</resources>

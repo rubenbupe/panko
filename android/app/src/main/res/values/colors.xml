@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="panko_amber">#E08A1E</color>
+    <color name="panko_background_light">#FFFBF7</color>
+    <color name="panko_background_dark">#141210</color>
+</resources>

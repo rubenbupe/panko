@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese (pt-PT) translation of values/widget_strings.xml. -->
+<resources>
+    <string name="widget_plan_name">Plano de refeições</string>
+    <string name="widget_plan_description">As receitas de hoje ou de toda a semana</string>
+    <string name="widget_shopping_name">Lista de compras</string>
+    <string name="widget_shopping_description">Marque o que já tem sem abrir a app</string>
+    <string name="widget_today">Hoje</string>
+    <string name="widget_week">Próximos 7 dias</string>
+    <string name="widget_plan_empty_today">Sem receitas para hoje</string>
+    <string name="widget_plan_empty_day">Sem receitas</string>
+    <string name="widget_shopping_title">Compras</string>
+    <string name="widget_shopping_empty">Tudo comprado</string>
+    <string name="widget_shopping_add">Adicionar às compras</string>
+    <string name="widget_shopping_check">Marcar como comprado</string>
+    <string name="widget_shopping_nothing_pending">Nada pendente</string>
+    <plurals name="widget_shopping_pending">
+        <item quantity="one">%1$d pendente</item>
+        <item quantity="many">%1$d pendentes</item>
+        <item quantity="other">%1$d pendentes</item>
+    </plurals>
+    <string name="widget_weekdays_short">seg|ter|qua|qui|sex|sáb|dom</string>
+    <string name="widget_months_short">jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez</string>
+    <string name="widget_date_short">%1$s, %2$d %3$s</string>
+    <string name="widget_preview_date">sáb, 5 dez</string>
+    <string name="widget_preview_recipe_1">Bacalhau à Brás</string>
+    <string name="widget_preview_recipe_2">Estufado de lentilhas</string>
+    <string name="widget_preview_pending">4 pendentes</string>
+    <string name="widget_preview_item_1">6 ovos</string>
+    <string name="widget_preview_item_2">500 g de batatas</string>
+    <string name="widget_preview_item_3">1 cebola</string>
+    <string name="widget_preview_item_4">Azeite</string>
+</resources>

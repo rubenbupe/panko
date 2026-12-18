@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts outside Compose (docs/I18N.md): notifications, PDF, errors, sync, services. values-ca/ = Catalan. -->
+<resources>
+    <!-- API errors -->
+    <string name="error_session_invalid">La sessió no és vàlida</string>
+    <string name="error_not_found_server">No s’ha trobat (revisa l’adreça del servidor)</string>
+    <string name="error_server_status">Error del servidor (%1$d)</string>
+    <string name="error_status">Error (%1$d)</string>
+    <string name="error_sign_in">Inicia la sessió</string>
+    <string name="error_sign_in_discover">Inicia la sessió per fer servir Descobrir</string>
+    <string name="error_no_feed_found">No s’ha trobat cap font RSS o Atom en aquest web</string>
+    <string name="error_feed_check_failed">No s’ha pogut comprovar la font</string>
+
+    <!-- Import with AI -->
+    <string name="ai_error_sign_in">Inicia la sessió per importar amb IA</string>
+    <string name="ai_error_save_failed">No s’ha pogut desar la recepta</string>
+    <string name="ai_error_timeout">La importació triga massa. Torna-ho a provar més tard.</string>
+    <string name="ai_error_import_failed">No s’ha pogut importar la recepta</string>
+    <string name="ai_error_not_allowed">La importació amb IA no està disponible al teu compte.</string>
+    <string name="ai_error_quota">Has esgotat les importacions amb IA d’avui.</string>
+    <string name="ai_error_quota_reset">Has esgotat les importacions amb IA d’avui. Es renoven %1$s.</string>
+    <string name="ai_quota_reset_pattern">EEEE \'a les\' HH:mm</string>
+    <string name="ai_error_signed_out">S’ha tancat la sessió en aquest dispositiu.</string>
+    <string name="ai_error_server">Error del servidor</string>
+    <string name="ai_error_network">No s’ha pogut connectar amb el servidor. Comprova la connexió.</string>
+    <string name="ai_stage_sending">S’està enviant…</string>
+    <string name="ai_stage_saving">S’està desant…</string>
+    <string name="ai_stage_fetching_page">S’està baixant la pàgina…</string>
+    <string name="ai_stage_reading">S’està llegint…</string>
+    <string name="ai_stage_reading_images">S’estan llegint les imatges…</string>
+    <string name="ai_stage_extracting">S’està extraient la recepta amb IA…</string>
+    <string name="ai_stage_validating">S’està revisant…</string>
+    <string name="ai_stage_saving_photos">S’estan desant les fotos…</string>
+    <string name="ai_stage_queued">A la cua…</string>
+
+    <!-- Sync -->
+    <string name="sync_offline">Sense connexió</string>
+    <string name="sync_error_connect">No s’ha pogut connectar amb el servidor</string>
+    <string name="sync_error_generic">Error de sincronització</string>
+    <string name="sync_error_server">Error del servidor</string>
+    <string name="sync_error_token">El testimoni no és vàlid</string>
+    <string name="sync_error_server_not_found">No s’ha trobat el servidor (revisa l’URL)</string>
+    <string name="sync_error_sign_in">Inicia la sessió per sincronitzar</string>
+    <string name="sync_error_device_revoked">S’ha tancat la sessió en aquest dispositiu</string>
+    <string name="sync_issue_photo_too_large">La foto és massa gran</string>
+    <string name="sync_issue_photo_invalid">La foto no és vàlida</string>
+
+    <!-- Notification channels -->
+    <string name="notif_channel_timers">Temporitzadors en marxa</string>
+    <string name="notif_channel_timers_desc">Compte enrere dels temporitzadors de cuina</string>
+    <string name="notif_channel_alarm">Temporitzador acabat</string>
+    <string name="notif_channel_alarm_desc">Alarma quan acaba un temporitzador de cuina</string>
+    <string name="notif_channel_cook">Recepta en curs</string>
+    <string name="notif_channel_cook_desc">Pas actual de la recepta que estàs cuinant</string>
+
+    <!-- Timer notifications -->
+    <string name="timer_notif_default_label">Temporitzador</string>
+    <string name="timer_notif_add_minute">+1 min</string>
+    <string name="timer_notif_paused">En pausa · en queden %1$s</string>
+    <string name="timer_notif_resume">Reprendre</string>
+    <string name="timer_notif_running">Temporitzador de %1$s</string>
+    <string name="timer_notif_pause">Pausa</string>
+    <string name="timer_notif_finished_title">Temps!</string>
+    <string name="timer_notif_finished_text">%1$s: %2$s completats</string>
+    <string name="timer_notif_stop">Aturar</string>
+
+    <!-- "Recipe in progress" notification -->
+    <string name="cook_notif_no_steps">Sense passos</string>
+    <string name="cook_notif_step_of">Pas %1$d de %2$d</string>
+    <string name="cook_notif_recipe_fallback">Recepta</string>
+    <plurals name="cook_notif_more_recipes">
+        <item quantity="one">+%1$d recepta</item>
+        <item quantity="many">+%1$d receptes</item>
+        <item quantity="other">+%1$d receptes</item>
+    </plurals>
+    <string name="cook_notif_previous">Anterior</string>
+    <string name="cook_notif_next">Següent</string>
+    <string name="cook_notif_next_recipe">Recepta següent</string>
+    <string name="cook_notif_finish">Acabar</string>
+
+    <!-- Exported PDF -->
+    <string name="pdf_export_chooser">Exportar en PDF</string>
+    <string name="pdf_recipe_fallback">Recepta</string>
+    <string name="pdf_footer_page">Panko · %1$d</string>
+    <string name="pdf_prep_label">Preparació</string>
+    <string name="pdf_cook_label">Cocció</string>
+    <string name="pdf_total_label">Total</string>
+
+    <!-- Backup -->
+    <string name="backup_error_not_panko_file">No és un fitxer de Panko</string>
+    <string name="backup_error_unsupported_version">Aquesta versió d’exportació no és compatible</string>
+
+    <!-- Data: Discover, import, images -->
+    <string name="data_feeds_refresh_failed">No s’han pogut actualitzar les fonts. Comprova la connexió.</string>
+    <string name="data_feeds_refresh_some_failed">No s’ha pogut actualitzar: %1$s</string>
+    <string name="data_discover_refresh_failed">No s’ha pogut actualitzar Descobrir. Comprova la connexió.</string>
+    <string name="data_feed_open_failed">No s’ha pogut obrir %1$s. Comprova l’adreça i la connexió.</string>
+    <string name="data_feed_invalid">La font no és vàlida</string>
+    <string name="data_feed_already_following">Ja segueixes aquesta font</string>
+    <string name="data_suggested_directo_al_paladar">Receptes i gastronomia en castellà</string>
+    <string name="data_suggested_rechupete">Cuina casolana espanyola pas a pas (en castellà)</string>
+    <string name="data_suggested_pequerecetas">Receptes fàcils per a tota la família (en castellà)</string>
+    <string name="data_suggested_javirecetas">Receptes de cuina fàcils i casolanes (en castellà)</string>
+    <string name="data_suggested_anna">Rebosteria i cuina senzilla (en castellà)</string>
+    <string name="data_suggested_in_bloom">Rebosteria casolana (en anglès)</string>
+    <string name="data_suggested_love_lemons">Receptes vegetarianes de temporada (en anglès)</string>
+    <string name="data_suggested_recipetin">Receptes internacionals provades (en anglès)</string>
+    <string name="data_suggested_minimalist">Receptes senzilles amb pocs ingredients (en anglès)</string>
+    <string name="data_suggested_woks">Cuina xinesa casolana (en anglès)</string>
+    <string name="data_file_fallback">fitxer</string>
+    <string name="data_open_failed">No s’ha pogut obrir</string>
+    <string name="data_image_read_failed">No s’ha pogut llegir la imatge</string>
+    <string name="data_pdf_open_failed">No s’ha pogut obrir el PDF</string>
+    <string name="data_pdf_no_pages">El PDF no té pàgines</string>
+    <string name="data_redirect_no_target">Redirecció sense destinació</string>
+    <string name="data_page_error">La pàgina ha respost amb un error (%1$d)</string>
+    <string name="data_too_many_redirects">Massa redireccions</string>
+    <string name="data_image_save_failed">No s’ha pogut desar la imatge</string>
+    <string name="data_untitled_recipe">Recepta sense títol</string>
+
+    <!-- core: relative time, parser errors -->
+    <string name="core_ago_moment">fa un moment</string>
+    <string name="core_ago_minutes">fa %1$d min</string>
+    <plurals name="core_ago_hours">
+        <item quantity="one">fa %1$d hora</item>
+        <item quantity="many">fa %1$d hores</item>
+        <item quantity="other">fa %1$d hores</item>
+    </plurals>
+    <string name="core_yesterday">ahir</string>
+    <plurals name="core_ago_days">
+        <item quantity="one">fa %1$d dia</item>
+        <item quantity="many">fa %1$d dies</item>
+        <item quantity="other">fa %1$d dies</item>
+    </plurals>
+    <plurals name="core_ago_weeks">
+        <item quantity="one">fa %1$d setmana</item>
+        <item quantity="many">fa %1$d setmanes</item>
+        <item quantity="other">fa %1$d setmanes</item>
+    </plurals>
+    <string name="core_last_month">el mes passat</string>
+    <plurals name="core_ago_months">
+        <item quantity="one">fa %1$d mes</item>
+        <item quantity="many">fa %1$d mesos</item>
+        <item quantity="other">fa %1$d mesos</item>
+    </plurals>
+    <plurals name="core_ago_years">
+        <item quantity="one">fa %1$d any</item>
+        <item quantity="many">fa %1$d anys</item>
+        <item quantity="other">fa %1$d anys</item>
+    </plurals>
+    <string name="core_on_date">el %1$s</string>
+    <string name="core_date_medium_pattern">d MMM yyyy</string>
+    <string name="core_feed_invalid_xml">La font no és un XML vàlid</string>
+    <string name="core_feed_empty">La font és buida</string>
+    <string name="core_feed_not_rss">No és una font RSS o Atom</string>
+    <string name="core_crouton_not_recipe">El fitxer no és una recepta de Crouton</string>
+    <string name="core_recipe_not_found">No s’ha trobat cap recepta en aquesta pàgina</string>
+    <string name="search_index_keyword">recepta</string>
+</resources>

@@ -1,0 +1,4472 @@
+/*
+ * @panko/ui component styles — the look, as plain CSS classes over the
+ * tokens (tokens.css). Shared by the React components
+ * and any HTML. In the components layer, so Tailwind utilities on the same
+ * element still win.
+ *
+ * The recipe: controls are physical. Buttons are RAISED (lit from above, a
+ * light top edge, a hairline rim, a shadow underneath); fields are SUNKEN
+ * (a shallow well shaded along its top inner edge). Corners are superellipses
+ * where the browser supports corner-shape.
+ */
+@layer components {
+  /* ---------------------------------------------------------------- buttons */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    /* its height, corner and side padding, for what sits inside (a Kbd) */
+    --control-h: 3.25rem;
+    --control-radius: calc(1rem * var(--radius-scale));
+    --control-pad: 1.5rem;
+    padding: 1rem var(--control-pad);
+    border-radius: var(--control-radius);
+    corner-shape: var(--corner);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    /* only what changes, and short: a long `all` made the press lag behind the finger */
+    transition: var(--relief-ease);
+    transition-property: background-color, color, box-shadow, transform, filter, opacity;
+  }
+  /* a light sweep crosses the button on hover */
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / calc(0.4 * var(--depth) * var(--highlight))) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.75s var(--ease-out-expo);
+    pointer-events: none;
+  }
+  .btn:hover::before {
+    transform: translateX(120%);
+  }
+  /* the press lands at once; the release eases back */
+  .btn:active {
+    transform: translateY(1px);
+    transition-duration: var(--relief-press-ease);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  /* sizes: the base .btn is the large button (≈52px); app screens use md */
+  .btn-lg {
+    --control-h: 3.25rem;
+    --control-radius: calc(1rem * var(--radius-scale));
+    --control-pad: 1.5rem;
+    padding: 1rem var(--control-pad);
+    border-radius: var(--control-radius);
+    font-size: 0.875rem;
+  }
+  .btn-md {
+    --control-h: 2.5rem;
+    --control-radius: calc(0.75rem * var(--radius-scale));
+    --control-pad: 1rem;
+    height: var(--control-h);
+    padding: 0 var(--control-pad);
+    border-radius: var(--control-radius);
+    font-size: 0.875rem;
+  }
+  .btn-sm {
+    --control-h: 2rem;
+    --control-radius: calc(0.625rem * var(--radius-scale));
+    --control-pad: 0.75rem;
+    height: var(--control-h);
+    gap: 0.375rem;
+    padding: 0 var(--control-pad);
+    border-radius: var(--control-radius);
+    font-size: 0.8rem;
+  }
+  /* icon-only: square at each size */
+  .btn-icon {
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+  }
+  .btn-icon.btn-md {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .btn-icon.btn-sm {
+    width: 2rem;
+    height: 2rem;
+  }
+  .btn-icon.btn-icon-xs {
+    --control-h: 1.5rem;
+    --control-radius: calc(0.5rem * var(--radius-scale));
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .btn-icon-xs svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  /* a round button: a plain circle (a superellipse at full radius is a lozenge) */
+  .btn-round {
+    --control-radius: 999px;
+    --control-corner: round;
+    border-radius: var(--control-radius);
+    corner-shape: round;
+  }
+
+  /* primary: a flat pastel with dark ink whose relief lives at the rim — a
+     bright lip along the top, a deeper band along the foot, a fine rim of its
+     own deeper tone — plus a coloured shadow; the face itself stays one even
+     colour. No text shadow (on a light accent it reads muddy) */
+  .btn-primary {
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+    box-shadow: var(--relief-accent);
+    text-shadow: none;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.03) saturate(1.08);
+    box-shadow:
+      var(--relief-accent-lip),
+      inset 0 -2px 0 var(--relief-accent-foot),
+      0 0 0 1px var(--relief-accent-rim),
+      0 2px 4px rgb(var(--accent-rgb) / calc(0.42 * var(--depth) * var(--glow-strength))),
+      0 12px 22px -8px rgb(var(--accent-rgb) / calc(0.7 * var(--depth) * var(--glow-strength)));
+  }
+  /* pressed: the lip flips — dark along the top, the foot band gone */
+  .btn-primary:active {
+    background: var(--color-accent);
+    box-shadow: var(--relief-accent-pressed);
+  }
+  /* between the halves of a primary split button: a faint line of the ink, not a grey bar */
+  [data-slot="button-group"] > .btn-primary + .rule[data-slot="button-group-separator"],
+  [data-slot="button-group"]:has(> .btn-primary) > .rule[data-slot="button-group-separator"] {
+    background: color-mix(in oklab, var(--color-on-accent) 14%, transparent);
+  }
+
+  /* the rest of the buttons share the primary's relief at the rim: a flat
+     face, a bright lip along the top, a deeper band along the foot and a fine
+     rim, plus a soft shadow; pressed, the lip flips. Rims of the outline
+     family: --btn-rim (the hairline) and --btn-foot (the foot band) */
+  .btn-outline,
+  .btn-destructive-outline,
+  .btn-soft {
+    --btn-rim: var(--relief-rim);
+    --btn-foot: var(--relief-foot);
+    background: var(--relief-face);
+    box-shadow: var(--relief-lip), inset 0 -2px 0 var(--btn-foot), 0 0 0 1px var(--btn-rim), var(--relief-drop);
+  }
+  .btn-outline {
+    color: var(--color-ink);
+  }
+  /* soft: the quiet secondary (Escalar, the apps' capsules): a neutral wash
+     with ink, not a pale tint of the accent with an accent label */
+  .btn-soft {
+    color: var(--color-ink);
+    background: var(--color-ink-soft);
+    --btn-rim: var(--color-line);
+  }
+  .btn-soft::before {
+    display: none;
+  }
+  .btn-outline::before {
+    background: linear-gradient(110deg, transparent 30%, rgb(var(--accent-rgb) / calc(0.14 * var(--depth) * var(--glow-strength))) 50%, transparent 70%);
+  }
+  .btn-outline:hover,
+  .btn-soft:hover:not(:disabled) {
+    --btn-rim: var(--relief-rim-hover);
+    --btn-foot: var(--relief-foot-hover);
+    box-shadow: var(--relief-lip), inset 0 -2px 0 var(--btn-foot), 0 0 0 1px var(--btn-rim), var(--relief-glow);
+  }
+  .btn-outline:active,
+  .btn-destructive-outline:active,
+  .btn-soft:active {
+    box-shadow: inset 0 2px 0 var(--relief-foot), 0 0 0 1px var(--btn-rim);
+  }
+
+  /* destructive: the primary's rim relief in the destructive red, for THE
+     destructive action of a dialog (delete, cancel the service). The red has
+     no -dark token: its deeper tone is mixed towards black; the label takes
+     --color-on-destructive (white, a dark red ink on the lifted red of dark mode) */
+  .btn-destructive {
+    --btn-destructive-dark: color-mix(in oklab, var(--color-destructive) 78%, black);
+    color: var(--color-on-destructive);
+    background: var(--color-destructive);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / calc(0.4 * var(--depth) * var(--highlight))),
+      inset 0 2px 1px -1px rgb(255 255 255 / calc(0.18 * var(--depth) * var(--highlight))),
+      inset 0 -2px 0 color-mix(in oklab, var(--btn-destructive-dark) calc(80% * var(--depth)), transparent),
+      0 0 0 1px color-mix(in oklab, var(--btn-destructive-dark) 55%, transparent),
+      0 1px 2px color-mix(in oklab, var(--color-destructive) calc(35% * var(--depth) * var(--glow-strength)), transparent),
+      0 8px 16px -6px color-mix(in oklab, var(--color-destructive) calc(50% * var(--depth) * var(--glow-strength)), transparent);
+    text-shadow: none;
+  }
+  .btn-destructive:hover {
+    filter: brightness(1.05);
+  }
+  .btn-destructive:active {
+    box-shadow:
+      inset 0 2px 0 color-mix(in oklab, var(--btn-destructive-dark) calc(70% * var(--depth)), transparent),
+      0 0 0 1px color-mix(in oklab, var(--btn-destructive-dark) 55%, transparent),
+      0 1px 2px color-mix(in oklab, var(--color-destructive) calc(20% * var(--depth) * var(--glow-strength)), transparent);
+  }
+
+  /* destructive-outline: the outline button with a red label, for a secondary
+     or in-page destructive action (a Delete beside Save, a row's remove); on
+     hover the sweep, the rim, the foot and the glow turn red instead of the accent */
+  .btn-destructive-outline {
+    color: color-mix(in oklab, var(--color-destructive) 82%, var(--color-ink));
+  }
+  .btn-destructive-outline::before {
+    background: linear-gradient(110deg, transparent 30%, color-mix(in oklab, var(--color-destructive) calc(14% * var(--depth) * var(--glow-strength)), transparent) 50%, transparent 70%);
+  }
+  .btn-destructive-outline:hover {
+    --btn-rim: color-mix(in oklab, var(--color-destructive) 55%, var(--color-line-strong));
+    --btn-foot: color-mix(in oklab, var(--color-destructive) calc(45% * var(--depth)), var(--color-line-strong));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / calc(var(--highlight) * var(--depth))),
+      inset 0 -2px 0 var(--btn-foot),
+      0 0 0 1px var(--btn-rim),
+      0 2px 4px color-mix(in oklab, var(--color-destructive) calc(12% * var(--depth) * var(--glow-strength)), transparent),
+      0 10px 20px -10px color-mix(in oklab, var(--color-destructive) calc(30% * var(--depth) * var(--glow-strength)), transparent);
+  }
+  /* the keyboard focus ring in red too (the base one is the accent, tailwind.css) */
+  .btn-destructive:focus-visible,
+  .btn-destructive-outline:focus-visible {
+    outline-color: var(--color-destructive);
+  }
+
+  /* loading: the label hides behind a spinner, the size stays */
+  .btn.is-loading {
+    color: transparent !important;
+    text-shadow: none;
+    pointer-events: none;
+  }
+  .btn.is-loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 999px;
+    border: 2.5px solid rgb(255 255 255 / calc(0.4 * var(--depth) * var(--highlight)));
+    border-top-color: #ffffff;
+    animation: ds-spin 0.7s linear infinite;
+  }
+  .btn-outline.is-loading::after {
+    border-color: rgb(var(--ink-rgb) / calc(0.18 * var(--depth) * var(--shadow-strength)));
+    border-top-color: var(--color-navy);
+  }
+  .btn-destructive.is-loading::after {
+    border-color: color-mix(in oklab, var(--color-on-destructive) calc(40% * var(--depth) * var(--highlight)), transparent);
+    border-top-color: var(--color-on-destructive);
+  }
+  .btn-destructive-outline.is-loading::after {
+    border-color: rgb(var(--ink-rgb) / calc(0.18 * var(--depth) * var(--shadow-strength)));
+    border-top-color: var(--color-destructive);
+  }
+
+  /* ----------------------------------------------------------------- fields */
+  /* the counterpart of the raised buttons: a recessed well (--relief-well) —
+     the band along its top inside, the rim, a lit lip under it */
+  .field {
+    width: 100%;
+    --control-h: 2.9375rem; /* its padding and a line of text */
+    --control-radius: calc(0.75rem * var(--radius-scale));
+    padding: 0.875rem 1rem;
+    border-radius: var(--control-radius);
+    corner-shape: var(--corner);
+    background: var(--color-field);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    outline: none;
+    border: 0;
+    box-shadow: var(--relief-well);
+    transition:
+      box-shadow var(--relief-ease),
+      background-color var(--relief-ease);
+  }
+  .field::placeholder {
+    color: color-mix(in oklab, var(--color-muted) 70%, transparent);
+  }
+  .field:hover {
+    box-shadow: var(--relief-well-hover);
+  }
+  .field:focus,
+  .field:focus-visible,
+  .field[data-state="open"] {
+    box-shadow: var(--relief-well-focus);
+  }
+  /* invalid: marked by the app (aria-invalid, from the backend's answer) */
+  .field[aria-invalid="true"] {
+    box-shadow: var(--relief-well-invalid);
+  }
+  /* read-only: it reads as text, also in a boxed form — no well, no rim, no
+     hover or focus ring; its padding stays, so its text lines up with the
+     fields beside it, and it can still be selected and copied */
+  input.field:read-only,
+  textarea.field:read-only,
+  .field:has(> input:read-only:not([type="file"])),
+  input.field:read-only:is(:hover, :focus, :focus-visible),
+  textarea.field:read-only:is(:hover, :focus, :focus-visible),
+  .field:has(> input:read-only:not([type="file"])):is(:hover, :focus-within) {
+    background: transparent;
+    box-shadow: none;
+    /* text, not a field: a click does nothing (no caret, no text cursor); its
+       label copies it, the keyboard still reaches it */
+    cursor: default;
+    caret-color: transparent;
+    pointer-events: none;
+  }
+  /* …but not what it holds to act on, nor a CopyField: the read-only field
+     around an input group's button (a CopyField's «Copy», an addon's action)
+     must not take its clicks away (pointer-events is inherited), and a copy
+     field's value still selects whole on a click */
+  .field:has(> input:read-only:not([type="file"])) :is(button, a, [role="button"]),
+  [data-slot="copy-field"],
+  [data-slot="copy-field"] > input:read-only {
+    pointer-events: auto;
+  }
+  textarea.field:read-only {
+    resize: none;
+  }
+  .field:disabled {
+    background: var(--color-ink-soft);
+    color: var(--color-body);
+    cursor: not-allowed;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  textarea.field {
+    min-height: 6rem;
+    resize: vertical;
+  }
+  /* ghost fields (Field appearance="ghost", and any control inside a Fact): at
+     rest only the value, in a fact's style, its text on the label's edge (the
+     field reaches out by its padding on the start side, so showing it moves
+     nothing); on
+     hover a light field, on focus (or open, or invalid) the whole field. The
+     field inside an InputGroup is the group's, not ghosted on its own */
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .field:not([data-slot="input-group-control"]) {
+    --ghost-pad: 0.5rem;
+    /* out by its padding on the start side only (the text stays on the label's
+       edge), and as much short of the column's end: the next column's field
+       reaches out by its padding too, so the gap between them stays whole */
+    width: 100%;
+    margin-inline: calc(-1 * var(--ghost-pad)) 0;
+    padding-inline: var(--ghost-pad);
+    /* a line of value, not a control's height: 1.75rem, overflowing the 1.25rem
+       line by 0.25rem above and below, so the value sits under its label */
+    height: 1.75rem;
+    margin-block: -0.25rem;
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) textarea.field:not([data-slot="input-group-control"]) {
+    height: auto;
+    /* the inputs' rhythm: 0.25rem of padding, taken back by the margins, so its
+       first line sits under the label as close as an input's value */
+    margin-block: -0.25rem;
+    padding-block: 0.25rem;
+    /* as tall as its text — never under one line (empty: its «—»), up to ten,
+       then it scrolls — not a box of five; it sizes itself, so no handle
+       (Textarea sizes it the same where field-sizing isn't supported) */
+    min-height: calc(1lh + 0.5rem);
+    max-height: calc(10lh + 0.5rem);
+    overflow-y: auto;
+    field-sizing: content;
+    resize: none;
+  }
+  /* a picker's trigger (a Button opening a Popover — a date picker, a
+     combobox — so `aria-haspopup`) in a ghost Field or a Fact: ghost like the
+     fields — only its value at rest with the dotted line, a light rim on
+     hover, the field (its well and accent ring) while open or focused */
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .btn[aria-haspopup] {
+    --ghost-pad: 0.5rem;
+    width: 100%;
+    height: 1.75rem;
+    min-height: 0;
+    margin: -0.25rem 0 -0.25rem calc(-1 * var(--ghost-pad));
+    padding-inline: var(--ghost-pad);
+    justify-content: flex-start;
+    border-radius: calc(0.625rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    color: var(--color-navy);
+    font-weight: 600;
+    transform: none;
+    transition: background-color 0.2s, box-shadow 0.2s;
+  }
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .btn[aria-haspopup]::before {
+    display: none;
+  }
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .btn[aria-haspopup]:not(:hover, :focus-visible, [data-state="open"]) {
+    background: transparent;
+    box-shadow: none;
+    text-decoration: underline dotted 1.5px var(--color-line-strong);
+    text-underline-offset: 0.3em;
+  }
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .btn[aria-haspopup]:hover:not(:focus-visible, [data-state="open"]) {
+    background: var(--color-field);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .btn[aria-haspopup]:is(:focus-visible, [data-state="open"]) {
+    background: var(--color-field);
+    box-shadow: var(--relief-well-focus);
+    outline: none;
+  }
+  /* its icon (the calendar) muted, as a field's, and only on hover or open —
+     like a select's chevron; a Badge inside it (a status chip as the value) keeps its icon's colour */
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .btn[aria-haspopup] svg:not(.badge *) {
+    color: var(--color-muted);
+  }
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .btn[aria-haspopup]:not(:hover, :focus-visible, [data-state="open"]) > svg {
+    opacity: 0;
+  }
+  /* empty, a ghost picker reads «—» muted, as an empty field's placeholder */
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .btn[aria-haspopup][data-empty="true"] {
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+  /* DatePicker: the trigger, and its ✕ over the calendar icon's place — a
+     ghost button shown on hover and keyboard focus while there is a date */
+  .date-picker {
+    position: relative;
+    display: grid;
+    min-width: 0;
+  }
+  .date-picker-trigger {
+    justify-content: space-between;
+    min-width: 0;
+  }
+  .date-picker-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* today, yesterday, tomorrow: after the date, small and muted */
+  .date-picker-relative {
+    /* an inline block: the ghost value's dotted line stays under the date */
+    display: inline-block;
+    margin-inline-start: 0.375rem;
+    color: var(--color-muted);
+    font-size: 0.75em;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .date-picker[data-clearable]:not([data-empty]) .date-picker-trigger {
+    padding-inline-end: 2rem;
+  }
+  .date-picker[data-clearable]:not([data-empty]) .date-picker-trigger > svg {
+    display: none;
+  }
+  .date-picker .date-picker-clear {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.25rem;
+    margin-block: auto;
+    width: 1.5rem;
+    height: 1.5rem;
+    min-height: 0;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  /* ghost: the trigger ends its padding short of the column's end, the ✕ inside it */
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .date-picker .date-picker-clear {
+    inset-inline-end: 0.75rem;
+  }
+  .date-picker:is(:hover, :has(:focus-visible)) .date-picker-clear {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .date-picker .date-picker-clear {
+      opacity: 1;
+    }
+  }
+  .fact-item > .fact-actions > .btn {
+    width: 1.5rem;
+    height: 1.5rem;
+    min-height: 0;
+  }
+  /* where a pointer can hover: there on the group's hover and focus (its
+     Fact or Field), so a column of facts isn't a column of «+»; on touch
+     screens it stays */
+  /* an editable title (an Input as PageHeader's title, e.g. a recipe's title):
+     ghost in the title's own type — its size, weight and colour —, as wide as
+     its text, a little taller than the field line it would otherwise take */
+  .app-page-title:has(.field) {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+  .app-page-title .field:not([data-slot="input-group-control"]) {
+    width: auto;
+    min-width: 8ch;
+    max-width: calc(100% + var(--ghost-pad));
+    field-sizing: content;
+    height: auto;
+    /* room under the text for its dotted line (an input clips what overflows) */
+    margin-block: -0.125rem -0.3125rem;
+    padding-block: 0.125rem 0.3125rem;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  /* edited (useEditedFields): the dot by the name */
+  .app-page-header[data-edited] .app-page-title::after {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+  }
+  /* Select clearable: its ✕ over the chevron's place while there is a value —
+     a ghost button on hover and keyboard focus (always on touch), as the
+     DatePicker's */
+  .select-clearable {
+    position: relative;
+    display: grid;
+    justify-items: stretch;
+    min-width: 0;
+  }
+  .select-clearable:not([data-empty]) > .field[data-slot="select-trigger"] {
+    padding-inline-end: 2rem;
+  }
+  .select-clearable:not([data-empty]) > .field[data-slot="select-trigger"] > svg {
+    visibility: hidden;
+  }
+  .select-clear {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.375rem;
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-block: auto;
+    border-radius: calc(0.375rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    color: var(--color-muted);
+    cursor: pointer;
+    outline: none;
+    opacity: 0;
+    transition:
+      color 0.15s,
+      background-color 0.15s,
+      opacity 0.15s;
+  }
+  .select-clear svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .select-clear:hover {
+    color: var(--color-navy);
+    background: var(--color-tint);
+  }
+  .select-clear:focus-visible {
+    box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.35);
+  }
+  /* ghost: the field takes its column like the others, the ✕ inside its end
+     (the field ends its padding short of the column's end), as the DatePicker's */
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .select-clear {
+    inset-inline-end: 0.75rem;
+  }
+  .select-clearable:is(:hover, :has(:focus-visible)) .select-clear {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .select-clear {
+      opacity: 1;
+    }
+  }
+  /* at rest a dotted line under the value's text (only the text): what can be
+     edited, told apart from a read-only fact at a glance, on touch too — an
+     empty one too, its «—» muted (as a read-only fact's) over the dots */
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .field::placeholder {
+    color: var(--color-muted);
+  }
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .field:not([data-slot="input-group-control"]):not(:hover, :focus, :focus-within, [data-state="open"], [aria-invalid="true"], :disabled):not(input:read-only, textarea:read-only, :disabled, [data-disabled], :has(> input:read-only:not([type="file"]))) {
+    background: transparent;
+    box-shadow: none;
+    /* dotted: the mark of an editable value (a soft grey, the dots lighten it);
+       close to the text — an input clips its text to its line, and a farther
+       line would fall outside it */
+    text-decoration: underline dotted 1.5px var(--color-line-strong);
+    text-underline-offset: 2px;
+  }
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .field:not([data-slot="input-group-control"]):hover:not(:focus, :focus-within, [data-state="open"], [aria-invalid="true"]):not(input:read-only, textarea:read-only, :disabled, [data-disabled], :has(> input:read-only:not([type="file"]))) {
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  /* a field that can't be edited (readOnly, disabled; a select disabled):
+     ghost, it reads as a read-only fact — no line, no field on hover or focus
+     (its text can still be selected and copied) */
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) :is(input.field:read-only, textarea.field:read-only, .field:disabled, .field[data-disabled], .field:has(> input:read-only:not([type="file"]))):not([data-slot="input-group-control"]),
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) :is(input.field:read-only, textarea.field:read-only, .field:has(> input:read-only:not([type="file"]))):is(:hover, :focus, :focus-within) {
+    background: transparent;
+    box-shadow: none;
+    text-decoration: none;
+    /* text, not a field: a click does nothing (no caret, no text cursor); its
+       label copies it, the keyboard still reaches it */
+    cursor: default;
+    caret-color: transparent;
+    pointer-events: none;
+  }
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) :is(.field:disabled, .field[data-disabled]) {
+    color: var(--color-navy);
+    cursor: default;
+    opacity: 1;
+  }
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) :is(.field:disabled, .field[data-disabled]) > svg {
+    display: none;
+  }
+  /* at rest a select's chevron waits for hover/focus */
+  /* (only the field's own chevron, its direct child: not the icons of its value,
+     a status badge's) */
+  :is([data-appearance="ghost"], .fact-value, .app-page-title) .field:not(:hover, :focus, :focus-visible, [data-state="open"]) > svg {
+    opacity: 0;
+  }
+  /* a ghost Field (its label muted and small, set by Field) and a Fact with a
+     control: room under the label for the field's overflow */
+  [data-slot="form-field"][data-appearance="ghost"],
+  .fact:has(.field) {
+    row-gap: 0.25rem;
+  }
+  /* a click on a field's label, or an editable fact's, takes you to its
+     control to edit it — its whole width (a pointer: it does something); a
+     read-only fact's label does nothing */
+  [data-slot="form-field"] > label[for],
+  .fact:has(.field, .btn[aria-haspopup]) .fact-label {
+    cursor: pointer;
+  }
+  [data-slot="form-field"][data-copied][data-copied] > label::after,
+  .fact[data-copied][data-copied] .fact-label::after {
+    content: "";
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-inline-start: 0.375rem;
+    border-radius: 0;
+    background: var(--color-success-ink);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / contain no-repeat;
+    vertical-align: -0.05em;
+    /* it pops in, a little past its size and back */
+    animation: ds-copied-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* the copy button's check pops in the same way */
+  [data-slot="copy-button"][data-state="copied"] svg {
+    animation: ds-copied-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="form-field"][data-copied][data-copied] > label::after,
+    .fact[data-copied][data-copied] .fact-label::after,
+    [data-slot="copy-button"][data-state="copied"] svg {
+      animation: none;
+    }
+  }
+  /* edited (useEditedFields): a dot by the label — what Save will keep */
+  [data-slot="form-field"][data-edited] > label::after,
+  .fact[data-edited] .fact-label::after {
+    content: "";
+    display: inline-block;
+    width: 0.375rem;
+    height: 0.375rem;
+    margin-inline-start: 0.375rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    vertical-align: 0.1em;
+  }
+  /* sizes: the base .field is the large field (≈52px); app screens use md */
+  .field-md {
+    --control-h: 2.5rem;
+    --control-radius: calc(0.625rem * var(--radius-scale));
+    height: var(--control-h);
+    padding: 0 0.75rem;
+    border-radius: var(--control-radius);
+    font-size: 0.875rem;
+  }
+  .field-sm {
+    --control-h: 2rem;
+    --control-radius: calc(0.5rem * var(--radius-scale));
+    height: var(--control-h);
+    padding: 0 0.625rem;
+    border-radius: var(--control-radius);
+    font-size: 0.8rem;
+  }
+  textarea.field-md,
+  textarea.field-sm {
+    height: auto;
+    min-height: 5rem;
+    padding-block: 0.5rem;
+  }
+  /* native selects: no system box or arrow, our chevron */
+  select.field {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23627481' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.1rem;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  select.field-md,
+  select.field-sm {
+    padding-right: 2.25rem;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+  /* InputGroup: the bare control fills the group's height; a textarea keeps
+     some room above and below; disabled, the group goes flat like a field */
+  input.field[data-slot="input-group-control"] {
+    height: 100%;
+  }
+  textarea.field[data-slot="input-group-control"] {
+    padding-block: 0.75rem;
+  }
+  .field[data-slot="input-group"]:has([data-slot="input-group-control"]:disabled) {
+    background: var(--color-tint);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+
+  /* ------------------------------------------------------- segmented choice */
+  /* a sunken track (like the fields) with the picked option raised out of it */
+  .segmented {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: calc(1rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: var(--color-ink-soft);
+    box-shadow: var(--relief-well);
+  }
+  /* an option is its word, or an icon beside its word (a Tabler icon as its
+     first child), on one line: the track is as tall as a field of its size */
+  .segmented-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    /* with the track's 0.25rem padding around it: a large field's height
+       (its 0.875rem padding and a line of text) */
+    min-height: calc(1.75rem + 1.5 * 0.95rem - 0.5rem);
+    padding: 0.375rem 0.75rem;
+    border: 0;
+    border-radius: calc(0.8rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: transparent;
+    color: var(--color-muted);
+    font: 700 0.92rem / 1.2 var(--font-sans);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      color var(--relief-ease),
+      background-color var(--relief-ease),
+      box-shadow var(--relief-ease),
+      transform var(--relief-ease);
+  }
+  .segmented-option:active {
+    transform: translateY(1px);
+    transition-duration: var(--relief-press-ease);
+  }
+  .segmented-option:hover {
+    color: var(--color-navy);
+  }
+  .segmented-option > svg {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .segmented-md .segmented-option > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .segmented-sm .segmented-option > svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  /* sizes, matching the buttons and fields: base = large, md for apps */
+  .segmented-md {
+    padding: 0.1875rem;
+    border-radius: calc(0.75rem * var(--radius-scale));
+  }
+  .segmented-md .segmented-option {
+    min-height: 2.125rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: calc(0.6rem * var(--radius-scale));
+    font-size: 0.85rem;
+  }
+  .segmented-sm {
+    padding: 0.125rem;
+    border-radius: calc(0.625rem * var(--radius-scale));
+  }
+  .segmented-sm .segmented-option {
+    min-height: 1.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: calc(0.5rem * var(--radius-scale));
+    font-size: 0.8rem;
+  }
+  /* ModeToggle: its icon keys a little wider than the small options */
+  .mode-toggle .segmented-option {
+    padding-inline: 0.625rem;
+  }
+  .segmented-option[data-state="on"],
+  .segmented-option[data-state="checked"],
+  .segmented-option:has(input:checked) {
+    background: var(--relief-face);
+    color: var(--color-navy);
+    box-shadow: var(--relief-raised);
+  }
+  .segmented-option:focus-visible,
+  .segmented-option:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* ------------------------------------------------------------------- tabs */
+  /* pill tabs: a white capsule track as a shallow groove,
+     and one raised accent capsule that slides to the active tab. The capsule is
+     .pill-tabs-indicator, placed with --pill-x / --pill-w; until it is placed
+     (.has-pill), the active tab paints its own capsule. */
+  .pill-tabs {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: var(--color-field);
+    box-shadow: var(--relief-well), var(--shadow-soft);
+  }
+  .pill-tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-muted);
+    font: 700 0.85rem / 1 var(--font-sans);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  .pill-tab:hover {
+    color: var(--color-navy);
+  }
+  .pill-tabs-lg .pill-tab {
+    min-height: 2.75rem;
+    padding: 0 1.5rem;
+    font-size: 0.875rem;
+  }
+  .pill-tabs-sm .pill-tab {
+    min-height: 1.75rem;
+    padding: 0 0.75rem;
+    font-size: 0.8rem;
+  }
+  .pill-tab[data-state="active"],
+  .pill-tab[aria-selected="true"] {
+    color: var(--color-on-accent);
+    text-shadow: none;
+  }
+  .pill-tab:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .pill-tabs-indicator,
+  .pill-tabs:not(.has-pill) .pill-tab[data-state="active"],
+  .pill-tabs:not(.has-pill) .pill-tab[aria-selected="true"] {
+    background: var(--color-accent);
+    box-shadow: var(--relief-accent);
+  }
+  .pill-tabs-indicator {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    left: 0;
+    width: var(--pill-w, 0);
+    transform: translateX(var(--pill-x, 0));
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pill-tabs.has-pill .pill-tabs-indicator {
+    opacity: 1;
+  }
+  .pill-tabs.is-ready .pill-tabs-indicator {
+    transition:
+      transform 0.5s var(--ease-out-expo),
+      width 0.5s var(--ease-out-expo);
+  }
+  /* draggable pill: the labels are not selectable, horizontal drags are ours */
+  .pill-tabs[data-draggable] {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+  .pill-tabs[data-draggable] .pill-tabs-indicator {
+    cursor: grab;
+  }
+  .pill-tabs[data-dragging] {
+    cursor: grabbing;
+  }
+  .pill-tabs[data-dragging] .pill-tabs-indicator {
+    transition: none !important;
+  }
+  /* while dragging, the label under the pill is the white one */
+  .pill-tabs[data-dragging] .pill-tab {
+    color: var(--color-muted);
+    text-shadow: none;
+  }
+  .pill-tabs[data-dragging] .pill-tab[data-near] {
+    color: var(--color-on-accent);
+    text-shadow: none;
+  }
+  .pill-tabs-panel[data-state="active"]:not([hidden]) {
+    animation: ds-panel-in 0.5s var(--ease-out-expo);
+  }
+  /* a count or marker after a tab's label (TabsTrigger badge): the small
+     badge, a step from the label (.pill-tab's gap) */
+  .pill-tab-badge {
+    text-shadow: none;
+  }
+  /* TabsList variant="segmented": the SegmentedChoice's look for tabs inside an
+     app — a sunken grey track with the theme's radius, a white raised key for
+     the open tab (sliding like the pill), concentric with the track */
+  .pill-tabs[data-variant="segmented"] {
+    --tabs-radius: calc(0.85rem * var(--radius-scale));
+    --tabs-key-radius: calc(0.6rem * var(--radius-scale));
+    border-radius: var(--tabs-radius);
+    corner-shape: var(--corner);
+    /* a cool grey drawn from the hairlines (not the warm ink-soft), so the track
+       sits with the page's lines */
+    background: var(--color-tint);
+    box-shadow: var(--relief-well);
+  }
+  .pill-tabs-sm[data-variant="segmented"] {
+    --tabs-radius: calc(0.7rem * var(--radius-scale));
+    --tabs-key-radius: calc(0.45rem * var(--radius-scale));
+  }
+  .pill-tabs-lg[data-variant="segmented"] {
+    --tabs-radius: calc(1rem * var(--radius-scale));
+    --tabs-key-radius: calc(0.75rem * var(--radius-scale));
+  }
+  .pill-tabs[data-variant="segmented"] .pill-tab,
+  .pill-tabs[data-variant="segmented"] .pill-tabs-indicator {
+    border-radius: var(--tabs-key-radius);
+    corner-shape: var(--corner);
+  }
+  .pill-tabs[data-variant] .pill-tab[data-state="active"],
+  .pill-tabs[data-variant] .pill-tab[aria-selected="true"],
+  .pill-tabs[data-variant][data-dragging] .pill-tab[data-near] {
+    text-shadow: none;
+  }
+  .pill-tabs[data-variant="segmented"] .pill-tab[data-state="active"],
+  .pill-tabs[data-variant="segmented"] .pill-tab[aria-selected="true"],
+  .pill-tabs[data-variant="line"] .pill-tab[data-state="active"],
+  .pill-tabs[data-variant="line"] .pill-tab[aria-selected="true"] {
+    color: var(--color-navy);
+  }
+  .pill-tabs[data-variant="segmented"] .pill-tabs-indicator,
+  .pill-tabs[data-variant="segmented"]:not(.has-pill) .pill-tab[data-state="active"] {
+    background: var(--relief-face);
+    box-shadow: var(--relief-raised);
+  }
+  /* a count (secondary badge) reads against what it sits on: white on the grey
+     track, the grey on the open tab's white key */
+  .pill-tabs[data-variant="segmented"] .pill-tab-badge[data-variant="secondary"] {
+    background: var(--color-paper);
+  }
+  .pill-tabs[data-variant="segmented"] .pill-tab[data-state="active"] .pill-tab-badge[data-variant="secondary"] {
+    background: var(--color-tint);
+  }
+  /* TabsList variant="line": text tabs on a hairline as wide as their column,
+     the open one in the heading colour with an accent underline that slides */
+  .pill-tabs[data-variant="line"] {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: inset 0 -1px 0 var(--color-line-soft);
+  }
+  .pill-tabs[data-variant="line"] .pill-tab {
+    min-height: 2.5rem;
+    padding: 0 0.125rem;
+    border-radius: 0;
+  }
+  .pill-tabs-sm[data-variant="line"] {
+    gap: 1rem;
+  }
+  .pill-tabs-sm[data-variant="line"] .pill-tab {
+    min-height: 2rem;
+  }
+  .pill-tabs[data-variant="line"] .pill-tabs-indicator {
+    top: auto;
+    bottom: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow: none;
+  }
+  .pill-tabs[data-variant="line"]:not(.has-pill) .pill-tab[data-state="active"] {
+    background: none;
+    box-shadow: inset 0 -2px 0 var(--color-accent);
+  }
+  /* scrollable (TabsList scrollable): on a narrow screen the track scrolls
+     sideways inside .pill-tabs-scroller instead of overflowing. The scroller's
+     padding is the room the track's shadow and the pill's glow spread into
+     (an overflow clips at the padding edge), and a negative margin of the same
+     gives it back, so the track sits exactly where it would without it. Its
+     edges fade only where there are more tabs that way (data-fade-start/end,
+     set as it scrolls); no scrollbar (swipe, trackpad, the arrow keys) */
+  .pill-tabs-scroller {
+    --pill-tabs-bleed-x: 0.75rem;
+    --pill-tabs-bleed-top: 0.5rem;
+    --pill-tabs-bleed-bottom: 1.5rem;
+    --pill-tabs-fade: 2.5rem;
+    --fade-start: 0px;
+    --fade-end: 0px;
+    display: flex;
+    min-width: 0;
+    max-width: calc(100% + 2 * var(--pill-tabs-bleed-x));
+    margin: calc(-1 * var(--pill-tabs-bleed-top)) calc(-1 * var(--pill-tabs-bleed-x)) calc(-1 * var(--pill-tabs-bleed-bottom));
+    padding: var(--pill-tabs-bleed-top) var(--pill-tabs-bleed-x) var(--pill-tabs-bleed-bottom);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  }
+  .pill-tabs-scroller::-webkit-scrollbar {
+    display: none;
+  }
+  .pill-tabs-scroller[data-fade-start] {
+    --fade-start: var(--pill-tabs-fade);
+  }
+  .pill-tabs-scroller[data-fade-end] {
+    --fade-end: var(--pill-tabs-fade);
+  }
+  .pill-tabs-scroller > .pill-tabs {
+    flex-shrink: 0;
+  }
+
+  /* ---------------------------------------------------------------- tooltip */
+  /* behaves like shadcn/ui's, dressed as an outline button */
+  /* a React Tooltip labels its trigger only: the bubble never catches the
+     pointer (it closes when the pointer leaves the trigger, even onto it) */
+  [data-slot="tooltip-content"] {
+    pointer-events: none;
+  }
+  .tooltip {
+    --tooltip-bottom: var(--relief-face);
+    --tooltip-mid: var(--relief-face);
+    z-index: 60;
+    /* 0.05rem less padding than the line-height gained, so a one-line label
+       stays the same height */
+    padding: 0.4rem 0.8rem;
+    border-radius: calc(0.75rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    /* the outline buttons' relief: a flat face (so the caret matches it), the
+       lip, the foot and the rim */
+    background: var(--relief-face);
+    box-shadow: var(--relief-raised);
+    color: var(--color-navy);
+    font: 700 0.78rem / 1.1rem var(--font-sans);
+    /* short labels stay on one line (max-content); a sentence (a "how is this
+       calculated" help) wraps at 18rem, or earlier if Radix says there isn't
+       that much room beside the trigger. The CSS-only version has no Radix
+       variable, so it falls back to the viewport. max-content also keeps the
+       CSS-only bubble from shrinking to its narrow trigger's width. */
+    width: max-content;
+    max-width: min(18rem, var(--radix-tooltip-content-available-width, calc(100vw - 2rem)));
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+  /* the caret: an SVG triangle pointing at the trigger (drawn pointing down;
+     Radix turns it for each side). Its fill is the bubble's colour where it
+     meets it (the bubble is a slight top-to-bottom gradient), its rim only on
+     the two outer edges, starting on the bubble's rim; the fill covers the
+     bubble's rim between them. */
+  .tooltip-caret {
+    display: block;
+    overflow: visible;
+  }
+  .tooltip-caret .caret-fill {
+    fill: var(--tooltip-mid);
+  }
+  .tooltip-caret .caret-rim {
+    fill: none;
+    stroke: var(--color-line-strong);
+    stroke-width: 1;
+    stroke-linecap: butt;
+    vector-effect: non-scaling-stroke;
+  }
+  .tooltip[data-side="top"] .caret-fill {
+    fill: var(--tooltip-bottom);
+  }
+  .tooltip[data-side="bottom"] .caret-fill {
+    fill: var(--color-paper);
+  }
+
+  /* ---------------------------------------------------- pointer tooltip */
+  /* PointerTooltip: a .tooltip (or .pop) that follows the pointer over a
+     region. Radix wraps the content in a fixed positioner the size of the
+     bubble; under a moving pointer it would catch the pointer and the region
+     would see a leave, so neither takes pointer events. */
+  [data-radix-popper-content-wrapper]:has(> [data-slot="pointer-tooltip"]) {
+    pointer-events: none;
+  }
+
+  /* ------------------------------------------------------------ small marks */
+  /* the accent bead behind a check (chips, a chosen option) */
+  .bead {
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+    box-shadow: var(--relief-accent-sm);
+  }
+  /* the ticked square of the checklists */
+  .tick {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: calc(0.45rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow: var(--relief-accent-sm);
+  }
+
+  /* ------------------------------------------------------------- surfaces */
+  /* a sunken note (the footer's legal notice) */
+  .well {
+    border-radius: calc(1rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: var(--color-ink-soft);
+    box-shadow: inset 0 2px 0 var(--relief-well-band), inset 0 0 0 1px var(--color-line);
+  }
+  /* a raised white sheet (cards, the form card) */
+  .sheet {
+    --table-surface: var(--color-paper);
+    border-radius: calc(2rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: var(--color-paper);
+    box-shadow: var(--relief-surface), var(--shadow-float);
+  }
+  /* grain over gradient surfaces: drop a .grain as the first child */
+  :where(:has(> .grain)) {
+    isolation: isolate;
+  }
+  .well.note {
+    padding: 0.875rem 1rem;
+  }
+  @media (width >= 40rem) {
+    .well.note {
+      padding-inline: 1.25rem;
+    }
+  }
+  /* phones: the card overhangs less and the text steps in */
+
+  /* ----------------------------------------------------------------- toasts */
+  .toasts {
+    position: fixed;
+    left: 50%;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 80;
+    display: grid;
+    gap: 0.5rem;
+    width: min(26rem, calc(100% - 1.5rem));
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.8rem 0.6rem 0.8rem 0.8rem;
+    border-radius: calc(1.25rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: var(--color-paper);
+    box-shadow: var(--relief-surface), var(--shadow-float);
+    font-family: var(--font-sans);
+  }
+  .toast-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    color: var(--color-on-accent);
+  }
+  .toast-success .toast-icon {
+    background: var(--color-accent);
+    box-shadow: var(--relief-accent-sm);
+  }
+  .toast-error .toast-icon {
+    background: var(--color-warning);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / calc(0.5 * var(--depth) * var(--highlight))),
+      inset 0 -1.5px 0 color-mix(in oklab, var(--color-warning) calc(100% - 28% * var(--depth)), black),
+      0 0 0 1px color-mix(in oklab, var(--color-warning) 72%, black);
+  }
+  .toast-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .toast-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-navy);
+  }
+  .toast-close {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .toast-close:hover {
+    background: var(--color-tint);
+    color: var(--color-navy);
+  }
+
+  /* =========================================================================
+     App components (the shadcn/ui set). Same recipe: what you press is
+     raised, what you fill or that holds a value is sunken, what floats is a
+     white sheet with a hairline rim. Green marks "on".
+     ========================================================================= */
+
+  /* ------------------------------------------------------- floating surfaces */
+  /* menus, popovers, the select list, command palettes, hover cards */
+  .pop {
+    border-radius: calc(0.875rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    /* a container's relief: a flat face, the lip, a calm foot and the rim */
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow:
+      var(--relief-lip),
+      inset 0 -2px 0 var(--relief-surface-foot),
+      0 0 0 1px var(--relief-rim),
+      0 2px 4px rgb(var(--ink-rgb) / calc(0.05 * var(--depth) * var(--shadow-strength))),
+      0 12px 28px -8px rgb(var(--ink-rgb) / calc(0.2 * var(--depth) * var(--shadow-strength)));
+  }
+  .pop-menu {
+    min-width: 9rem;
+    padding: 0.3125rem;
+  }
+  .pop-panel {
+    padding: 1rem;
+  }
+  /* a Command in a panel (a combobox) brings its own insets (search row,
+     rows) and sits flush with the sheet: no className needed */
+  .pop-panel:has(> [data-slot="command"]:only-child) {
+    padding: 0;
+  }
+  /* a Command inside another sheet (a Popover's, a Dialog's) paints none of
+     its own: no gradient, no rim, no shadow, and the container's corner, so
+     the rounded sheet behind it shows. It has to be `background: none` (the
+     .pop gradient is a background-image; clearing only the colour left the
+     gradient painted square over the rounded sheet) */
+  .pop [data-slot="command"],
+  [data-slot="dialog-content"] [data-slot="command"] {
+    border-radius: inherit;
+    corner-shape: inherit;
+    background: none;
+    box-shadow: none;
+  }
+  /* its rows sit 0.375rem in from the sheet's edges (the group's padding):
+     their corner is the sheet's minus that inset, concentric with it, never
+     below the menu's own. --command-radius is the sheet's corner when it is
+     not the .pop one (the CommandDialog sets it) */
+  [data-slot="command"] .menu-item {
+    --control-radius: max(calc(var(--command-radius, calc(0.875rem * var(--radius-scale))) - 0.375rem), calc(0.5625rem * var(--radius-scale)));
+  }
+  /* a dialog holding a Command (CommandDialog): flush, the Command filling it,
+     its corner in --command-radius — the round close's when it has one (as
+     the .dialog rule), else a tighter one */
+  .dialog:has(> [data-slot="command"]) {
+    --dialog-pad: 0px;
+    --dialog-gap: 0px;
+    --command-radius: calc(1.25rem * var(--radius-scale));
+    overflow: hidden;
+    border-radius: var(--command-radius);
+  }
+  .dialog:has(> [data-slot="command"]):has(> [data-slot$="close"].btn-round) {
+    --command-radius: 2rem;
+  }
+  /* the search row, and the bigger one of a command palette */
+  .command-input-row {
+    gap: 0.625rem;
+    padding-inline: 0.875rem;
+  }
+  .command-input {
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+  .dialog > [data-slot="command"] .command-input {
+    font-size: 0.95rem;
+  }
+  [data-slot="command-group"] [cmdk-group-heading] {
+    padding-inline: 0.625rem;
+  }
+  /* the select list's rows: roomier than a menu's, the check at the end */
+  .select-label {
+    padding-inline: 0.625rem;
+  }
+  .select-item {
+    padding: 0.625rem 2.25rem 0.625rem 0.75rem;
+    font-size: 0.95rem;
+  }
+  /* the list of a small (sm) Select: its corners and its items' concentric
+     (the item's radius is the list's less the viewport's 0.25rem inset) */
+  [data-slot="select-content"][data-size="sm"] {
+    border-radius: calc(0.75rem * var(--radius-scale));
+    corner-shape: var(--corner);
+  }
+  .select-item[data-size="sm"] {
+    border-radius: calc(0.5rem * var(--radius-scale));
+    corner-shape: var(--corner);
+  }
+  /* the list of a small (sm) Select: items on the field's scale */
+  .select-item[data-size="sm"] {
+    padding: 0.375rem 1.75rem 0.375rem 0.5rem;
+    font-size: 0.8rem;
+  }
+  .select-item[data-size="md"] {
+    padding: 0.5rem 2.25rem 0.5rem 0.625rem;
+    font-size: 0.875rem;
+  }
+  .popover-title {
+    letter-spacing: -0.01em;
+  }
+  /* a Calendar in a panel (a date picker) brings its own inset (p-3) and sits
+     flush with the sheet, clipped to its corner; the width follows the
+     calendar (PopoverContent sets it as a utility). No className needed */
+  .pop-panel:has(> [data-slot="calendar"]:only-child, > [data-slot="date-range-picker-panel"]:only-child) {
+    padding: 0;
+    overflow: hidden;
+  }
+  /* a row in a menu; highlighted = a small raised key on the sheet (the
+     relief's neutral face, rim and foot), its icon in the accent */
+  .menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    --control-h: 2.125rem;
+    --control-radius: calc(0.5625rem * var(--radius-scale));
+    --control-pad: 0.625rem;
+    min-height: var(--control-h);
+    padding: 0.375rem var(--control-pad);
+    border-radius: var(--control-radius);
+    corner-shape: var(--corner);
+    color: var(--color-navy);
+    font: 500 0.875rem / 1.25rem var(--font-sans);
+    cursor: pointer;
+    outline: none;
+    user-select: none;
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s,
+      color 0.15s;
+  }
+  /* The item's own icons. A component inside the item keeps its icon's
+     colour and size: a status Badge's icon, a Checkbox's tick (white on the
+     checked box: the item's accent-dark on highlight would paint it the box's
+     own colour, so it disappeared). The exclusion sits in :where() so it adds
+     no specificity: the indicator's accent below still wins on highlight. */
+  .menu-item svg:not(:where(.badge, .check) *) {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-muted);
+    transition: color 0.15s;
+  }
+  .menu-item[data-highlighted],
+  .menu-item[data-selected="true"],
+  .menu-item[data-state="open"],
+  .menu-item:where(a, button):hover {
+    background: var(--relief-face);
+    color: var(--color-navy);
+    box-shadow: var(--relief-raised-sm);
+  }
+  .menu-item[data-highlighted] svg:not(:where(.badge, .check) *),
+  .menu-item[data-selected="true"] svg:not(:where(.badge, .check) *),
+  .menu-item[data-state="open"] svg:not(:where(.badge, .check) *) {
+    color: var(--color-accent-dark);
+  }
+  .menu-item[data-disabled]:not([data-disabled="false"]),
+  .menu-item[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .menu-item[data-variant="destructive"] {
+    color: var(--color-destructive);
+  }
+  .menu-item[data-variant="destructive"] svg:not(:where(.badge, .check) *) {
+    color: currentColor;
+  }
+  .menu-item[data-variant="destructive"][data-highlighted] {
+    color: var(--color-destructive);
+    box-shadow:
+      var(--relief-lip),
+      inset 0 -1.5px 0 color-mix(in oklab, var(--color-destructive) calc(45% * var(--depth)), var(--color-line-strong)),
+      0 0 0 1px color-mix(in oklab, var(--color-destructive) 55%, var(--color-line-strong)),
+      var(--relief-drop-sm);
+  }
+  .menu-item[data-inset],
+  .menu-item:has(> .menu-item-indicator) {
+    padding-left: 2rem;
+  }
+  /* the check / dot of checkbox and radio items */
+  .menu-item-indicator {
+    position: absolute;
+    left: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+  }
+  .menu-item .menu-item-indicator svg {
+    color: var(--color-accent);
+  }
+  .menu-label {
+    padding: 0.375rem 0.625rem 0.25rem;
+    color: var(--color-muted);
+    font: 600 0.75rem / 1rem var(--font-sans);
+  }
+  .menu-label[data-inset] {
+    padding-left: 2rem;
+  }
+  .menu-separator {
+    height: 1px;
+    margin: 0.3125rem -0.3125rem;
+    background: var(--color-line-soft);
+  }
+  .menu-shortcut {
+    margin-left: auto;
+    color: var(--color-muted);
+    font: 500 0.75rem / 1 var(--font-sans);
+    letter-spacing: 0.04em;
+  }
+
+  /* ----------------------------------------------------------------- dialogs */
+  /* the dim behind a dialog, sheet or drawer: the ink colour, a light blur */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgb(var(--ink-rgb) / calc(0.32 * var(--depth) * var(--shadow-strength)));
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  /* a dialog is the raised white sheet */
+  .dialog {
+    --table-surface: var(--color-paper);
+    --dialog-pad: 1.5rem; /* DialogContent's padding; DialogBody reaches out by it */
+    --dialog-gap: 1.25rem; /* between its header, body and footer */
+    /* what the header keeps clear, past the padding, for the round close (×)
+       in the corner (a 2rem circle 1rem in from the edges) */
+    --dialog-close-room: 2rem;
+    border-radius: calc(1.5rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: var(--relief-surface), var(--shadow-float);
+  }
+  /* with the round close (×) in its corner (a 2rem circle 1rem in from the
+     edges), the corner follows it: radius = inset + the circle's radius, in
+     the theme's corner shape like every card */
+  .dialog:has(> [data-slot$="close"].btn-round) {
+    border-radius: calc(1rem + 2rem / 2);
+  }
+  /* without it (showCloseButton={false}: the close is the app's, e.g. in a
+     toolbar in the header) the header keeps nothing clear */
+  .dialog:not(:has(> [data-slot$="close"])) {
+    --dialog-close-room: 0rem;
+  }
+  /* a sheet (side panel) has no padding of its own: its header, body and
+     footer pad themselves, closer together than a dialog's */
+  .dialog[data-slot="sheet-content"] {
+    --dialog-gap: 1rem;
+    /* its header reaches the rim, so it keeps clear of the close by both */
+    --sheet-close-room: calc(var(--dialog-pad) + var(--dialog-close-room));
+  }
+  /* a drawer coming up from the bottom (or down from the top) leaves the
+     page showing past it */
+  .dialog[data-vaul-drawer-direction="bottom"] {
+    margin-top: 6rem;
+  }
+  .dialog[data-vaul-drawer-direction="top"] {
+    margin-bottom: 6rem;
+  }
+  /* a bottom drawer's grab handle: a short sunken slot */
+  .drawer-handle {
+    margin-top: 0.75rem;
+    box-shadow: var(--relief-well);
+  }
+  .dialog-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-navy);
+  }
+  .dialog-description {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  /* DialogBody (a .scroll-fade): out to the dialog's sides so its scrollbar sits
+     at the rim, and pulled into the gaps by the header and footer by its fade,
+     so the content keeps the place it has in a dialog without a body */
+  /* a <form> around header, body and footer lays them out as the dialog would */
+  .dialog > form:has(> :is([data-slot="dialog-body"], [data-slot="dialog-layout"])) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: inherit;
+    min-height: 0;
+  }
+  .dialog-body {
+    margin-inline: calc(-1 * var(--dialog-pad));
+    padding-inline: var(--dialog-pad);
+    margin-block: calc(-1 * var(--fade));
+  }
+  /* DialogLayout: a DialogAside (a Stepper, a summary) and the DialogBody.
+     On a phone the aside sits above the body with a hairline under it; from
+     md up it is a column on the left with a hairline at its side. Either way
+     only the body scrolls, so the aside stays in view while it does (an aside
+     taller than the dialog scrolls on its own) */
+  .dialog-layout {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--dialog-gap);
+    min-height: 0;
+  }
+  .dialog-aside {
+    flex: none;
+    min-width: 0;
+    padding-bottom: var(--space-group);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .dialog-layout > .dialog-body {
+    flex: 1 1 auto;
+  }
+  @media (min-width: 48rem) {
+    .dialog-layout {
+      flex-direction: row;
+      gap: 0;
+    }
+    .dialog-aside {
+      width: 15rem;
+      min-height: 0;
+      overflow-y: auto;
+      padding-bottom: 0;
+      padding-inline-end: var(--space-group);
+      border-bottom: 0;
+      border-inline-end: 1px solid var(--color-line);
+    }
+    /* the body starts at the hairline (a section's distance from it) and keeps
+       reaching the dialog's right rim */
+    .dialog-layout > .dialog-body {
+      min-width: 0;
+      margin-inline-start: 0;
+      padding-inline-start: var(--space-section);
+    }
+  }
+
+  /* ------------------------------------------------------- checks and radios */
+  /* off: a small sunken well (like a field); on: the raised accent tick */
+  .check,
+  .radio {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    padding: 0;
+    border: 0;
+    background: var(--color-field);
+    color: var(--color-on-accent);
+    cursor: pointer;
+    outline: none;
+    /* off: a little well; on: a raised accent key; pressed, it sinks */
+    box-shadow: var(--relief-well);
+    transition:
+      background var(--relief-ease),
+      box-shadow var(--relief-ease),
+      transform var(--relief-ease);
+  }
+  .check:active:not(:disabled),
+  .radio:active:not(:disabled) {
+    transform: translateY(1px);
+    transition-duration: var(--relief-press-ease);
+  }
+  .check {
+    border-radius: calc(0.375rem * var(--radius-scale));
+    corner-shape: var(--corner);
+  }
+  .radio {
+    border-radius: 999px;
+  }
+  .check:hover,
+  .radio:hover {
+    box-shadow: var(--relief-well-hover);
+  }
+  .check:focus-visible,
+  .radio:focus-visible {
+    box-shadow: var(--relief-well-focus);
+  }
+  .check[data-state="checked"],
+  .check[data-state="indeterminate"],
+  .radio[data-state="checked"] {
+    background: var(--color-accent);
+    box-shadow: var(--relief-accent-sm);
+  }
+  .check[data-state="checked"]:focus-visible,
+  .check[data-state="indeterminate"]:focus-visible,
+  .radio[data-state="checked"]:focus-visible {
+    box-shadow:
+      var(--relief-accent-sm),
+      0 0 0 4px rgb(var(--accent-rgb) / calc(0.18 * var(--depth) * var(--glow-strength)));
+  }
+  .check[aria-invalid="true"],
+  .radio[aria-invalid="true"] {
+    box-shadow: var(--relief-well-invalid);
+  }
+  .check:disabled,
+  .radio:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* the radio's dot: a white bead */
+  .radio-dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 1px 1px rgb(0 0 0 / calc(0.18 * var(--depth)));
+  }
+
+  /* ------------------------------------------------------------------ switch */
+  /* the switch: a sunken groove with a raised knob that
+     springs across, the groove filled with the accent when on. Radix: <button class="switch">
+     with a <span class="switch-thumb">; plain HTML: <input type="checkbox"
+     role="switch" class="switch"> (the knob is its ::after). */
+  .switch {
+    --switch-w: 2.75rem;
+    --switch-h: 1.6rem;
+    --switch-knob: 1.2rem;
+    --switch-gap: 0.2rem;
+    appearance: none;
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    width: var(--switch-w);
+    height: var(--switch-h);
+    margin: 0;
+    padding: 0 var(--switch-gap);
+    border: 0;
+    border-radius: 999px;
+    /* the line colour (the tint is too pale for the white knob to stand out) */
+    background: var(--color-line-soft);
+    box-shadow: var(--relief-well);
+    cursor: pointer;
+    outline: none;
+    transition: background-color 0.25s ease;
+  }
+  .switch[data-state="checked"],
+  .switch:checked {
+    background: var(--color-accent);
+    box-shadow:
+      inset 0 2px 0 var(--relief-accent-band),
+      inset 0 0 0 1px var(--relief-accent-rim),
+      0 1px 0 var(--lip);
+  }
+  .switch:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .switch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .switch-thumb,
+  input.switch::after {
+    display: block;
+    width: var(--switch-knob);
+    height: var(--switch-knob);
+    border-radius: 999px;
+    /* the knob: a small raised key (a white face in light and dark alike) */
+    background: #ffffff;
+    box-shadow:
+      inset 0 -1.5px 0 color-mix(in oklab, var(--color-line-strong) calc(85% * var(--depth)), transparent),
+      0 0 0 1px color-mix(in oklab, var(--color-line-strong) 70%, transparent),
+      0 1px 2px rgb(var(--ink-rgb) / calc(0.25 * var(--depth) * var(--shadow-strength)));
+    pointer-events: none;
+    transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  input.switch::after {
+    content: "";
+  }
+  .switch[data-state="checked"] .switch-thumb,
+  input.switch:checked::after {
+    transform: translateX(calc(var(--switch-w) - var(--switch-knob) - 2 * var(--switch-gap)));
+  }
+  .switch-sm {
+    --switch-w: 2.25rem;
+    --switch-h: 1.3rem;
+    --switch-knob: 0.96rem;
+    --switch-gap: 0.17rem;
+  }
+
+  /* ------------------------------------------------------ slider and progress */
+  /* a sunken groove; the filled part is the raised accent */
+  .groove {
+    position: relative;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-tint);
+    box-shadow: var(--relief-well);
+  }
+  .groove-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / calc(0.6 * var(--depth) * var(--highlight))),
+      inset 0 -1.5px 0 var(--relief-accent-foot),
+      inset 0 0 0 1px var(--relief-accent-rim);
+  }
+  .slider-thumb {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    background: var(--relief-face);
+    box-shadow: var(--relief-raised-sm);
+    cursor: grab;
+    outline: none;
+    transition: box-shadow var(--relief-ease);
+  }
+  .slider-thumb:hover,
+  .slider-thumb:focus-visible {
+    box-shadow:
+      var(--relief-lip),
+      inset 0 -1.5px 0 var(--relief-foot-hover),
+      0 0 0 1px var(--relief-rim-hover),
+      0 0 0 5px rgb(var(--accent-rgb) / calc(0.16 * var(--depth) * var(--glow-strength))),
+      var(--relief-drop-sm);
+  }
+  .slider-thumb:active {
+    cursor: grabbing;
+    box-shadow: var(--relief-pressed);
+  }
+
+  /* ------------------------------------------------------------------ badges */
+  .badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    width: fit-content;
+    height: 1.375rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    font: 700 0.72rem / 1 var(--font-sans);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .badge svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    pointer-events: none;
+  }
+  /* compact: an 18px chip for dense tables (confidence, counts, codes) */
+  .badge-sm {
+    gap: 0.1875rem;
+    height: 1.125rem;
+    padding: 0 0.375rem;
+    font-size: 0.6875rem;
+  }
+  .badge-sm svg {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+  .badge-primary {
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / calc(0.6 * var(--depth) * var(--highlight))),
+      inset 0 -1.5px 0 var(--relief-accent-foot),
+      0 0 0 1px var(--relief-accent-rim);
+    text-shadow: none;
+  }
+  /* chips are small raised keys with the relief's lip, foot and rim, but no
+     drop (they sit in text and in dense rows). No pale tint of a colour with
+     text of that colour: the coloured ones are solid, the quiet ones neutral
+     with the colour in a dot */
+  .badge-soft,
+  .badge-outline,
+  .badge-secondary,
+  .badge-success {
+    color: var(--color-navy);
+    background: var(--relief-face);
+    box-shadow: var(--relief-lip), inset 0 -1.5px 0 var(--relief-foot), 0 0 0 1px var(--relief-rim);
+  }
+  /* secondary: the quiet grey key (a count) */
+  .badge-secondary {
+    background: var(--color-tint);
+    box-shadow: var(--relief-lip), inset 0 -1.5px 0 var(--relief-foot), 0 0 0 1px var(--color-line);
+  }
+  /* soft and success: the neutral key with a dot of their colour before the
+     label (a good state or a positive figure: the success green, whatever the
+     theme's accent); an icon of theirs takes the colour instead */
+  .badge-soft {
+    --badge-dot: var(--color-accent);
+  }
+  .badge-success {
+    --badge-dot: var(--color-success);
+  }
+  :is(.badge-soft, .badge-success):not(:has(> svg))::before {
+    content: "";
+    flex: none;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--badge-dot);
+  }
+  :is(.badge-soft, .badge-success) > svg {
+    color: var(--badge-dot);
+  }
+  .badge-destructive {
+    color: var(--color-on-destructive);
+    background: var(--color-destructive);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / calc(0.35 * var(--depth) * var(--highlight))),
+      inset 0 -1.5px 0 color-mix(in oklab, var(--color-destructive) calc(100% - 30% * var(--depth)), black),
+      0 0 0 1px color-mix(in oklab, var(--color-destructive) 70%, black);
+  }
+  /* a caution (needs a look, not an error): the solid amber key, with dark
+     amber text on it (white text doesn't read on amber) */
+  .badge-warning {
+    color: var(--color-on-warning);
+    background: var(--color-warning);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / calc(0.45 * var(--depth) * var(--highlight))),
+      inset 0 -1.5px 0 color-mix(in oklab, var(--color-warning) calc(100% - 28% * var(--depth)), black),
+      0 0 0 1px color-mix(in oklab, var(--color-warning) 72%, black);
+  }
+
+  /* ------------------------------------------------------------------- cards */
+  .card {
+    --card-radius: calc(1.5rem * var(--radius-scale));
+    --table-surface: var(--color-paper);
+    border-radius: var(--card-radius);
+    corner-shape: var(--corner);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: var(--relief-surface), var(--shadow-card);
+  }
+  .card-title {
+    letter-spacing: -0.02em;
+  }
+
+  /* ------------------------------------------------------------------ alerts */
+  /* a note on the page: a recessed well (the relief's band along its top
+     inside, its rim) washed in its colour; the text stays ink, the colour
+     goes to the icon */
+  .alert {
+    border-radius: calc(1rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    --alert-rim: color-mix(in oklab, var(--color-accent) 30%, var(--color-line));
+    background: var(--color-accent-soft);
+    color: var(--color-navy);
+    box-shadow: inset 0 2px 0 color-mix(in oklab, var(--alert-rim) calc(70% * var(--depth)), transparent), inset 0 0 0 1px var(--alert-rim);
+  }
+  .alert > svg {
+    color: var(--color-accent-dark);
+  }
+  .alert-neutral {
+    --alert-rim: var(--color-line);
+    background: var(--color-tint);
+  }
+  .alert-neutral > svg {
+    color: var(--color-muted);
+  }
+  /* the red wash is mixed into the paper, so it is a pale red note on a light
+     page and a dark red one on a dark page; its text stays ink, the icon red */
+  .alert-destructive {
+    --alert-rim: color-mix(in oklab, var(--color-destructive) 32%, var(--color-line));
+    background: color-mix(in oklab, var(--color-destructive) 7%, var(--color-paper));
+    color: var(--color-navy);
+  }
+  .alert-destructive > svg {
+    color: var(--color-destructive);
+  }
+  /* a caution: an amber wash mixed into the paper (so it stays dark in dark
+     mode), the icon in an amber pulled towards the text colour so it reads on
+     the wash in light and dark */
+  .alert-warning {
+    --alert-rim: color-mix(in oklab, var(--color-warning) 40%, var(--color-line));
+    background: color-mix(in oklab, var(--color-warning) 12%, var(--color-paper));
+  }
+  .alert-warning > svg {
+    color: color-mix(in oklab, var(--color-warning) 72%, var(--color-navy));
+  }
+  /* AlertAction: a third column at the end, centred on the text (both rows
+     when there is a title). The alert becomes a size container only when it
+     has an action, so a narrow alert (a sidebar, a phone) can drop the action
+     under the text; alerts without one keep sizing to their content. Without
+     an icon there is no column gap (the empty icon column would indent the
+     text), so the action keeps its distance with a margin instead. */
+  .alert:has(> [data-slot="alert-action"]) {
+    container: alert / inline-size;
+  }
+  .alert > [data-slot="alert-action"] {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+    margin-inline-start: 0.75rem;
+  }
+  .alert:has(> svg) > [data-slot="alert-action"] {
+    margin-inline-start: 0;
+  }
+  .alert:has(> [data-slot="alert-title"]) > [data-slot="alert-action"] {
+    grid-row: 1 / span 2;
+  }
+  @container alert (width < 28rem) {
+    .alert > [data-slot="alert-title"],
+    .alert > [data-slot="alert-description"] {
+      grid-column-end: -1;
+    }
+    .alert > [data-slot="alert-action"],
+    .alert:has(> [data-slot="alert-title"]) > [data-slot="alert-action"] {
+      grid-column: 2 / -1;
+      grid-row: auto;
+      justify-self: start;
+      margin-inline-start: 0;
+      margin-top: 0.5rem;
+    }
+  }
+
+  /* ----------------------------------------------------------------- keycaps */
+  /* a physical key (Gabinsoft's shortcut keys): a diagonal sheen, a lit
+     inner edge, a darker lip along the bottom and a soft shadow that spreads
+     when the button it sits in is pressed. The sheen is mixed into the paper,
+     so on a dark page it is a dark key with light text */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 1rem;
+    height: fit-content;
+    padding: 0 0.25rem 2px;
+    border-radius: calc(0.25rem * var(--radius-scale));
+    background: var(--relief-face);
+    color: var(--color-muted);
+    font: 500 0.75rem / 1rem var(--font-sans);
+    /* a small key: the relief's lip, its foot (the 2px under the glyph) and rim */
+    box-shadow: var(--relief-lip), inset 0 -2px 0 var(--relief-foot), 0 0 0 1px var(--relief-rim), var(--relief-drop-sm);
+    pointer-events: none;
+    user-select: none;
+    transition: box-shadow 0.1s;
+  }
+  /* pressed with the control it sits in: the key goes down too */
+  :active > .kbd,
+  :active > * > .kbd {
+    box-shadow: inset 0 2px 0 var(--relief-foot), 0 0 0 1px var(--relief-rim);
+  }
+  .kbd svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  /* a key inside a control (a Button, an InputGroup, a menu row) is concentric
+     with it: centred, it sits (control height − key height) / 2 from the top
+     and bottom, so its corner is the control's minus that inset (with a
+     minimum) in the control's corner shape. A key out in the text keeps its own */
+  :where(.btn, .field, .menu-item) :is(.kbd, [data-slot="kbd-group"], [data-slot="kbd-shortcut"]) {
+    --kbd-inset: calc((var(--control-h) - 1rem - 2px) / 2); /* the key is 1rem + its 2px lip */
+  }
+  :where(.btn, .field, .menu-item) .kbd {
+    border-radius: max(calc(var(--control-radius) - var(--kbd-inset)), calc(0.1875rem * var(--radius-scale)));
+    corner-shape: var(--control-corner, var(--corner));
+  }
+  /* …and the keys that end it sit as far from its end as from its top and
+     bottom, so the corner they share is even: the end padding is traded for
+     that inset (a margin, so a key hidden at some width leaves the padding
+     alone). In an InputGroup the end addon's padding is its pr-2 with a key */
+  [data-slot="input-group-addon"][data-align="inline-end"] {
+    --control-pad: 0.5rem;
+  }
+  :is(.btn, [data-slot="input-group-addon"][data-align="inline-end"], .menu-item, .menu-item > .menu-shortcut:last-child)
+    > :is(.kbd, [data-slot="kbd-group"], [data-slot="kbd-shortcut"]):last-child {
+    margin-inline-end: calc(var(--kbd-inset) - var(--control-pad));
+  }
+
+  /* ---------------------------------------------------------------- skeleton */
+  /* a placeholder is a shallow sunken well (the shape the content will fill),
+     with a light sweeping across it */
+  .skeleton {
+    border-radius: calc(0.5rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background:
+      linear-gradient(100deg, transparent 30%, rgb(255 255 255 / calc(0.75 * var(--depth) * var(--highlight))) 50%, transparent 70%) 0 0 / 200% 100%,
+      linear-gradient(180deg, color-mix(in oklab, var(--bevel-shade) calc(55% * var(--depth)), var(--color-paper)), var(--color-tint) 70%);
+    box-shadow:
+      inset 0 2px 4px -1px rgb(var(--ink-rgb) / calc(0.14 * var(--depth) * var(--shadow-strength))),
+      inset 0 1px 1px rgb(var(--ink-rgb) / calc(0.08 * var(--depth) * var(--shadow-strength))),
+      inset 0 0 0 1px var(--color-line-soft),
+      0 1px 0 var(--lip);
+    animation: ds-shimmer 1.6s linear infinite;
+  }
+  /* a round placeholder (an avatar) stays a circle: a superellipse at full radius is a lozenge */
+  .skeleton[class*="rounded-full"] {
+    corner-shape: round;
+  }
+  /* shapes (Skeleton's shape + size): the height and corner of what replaces
+     it, so nothing jumps when the content arrives; the width is the app's.
+     Text and titles are a bar a little shorter than their line, centred in it
+     by margins, so a loading line takes exactly the line's height */
+  .skeleton[data-shape] {
+    width: 100%;
+  }
+  .skeleton[data-shape="text"] {
+    --skeleton-h: 0.875rem; /* md: 14px body text on its 1.25rem line */
+    --skeleton-line: 1.25rem;
+    height: var(--skeleton-h);
+    margin-block: calc((var(--skeleton-line) - var(--skeleton-h)) / 2);
+    border-radius: calc(0.375rem * var(--radius-scale));
+  }
+  .skeleton[data-shape="text"][data-size="sm"] {
+    --skeleton-h: 0.75rem;
+    --skeleton-line: 1rem;
+  }
+  .skeleton[data-shape="text"][data-size="lg"] {
+    --skeleton-h: 1rem;
+    --skeleton-line: 1.5rem;
+  }
+  .skeleton[data-shape="title"] {
+    --skeleton-h: 1.5rem; /* md: a page title, a KPI value (text-2xl) */
+    --skeleton-line: 2rem;
+    height: var(--skeleton-h);
+    margin-block: calc((var(--skeleton-line) - var(--skeleton-h)) / 2);
+  }
+  .skeleton[data-shape="title"][data-size="sm"] {
+    --skeleton-h: 1.0625rem; /* a section title */
+    --skeleton-line: 1.3125rem;
+  }
+  .skeleton[data-shape="title"][data-size="lg"] {
+    --skeleton-h: 1.875rem; /* a big figure (text-3xl) */
+    --skeleton-line: 2.25rem;
+  }
+  /* the heights and corners of .btn-sm / .btn-md / .btn (and the fields) */
+  .skeleton[data-shape="control"] {
+    height: 2.5rem;
+    border-radius: calc(0.75rem * var(--radius-scale));
+  }
+  .skeleton[data-shape="control"][data-size="sm"] {
+    height: 2rem;
+    border-radius: calc(0.625rem * var(--radius-scale));
+  }
+  .skeleton[data-shape="control"][data-size="lg"] {
+    height: 3.25rem;
+    border-radius: calc(1rem * var(--radius-scale));
+  }
+  /* a chart or card area; inside a card its radius less its padding falls
+     below the minimum inner corner, so it takes that minimum */
+  .skeleton[data-shape="block"] {
+    height: 20rem;
+    border-radius: calc(0.75rem * var(--radius-scale));
+  }
+  .skeleton[data-shape="block"][data-size="sm"] {
+    height: 16rem;
+  }
+  .skeleton[data-shape="block"][data-size="lg"] {
+    height: 24rem;
+  }
+  /* an avatar: a true circle (md is the Avatar's 2.25rem) */
+  .skeleton[data-shape="circle"] {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    corner-shape: round;
+  }
+  .skeleton[data-shape="circle"][data-size="sm"] {
+    width: 2rem;
+    height: 2rem;
+  }
+  .skeleton[data-shape="circle"][data-size="lg"] {
+    width: 3rem;
+    height: 3rem;
+  }
+  /* a paragraph (lines): the lines touch, their margins are the leading; the
+     last one is shorter, like the end of a sentence */
+  .skeleton-lines {
+    display: grid;
+    width: 100%;
+  }
+  .skeleton-lines > .skeleton:last-child:not(:first-child) {
+    width: 60%;
+  }
+
+  /* ------------------------------------------------------------------ avatar */
+  .avatar {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    overflow: hidden;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    /* solid, not a pale tint under accent text: the accent key, ringed */
+    background: var(--color-accent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / calc(0.6 * var(--depth) * var(--highlight))),
+      inset 0 -1.5px 0 var(--relief-accent-foot),
+      0 0 0 2px var(--color-paper),
+      0 0 0 3px var(--color-line),
+      var(--relief-drop-sm);
+  }
+  .avatar-fallback {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--color-on-accent);
+    font: 700 0.8rem / 1 var(--font-sans);
+  }
+  .avatar[data-size="sm"] .avatar-fallback {
+    font-size: 0.65rem;
+  }
+  /* an icon in place of the initials (a user glyph while signed out) */
+  .avatar-fallback svg {
+    width: 60%;
+    height: 60%;
+  }
+
+  /* ------------------------------------------------------------ button group */
+  /* One hairline between members. The raised buttons draw their rim as an
+     outer box-shadow and each member overlaps the previous one by 1px, so the
+     next member normally paints over the previous one's rim. A disabled member
+     is translucent (opacity), and the rim and shadows underneath would show
+     through it beside its own rim: two lines. So every member that a neighbour
+     overlaps is cut 1px short on that side (shadows and all), leaving the
+     neighbour's rim as the only line; the outer sides keep their shadows. A
+     hovered or keyboard-focused member is raised over its neighbour and stays
+     whole, so its rim and focus ring show all round. Not before a separator
+     (it doesn't overlap), a nested group (gap) or Radix's hidden select. */
+  [data-slot="button-group"]:not([data-orientation="vertical"])
+    > :not([data-slot="button-group"], [data-slot="button-group-separator"], :hover, :focus-visible, :has(:focus-visible)):has(
+      + :not([data-slot="button-group"], [data-slot="button-group-separator"], select[aria-hidden="true"])
+    ) {
+    clip-path: inset(-3rem 1px -3rem -3rem);
+  }
+  [data-slot="button-group"][data-orientation="vertical"]
+    > :not([data-slot="button-group"], [data-slot="button-group-separator"], :hover, :focus-visible, :has(:focus-visible)):has(
+      + :not([data-slot="button-group"], [data-slot="button-group-separator"], select[aria-hidden="true"])
+    ) {
+    clip-path: inset(-3rem -3rem 1px -3rem);
+  }
+  /* ButtonGroupText: a label sunk into the group, beside its keys */
+  .button-group-text {
+    padding-inline: 0.875rem;
+    box-shadow: var(--relief-well);
+  }
+  /* Pagination: Previous / Next keep a little room around chevron and word */
+  .btn[data-step] {
+    padding-inline: 0.625rem;
+  }
+
+  /* ---------------------------------------------------------- toggle buttons */
+  /* a toggle sinks when it is on (pressed in), like a latched key: the
+     relief's well with the accent's rim, on a neutral face (no pale tint
+     under accent text); the outline toggle is a raised key at rest */
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: calc(0.75rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: transparent;
+    color: var(--color-muted);
+    font: 600 0.875rem / 1 var(--font-sans);
+    white-space: nowrap;
+    cursor: pointer;
+    outline: none;
+    transition:
+      background var(--relief-ease),
+      color var(--relief-ease),
+      box-shadow var(--relief-ease),
+      transform var(--relief-ease);
+  }
+  .toggle:active {
+    transform: translateY(1px);
+    transition-duration: var(--relief-press-ease);
+  }
+  .toggle:hover {
+    background: var(--color-tint);
+    color: var(--color-navy);
+  }
+  .toggle[data-state="on"] {
+    background: var(--color-field);
+    color: var(--color-navy);
+    box-shadow: inset 0 2px 0 var(--relief-well-band), inset 0 0 0 1px var(--relief-rim-hover), 0 1px 0 var(--lip);
+  }
+  .toggle[data-state="on"] svg {
+    color: var(--color-accent-dark);
+  }
+  .toggle:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .toggle:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* ------------------------------------------------------------------- table */
+  /* A row's wash (hover, selected, expanded) lives in --row-wash so the sticky
+     first column can lay the same wash over an opaque base (--table-surface:
+     the page's own background, --app-page-bg; white on a card or a dialog,
+     set below). */
+  .table {
+    --cell-x: 0.75rem;
+    --cell-y: 0.75rem;
+    --head-h: 2.5rem;
+    /* a selection column's width (TableSelectionHead/Cell): a checkbox
+       (1.125rem, .check) and the cell's padding on both sides — 2.625rem at
+       md, 2.125rem at sm (it follows --cell-x); flush in a card its first
+       cell's padding is the card's inset instead (set below) */
+    --table-selection-w: calc(var(--cell-x) * 2 + 1.125rem);
+    width: 100%;
+    border-collapse: collapse;
+    caption-side: bottom;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+  }
+  .table th {
+    height: var(--head-h);
+    padding: 0 var(--cell-x);
+    text-align: left;
+    vertical-align: middle;
+    color: var(--color-muted);
+    font-weight: 600;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .table td {
+    padding: var(--cell-y) var(--cell-x);
+    vertical-align: middle;
+  }
+  .table thead tr {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .table tbody tr {
+    --row-wash: transparent;
+    border-bottom: 1px solid var(--color-line-soft);
+    background: var(--row-wash);
+    transition: background-color 0.15s;
+  }
+  .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .table tbody tr:hover {
+    --row-wash: color-mix(in oklab, var(--color-accent-soft) 60%, transparent);
+  }
+  /* selected, or open (its TableRowToggle is aria-expanded) */
+  .table tbody tr:is([data-state="selected"], :has(> td [aria-expanded="true"])) {
+    --row-wash: var(--color-accent-soft);
+  }
+  .table tfoot {
+    border-top: 1px solid var(--color-line);
+    background: var(--color-tint);
+    font-weight: 600;
+  }
+
+  /* compact (size="sm"): wide analytics tables, ten columns and more */
+  .table[data-size="sm"] {
+    --cell-x: 0.5rem;
+    --cell-y: 0.375rem;
+    --head-h: 2rem;
+    font-size: 0.8125rem;
+  }
+  .table[data-size="sm"] th {
+    font-size: 0.75rem;
+  }
+
+  /* a sortable column's title (TableHeadSort): the label sits exactly where a
+     plain heading's would — in line with the column's cells, no negative
+     margins —, the hover wash and the focus ring are drawn around it on a
+     ::before that reaches past it into the cell's padding. The icon follows
+     the label (before it in right-aligned columns); faint while the column
+     isn't sorted. The sorted column's title turns navy */
+  .table th:has([data-slot="table-head-sort"][data-align="end"]) {
+    text-align: right;
+  }
+
+  /* the expanded row's detail: it continues the open row's wash (one block
+     with it, no line between them) and its content is indented to the open
+     row's label — past the toggle — with a guide line hanging from the
+     toggle, as nested rows hang in the sidebar. No card: a table in it is a
+     plain table on the wash */
+  .table tbody tr:has(+ tr[data-slot="table-detail-row"]) {
+    border-bottom-color: transparent;
+  }
+
+  /* sticky first column (stickyFirstColumn): opaque in every state — the
+     row's wash over the surface, the header on the surface, the footer tinted
+     — and a soft edge on its right once a column has scrolled under it. In a
+     row that starts with a selection cell the first two cells stick: the
+     selection at 0, the next one (the row's name) right after it, at
+     --table-selection-w, and the soft edge moves to that second cell */
+  .table[data-sticky-first] > * > tr:not([data-slot="table-detail-row"]) > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+  .table[data-sticky-first] > thead > tr > :first-child {
+    background: var(--table-surface, var(--app-page-bg));
+  }
+  .table[data-sticky-first] > tbody > tr:not([data-slot="table-detail-row"]) > :first-child {
+    background: linear-gradient(var(--row-wash), var(--row-wash)), var(--table-surface, var(--app-page-bg));
+  }
+  .table[data-sticky-first] > tfoot > tr > :first-child {
+    background: var(--color-tint);
+  }
+  .table[data-sticky-first] > * > tr:not([data-slot="table-detail-row"]) > :first-child:not([data-slot="table-selection"])::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: 0.75rem;
+    pointer-events: none;
+    border-left: 1px solid var(--color-line-soft);
+    background: linear-gradient(90deg, rgb(var(--ink-rgb) / calc(0.07 * var(--depth) * var(--shadow-strength))), transparent);
+    opacity: 0;
+    /* fades in over the first rem of horizontal scroll; where scroll-driven
+       animations are missing it simply shows */
+    animation: table-sticky-edge linear both;
+    animation-timeline: scroll(nearest inline);
+    animation-range: 0 1rem;
+  }
+  .table:has(> thead th[data-slot="table-head-actions"]) > :is(tbody, tfoot) > tr:not([data-slot="table-detail-row"], [data-slot="table-empty"])::after {
+    content: "";
+    display: table-cell;
+  }
+
+  /* flush in a card (CardContent flush): the rows reach the rim, the outer
+     columns keep the card's inset; as the card's first or last part it reaches
+     the edge too, its corners concentric with the card's (radius − the rim).
+     Inside the rim on every side (a margin, not a padding: a padded box would
+     sit on the rim at the sides, and its rounded clip — 1px tighter than the
+     card's corner but not 1px in — would let an opaque header cell cover the
+     rim around the corners) */
+  .card > [data-slot="card-content"][data-flush] {
+    margin-inline: 1px;
+  }
+  .card > [data-slot="card-content"][data-flush]:first-child {
+    margin-top: calc(1px - var(--card-pad));
+    border-top-left-radius: calc(var(--card-radius) - 1px);
+    border-top-right-radius: calc(var(--card-radius) - 1px);
+  }
+  .card > [data-slot="card-content"][data-flush]:last-child {
+    margin-bottom: calc(1px - var(--card-pad));
+    border-bottom-left-radius: calc(var(--card-radius) - 1px);
+    border-bottom-right-radius: calc(var(--card-radius) - 1px);
+  }
+  .card > [data-slot="card-content"][data-flush]:is(:first-child, :last-child) {
+    overflow: hidden;
+    corner-shape: var(--corner);
+  }
+  /* under a header with a hairline (CardHeader border-b) or over a footer with
+     one (CardFooter border-t), it meets that hairline instead of the gap */
+  .card > [data-slot="card-header"].border-b + [data-slot="card-content"][data-flush] {
+    margin-top: calc(0px - var(--card-pad));
+  }
+  .card > [data-slot="card-content"][data-flush]:has(+ [data-slot="card-footer"].border-t) {
+    margin-bottom: calc(0px - var(--card-pad));
+  }
+
+  /* ---------------------------------------------------------- empty states */
+  .empty {
+    padding: var(--space-card);
+    border-radius: calc(1.5rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    border: 2px dashed var(--color-line-strong);
+    background: color-mix(in oklab, var(--color-tint) 50%, transparent);
+  }
+  @media (min-width: 48rem) {
+    .empty {
+      padding: 3rem;
+    }
+  }
+  .empty-title {
+    letter-spacing: -0.02em;
+  }
+  .empty-content {
+    gap: 1rem;
+  }
+  /* the icon of an empty state (and of list items): a raised white tile */
+  .icon-tile {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: calc(0.875rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: var(--relief-face);
+    color: var(--color-accent-dark);
+    box-shadow: var(--relief-raised);
+  }
+  .icon-tile svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* ------------------------------------------------------- calendar days */
+  .calendar {
+    padding: 0.75rem;
+  }
+  .day {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: calc(0.625rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: transparent;
+    color: var(--color-navy);
+    font: 500 0.85rem / 1 var(--font-sans);
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+  /* hover: a raised neutral key, as a menu's row */
+  .day:hover {
+    background: var(--relief-face);
+    box-shadow: var(--relief-raised-sm);
+  }
+  .day[data-today="true"] {
+    font-weight: 800;
+    box-shadow: inset 0 0 0 1.5px var(--color-accent);
+  }
+  /* inside a range the strip is the cell's (the calendar draws it); the day
+     keeps its shape, so a today ring or a hover stays a rounded tile */
+  .day[data-range-middle="true"] {
+    background: transparent;
+    color: var(--color-navy);
+  }
+  .day[data-range-middle="true"]:hover {
+    background: var(--relief-face);
+  }
+  /* the strip also rounds where the month ends or starts mid-week */
+  .rdp-range_middle:not(:has(+ .rdp-range_middle, + .rdp-range_end)) {
+    border-top-right-radius: 0.625rem;
+    border-bottom-right-radius: 0.625rem;
+  }
+  :not(.rdp-range_middle, .rdp-range_start) + .rdp-range_middle {
+    border-top-left-radius: 0.625rem;
+    border-bottom-left-radius: 0.625rem;
+  }
+  .day[data-selected-single="true"],
+  .day[data-range-start="true"],
+  .day[data-range-end="true"] {
+    color: var(--color-on-accent);
+    font-weight: 700;
+    background: var(--color-accent);
+    box-shadow: var(--relief-accent-sm);
+    text-shadow: none;
+    /* a little smaller than the cell, so it never touches its neighbours */
+    scale: 0.88;
+  }
+  .day:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* ----------------------------------------------------------- separators */
+  .rule {
+    flex-shrink: 0;
+    background: var(--color-line);
+  }
+  /* softer between a list's items, stronger between the keys of a button group */
+  .rule[data-slot="item-separator"] {
+    background: var(--color-line-soft);
+  }
+  .rule[data-slot="button-group-separator"] {
+    background: var(--color-line-strong);
+  }
+  .rule[data-slot="sidebar-separator"] {
+    background: var(--color-sidebar-border);
+  }
+
+  /* ----------------------------------------------------------------- facts */
+  /* Facts (react/Facts.tsx): a record's facts, one row each on one edge — the
+     icon in a column at the start, a muted label over the value, a copy
+     button at the end that shows on hover and keyboard focus (always on touch
+     screens). One or two columns, side by side from md up. */
+  .facts {
+    --fact-icon: 1.125rem;
+    --fact-gap: 0.75rem;
+    --fact-text: 0.875rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-group) var(--space-section);
+    min-width: 0;
+    margin: 0;
+  }
+  .facts[data-size="sm"] {
+    --fact-icon: 1rem;
+    --fact-gap: 0.625rem;
+    --fact-text: 0.8125rem;
+    gap: var(--space-item) var(--space-group);
+  }
+  .facts[data-columns="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 48rem) {
+    .facts[data-columns="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* four: a recipe's times and servings, two by two on a phone, in a row from xl */
+  @media (min-width: 80rem) {
+    .facts[data-columns="4"] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .fact {
+    display: grid;
+    grid-template-columns: var(--fact-icon) minmax(0, 1fr) auto;
+    grid-template-areas: "icon label copy" "icon value copy";
+    column-gap: var(--fact-gap);
+    align-items: center;
+    min-width: 0;
+  }
+  /* no icon: the text takes its column, still on the block's start edge */
+  .fact:not(:has(> .fact-icon)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label copy" "value copy";
+  }
+  .fact-icon {
+    grid-area: icon;
+    align-self: start;
+    display: grid;
+    place-items: center;
+    /* on the value's line: under the label's 1rem */
+    margin-top: 1rem;
+    color: var(--color-muted);
+  }
+  .fact-icon svg {
+    width: var(--fact-icon);
+    height: var(--fact-icon);
+  }
+  .fact-label {
+    grid-area: label;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+  .fact-value {
+    grid-area: value;
+    min-width: 0;
+    margin: 0;
+    color: var(--color-navy);
+    font-size: var(--fact-text);
+    font-weight: 600;
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .fact-value[data-empty] {
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+  .fact-value a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 0.2em;
+  }
+  .fact-value a:hover {
+    text-decoration-color: currentColor;
+  }
+  /* several values (FactValue): a line each — the value, its muted note, its
+     own buttons at the end, shown on that line's hover — and «+N more» */
+  .fact-value[data-several] {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .fact-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .fact-item-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* the primary one of several: a small filled star after it, in the accent */
+  .fact-item-primary {
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--color-accent);
+  }
+  .fact-note {
+    flex-shrink: 1;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  .fact-item {
+    position: relative;
+  }
+  .fact-item > .fact-actions {
+    margin-inline-start: auto;
+    /* 24 px buttons on a 20 px line: a hair over it, clear of the label's line */
+    margin-block: -0.125rem;
+  }
+  /* a FactList: room under the label for its pencil, as under a control's */
+  .fact:has(> .fact-value > .fact-list) {
+    row-gap: 0.375rem;
+  }
+  /* where a pointer can hover, a line's buttons take no room at rest: they
+     come over its end on hover, on the paper (fading into it), so the value
+     and its note have the whole line */
+  @media (hover: hover) {
+    .fact-item > .fact-actions {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      margin: 0;
+      padding-inline-start: 1rem;
+      background: linear-gradient(to right, transparent, var(--app-page-bg, var(--color-paper)) 1rem);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+    .fact-item:is(:hover, :focus-within) > .fact-actions,
+    .fact-item > .fact-actions:has([data-state="copied"]) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  .fact-note {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fact-more {
+    justify-self: start;
+    cursor: pointer;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+    border-radius: calc(0.25rem * var(--radius-scale));
+    outline: none;
+  }
+  .fact-more:hover {
+    color: var(--color-navy);
+  }
+  .fact-more:focus-visible {
+    box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.35);
+  }
+  /* a wrong value (the backend's: FactList errors, FactValue invalid): in red with a
+     warning sign; the fact's label red too, the message under its values */
+  .fact-item[data-invalid] .fact-item-value {
+    color: var(--color-destructive);
+  }
+  .fact-item-warning {
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--color-destructive);
+  }
+  .fact:has([data-slot="fact-list"][data-invalid]) .fact-label {
+    color: var(--color-destructive);
+  }
+  /* the fact's buttons at its end: open it elsewhere (call, write), copy it */
+  .fact-actions {
+    grid-area: copy;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+  /* where a pointer can hover: there on hover and focus (and while it says
+     «Copied»), so a column of facts isn't a column of buttons; on touch
+     screens they stay */
+  @media (hover: hover) {
+    .fact :is(.fact-action, .fact-copy:not([data-state="copied"])) {
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .fact:hover :is(.fact-action, .fact-copy),
+    .fact:focus-within :is(.fact-action, .fact-copy) {
+      opacity: 1;
+    }
+    /* several values: each line's buttons on that line's hover only */
+    .fact .fact-item :is(.fact-action, .fact-copy:not([data-state="copied"])) {
+      opacity: 0;
+    }
+    .fact .fact-item:is(:hover, :focus-within) :is(.fact-action, .fact-copy) {
+      opacity: 1;
+    }
+  }
+
+  /* -------------------------------------------------------------- timeline */
+  /* Timeline (react/Timeline.tsx): a record's history. Each item keeps a rail
+     at its start edge (the marker, then a hairline down to the next item's
+     marker) and stacks its time, title and content beside it. One layout at
+     every width: the time is a muted line above the title. A marker with
+     nothing in it is a dot centred on the time's line; with an icon, initials
+     or an Avatar it is a round chip as tall as the time and the title. */
+  .timeline {
+    --timeline-chip: 1.75rem;
+    --timeline-dot: 0.625rem;
+    --timeline-gap: 0.75rem;
+    --timeline-entry: 1.25rem;
+    --timeline-day: var(--space-section);
+    --timeline-text: 0.875rem;
+    --timeline-leading: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .timeline[data-size="sm"] {
+    --timeline-chip: 1.5rem;
+    --timeline-dot: 0.5rem;
+    --timeline-gap: 0.625rem;
+    --timeline-entry: var(--space-group);
+    --timeline-day: var(--space-group);
+    --timeline-text: 0.8125rem;
+    --timeline-leading: 1.125rem;
+  }
+  .timeline-group-items {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .timeline-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-item);
+    min-width: 0;
+  }
+  .timeline > .timeline-group:not(:first-child) {
+    margin-top: var(--timeline-day);
+  }
+  .timeline-group-label {
+    color: var(--color-navy);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+  }
+  .timeline-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-inline-start: calc(var(--timeline-chip) + var(--timeline-gap));
+    padding-bottom: var(--timeline-entry);
+  }
+  .timeline-item:last-child {
+    padding-bottom: 0;
+  }
+  /* the rail: the marker on top, the hairline under it filling the item's
+     height (its bottom spacing included), stopping short of both markers */
+  .timeline-rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: var(--timeline-chip);
+  }
+  .timeline-rail::after {
+    content: "";
+    flex: 1;
+    width: 1px;
+    margin-block: 0.25rem;
+    background: var(--color-line);
+  }
+  .timeline-item:last-child > .timeline-rail::after {
+    display: none;
+  }
+  /* the chip: a pale wash of the variant with its hairline, the icon or the
+     initials in the variant's ink */
+  .timeline-marker {
+    --timeline-tone: var(--color-muted);
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--timeline-chip);
+    height: var(--timeline-chip);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--timeline-tone) 12%, var(--color-paper));
+    color: color-mix(in oklab, var(--timeline-tone) 75%, var(--color-navy));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--timeline-tone) 30%, var(--color-line));
+    font: 700 0.65rem / 1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .timeline-marker[data-variant="neutral"] {
+    background: var(--color-tint);
+    color: var(--color-body);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .timeline-marker[data-variant="accent"] { --timeline-tone: var(--color-accent); }
+  .timeline-marker[data-variant="success"] { --timeline-tone: var(--color-success); }
+  .timeline-marker[data-variant="warning"] { --timeline-tone: var(--color-warning); }
+  .timeline-marker[data-variant="destructive"] { --timeline-tone: var(--color-destructive); }
+  .timeline-marker svg {
+    width: calc(var(--timeline-chip) / 2);
+    height: calc(var(--timeline-chip) / 2);
+  }
+  /* bare: the icon alone on the rail, in the variant's ink (neutral muted) —
+     no wash, no rim — so next to the entries' badges it doesn't read as one */
+  .timeline-marker[data-bare],
+  .timeline-marker[data-bare][data-variant="neutral"] {
+    background: none;
+    box-shadow: none;
+  }
+  .timeline-marker[data-bare][data-variant="neutral"] {
+    color: var(--color-muted);
+  }
+  .timeline-marker[data-bare]:not([data-variant="neutral"]) {
+    color: color-mix(in oklab, var(--timeline-tone) 85%, var(--color-navy));
+  }
+  .timeline-marker[data-bare] svg {
+    width: calc(var(--timeline-chip) * 0.62);
+    height: calc(var(--timeline-chip) * 0.62);
+  }
+  /* an Avatar fills the chip and keeps its own ring and photo */
+  .timeline-marker:has(> [data-slot="avatar"]) {
+    background: none;
+    box-shadow: none;
+  }
+  .timeline-marker > [data-slot="avatar"] {
+    width: 100%;
+    height: 100%;
+  }
+  .timeline-marker > [data-slot="avatar"] .avatar-fallback {
+    font-size: 0.65rem;
+  }
+  /* the dot: solid in the variant, centred on the time's line */
+  .timeline-marker:empty {
+    width: var(--timeline-dot);
+    height: var(--timeline-dot);
+    margin-block: calc((1rem - var(--timeline-dot)) / 2);
+    background: var(--timeline-tone);
+    box-shadow: none;
+  }
+  .timeline-marker:empty[data-variant="neutral"] {
+    background: var(--color-line-strong);
+  }
+  .timeline-time {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .timeline-title {
+    color: var(--color-body);
+    font-size: var(--timeline-text);
+    line-height: var(--timeline-leading);
+    overflow-wrap: anywhere;
+  }
+  .timeline-title strong,
+  .timeline-title b {
+    color: var(--color-navy);
+    font-weight: 700;
+  }
+  /* the body: a readable measure, a little apart from the title */
+  .timeline-content {
+    max-width: 40rem;
+    margin-top: 0.375rem;
+    color: var(--color-body);
+    font-size: var(--timeline-text);
+    line-height: var(--timeline-leading);
+    overflow-wrap: anywhere;
+  }
+  /* a changed field per row: the name in a muted column as wide as the
+     longest name (up to 12rem), then old → new */
+  .timeline-changes {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+  }
+  .timeline-change {
+    display: contents;
+  }
+  .timeline-change dt {
+    max-width: 12rem;
+    color: var(--color-muted);
+  }
+  .timeline-change dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.375rem;
+    min-width: 0;
+    margin: 0;
+  }
+  .timeline-change-from {
+    color: var(--color-muted);
+  }
+  .timeline-change-arrow {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--color-muted);
+  }
+  .timeline-change-to {
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+  /* TimelineMore: the end of a paged history, on the entries' column (the
+     rail runs into it: there is more); its button sits on the text's edge */
+  .timeline-more {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+    padding-inline-start: calc(var(--timeline-chip) + var(--timeline-gap));
+    color: var(--color-muted);
+    font-size: var(--timeline-text);
+  }
+  .timeline-more > [data-slot="button"] {
+    margin-inline-start: -0.625rem;
+  }
+  .timeline-more-loading,
+  .timeline-more-error {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .timeline-more-error {
+    color: var(--color-destructive);
+  }
+
+  /* ----------------------------------------------------------- scroll fade */
+  /* a scrolling area inside a sheet, drawer or dialog: its content fades out
+     towards the top and bottom edges instead of being cut by them. The
+     padding keeps the content at rest out of the fades. */
+  .scroll-fade {
+    --fade: 0.875rem;
+    min-height: 0;
+    overflow-y: auto;
+    padding-block: var(--fade);
+    --fade-top: var(--fade);
+    --fade-bottom: var(--fade);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+    overscroll-behavior: contain;
+  }
+  /* with JavaScript (useScrollFade) only the edges with content beyond fade */
+  .scroll-fade[data-fade-ready]:not([data-fade-top]) {
+    --fade-top: 0px;
+  }
+  .scroll-fade[data-fade-ready]:not([data-fade-bottom]) {
+    --fade-bottom: 0px;
+  }
+
+  /* ------------------------------------------------------------ layout */
+  /* Page, Section, Stack, Grid (react/Layout.tsx):
+     the system's distances by role, so pages never pick their own */
+  /* the PageBar's height, one value for the bar and for what sticks under it
+     (PageHeader, PageFilters, sticky section headers), so they never drift apart */
+  :root {
+    --app-page-bar-height: 3.5rem;
+  }
+  /* the page's own background, for what sticks over it (bar, page header,
+     filters, section headers): paper on the inset sheet, the background elsewhere (they differ in
+     dark mode); SidebarInset sets it, a page without a shell uses the body's */
+  :root {
+    --app-page-bg: var(--color-surface);
+  }
+  .app-page-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-item);
+    height: var(--app-page-bar-height);
+    padding-inline: var(--space-page);
+    border-bottom: 1px solid var(--color-line-soft);
+    background: var(--app-page-bg);
+  }
+  /* PageBarTitle: the breadcrumb, on one line; heading, the current page is
+     the page's title in the section titles' type, the pages above it small and
+     muted — on a phone only the current one, cut short if it must */
+  .page-bar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .page-bar-title > ol {
+    flex-wrap: nowrap;
+  }
+  .page-bar-crumb {
+    flex-shrink: 0;
+  }
+  .page-bar-current {
+    min-width: 0;
+  }
+  .page-bar-current > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .page-bar-heading {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-navy);
+  }
+  /* PageBarActions: on the bar's right, on one line; the secondary ones as
+     buttons, or in a «⋯» menu on a phone */
+  .page-bar-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-item);
+    margin-inline-start: auto;
+  }
+  .page-bar-actions .btn {
+    white-space: nowrap;
+  }
+  .page-bar-more-buttons {
+    display: flex;
+    gap: var(--space-item);
+  }
+  .page-bar-more-menu {
+    display: none;
+  }
+  @media (max-width: 39.99rem) {
+    .page-bar-more-buttons {
+      display: none;
+    }
+    .page-bar-more-menu {
+      display: inline-flex;
+    }
+  }
+  /* PageBarSearch: a sunken sm field that is a button (it opens the app's
+     search palette); it takes the room between the title and the actions,
+     up to a comfortable width, and folds to a round icon on a phone */
+  .page-bar-search {
+    display: flex;
+    flex: 0 1 22rem;
+    min-width: 9rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: auto;
+    color: var(--color-muted);
+    text-align: start;
+    cursor: text;
+  }
+  .page-bar-search > svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+  .page-bar-search-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: color-mix(in oklab, var(--color-muted) 85%, transparent);
+  }
+  /* the pill: a raised capsule as wide as its label, which is in the ink */
+  .page-bar-search[data-look="pill"] {
+    flex: 0 0 auto;
+    min-width: 0;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .page-bar-search[data-look="pill"] .page-bar-search-text {
+    flex: 0 1 auto;
+    color: inherit;
+    font-weight: 600;
+  }
+  /* its keys stay keycaps (squarish), not the capsule's concentric circles */
+  .page-bar-search[data-look="pill"] .kbd {
+    min-width: 1.125rem;
+    border-radius: calc(0.3125rem * var(--radius-scale));
+    corner-shape: round;
+  }
+  /* the actions after it keep their own place, not pushed by both */
+  .page-bar-search ~ .page-bar-actions {
+    margin-inline-start: 0;
+  }
+  @media (max-width: 39.99rem) {
+    .page-bar-search {
+      flex: 0 0 auto;
+      width: var(--control-h);
+      min-width: 0;
+      justify-content: center;
+      padding: 0;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    /* (important: the shortcut's own inline-flex is a utility, a later layer) */
+    .page-bar-search > :not(svg) {
+      display: none !important;
+    }
+  }
+  /* AccentPicker: round swatches painted by each accent's own tokens, the
+     name under each; the chosen one ringed (a gap of paper, then the accent)
+     and ticked in its on-accent colour */
+  .accent-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+    gap: var(--space-group) var(--space-item);
+  }
+  .accent-picker-item {
+    display: grid;
+    justify-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem;
+    border-radius: calc(0.75rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    outline: none;
+    cursor: pointer;
+  }
+  .accent-picker-item:focus-visible {
+    box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.35);
+  }
+  .accent-picker-swatch {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      inset 0 -2px 3px rgb(0 0 0 / 0.12),
+      0 2px 6px -2px rgb(var(--accent-rgb) / 0.6);
+    transition: box-shadow 0.15s ease;
+  }
+  /* (an outline: its gap shows the page behind, whatever the mode) */
+  .accent-picker-item[data-state="checked"] .accent-picker-swatch {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  .accent-picker-check svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .accent-picker-label {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--color-muted);
+  }
+  .accent-picker-item[data-state="checked"] .accent-picker-label {
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+  /* Settings: groups of rows on a card (SettingsGroup, SettingRow), the
+     name and what it does on the left, the control on the right */
+  .settings-group {
+    display: grid;
+    gap: var(--space-item);
+    scroll-margin-top: 5rem;
+  }
+  .settings-group-header {
+    display: grid;
+    gap: 0.125rem;
+    padding-inline: 0.25rem;
+  }
+  .settings-group-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-navy);
+  }
+  .settings-group-icon {
+    display: grid;
+    place-items: center;
+    color: var(--color-accent-ink);
+  }
+  .settings-group-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .settings-group-description,
+  .settings-group-footer {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-muted);
+  }
+  .settings-group-footer {
+    padding-inline: 0.25rem;
+  }
+  .settings-group-rows {
+    border-radius: calc(1.25rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    background: var(--color-paper);
+    box-shadow:
+      inset 0 0 0 1px var(--color-line),
+      var(--shadow-card);
+  }
+  .setting-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-item) var(--space-group);
+    padding: 0.875rem var(--space-card-sm);
+  }
+  .setting-row + .setting-row {
+    border-top: 1px solid var(--color-line);
+  }
+  .setting-row-text {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+  .setting-row-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+  .setting-row-description {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-muted);
+    text-wrap: pretty;
+  }
+  .setting-row-control {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .setting-row-body {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  @media (max-width: 39.99rem) {
+    .setting-row:has(.setting-row-control > :not([data-slot="switch"])) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .setting-row:has(.setting-row-control > :not([data-slot="switch"])) .setting-row-control {
+      justify-content: flex-start;
+    }
+  }
+  /* NumberStepper: − value + on the sunken field's well */
+  .number-stepper {
+    --control-h: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    height: var(--control-h);
+    padding: 0.1875rem;
+    border-radius: 999px;
+    background: var(--color-field);
+    box-shadow:
+      inset 0 2px 4px -1px rgb(var(--ink-rgb) / calc(0.12 * var(--depth) * var(--shadow-strength))),
+      inset 0 0 0 1px var(--color-line);
+  }
+  .number-stepper[data-size="sm"] {
+    --control-h: 2rem;
+  }
+  .number-stepper-button {
+    display: grid;
+    place-items: center;
+    width: calc(var(--control-h) - 0.375rem);
+    height: calc(var(--control-h) - 0.375rem);
+    border-radius: 999px;
+    color: var(--color-accent-ink);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .number-stepper-button:hover:not(:disabled) {
+    background: var(--color-accent-soft);
+  }
+  .number-stepper-button:focus-visible,
+  .number-stepper-value:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  .number-stepper-button:disabled {
+    color: var(--color-muted);
+    opacity: 0.45;
+    cursor: default;
+  }
+  .number-stepper-button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .number-stepper-value {
+    min-width: 6.5rem;
+    padding-inline: 0.5rem;
+    border-radius: 0.5rem;
+    text-align: center;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-navy);
+  }
+  .number-stepper[data-size="sm"] .number-stepper-value {
+    min-width: 5rem;
+    font-size: 0.875rem;
+  }
+  .app-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-section);
+    min-width: 0;
+    padding: var(--space-page);
+    /* where sticky parts of the page stop: the top of the scroller, or under
+       the PageBar when the page has one */
+    --app-page-top: 0px;
+  }
+  .app-page-bar ~ .app-page {
+    --app-page-top: var(--app-page-bar-height);
+  }
+  /* a record page is often a form around its Split: the form takes no box of
+     its own, so the Split lays out (and lines up) as the Page's own child */
+  .app-page > form:has(> .app-split) {
+    display: contents;
+  }
+  /* the PageBar is the top of the stack of what sticks: its line gives way to
+     the one of the lowest stuck bar under it (a stuck PageHeader, PageFilters
+     or section title row), and, from md up where a sticky divided PageHeader
+     is always in view, to that header's line — one line for the top of the
+     page. The border stays (transparent), so the bar keeps its height */
+  .app-page-bar:has(~ .app-page > :is(.app-page-header, .app-page-filters)[data-stuck], ~ .app-page > .app-section > .app-section-header[data-stuck], ~ .app-page > form > .app-section > .app-section-header[data-stuck], ~ .app-page > .app-section > .app-section-item > .app-section-header[data-stuck], ~ .app-page > form > .app-section > .app-section-item > .app-section-header[data-stuck]) {
+    border-bottom-color: transparent;
+  }
+  /* the PageBar floats too once the page scrolls under it (data-scrolled), when
+     nothing under it sticks: then the lowest stuck bar casts the shadow */
+  .app-page-bar[data-scrolled] {
+    box-shadow: var(--shadow-stuck-drop);
+  }
+  .app-page-bar:has(~ .app-page > :is(.app-page-header, .app-page-filters)[data-stuck], ~ .app-page > .app-section > .app-section-header[data-stuck], ~ .app-page > form > .app-section > .app-section-header[data-stuck], ~ .app-page > .app-section > .app-section-item > .app-section-header[data-stuck], ~ .app-page > form > .app-section > .app-section-item > .app-section-header[data-stuck]) {
+    box-shadow: none;
+  }
+  @media (min-width: 48rem) {
+    .app-page-bar:has(~ .app-page > .app-page-header[data-divided][data-sticky]) {
+      border-bottom-color: transparent;
+    }
+    /* a page that opens on a sticky PageHeader or PageFilters: they will cast
+       the shadow once stuck, so the bar casts none of its own meanwhile — else
+       for the first pixels (the header sits a hair below its stuck place) the
+       bar's shadow fell over the header and then jumped under it: a flash */
+    .app-page-bar[data-scrolled]:has(~ .app-page > :is(.app-page-header, .app-page-filters)[data-sticky]:first-child, ~ .app-page > form:first-child > :is(.app-page-header, .app-page-filters)[data-sticky]:first-child) {
+      box-shadow: none;
+    }
+  }
+
+  /* PageFilters: a row of labelled fields under the page header, lined up on
+     their bottom edge (the controls), wrapping when they don't fit */
+  .app-page-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-group);
+    min-width: 0;
+  }
+  @media (min-width: 48rem) {
+    /* stuck under the PageBar. It bleeds to the page's edges (the page padding
+       back inside) and pads its top and bottom (taken back by the margins, so
+       at rest it sits where a plain one would), so its paper covers everything
+       scrolling under it once stuck (see [data-stuck] below) */
+    .app-page-filters[data-sticky] {
+      position: sticky;
+      /* under a sticky PageHeader too (its height, measured by PageHeader) */
+      top: calc(var(--app-page-top, 0px) + var(--app-page-header-height, 0px));
+      z-index: 9;
+      margin: calc(-1 * var(--space-group)) calc(-1 * var(--space-page));
+      padding: var(--space-group) var(--space-page);
+    }
+  }
+  .app-page-header,
+  .app-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    /* the title on top, the same line in every section: actions don't move it */
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-item) var(--space-group);
+  }
+  @media (min-width: 48rem) {
+    /* PageHeader sticky: stuck under the PageBar like the sticky PageFilters
+       (bled to the page's edges, padded top and bottom and taken back by the
+       margins, so at rest it sits where a plain one would); its height,
+       measured by PageHeader on the Page, pushes down what sticks below it */
+    .app-page-header[data-sticky] {
+      position: sticky;
+      top: var(--app-page-top, 0px);
+      z-index: 9;
+      margin: calc(-1 * var(--space-group)) calc(-1 * var(--space-page));
+      padding: var(--space-group) var(--space-page);
+    }
+  }
+  .app-page-heading,
+  .app-section-heading {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .app-page-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-navy);
+  }
+  .app-page-description,
+  .app-section-description {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+  .app-section-title {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-navy);
+  }
+  .app-page-actions,
+  .app-section-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-item);
+  }
+  /* a Section's actions (sm buttons, set by Section) sit on the title's line,
+     centred on it and as tall as it: a bigger control overflows it evenly into
+     the room around the row, so a section with actions has its title where one
+     without has it, side by side in a Grid */
+  .app-section-actions {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    height: calc(1.0625rem * 1.2);
+  }
+  /* on one line with the title, also on a phone: the title and its
+     description take what is left (wrapping), the actions stay at its end */
+  .app-section-header:has(> .app-section-actions) {
+    flex-wrap: nowrap;
+  }
+  .app-section-header:has(> .app-section-actions) > .app-section-heading {
+    flex: 1 1 auto;
+  }
+  /* Section stickyHeader: the title row stays under the PageBar, the sticky
+     PageHeader and the sticky PageFilters (their heights, measured by them,
+     from md up where they stick) while its section scrolls by. Padded on the paper (taken back by
+     the margins, so at rest nothing moves) so the content scrolling under it
+     doesn't show around its text; sideways only half a group gap, so it never
+     overlaps a neighbouring section in a Grid */
+  .app-section-header[data-sticky] {
+    position: sticky;
+    top: var(--app-page-top, 0px);
+    z-index: 8;
+    margin: calc(-1 * var(--space-item)) calc(var(--space-group) / -2);
+    padding: var(--space-item) calc(var(--space-group) / 2);
+  }
+  @media (min-width: 48rem) {
+    .app-section-header[data-sticky] {
+      top: calc(var(--app-page-top, 0px) + var(--app-page-header-height, 0px) + var(--app-page-filters-height, 0px));
+    }
+  }
+  /* the paper and the hairline only once stuck: at rest the bled padding is
+     part of the page, and an opaque paper there would cut the glow of the
+     PageHeader's buttons above the filters (or the shadows of the cards above
+     and beside a section's title row) with a straight edge. Nothing scrolls
+     under them until they stick, so there is nothing to hide before */
+  .app-page-header[data-stuck],
+  .app-page-filters[data-stuck],
+  .app-section-header[data-stuck] {
+    background: var(--app-page-bg);
+    box-shadow: var(--shadow-stuck);
+  }
+  /* PageHeader divided: its hairline at rest too, as wide as the header (the
+     page's width once it bleeds, sticky from md up); a plain one gets the
+     group gap under its content for the line to sit in */
+  .app-page-header[data-divided] {
+    box-shadow: 0 1px 0 var(--color-line-soft);
+  }
+  .app-page-header[data-divided][data-stuck] {
+    box-shadow: var(--shadow-stuck);
+  }
+  /* the divided header and the PageBar read as one block: its title a group
+     gap under the bar (the bar has its own air under the breadcrumb), its
+     content a section gap above its line */
+  .app-page > .app-page-header[data-divided]:first-child {
+    margin-top: calc(-1 * var(--space-page));
+    padding-top: var(--space-group);
+  }
+  .app-page > .app-page-header[data-divided] {
+    padding-bottom: var(--space-section);
+  }
+  /* where the PageBar keeps its own line (a header that doesn't stick, or a
+     phone) the header is a band between two lines: centred in it */
+  .app-page > .app-page-header[data-divided]:first-child:not([data-sticky]) {
+    padding-top: var(--space-section);
+  }
+  @media (max-width: 47.999rem) {
+    .app-page > .app-page-header[data-divided][data-sticky]:first-child {
+      padding-top: var(--space-section);
+    }
+  }
+  /* where it doesn't bleed (not sticky, or a phone), it does for its line: to
+     the page's sides, like a divided section's */
+  .app-page-header[data-divided]:not([data-sticky]) {
+    margin-inline: calc(-1 * var(--space-page));
+    padding-inline: var(--space-page);
+  }
+  @media (max-width: 47.999rem) {
+    .app-page-header[data-divided][data-sticky] {
+      margin-inline: calc(-1 * var(--space-page));
+      padding-inline: var(--space-page);
+    }
+  }
+  /* PageFilters that open the page (sticky, no PageHeader before them: a list
+     whose title is the breadcrumb's): from md up they read as one block with
+     the PageBar at rest too — right under it, the bar's line given to them —
+     and a list's untitled divided section right after them opens on their
+     line (the table's header sits on it, no second line a section gap below) */
+  @media (min-width: 48rem) {
+    .app-page > .app-page-filters[data-sticky]:not(.app-page-header ~ *) {
+      margin-top: calc(-1 * var(--space-page));
+      background: var(--app-page-bg);
+      box-shadow: 0 1px 0 var(--color-line-soft);
+    }
+    .app-page > .app-page-filters[data-sticky][data-stuck]:not(.app-page-header ~ *) {
+      box-shadow: var(--shadow-stuck);
+    }
+    .app-page-bar:has(~ .app-page > .app-page-filters[data-sticky]:not(.app-page-header ~ *)) {
+      border-bottom-color: transparent;
+    }
+    .app-page > .app-page-filters[data-sticky]:not(.app-page-header ~ *) + .app-section[data-divided]:not(:has(> .app-section-header, > .app-section-item > .app-section-header)) {
+      border-top-color: transparent;
+      margin-top: calc(var(--space-group) - var(--space-section) - 1px);
+    }
+  }
+  /* one hairline for everything stuck: only the lowest stuck bar draws it, so
+     a stuck PageHeader, the PageFilters and a section's title row under it
+     read as one bar (no line between them) */
+  /* (a title row stuck inside a column — a Split's — spans only that column:
+     the bar above keeps its line and shadow over the other) */
+  .app-page:has(> .app-page-filters[data-stuck]) > .app-page-header[data-stuck],
+  .app-page:has(> .app-section > .app-section-header[data-stuck], > form > .app-section > .app-section-header[data-stuck], > .app-section > .app-section-item > .app-section-header[data-stuck], > form > .app-section > .app-section-item > .app-section-header[data-stuck]) > .app-page-header[data-stuck],
+  .app-page:has(> .app-section > .app-section-header[data-stuck], > form > .app-section > .app-section-header[data-stuck], > .app-section > .app-section-item > .app-section-header[data-stuck], > form > .app-section > .app-section-item > .app-section-header[data-stuck]) > .app-page-filters[data-stuck] {
+    box-shadow: none;
+  }
+  .app-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-group);
+    min-width: 0;
+  }
+  /* Section collapsible: an accordion of one. Its item is no box (the title
+     row and the content stay the section's rows); the content folds to
+     nothing — its group gap folded with it (a padding, taken back by a margin)
+     — and, folded, is out of sight and of the tab order but still in the
+     page. Height eases where the browser can animate to auto */
+  .app-section-item {
+    display: contents;
+  }
+  .app-section-body {
+    margin-top: calc(-1 * var(--space-group));
+    overflow-x: visible;
+    overflow-y: clip;
+    /* the fields' rings and ghost rims stay whole */
+    overflow-clip-margin: 0.5rem;
+    interpolate-size: allow-keywords;
+    transition:
+      height 0.2s ease-out,
+      visibility 0.2s allow-discrete;
+  }
+  .app-section-body[data-state="closed"] {
+    height: 0;
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app-section-body {
+      transition: none;
+    }
+  }
+  .app-section-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-group);
+    padding-top: var(--space-group);
+  }
+  /* the title is the toggle: the whole title, with a chevron after it that
+     turns when folded */
+  .app-section-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: 100%;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    border-radius: calc(0.375rem * var(--radius-scale));
+    corner-shape: var(--corner);
+    outline: none;
+  }
+  .app-section-toggle:focus-visible {
+    box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.35);
+  }
+  .app-section-toggle > svg {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-muted);
+    transition:
+      transform 0.2s ease-out,
+      color 0.2s;
+  }
+  .app-section-toggle:hover > svg {
+    color: var(--color-navy);
+  }
+  .app-section-toggle[data-state="closed"] > svg {
+    transform: rotate(-90deg);
+  }
+  /* Section divided: a hairline above it, spanning only its column; the title
+     sits a group gap under it, closer than the block above (a section gap),
+     so the line belongs to the section it opens */
+  .app-section[data-divided] {
+    border-top: 1px solid var(--color-line-soft);
+    padding-top: var(--space-group);
+  }
+  /* a divided section without a title that opens on a bleed table (a list's):
+     the line is the table's top edge — its header row sits right on it, no gap */
+  .app-section[data-divided]:not(:has(> .app-section-header, > .app-section-item > .app-section-header)):has(> [data-slot="table-container"][data-bleed]:first-child) {
+    padding-top: 0;
+  }
+  /* on a page, its line reaches the page's sides (the inset's edges): the
+     section bleeds through the page padding and takes it back inside; in a
+     divided Split the inner side stops at the vertical line instead (below) */
+  .app-page > .app-section[data-divided],
+  .app-split .app-section[data-divided] {
+    /* how far it bleeds on each side (a divided Split's inner side: to the
+       vertical line), shared with its sticky title row */
+    --app-section-bleed-start: var(--space-page);
+    --app-section-bleed-end: var(--space-page);
+    margin-inline: calc(-1 * var(--app-section-bleed-start)) calc(-1 * var(--app-section-bleed-end));
+    padding-inline: var(--app-section-bleed-start) var(--app-section-bleed-end);
+  }
+  /* a divided section's sticky title row bleeds as far as its line: once
+     stuck it is a bar from the inset's edge to the vertical line, not a box */
+  .app-section[data-divided] > .app-section-header[data-sticky],
+  .app-section[data-divided] > .app-section-item > .app-section-header[data-sticky] {
+    margin-inline: calc(-1 * var(--app-section-bleed-start, 0px)) calc(-1 * var(--app-section-bleed-end, 0px));
+    padding-inline: var(--app-section-bleed-start, 0px) var(--app-section-bleed-end, 0px);
+  }
+  .app-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-group);
+    min-width: 0;
+  }
+  .app-stack[data-direction="row"] {
+    flex-direction: row;
+    align-items: center;
+  }
+  .app-stack[data-wrap] {
+    flex-wrap: wrap;
+  }
+  .app-stack[data-align="start"] { align-items: flex-start; }
+  .app-stack[data-align="center"] { align-items: center; }
+  .app-stack[data-align="end"] { align-items: flex-end; }
+  .app-stack[data-align="stretch"] { align-items: stretch; }
+  .app-stack[data-align="baseline"] { align-items: baseline; }
+  .app-stack[data-justify="start"] { justify-content: flex-start; }
+  .app-stack[data-justify="center"] { justify-content: center; }
+  .app-stack[data-justify="end"] { justify-content: flex-end; }
+  .app-stack[data-justify="between"] { justify-content: space-between; }
+  .app-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-group);
+    min-width: 0;
+  }
+  .app-grid[data-cols="auto"] {
+    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  }
+  @media (min-width: 48rem) {
+    .app-grid[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .app-grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .app-grid[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 64rem) {
+    .app-grid[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .app-stack[data-gap="item"],
+  .app-grid[data-gap="item"] { gap: var(--space-item); }
+  .app-stack[data-gap="section"],
+  .app-grid[data-gap="section"] { gap: var(--space-section); }
+
+  /* Split: a side panel (SplitAside) and the main column, stacked, then side by
+     side from its breakpoint (data-from), in source order. The panel is half
+     the Split or a third (the width of a 3-column Grid's column); the main
+     column takes the rest and may shrink (min-width: 0) */
+  .app-split {
+    --app-split-gap: var(--space-group);
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-split-gap);
+    min-width: 0;
+  }
+  .app-split[data-gap="item"] { --app-split-gap: var(--space-item); }
+  .app-split[data-gap="section"] { --app-split-gap: var(--space-section); }
+  .app-split-aside {
+    --app-split-aside-width: calc((100% - var(--app-split-gap)) / 2);
+    /* where a sticky panel stops: one page padding under the PageBar, the
+       sticky PageHeader and PageFilters (their heights, set on the Page) and the sticky title
+       row of the Section it is in (set on the section); they stick from md
+       up, like the Split's columns */
+    --app-split-top: calc(
+      var(--app-page-top, 0px) + var(--app-page-header-height, 0px) + var(--app-page-filters-height, 0px) +
+        var(--app-section-header-height, 0px) + var(--space-page)
+    );
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-group);
+    min-width: 0;
+  }
+  /* divided: a hairline between the panel and the main column — under it while
+     stacked first, above it while stacked after; once side by side, a
+     vertical line the whole height of the Split, drawn by the main column
+     (it stretches; a sticky panel doesn't), the gap on both sides of it */
+  .app-split-aside[data-divided] {
+    border-top: 1px solid var(--color-line-soft);
+    padding-top: var(--app-split-gap);
+    /* stacked, its line reaches the page's sides like a divided section's */
+    margin-inline: calc(-1 * var(--space-page));
+    padding-inline: var(--space-page);
+  }
+  .app-split-aside[data-divided][data-stacked="first"] {
+    border-top: 0;
+    padding-top: 0;
+    border-bottom: 1px solid var(--color-line-soft);
+    padding-bottom: var(--app-split-gap);
+  }
+  /* stacked="first": above the main column while stacked, in its place once side by side */
+  .app-split-aside[data-stacked="first"] {
+    order: -1;
+  }
+  .app-split-aside[data-width="third"] {
+    --app-split-aside-width: calc((100% - 2 * var(--app-split-gap)) / 3);
+  }
+  /* two-fifths: a recipe's ingredients beside its steps, as on the iPad */
+  .app-split-aside[data-width="two-fifths"] {
+    --app-split-aside-width: calc((100% - var(--app-split-gap)) * 0.4);
+  }
+  /* fill: one screen under the PageBar (less the page padding above and below);
+     its last block stretches into it and may shrink (a PDF frame, an image) */
+  .app-split-aside[data-fill] {
+    height: calc(100dvh - var(--app-page-top, 0px) - 2 * var(--space-page));
+  }
+  .app-split-aside[data-fill] > :last-child {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  /* a Card there: its last part (the content) fills the card the same way, so a
+     PDF frame or an image inside stretches with no className */
+  .app-split-aside[data-fill] > [data-slot="card"]:last-child > [data-slot="card-content"]:last-child {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  /* side by side: the main column takes the rest; a sticky panel keeps its own
+     height (align-self) so it can stay in view while the main column scrolls,
+     and a filling one is the screen under everything that sticks above it */
+  @media (min-width: 48rem) {
+    .app-split[data-from="md"] { flex-direction: row; }
+    .app-split[data-from="md"] > * { flex: 1 1 0; min-width: 0; }
+    .app-split[data-from="md"] > .app-split-aside { flex: 0 0 var(--app-split-aside-width); }
+    .app-split[data-from="md"] > .app-split-aside[data-stacked="first"] { order: 0; }
+    /* side="start": on the left once side by side, wherever it is in the code */
+    .app-split[data-from="md"] > .app-split-aside[data-side="start"] { order: -1; }
+    .app-split[data-from="md"] > .app-split-aside[data-divided] { border: 0; padding: 0; margin-inline: 0; }
+    .app-split[data-from="md"]:has(> .app-split-aside[data-divided]:last-child:not([data-side="start"])) > :not(.app-split-aside) { border-inline-end: 1px solid var(--color-line-soft); padding-inline-end: var(--app-split-gap); }
+    .app-split[data-from="md"]:has(> .app-split-aside[data-divided]:is(:first-child, [data-side="start"])) > :not(.app-split-aside) { border-inline-start: 1px solid var(--color-line-soft); padding-inline-start: var(--app-split-gap); }
+    /* the last thing on the page: the line runs to the page's bottom (the inset's
+       edge) — the Split fills what is left of the page and its main column
+       bleeds through the page's bottom padding */
+    .app-page > .app-split[data-from="md"]:last-child:has(> .app-split-aside[data-divided]),
+    .app-page > form:last-child > .app-split[data-from="md"]:last-child:has(> .app-split-aside[data-divided]) { flex: 1; }
+    .app-page > .app-split[data-from="md"]:last-child:has(> .app-split-aside[data-divided]) > :not(.app-split-aside),
+    .app-page > form:last-child > .app-split[data-from="md"]:last-child:has(> .app-split-aside[data-divided]) > :not(.app-split-aside) { margin-bottom: calc(-1 * var(--space-page)); padding-bottom: var(--space-page); }
+    /* followed by a divided block (a divided Section, or a Split of them): the
+       line runs down through the page's gap to that block's hairline (a T) */
+    .app-page > .app-split[data-from="md"]:has(> .app-split-aside[data-divided]):has(+ .app-section[data-divided], + .app-split .app-section[data-divided]) > :not(.app-split-aside),
+    .app-page > form > .app-split[data-from="md"]:has(> .app-split-aside[data-divided]):has(+ .app-section[data-divided], + .app-split .app-section[data-divided]) > :not(.app-split-aside) { margin-bottom: calc(-1 * var(--space-section)); padding-bottom: var(--space-section); }
+    /* under a divided PageHeader the vertical line starts at the header's line (a T):
+       the main column reaches up through the page's gap (less the bleed of a sticky header) */
+    .app-page-header[data-divided] + .app-split[data-from="md"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside),
+    .app-page-header[data-divided] + form > .app-split[data-from="md"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside) { margin-top: calc(-1 * var(--space-section)); padding-top: var(--space-section); }
+    .app-page-header[data-divided][data-sticky] + .app-split[data-from="md"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside),
+    .app-page-header[data-divided][data-sticky] + form > .app-split[data-from="md"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside) { margin-top: calc(var(--space-group) - var(--space-section)); padding-top: calc(var(--space-section) - var(--space-group)); }
+    /* the hairlines of divided sections meet the vertical one (T joints), on both sides of it */
+    .app-split[data-from="md"]:has(> .app-split-aside[data-divided]:last-child:not([data-side="start"])) > :not(.app-split-aside) .app-section[data-divided],
+    .app-split[data-from="md"] > .app-split-aside[data-divided]:is(:first-child, [data-side="start"]) .app-section[data-divided] { --app-section-bleed-end: var(--app-split-gap); }
+    .app-split[data-from="md"] > .app-split-aside[data-divided]:last-child:not([data-side="start"]) .app-section[data-divided],
+    .app-split[data-from="md"]:has(> .app-split-aside[data-divided]:is(:first-child, [data-side="start"])) > :not(.app-split-aside) .app-section[data-divided] { --app-section-bleed-start: var(--app-split-gap); }
+    .app-split[data-from="md"] > .app-split-aside[data-sticky] { position: sticky; top: var(--app-split-top); align-self: flex-start; }
+    .app-split[data-from="md"] > .app-split-aside[data-fill] { height: calc(100dvh - var(--app-split-top) - var(--space-page)); }
+  }
+  @media (min-width: 64rem) {
+    .app-split[data-from="lg"] { flex-direction: row; }
+    .app-split[data-from="lg"] > * { flex: 1 1 0; min-width: 0; }
+    .app-split[data-from="lg"] > .app-split-aside { flex: 0 0 var(--app-split-aside-width); }
+    .app-split[data-from="lg"] > .app-split-aside[data-stacked="first"] { order: 0; }
+    /* side="start": on the left once side by side, wherever it is in the code */
+    .app-split[data-from="lg"] > .app-split-aside[data-side="start"] { order: -1; }
+    .app-split[data-from="lg"] > .app-split-aside[data-divided] { border: 0; padding: 0; margin-inline: 0; }
+    .app-split[data-from="lg"]:has(> .app-split-aside[data-divided]:last-child:not([data-side="start"])) > :not(.app-split-aside) { border-inline-end: 1px solid var(--color-line-soft); padding-inline-end: var(--app-split-gap); }
+    .app-split[data-from="lg"]:has(> .app-split-aside[data-divided]:is(:first-child, [data-side="start"])) > :not(.app-split-aside) { border-inline-start: 1px solid var(--color-line-soft); padding-inline-start: var(--app-split-gap); }
+    /* the last thing on the page: the line runs to the page's bottom (the inset's
+       edge) — the Split fills what is left of the page and its main column
+       bleeds through the page's bottom padding */
+    .app-page > .app-split[data-from="lg"]:last-child:has(> .app-split-aside[data-divided]),
+    .app-page > form:last-child > .app-split[data-from="lg"]:last-child:has(> .app-split-aside[data-divided]) { flex: 1; }
+    .app-page > .app-split[data-from="lg"]:last-child:has(> .app-split-aside[data-divided]) > :not(.app-split-aside),
+    .app-page > form:last-child > .app-split[data-from="lg"]:last-child:has(> .app-split-aside[data-divided]) > :not(.app-split-aside) { margin-bottom: calc(-1 * var(--space-page)); padding-bottom: var(--space-page); }
+    /* followed by a divided block (a divided Section, or a Split of them): the
+       line runs down through the page's gap to that block's hairline (a T) */
+    .app-page > .app-split[data-from="lg"]:has(> .app-split-aside[data-divided]):has(+ .app-section[data-divided], + .app-split .app-section[data-divided]) > :not(.app-split-aside),
+    .app-page > form > .app-split[data-from="lg"]:has(> .app-split-aside[data-divided]):has(+ .app-section[data-divided], + .app-split .app-section[data-divided]) > :not(.app-split-aside) { margin-bottom: calc(-1 * var(--space-section)); padding-bottom: var(--space-section); }
+    /* under a divided PageHeader the vertical line starts at the header's line (a T):
+       the main column reaches up through the page's gap (less the bleed of a sticky header) */
+    .app-page-header[data-divided] + .app-split[data-from="lg"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside),
+    .app-page-header[data-divided] + form > .app-split[data-from="lg"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside) { margin-top: calc(-1 * var(--space-section)); padding-top: var(--space-section); }
+    .app-page-header[data-divided][data-sticky] + .app-split[data-from="lg"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside),
+    .app-page-header[data-divided][data-sticky] + form > .app-split[data-from="lg"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside) { margin-top: calc(var(--space-group) - var(--space-section)); padding-top: calc(var(--space-section) - var(--space-group)); }
+    /* the hairlines of divided sections meet the vertical one (T joints), on both sides of it */
+    .app-split[data-from="lg"]:has(> .app-split-aside[data-divided]:last-child:not([data-side="start"])) > :not(.app-split-aside) .app-section[data-divided],
+    .app-split[data-from="lg"] > .app-split-aside[data-divided]:is(:first-child, [data-side="start"]) .app-section[data-divided] { --app-section-bleed-end: var(--app-split-gap); }
+    .app-split[data-from="lg"] > .app-split-aside[data-divided]:last-child:not([data-side="start"]) .app-section[data-divided],
+    .app-split[data-from="lg"]:has(> .app-split-aside[data-divided]:is(:first-child, [data-side="start"])) > :not(.app-split-aside) .app-section[data-divided] { --app-section-bleed-start: var(--app-split-gap); }
+    .app-split[data-from="lg"] > .app-split-aside[data-sticky] { position: sticky; top: var(--app-split-top); align-self: flex-start; }
+    .app-split[data-from="lg"] > .app-split-aside[data-fill] { height: calc(100dvh - var(--app-split-top) - var(--space-page)); }
+  }
+  @media (min-width: 80rem) {
+    .app-split[data-from="xl"] { flex-direction: row; }
+    .app-split[data-from="xl"] > * { flex: 1 1 0; min-width: 0; }
+    .app-split[data-from="xl"] > .app-split-aside { flex: 0 0 var(--app-split-aside-width); }
+    .app-split[data-from="xl"] > .app-split-aside[data-stacked="first"] { order: 0; }
+    /* side="start": on the left once side by side, wherever it is in the code */
+    .app-split[data-from="xl"] > .app-split-aside[data-side="start"] { order: -1; }
+    .app-split[data-from="xl"] > .app-split-aside[data-divided] { border: 0; padding: 0; margin-inline: 0; }
+    .app-split[data-from="xl"]:has(> .app-split-aside[data-divided]:last-child:not([data-side="start"])) > :not(.app-split-aside) { border-inline-end: 1px solid var(--color-line-soft); padding-inline-end: var(--app-split-gap); }
+    .app-split[data-from="xl"]:has(> .app-split-aside[data-divided]:is(:first-child, [data-side="start"])) > :not(.app-split-aside) { border-inline-start: 1px solid var(--color-line-soft); padding-inline-start: var(--app-split-gap); }
+    /* the last thing on the page: the line runs to the page's bottom (the inset's
+       edge) — the Split fills what is left of the page and its main column
+       bleeds through the page's bottom padding */
+    .app-page > .app-split[data-from="xl"]:last-child:has(> .app-split-aside[data-divided]),
+    .app-page > form:last-child > .app-split[data-from="xl"]:last-child:has(> .app-split-aside[data-divided]) { flex: 1; }
+    .app-page > .app-split[data-from="xl"]:last-child:has(> .app-split-aside[data-divided]) > :not(.app-split-aside),
+    .app-page > form:last-child > .app-split[data-from="xl"]:last-child:has(> .app-split-aside[data-divided]) > :not(.app-split-aside) { margin-bottom: calc(-1 * var(--space-page)); padding-bottom: var(--space-page); }
+    /* followed by a divided block (a divided Section, or a Split of them): the
+       line runs down through the page's gap to that block's hairline (a T) */
+    .app-page > .app-split[data-from="xl"]:has(> .app-split-aside[data-divided]):has(+ .app-section[data-divided], + .app-split .app-section[data-divided]) > :not(.app-split-aside),
+    .app-page > form > .app-split[data-from="xl"]:has(> .app-split-aside[data-divided]):has(+ .app-section[data-divided], + .app-split .app-section[data-divided]) > :not(.app-split-aside) { margin-bottom: calc(-1 * var(--space-section)); padding-bottom: var(--space-section); }
+    /* under a divided PageHeader the vertical line starts at the header's line (a T):
+       the main column reaches up through the page's gap (less the bleed of a sticky header) */
+    .app-page-header[data-divided] + .app-split[data-from="xl"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside),
+    .app-page-header[data-divided] + form > .app-split[data-from="xl"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside) { margin-top: calc(-1 * var(--space-section)); padding-top: var(--space-section); }
+    .app-page-header[data-divided][data-sticky] + .app-split[data-from="xl"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside),
+    .app-page-header[data-divided][data-sticky] + form > .app-split[data-from="xl"]:has(> .app-split-aside[data-divided]) > :not(.app-split-aside) { margin-top: calc(var(--space-group) - var(--space-section)); padding-top: calc(var(--space-section) - var(--space-group)); }
+    /* the hairlines of divided sections meet the vertical one (T joints), on both sides of it */
+    .app-split[data-from="xl"]:has(> .app-split-aside[data-divided]:last-child:not([data-side="start"])) > :not(.app-split-aside) .app-section[data-divided],
+    .app-split[data-from="xl"] > .app-split-aside[data-divided]:is(:first-child, [data-side="start"]) .app-section[data-divided] { --app-section-bleed-end: var(--app-split-gap); }
+    .app-split[data-from="xl"] > .app-split-aside[data-divided]:last-child:not([data-side="start"]) .app-section[data-divided],
+    .app-split[data-from="xl"]:has(> .app-split-aside[data-divided]:is(:first-child, [data-side="start"])) > :not(.app-split-aside) .app-section[data-divided] { --app-section-bleed-start: var(--app-split-gap); }
+    .app-split[data-from="xl"] > .app-split-aside[data-sticky] { position: sticky; top: var(--app-split-top); align-self: flex-start; }
+    .app-split[data-from="xl"] > .app-split-aside[data-fill] { height: calc(100dvh - var(--app-split-top) - var(--space-page)); }
+  }
+
+  /* ----------------------------------------------------------- sidebar */
+  /* the floating sidebar's corner, and the one of what sits in it (rows, the
+     search): concentric with it, 0.5rem in (the container's and group's p-2);
+     the plain and mobile sidebars use the same, so rows look alike in every variant */
+  [data-slot="sidebar-wrapper"],
+  [data-slot="sidebar"][data-mobile] {
+    --sidebar-radius: calc(1.375rem * var(--radius-scale));
+    --sidebar-item-radius: max(calc(var(--sidebar-radius) - 0.5rem), calc(0.5rem * var(--radius-scale)));
+  }
+  /* the scrolling list fades out at an edge with more behind it, so it reads
+     as scrollable: the bottom fade shows while there is more below and goes
+     as the end arrives, the top one grows in as soon as it scrolls. Without
+     scroll-driven animations only the bottom one shows, always */
+  [data-slot="sidebar-content"] {
+    --sidebar-fade-top: 0rem;
+    --sidebar-fade-bottom: 2rem;
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--sidebar-fade-top), #000 calc(100% - var(--sidebar-fade-bottom)), transparent);
+  }
+  @supports (animation-timeline: scroll()) {
+    [data-slot="sidebar-content"] {
+      /* nothing to scroll: the timeline is inactive and neither fade shows */
+      --sidebar-fade-bottom: 0rem;
+      animation: sidebar-fade-top linear both, sidebar-fade-bottom linear both;
+      animation-timeline: scroll(self block), scroll(self block);
+      animation-range: 0 2rem, calc(100% - 2rem) 100%;
+    }
+  }
+  /* on a phone the sidebar is a sheet in the sidebar's tint */
+  .dialog[data-slot="sidebar"][data-mobile] {
+    background: var(--color-sidebar);
+  }
+  /* floating: the white sheet with a hairline rim */
+  [data-slot="sidebar"][data-variant="floating"] [data-slot="sidebar-inner"] {
+    box-shadow:
+      inset 0 0 0 1px var(--color-line),
+      var(--shadow-soft);
+  }
+  /* inset: the page is a white sheet beside the sidebar, its corner concentric
+     with the gap around it, its rim an outer ring */
+  @media (min-width: 48rem) {
+    [data-slot="sidebar"][data-variant="inset"] ~ [data-slot="sidebar-inset"] {
+      border-radius: calc(1.5rem * var(--radius-scale) + var(--sidebar-inset-padding, var(--space-page)));
+      corner-shape: var(--corner);
+      box-shadow:
+        0 0 0 1px var(--color-line),
+        var(--shadow-soft);
+    }
+  }
+  /* the account menu's theme row: a menu row's insets */
+  [data-slot="sidebar-user-theme"] {
+    padding: 0.375rem 0.625rem;
+  }
+  .field[data-slot="sidebar-input"] {
+    border-radius: var(--sidebar-item-radius);
+  }
+  .badge.sidebar-menu-badge {
+    font-size: 0.7rem;
+  }
+  /* sub rows hang off a guide line, the current one ticked in the accent on it */
+  .sidebar-menu-sub {
+    margin-inline: 0.875rem;
+    padding-inline: 0.625rem;
+  }
+  .sidebar-menu-sub-tick::before {
+    left: calc(-0.625rem - 1.5px);
+  }
+  .sidebar-menu-sub-button {
+    border-radius: calc(0.625rem * var(--radius-scale));
+    corner-shape: var(--corner);
+  }
+
+  /* ----------------------------------------------------------- date input */
+  /* the typed DD/MM/YYYY and HH:MM fields (DateInput, TimeInput): focused, or
+     the one a calendar click fills next (data-active), it gets the focus ring;
+     a comparison field's is blue. A div, so invalid and disabled are data-*
+     (the boxes inside carry aria-invalid / disabled) */
+  /* DateRangePicker: a two-line trigger (a range and its comparison) grows to
+     fit; in the panel, the typed dates over the calendar and the actions
+     under it sit in bars as wide as the calendar's own inset; on a phone the
+     fields and the secondary actions get tighter */
+  .btn[data-two-lines] {
+    height: auto;
+    padding-block: 0.375rem;
+  }
+  .btn-sm[data-two-lines] {
+    padding-block: 0.25rem;
+  }
+  [data-slot="date-range-picker-panel"] .calendar {
+    padding: 0.75rem 1rem;
+  }
+  [data-slot="drawer-body"]:has(> [data-slot="date-range-picker-panel"]) {
+    padding-top: 0.25rem;
+  }
+  /* ----------------------------------------------------------- file input */
+  /* a sunken field holding a raised "Choose file" button and the file name;
+     the real input inside is visually hidden, so the field shows its states */
+  .file-input {
+    position: relative;
+    min-width: 0; /* a long file name truncates instead of widening a grid/flex parent */
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+    cursor: pointer;
+  }
+  /* the button sits 0.25rem in from the field's rim (padding and the height difference),
+     so its corner is the field's minus that inset: concentric instead of a plain btn-sm */
+  .file-input .file-input-button {
+    height: 2rem;
+    padding: 0 0.625rem;
+    border-radius: max(calc(0.625rem * var(--radius-scale) - 0.25rem), 0.25rem);
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+  .file-input.field-sm .file-input-button {
+    height: 1.5rem;
+    gap: 0.25rem;
+    padding: 0 0.5rem;
+    border-radius: max(calc(0.5rem * var(--radius-scale) - 0.25rem), 0.1875rem);
+    font-size: 0.75rem;
+  }
+  .file-input.field-sm .file-input-button svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .file-input .file-input-clear {
+    flex-shrink: 0;
+  }
+  .file-input.field-sm .file-input-clear {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .file-input:focus-within,
+  .file-input[data-dragging] {
+    box-shadow:
+      inset 0 2px 4px -1px rgb(var(--ink-rgb) / calc(0.1 * var(--depth) * var(--shadow-strength))),
+      inset 0 0 0 1px var(--color-accent),
+      0 0 0 4px rgb(var(--accent-rgb) / calc(0.15 * var(--depth) * var(--glow-strength)));
+  }
+  .file-input[data-dragging] {
+    background: var(--color-accent-soft);
+  }
+  .file-input[data-invalid] {
+    box-shadow:
+      inset 0 2px 4px -1px rgb(var(--ink-rgb) / calc(0.1 * var(--depth) * var(--shadow-strength))),
+      inset 0 0 0 1px var(--color-destructive),
+      0 0 0 4px color-mix(in oklab, var(--color-destructive) 12%, transparent);
+  }
+  .file-input[data-disabled] {
+    background: var(--color-ink-soft);
+    color: var(--color-body);
+    cursor: not-allowed;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .file-input[data-disabled] .file-input-button {
+    opacity: 0.55;
+  }
+
+  /* a comparison range in a calendar: a blue bar under its days */
+  .rdp-compare {
+    background-image: linear-gradient(color-mix(in oklab, var(--color-brand) 70%, white), color-mix(in oklab, var(--color-brand) 70%, white));
+    background-size: 100% 3px;
+    background-position: center bottom 1px;
+    background-repeat: no-repeat;
+  }
+
+  /* ------------------------------------------------------------- spinner */
+  .spinner {
+    color: var(--color-accent);
+    animation: ds-spin 0.8s linear infinite;
+  }
+}
+
+@keyframes ds-copied-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ds-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ds-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+/* the sidebar list's edge fades (lengths, so they animate) */
+@property --sidebar-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0rem;
+}
+@property --sidebar-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 2rem;
+}
+@keyframes sidebar-fade-top {
+  from {
+    --sidebar-fade-top: 0rem;
+  }
+  to {
+    --sidebar-fade-top: 2rem;
+  }
+}
+@keyframes sidebar-fade-bottom {
+  from {
+    --sidebar-fade-bottom: 2rem;
+  }
+  to {
+    --sidebar-fade-bottom: 0rem;
+  }
+}
+@keyframes table-sticky-edge {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn::before,
+  .tooltip {
+    transition: none;
+  }
+  .skeleton,
+  .spinner {
+    animation-duration: 3s;
+  }
+  .switch-thumb,
+  input.switch::after {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ charts */
+/* The parts of the charts (react/ui/chart.tsx) that are more than a utility:
+   the colour swatch of tooltips and legends (a tiny raised tile in the series
+   colour, set as --swatch), the legend's pills (buttons when they toggle a
+   series), the soft red trend badge, the bars' and knobs' shadows. */
+@layer components {
+  /* ChartContainer's height prop: fixed heights instead of 16:9, so charts in
+     one row line up and a sparkline stays a strip */
+  .chart[data-height="xs"] { height: 3.5rem; }
+  .chart[data-height="sm"] { height: 11rem; }
+  .chart[data-height="md"] { height: 16rem; }
+  .chart[data-height="lg"] { height: 21rem; }
+}
+
+/* ------------------------------------------------------------------- hatch */
+/* Diagonal stripes for what is there but not known: unclassified time in a
+   timeline, an estimated or pending value in a bar, a forecast. They say "this
+   space is real, its meaning is not" without inventing a colour for it.
+   - `.hatch`: hairlines in line-strong over the tint, the neutral "unknown".
+   - `.hatch-tone`: the same stripes over a colour, set with --hatch-color
+     (`[--hatch-color:var(--color-chart-3)]` or a style): a pale wash of it
+     with stripes of it, for "estimated / pending" next to the solid fill.
+   - `.chart-hatch`: the same, as an SVG <pattern> (<ChartHatch> in
+     react/ui/chart.tsx), so a hatched bar in a chart matches one in HTML.
+   One pattern everywhere: a 1px stripe every 6px at 45°. The colours are
+   mixed here from the paper and the lines (the tint is recomputed rather than
+   inherited), so they follow dark mode on <html> and on any subtree; in the
+   dark the neutral stripes are lifted towards the muted text, as dark.css's
+   line-strong sits too close to the tint to read at a hairline. */
+@layer components {
+  :where([data-mode="dark"], .dark) :is(.hatch, .chart-hatch:not([data-tone])) {
+    --hatch-stripe: color-mix(in oklab, var(--color-line-strong) 70%, var(--color-muted));
+  }
+}
+
+/* ------------------------------------------------------------------ clamp */
+/* Cut a long text to its first lines, with an ellipsis at the end of the last
+   one: a note, a message or a description in a card, a list row's preview in
+   a HoverCard. `.text-clamp-2` and `.text-clamp-3` keep two or three lines of
+   whatever size and leading the text already has (no heights to compute, so
+   it follows text-sm, text-xs and the theme's fonts), and break a long word
+   or URL instead of letting it run out of the box. A single line is
+   Tailwind's `truncate`. The full text belongs somewhere else (the detail
+   page, a dialog): the cut is for scanning, not for reading. */
+@layer components {
+  .text-clamp-2,
+  .text-clamp-3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--text-clamp-lines);
+    line-clamp: var(--text-clamp-lines);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .text-clamp-2 {
+    --text-clamp-lines: 2;
+  }
+  .text-clamp-3 {
+    --text-clamp-lines: 3;
+  }
+}
+
+/* A card that is a photo (a recipe in a grid): the photo, or the .speckle
+   placeholder, fills it; a .photo-caption sits inset over its bottom edge. */
+.photo-card {
+  --photo-card-radius: var(--radius-3xl);
+  --photo-card-inset: 0.375rem;
+  position: relative;
+  display: block;
+  height: 11.875rem;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--photo-card-radius);
+  corner-shape: var(--corner);
+}
+.photo-card > img,
+.photo-media > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The photo's own clip, so it can zoom on hover inside the card's shape. A card
+   with a caption doesn't clip (Chrome drops the masks of backdrop blurs under a
+   corner-shape clip): its photo clips itself here and each blur layer takes the
+   card's bottom corners. */
+.photo-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+.photo-card:has(> .photo-caption) {
+  overflow: visible;
+}
+/* The caption sits on a progressive blur: no panel, the photo just gets
+   blurrier towards the bottom edge. Four stacked backdrop blurs (2 → 24px),
+   each masked to a band of the bottom --photo-blur-h, two on the card and two
+   on the caption, so the step between them is invisible; a dark wash on the
+   caption keeps white text legible on bright photos. The card's overflow clip
+   (with its corner-shape) trims the blur to the smooth corners. */
+.photo-card:has(> .photo-caption) {
+  --photo-blur-h: 7.5rem;
+}
+.photo-card:has(> .photo-caption)::before,
+.photo-card:has(> .photo-caption)::after,
+.photo-caption::before,
+.photo-caption::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--photo-blur-h);
+  pointer-events: none;
+  /* Square, with the card's smooth bottom corners cut by the mask: browsers clip a backdrop blur to a plain
+     round corner whatever the corner-shape, so with the theme's superellipse the photo showed unblurred past
+     the blur's corner. Each layer's band (--blur-band) is intersected with the corner shape, built from two
+     rectangles and the two corner images (tokens.css --corner-mask-*). */
+  --r: var(--photo-card-radius);
+  mask-image:
+    var(--blur-band),
+    var(--corner-mask-bl),
+    var(--corner-mask-br),
+    linear-gradient(#000 0 0),
+    linear-gradient(#000 0 0);
+  mask-size:
+    100% 100%,
+    var(--r) var(--r),
+    var(--r) var(--r),
+    100% calc(100% - var(--r)),
+    calc(100% - 2 * var(--r)) 100%;
+  mask-position:
+    0 0,
+    left bottom,
+    right bottom,
+    top,
+    center;
+  mask-repeat: no-repeat;
+  mask-composite: intersect, add, add, add, add;
+}
+.photo-card:has(> .photo-caption)::before,
+.photo-card:has(> .photo-caption)::after {
+  z-index: 1;
+}
+.photo-card:has(> .photo-caption)::before {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  --blur-band: linear-gradient(to bottom, transparent, #000 20%, #000 40%, transparent 60%);
+}
+.photo-card:has(> .photo-caption)::after {
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  --blur-band: linear-gradient(to bottom, transparent 20%, #000 40%, #000 60%, transparent 80%);
+}
+.photo-caption::before,
+.photo-caption::after {
+  z-index: -1;
+}
+.photo-caption::before {
+  -webkit-backdrop-filter: blur(11px);
+  backdrop-filter: blur(11px);
+  --blur-band: linear-gradient(to bottom, transparent 40%, #000 60%, #000 80%, transparent);
+}
+.photo-caption::after {
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  --blur-band: linear-gradient(to bottom, transparent 60%, #000 80%);
+}
+/* A card can bring its own blur instead: blurred copies of its photo
+   (.photo-blur, in .photo-media), each masked to a band. They are painted
+   once, where the backdrop blurs are redone on every frame of a scroll, so a
+   long grid of cards scrolls smoothly; the backdrop layers then stand down. */
+.photo-media > .photo-blur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* a blur fades the image's own edges: the copy is a little larger than the card */
+.photo-blur > img {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+}
+.photo-blur-1 {
+  mask-image: linear-gradient(to bottom, transparent calc(100% - var(--photo-blur-h, 7.5rem)), #000 calc(100% - var(--photo-blur-h, 7.5rem) * 0.6));
+}
+.photo-blur-1 > img {
+  filter: blur(4px);
+}
+.photo-blur-2 {
+  mask-image: linear-gradient(to bottom, transparent calc(100% - var(--photo-blur-h, 7.5rem) * 0.75), #000 calc(100% - var(--photo-blur-h, 7.5rem) * 0.35));
+}
+.photo-blur-2 > img {
+  filter: blur(11px);
+}
+.photo-blur-3 {
+  mask-image: linear-gradient(to bottom, transparent calc(100% - var(--photo-blur-h, 7.5rem) * 0.5), #000 calc(100% - var(--photo-blur-h, 7.5rem) * 0.1));
+}
+.photo-blur-3 > img {
+  filter: blur(24px);
+}
+.photo-card:has(.photo-blur)::before,
+.photo-card:has(.photo-blur)::after,
+.photo-card:has(.photo-blur) > .photo-caption::before,
+.photo-card:has(.photo-blur) > .photo-caption::after,
+/* no photo: the art is a smooth gradient, nothing to blur (and the blurs' edges showed as a dark rim
+   in the bottom corners) */
+.photo-card[data-empty]::before,
+.photo-card[data-empty]::after,
+.photo-card[data-empty] > .photo-caption::before,
+.photo-card[data-empty] > .photo-caption::after {
+  content: none;
+}
+/* Which blur a card gets depends on the engine. Firefox paints the stacked backdrop blurs above smoothly. Chrome
+   (and Safari) can't afford four masked backdrop layers per card across a whole grid: tiles of the page go
+   missing, masks drop and the library flickers. There the blurred copies take over (painted once, cheap). The
+   copies are always in the DOM; this decides which of the two shows. */
+.photo-card:not(:has(> .photo-caption)) .photo-blur {
+  display: none;
+}
+@supports (-moz-appearance: none) {
+  .photo-media > .photo-blur {
+    display: none;
+  }
+  .photo-card:has(> .photo-caption):not([data-empty])::before,
+  .photo-card:has(> .photo-caption):not([data-empty])::after,
+  .photo-card:not([data-empty]) > .photo-caption::before,
+  .photo-card:not([data-empty]) > .photo-caption::after {
+    content: "";
+  }
+}
+.photo-caption {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: 0;
+  display: grid;
+  gap: 0.25rem;
+  padding: 2.75rem 0.75rem 0.6875rem;
+  border-radius: 0 0 var(--photo-card-radius) var(--photo-card-radius);
+  corner-shape: var(--corner);
+  color: var(--color-on-photo);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.25);
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.18) 45%, rgb(0 0 0 / 0.42));
+}
+
+/* A round InputGroup is a capsule. Its end button is a capsule too, inset by
+   half the height difference on every side, so both curves share a centre. */
+.field[data-slot="input-group"][data-round] {
+  --control-radius: 9999px;
+  border-radius: 9999px;
+  corner-shape: round;
+}
+.field[data-slot="input-group"][data-round] > [data-align="inline-start"] {
+  padding-inline-start: 1rem;
+}
+.field[data-slot="input-group"][data-round] > [data-align="inline-end"]:has(> button) {
+  padding-inline-end: calc((var(--control-h) - 2rem) / 2);
+}

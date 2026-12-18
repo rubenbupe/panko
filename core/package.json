@@ -1,0 +1,30 @@
+{
+  "name": "@panko/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared logic for Panko (domain, schemas, sync, schema.org, feeds, importers). Pure TS: Bun, browser and workers.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./domain": "./src/domain/index.ts",
+    "./schema": "./src/schema/index.ts",
+    "./sync": "./src/sync/index.ts",
+    "./recipe": "./src/recipe/index.ts",
+    "./feeds": "./src/feeds/index.ts",
+    "./importers": "./src/importers/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "types": "bun scripts/gen-schema.ts",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.23",
+    "json-schema-to-typescript": "^16.0.0",
+    "typescript": "^7.0.2"
+  }
+}

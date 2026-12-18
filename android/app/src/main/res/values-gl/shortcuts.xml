@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static launcher shortcuts (res/xml/shortcuts.xml) -->
+    <string name="shortcut_plan_short">Plan de hoxe</string>
+    <string name="shortcut_plan_long">Ver o plan de hoxe</string>
+    <string name="shortcut_shopping_short">Lista da compra</string>
+    <string name="shortcut_shopping_long">Abrir a lista da compra</string>
+    <string name="shortcut_add_short">Engadir á compra</string>
+    <string name="shortcut_add_long">Engadir un artigo á compra</string>
+    <string name="shortcut_search_short">Buscar receita</string>
+    <string name="shortcut_search_long">Buscar nas miñas receitas</string>
+    <string name="shortcut_import_short">Importar receita</string>
+    <string name="shortcut_import_long">Importar receita desde unha ligazón</string>
+    <string name="shortcut_discover_short">Descubrir</string>
+    <string name="shortcut_settings_short">Axustes</string>
+    <!-- Dynamic shortcut for the most recently opened recipes -->
+    <string name="shortcut_cook_recipe">Cociñar %1$s</string>
+
+    <!-- Synonyms for App Actions (OPEN_APP_FEATURE) -->
+    <string-array name="feature_plan">
+        <item>plan</item>
+        <item>plan de comidas</item>
+        <item>menú semanal</item>
+        <item>plan de hoxe</item>
+    </string-array>
+    <string-array name="feature_shopping">
+        <item>compra</item>
+        <item>lista da compra</item>
+        <item>lista de compras</item>
+    </string-array>
+    <string-array name="feature_discover">
+        <item>descubrir</item>
+        <item>ideas</item>
+        <item>blogs de receitas</item>
+    </string-array>
+    <string-array name="feature_settings">
+        <item>axustes</item>
+        <item>configuración</item>
+    </string-array>
+    <string-array name="feature_recipes">
+        <item>receitas</item>
+        <item>as miñas receitas</item>
+        <item>receitario</item>
+    </string-array>
+    <string name="tile_shopping">Lista da compra</string>
+    <string name="tile_new_timer">Novo temporizador</string>
+</resources>

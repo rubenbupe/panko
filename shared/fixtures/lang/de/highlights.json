@@ -1,0 +1,28 @@
+{
+  "description": "Deutsche Komposita: ein Zutatenwort wird am Anfang oder Ende eines zusammengesetzten Wortes erkannt (Knoblauchzehe ⊃ Knoblauch, Tomatensoße ⊃ Tomate, Bratkartoffeln ⊃ Kartoffel), Singular/Plural über die Stammregeln; kurze Wörter (Rum, Tee) nicht in Komposita.",
+  "ingredients": [
+    "4 Knoblauchzehen",
+    "500 g Tomaten",
+    "800 g festkochende Kartoffeln",
+    "2 Zwiebeln",
+    "1 Dose Kidneybohnen",
+    "2 EL Olivenöl",
+    "200 ml Gemüsebrühe",
+    "1 Prise Zucker",
+    "2 cl Rum",
+    "1 Beutel schwarzer Tee",
+    "1 Bund Petersilie"
+  ],
+  "cases": [
+    {"step": "Den Knoblauch schälen und fein hacken.", "highlighted": ["Knoblauch"]},
+    {"step": "Die Zwiebel würfeln und im Olivenöl andünsten.", "highlighted": ["Zwiebel", "Olivenöl"]},
+    {"step": "Die Tomate halbieren und mit der Brühe zu einer Tomatensoße einkochen.", "highlighted": ["Tomate", "Brühe", "Tomatensoße"]},
+    {"step": "Die Kartoffeln kochen und als Bratkartoffeln servieren.", "highlighted": ["Kartoffeln", "Bratkartoffeln"]},
+    {"step": "Die Bohnen abgießen und abspülen.", "highlighted": ["Bohnen"]},
+    {"step": "Mit Zucker und Petersilie abschmecken.", "highlighted": ["Zucker", "Petersilie"]},
+    {"step": "Den Rum unterrühren und die Masse gut herum schwenken.", "highlighted": ["Rum"]},
+    {"step": "Einen Teelöffel Tee in der Kanne ziehen lassen.", "highlighted": ["Tee"]},
+    {"step": "Die Frühlingszwiebeln und die Knoblauchzehe in die Pfanne geben.", "highlighted": ["Frühlingszwiebeln", "Knoblauchzehe"]},
+    {"step": "Den Ofen auf 200 °C vorheizen und 20 Minuten backen.", "highlighted": []}
+  ]
+}

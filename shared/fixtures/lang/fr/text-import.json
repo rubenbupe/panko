@@ -1,0 +1,35 @@
+[
+  {
+    "text": "Quiche lorraine\nLa vraie recette, sans fromage.\nPour 6 personnes\n\nIngrédients :\n- 1 pâte brisée\n- 200 g de lardons fumés\n- 3 œufs\n- 20 cl de crème fraîche\n- Sel, poivre\n\nPréparation :\n1. Préchauffez le four à 180 °C.\n2. Faites dorer les lardons à la poêle.\n3. Battez les œufs avec la crème.\nÉtape 4 : Versez sur la pâte et enfournez 35 minutes.\n\nAstuces :\nSe congèle très bien.",
+    "expected": {
+      "title": "Quiche lorraine",
+      "summary": "La vraie recette, sans fromage.",
+      "servings": 6,
+      "ingredientsText": "1 pâte brisée\n200 g de lardons fumés\n3 œufs\n20 cl de crème fraîche\nSel, poivre",
+      "stepsText": "Préchauffez le four à 180 °C.\nFaites dorer les lardons à la poêle.\nBattez les œufs avec la crème.\nVersez sur la pâte et enfournez 35 minutes.",
+      "notes": "Se congèle très bien."
+    }
+  },
+  {
+    "text": "MOUSSE AU CHOCOLAT 🍫✨\n\nLe dessert préféré de toute la famille !\n\nPour 4 personnes\n\n🛒 Ce qu’il vous faut :\n\t•\t200 g de chocolat noir\n\t•\t6 œufs\n\t•\tune pincée de sel\n\n👩‍🍳 Les étapes\n\t1.\tFaites fondre le chocolat au bain-marie.\n\t2.\tMontez les blancs en neige avec le sel.\n\t3.\tIncorporez délicatement et laissez prendre 3 heures au frais.\n\n#mousseauchocolat #recettefacile #dessert",
+    "expected": {
+      "title": "Mousse au chocolat",
+      "summary": "Le dessert préféré de toute la famille !",
+      "servings": 4,
+      "ingredientsText": "200 g de chocolat noir\n6 œufs\nune pincée de sel",
+      "stepsText": "Faites fondre le chocolat au bain-marie.\nMontez les blancs en neige avec le sel.\nIncorporez délicatement et laissez prendre 3 heures au frais.",
+      "notes": ""
+    }
+  },
+  {
+    "text": "Velouté de potiron\nINGRÉDIENTS (pour 4) : 1 kg de potiron, 2 pommes de terre, 1 l de bouillon\nRéalisation 👇\nÉtape 1 : Épluchez et coupez les légumes.\nÉtape 2 : Faites cuire 25 min dans le bouillon puis mixez.",
+    "expected": {
+      "title": "Velouté de potiron",
+      "summary": "",
+      "servings": 4,
+      "ingredientsText": "1 kg de potiron\n2 pommes de terre\n1 l de bouillon",
+      "stepsText": "Épluchez et coupez les légumes.\nFaites cuire 25 min dans le bouillon puis mixez.",
+      "notes": ""
+    }
+  }
+]

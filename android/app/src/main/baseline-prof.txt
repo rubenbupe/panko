@@ -1,0 +1,9 @@
+# Perfil de referencia escrito a mano (no hay macrobenchmark): compila AOT todo el código de la app y de Coil
+# para que el primer scroll/navegación no dependa del JIT. Los perfiles de Compose/Room/Navigation ya vienen
+# en sus librerías y profileinstaller (dependencia transitiva de Compose) los instala al primer arranque.
+HSPLcom/panko/**;->**(**)**
+Lcom/panko/**;
+HSPLcoil3/**;->**(**)**
+Lcoil3/**;
+HSPLokio/**;->**(**)**
+Lokio/**;

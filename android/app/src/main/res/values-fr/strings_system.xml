@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts outside Compose (docs/I18N.md): notifications, PDF, errors, sync, services. values-fr/ = French. -->
+<resources>
+    <!-- API errors -->
+    <string name="error_session_invalid">Session non valide</string>
+    <string name="error_not_found_server">Introuvable (vérifiez l’adresse du serveur)</string>
+    <string name="error_server_status">Erreur du serveur (%1$d)</string>
+    <string name="error_status">Erreur (%1$d)</string>
+    <string name="error_sign_in">Connectez-vous</string>
+    <string name="error_sign_in_discover">Connectez-vous pour utiliser Découvrir</string>
+    <string name="error_no_feed_found">Aucun flux RSS ou Atom trouvé sur ce site</string>
+    <string name="error_feed_check_failed">Impossible de vérifier le flux</string>
+
+    <!-- Import with AI -->
+    <string name="ai_error_sign_in">Connectez-vous pour importer avec l’IA</string>
+    <string name="ai_error_save_failed">Impossible d’enregistrer la recette</string>
+    <string name="ai_error_timeout">L’import prend trop de temps. Réessayez plus tard.</string>
+    <string name="ai_error_import_failed">Impossible d’importer la recette</string>
+    <string name="ai_error_not_allowed">L’import avec l’IA n’est pas disponible pour votre compte.</string>
+    <string name="ai_error_quota">Vous avez épuisé vos imports avec l’IA pour aujourd’hui.</string>
+    <string name="ai_error_quota_reset">Vous avez épuisé vos imports avec l’IA pour aujourd’hui. Renouvellement %1$s.</string>
+    <string name="ai_quota_reset_pattern">EEEE \'à\' HH:mm</string>
+    <string name="ai_error_signed_out">Cet appareil a été déconnecté.</string>
+    <string name="ai_error_server">Erreur du serveur</string>
+    <string name="ai_error_network">Impossible de se connecter au serveur. Vérifiez votre connexion.</string>
+    <string name="ai_stage_sending">Envoi…</string>
+    <string name="ai_stage_saving">Enregistrement…</string>
+    <string name="ai_stage_fetching_page">Téléchargement de la page…</string>
+    <string name="ai_stage_reading">Lecture…</string>
+    <string name="ai_stage_reading_images">Lecture des images…</string>
+    <string name="ai_stage_extracting">Extraction de la recette avec l’IA…</string>
+    <string name="ai_stage_validating">Vérification…</string>
+    <string name="ai_stage_saving_photos">Enregistrement des photos…</string>
+    <string name="ai_stage_queued">En file d’attente…</string>
+
+    <!-- Sync -->
+    <string name="sync_offline">Hors ligne</string>
+    <string name="sync_error_connect">Impossible de se connecter au serveur</string>
+    <string name="sync_error_generic">Erreur de synchronisation</string>
+    <string name="sync_error_server">Erreur du serveur</string>
+    <string name="sync_error_token">Jeton non valide</string>
+    <string name="sync_error_server_not_found">Serveur introuvable (vérifiez l’URL)</string>
+    <string name="sync_error_sign_in">Connectez-vous pour synchroniser</string>
+    <string name="sync_error_device_revoked">Cet appareil a été déconnecté</string>
+    <string name="sync_issue_photo_too_large">Photo trop volumineuse</string>
+    <string name="sync_issue_photo_invalid">Photo non valide</string>
+
+    <!-- Notification channels -->
+    <string name="notif_channel_timers">Minuteurs en cours</string>
+    <string name="notif_channel_timers_desc">Compte à rebours des minuteurs de cuisine</string>
+    <string name="notif_channel_alarm">Minuteur terminé</string>
+    <string name="notif_channel_alarm_desc">Alarme à la fin d’un minuteur de cuisine</string>
+    <string name="notif_channel_cook">Recette en cours</string>
+    <string name="notif_channel_cook_desc">Étape actuelle de la recette que vous cuisinez</string>
+
+    <!-- Timer notifications -->
+    <string name="timer_notif_default_label">Minuteur</string>
+    <string name="timer_notif_add_minute">+1 min</string>
+    <string name="timer_notif_paused">En pause · il reste %1$s</string>
+    <string name="timer_notif_resume">Reprendre</string>
+    <string name="timer_notif_running">Minuteur de %1$s</string>
+    <string name="timer_notif_pause">Pause</string>
+    <string name="timer_notif_finished_title">C’est l’heure !</string>
+    <string name="timer_notif_finished_text">%1$s : %2$s écoulées</string>
+    <string name="timer_notif_stop">Arrêter</string>
+
+    <!-- "Recipe in progress" notification -->
+    <string name="cook_notif_no_steps">Aucune étape</string>
+    <string name="cook_notif_step_of">Étape %1$d sur %2$d</string>
+    <string name="cook_notif_recipe_fallback">Recette</string>
+    <plurals name="cook_notif_more_recipes">
+        <item quantity="one">+%1$d recette</item>
+        <item quantity="many">+%1$d recettes</item>
+        <item quantity="other">+%1$d recettes</item>
+    </plurals>
+    <string name="cook_notif_previous">Précédente</string>
+    <string name="cook_notif_next">Suivante</string>
+    <string name="cook_notif_next_recipe">Recette suivante</string>
+    <string name="cook_notif_finish">Terminer</string>
+
+    <!-- Exported PDF -->
+    <string name="pdf_export_chooser">Exporter en PDF</string>
+    <string name="pdf_recipe_fallback">Recette</string>
+    <string name="pdf_footer_page">Panko · %1$d</string>
+    <string name="pdf_prep_label">Préparation</string>
+    <string name="pdf_cook_label">Cuisson</string>
+    <string name="pdf_total_label">Total</string>
+
+    <!-- Backup -->
+    <string name="backup_error_not_panko_file">Ce n’est pas un fichier Panko</string>
+    <string name="backup_error_unsupported_version">Version d’export non prise en charge</string>
+
+    <!-- Data: Discover, import, images -->
+    <string name="data_feeds_refresh_failed">Impossible d’actualiser les flux. Vérifiez votre connexion.</string>
+    <string name="data_feeds_refresh_some_failed">Actualisation impossible : %1$s</string>
+    <string name="data_discover_refresh_failed">Impossible d’actualiser Découvrir. Vérifiez votre connexion.</string>
+    <string name="data_feed_open_failed">Impossible d’ouvrir %1$s. Vérifiez l’adresse et votre connexion.</string>
+    <string name="data_feed_invalid">Le flux n’est pas valide</string>
+    <string name="data_feed_already_following">Vous suivez déjà ce flux</string>
+    <string name="data_suggested_directo_al_paladar">Recettes et gastronomie (en espagnol)</string>
+    <string name="data_suggested_rechupete">Cuisine maison espagnole pas à pas (en espagnol)</string>
+    <string name="data_suggested_pequerecetas">Recettes faciles pour toute la famille (en espagnol)</string>
+    <string name="data_suggested_javirecetas">Recettes faciles et maison (en espagnol)</string>
+    <string name="data_suggested_anna">Pâtisserie et cuisine simple (en espagnol)</string>
+    <string name="data_suggested_in_bloom">Pâtisserie maison (en anglais)</string>
+    <string name="data_suggested_love_lemons">Recettes végétariennes de saison (en anglais)</string>
+    <string name="data_suggested_recipetin">Recettes du monde testées (en anglais)</string>
+    <string name="data_suggested_minimalist">Recettes simples avec peu d’ingrédients (en anglais)</string>
+    <string name="data_suggested_woks">Cuisine chinoise maison (en anglais)</string>
+    <string name="data_file_fallback">fichier</string>
+    <string name="data_open_failed">Ouverture impossible</string>
+    <string name="data_image_read_failed">Impossible de lire l’image</string>
+    <string name="data_pdf_open_failed">Impossible d’ouvrir le PDF</string>
+    <string name="data_pdf_no_pages">Le PDF n’a aucune page</string>
+    <string name="data_redirect_no_target">Redirection sans destination</string>
+    <string name="data_page_error">La page a répondu par une erreur (%1$d)</string>
+    <string name="data_too_many_redirects">Trop de redirections</string>
+    <string name="data_image_save_failed">Impossible d’enregistrer l’image</string>
+    <string name="data_untitled_recipe">Recette sans titre</string>
+
+    <!-- core: relative time, parser errors -->
+    <string name="core_ago_moment">il y a un instant</string>
+    <string name="core_ago_minutes">il y a %1$d min</string>
+    <plurals name="core_ago_hours">
+        <item quantity="one">il y a %1$d heure</item>
+        <item quantity="many">il y a %1$d heures</item>
+        <item quantity="other">il y a %1$d heures</item>
+    </plurals>
+    <string name="core_yesterday">hier</string>
+    <plurals name="core_ago_days">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="many">il y a %1$d jours</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
+    <plurals name="core_ago_weeks">
+        <item quantity="one">il y a %1$d semaine</item>
+        <item quantity="many">il y a %1$d semaines</item>
+        <item quantity="other">il y a %1$d semaines</item>
+    </plurals>
+    <string name="core_last_month">le mois dernier</string>
+    <plurals name="core_ago_months">
+        <item quantity="one">il y a %1$d mois</item>
+        <item quantity="many">il y a %1$d mois</item>
+        <item quantity="other">il y a %1$d mois</item>
+    </plurals>
+    <plurals name="core_ago_years">
+        <item quantity="one">il y a %1$d an</item>
+        <item quantity="many">il y a %1$d ans</item>
+        <item quantity="other">il y a %1$d ans</item>
+    </plurals>
+    <string name="core_on_date">le %1$s</string>
+    <string name="core_date_medium_pattern">d MMM yyyy</string>
+    <string name="core_feed_invalid_xml">Le flux n’est pas un XML valide</string>
+    <string name="core_feed_empty">Flux vide</string>
+    <string name="core_feed_not_rss">Ce n’est pas un flux RSS ou Atom</string>
+    <string name="core_crouton_not_recipe">Le fichier n’est pas une recette Crouton</string>
+    <string name="core_recipe_not_found">Aucune recette trouvée sur cette page</string>
+    <string name="search_index_keyword">recette</string>
+</resources>

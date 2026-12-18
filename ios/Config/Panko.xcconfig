@@ -1,0 +1,61 @@
+// Signing and capability settings for every target (project-level base configuration).
+//
+// The committed values are neutral placeholders: they build on the simulator and sign with a free
+// (personal) Apple team. A real deployment overrides them in `Local.xcconfig` (gitignored, next to this file;
+// copy `Local.xcconfig.example`). Never commit real Team IDs, bundle IDs or App Group IDs.
+
+// Base bundle ID. Extensions derive from it: `.widgets`, `.share`, `.tests`.
+PANKO_BUNDLE_ID = com.example.panko
+
+// Apple team. Empty → pick one in Xcode or pass DEVELOPMENT_TEAM=… to xcodebuild.
+DEVELOPMENT_TEAM =
+
+// YES only with a paid Apple Developer team: turns on the App Group shared by the app, widgets and share
+// extension and silent push (APNs) for sync (free personal teams can't sign App Groups, Associated Domains or
+// Push Notifications). NO → widgets use the shared keychain, the share extension only takes links and closed-app
+// sync relies on the background refresh task alone.
+PANKO_PAID_TEAM = NO
+
+// App Group used when PANKO_PAID_TEAM = YES.
+PANKO_APP_GROUP = group.$(PANKO_BUNDLE_ID)
+
+// Host for Universal Links and password autofill (e.g. recipes.example.com), served by the sync server's
+// /.well-known/apple-app-site-association (APPLE_APP_ID on the server). Empty → no Associated Domains
+// entitlement. Only used when PANKO_PAID_TEAM = YES.
+PANKO_ASSOCIATED_DOMAIN =
+
+#include? "Local.xcconfig"
+
+// ---- Derived values (don't override) ----
+
+PANKO_TIER_NO = Free
+PANKO_TIER_YES = Paid
+PANKO_TIER = $(PANKO_TIER_$(PANKO_PAID_TEAM))
+
+// App Group advertised to the code through Info.plist (`PankoAppGroup`): empty on free builds.
+PANKO_APP_GROUP_INFO_Free =
+PANKO_APP_GROUP_INFO_Paid = $(PANKO_APP_GROUP)
+PANKO_APP_GROUP_INFO = $(PANKO_APP_GROUP_INFO_$(PANKO_TIER))
+
+// Silent push (APNs), paid builds only. The `aps-environment` entitlement follows the build configuration:
+// Debug → development (sandbox APNs), anything else (Release, TestFlight, App Store) → production. The app reads
+// both values from Info.plist (`PankoRemotePush`, `PankoAPSEnvironment`) to register with the server.
+PANKO_REMOTE_PUSH_Free = NO
+PANKO_REMOTE_PUSH_Paid = YES
+PANKO_REMOTE_PUSH = $(PANKO_REMOTE_PUSH_$(PANKO_TIER))
+PANKO_APS_ENVIRONMENT_Debug = development
+PANKO_APS_ENVIRONMENT = $(PANKO_APS_ENVIRONMENT_$(CONFIGURATION):default=production)
+
+// The app's entitlements also depend on whether PANKO_ASSOCIATED_DOMAIN is set: with an empty domain the name
+// below resolves to `PANKO_LINKS_Paid_` (defined); with a domain it's undefined and falls back to the default.
+PANKO_LINKS_Free = Free
+PANKO_LINKS_Paid_ = Paid
+PANKO_LINKS_Paid = $(PANKO_LINKS_Paid_$(PANKO_ASSOCIATED_DOMAIN):default=Paid-Links)
+PANKO_APP_TIER = $(PANKO_LINKS_$(PANKO_TIER))
+
+PANKO_ENTITLEMENTS_APP = Config/Entitlements/App-$(PANKO_APP_TIER).entitlements
+PANKO_ENTITLEMENTS_APP_MAC = Config/Entitlements/App-Catalyst-$(PANKO_APP_TIER).entitlements
+PANKO_ENTITLEMENTS_WIDGETS = Config/Entitlements/Widgets-$(PANKO_TIER).entitlements
+PANKO_ENTITLEMENTS_WIDGETS_MAC = Config/Entitlements/Widgets-Catalyst-$(PANKO_TIER).entitlements
+PANKO_ENTITLEMENTS_SHARE = Config/Entitlements/Share-$(PANKO_TIER).entitlements
+PANKO_ENTITLEMENTS_SHARE_MAC = Config/Entitlements/Share-Catalyst-$(PANKO_TIER).entitlements

@@ -1,0 +1,7 @@
+[
+  {"text": "Den Ofen auf 180 °C Umluft vorheizen.", "temps": [{"value": 180, "unit": "C", "match": "180 °C"}]},
+  {"text": "Bei 200°C Ober-/Unterhitze backen, dann auf 160 °C reduzieren.", "temps": [{"value": 200, "unit": "C", "match": "200°C"}, {"value": 160, "unit": "C", "match": "160 °C"}]},
+  {"text": "Im Backofen bei 220 Grad 15 Minuten backen.", "temps": [{"value": 220, "unit": "C", "match": "220 Grad"}]},
+  {"text": "Das Öl auf 170 Grad erhitzen.", "temps": [{"value": 170, "unit": "C", "match": "170 Grad"}]},
+  {"text": "2 Eier und 180 g Mehl hinzufügen.", "temps": []}
+]

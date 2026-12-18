@@ -1,0 +1,87 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://www.cremas.example/calabaza",
+   "name": "Crema de calabaza | Cremas"
+  },
+  {
+   "@type": "Recipe",
+   "@id": "urn:uuid:3E4F5A6B-7C8D-4E9F-A0B1-C2D3E4F5A6B7",
+   "name": "Crema de calabaza",
+   "description": "<p>Suave &amp; cremosa</p>",
+   "recipeYield": [
+    "4",
+    "4 raciones"
+   ],
+   "prepTime": "PT15M",
+   "cookTime": "PT30M",
+   "totalTime": "PT45M",
+   "recipeIngredient": [
+    "1 kg calabaza",
+    "1 puerro",
+    "500 ml caldo"
+   ],
+   "recipeInstructions": [
+    {
+     "@type": "HowToSection",
+     "name": "Sofrito",
+     "itemListElement": [
+      {
+       "@type": "HowToStep",
+       "text": "Pocha el puerro."
+      }
+     ]
+    },
+    {
+     "@type": "HowToSection",
+     "name": "Crema:",
+     "itemListElement": [
+      {
+       "@type": "HowToStep",
+       "text": "Añade la calabaza y el caldo."
+      },
+      {
+       "@type": "HowToStep",
+       "name": "Tritura",
+       "text": "Tritura y sirve."
+      }
+     ]
+    }
+   ],
+   "recipeCategory": "Cremas",
+   "recipeCuisine": [
+    "Española"
+   ],
+   "keywords": "otoño, vegetariana, Cremas",
+   "nutrition": {
+    "@type": "NutritionInformation",
+    "calories": "180 kcal",
+    "proteinContent": "4 g"
+   },
+   "image": [
+    {
+     "@type": "ImageObject",
+     "url": "https://img.cremas.example/c.jpg"
+    },
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGN4UCUHAAO2AXn8Xqz4AAAAAElFTkSuQmCC"
+   ],
+   "url": "https://www.cremas.example/calabaza",
+   "author": {
+    "@type": "Person",
+    "name": "Autora Inventada"
+   },
+   "publisher": {
+    "@type": "Organization",
+    "name": "Cremas Example"
+   },
+   "dateCreated": "2024-10-01T08:00:00+02:00",
+   "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": 4.8,
+    "ratingCount": 12
+   }
+  }
+ ]
+}

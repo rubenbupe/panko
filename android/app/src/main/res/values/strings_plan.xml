@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plan, shopping, timers and cook mode (docs/I18N.md). values/ = Spanish (default language). -->
+<resources>
+    <!-- Plan: date patterns (java.time) -->
+    <string name="plan_pattern_day_month">d \'de\' MMMM</string>
+    <string name="plan_pattern_short_date">d MMM</string>
+    <string name="plan_pattern_month_year">MMMM yyyy</string>
+    <string name="plan_pattern_day_long">EEEE d \'de\' MMMM</string>
+
+    <!-- Plan: calendar -->
+    <string-array name="plan_weekday_initials">
+        <item>L</item>
+        <item>M</item>
+        <item>X</item>
+        <item>J</item>
+        <item>V</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
+    <string name="plan_show_week">Ver semana</string>
+    <string name="plan_show_month">Ver mes</string>
+    <string name="plan_cell_today">%1$s, hoy</string>
+    <plurals name="plan_cell_entries">
+        <item quantity="one">%1$s, %2$d entrada</item>
+        <item quantity="other">%1$s, %2$d entradas</item>
+    </plurals>
+
+    <!-- Plan: screen -->
+    <string name="plan_day_with_date">%1$s, %2$s</string>
+    <string name="plan_add_random">Receta aleatoria</string>
+    <string name="plan_add_recipe">Receta</string>
+    <string name="plan_note">Nota</string>
+    <string name="plan_no_recipes_to_add">No hay recetas que añadir</string>
+    <plurals name="plan_shopping_added_week">
+        <item quantity="one">%1$d ingrediente de la semana añadido a la compra</item>
+        <item quantity="other">%1$d ingredientes de la semana añadidos a la compra</item>
+    </plurals>
+    <plurals name="plan_shopping_added_day">
+        <item quantity="one">%1$d ingrediente de este día añadido a la compra</item>
+        <item quantity="other">%1$d ingredientes de este día añadidos a la compra</item>
+    </plurals>
+    <plurals name="plan_shopping_added_recipe">
+        <item quantity="one">%1$d ingrediente de la receta añadido a la compra</item>
+        <item quantity="other">%1$d ingredientes de la receta añadidos a la compra</item>
+    </plurals>
+    <string name="plan_no_recipes_yet">Aún no tienes recetas</string>
+    <string name="plan_random_added">“%1$s” añadida al %2$s</string>
+    <string name="plan_pick_month_year">Elegir mes y año</string>
+    <string name="plan_prev_month">Mes anterior</string>
+    <string name="plan_prev_week">Semana anterior</string>
+    <string name="plan_next_month">Mes siguiente</string>
+    <string name="plan_next_week">Semana siguiente</string>
+    <string name="plan_week_options">Opciones de la semana</string>
+    <string name="plan_week_of">Semana del %1$s</string>
+    <string name="plan_week_add_to_shopping">Añadir semana a la compra…</string>
+    <string name="plan_week_generate_menu">Generar semana…</string>
+    <string name="plan_week_clear">Vaciar semana</string>
+    <string name="plan_day_no_recipes">Este día no tiene recetas</string>
+    <string name="plan_day_cleared">Día vaciado</string>
+    <string name="plan_recipe_missing">La receta ya no existe</string>
+    <string name="plan_removed">Quitado del plan</string>
+    <string name="plan_change_recipe">Cambiar receta</string>
+    <string name="plan_add_recipe_title">Añadir receta</string>
+    <string name="plan_add_note">Añadir nota</string>
+    <string name="plan_note_deleted">Nota eliminada</string>
+    <string name="plan_moved_to">Movido al %1$s %2$s</string>
+    <string name="plan_week_full">Todos los días de la semana ya tienen algo planeado</string>
+    <plurals name="plan_dinners_added">
+        <item quantity="one">%1$d cena añadida</item>
+        <item quantity="other">%1$d cenas añadidas</item>
+    </plurals>
+    <string name="plan_clear_week_title">¿Vaciar la semana?</string>
+    <string name="plan_clear_week_empty">La semana del %1$s ya está vacía.</string>
+    <plurals name="plan_clear_week_message">
+        <item quantity="one">Se quitará %1$d entrada de la semana del %2$s.</item>
+        <item quantity="other">Se quitarán %1$d entradas de la semana del %2$s.</item>
+    </plurals>
+    <string name="plan_week_cleared">Semana vaciada</string>
+    <string name="plan_clear">Vaciar</string>
+    <string name="plan_which_meal">¿En qué sección?</string>
+    <string name="plan_add_to_day">Añadir al %1$s</string>
+    <string name="plan_day_options">Opciones del %1$s</string>
+    <string name="plan_start_cooking">Empezar a cocinar</string>
+    <string name="plan_add_to_shopping">Añadir a la compra</string>
+    <string name="plan_remove_recipes">Quitar recetas</string>
+    <string name="plan_options">Opciones</string>
+    <string name="plan_deleted_recipe">Receta eliminada</string>
+    <plurals name="plan_servings">
+        <item quantity="one">%1$d ración</item>
+        <item quantity="other">%1$d raciones</item>
+    </plurals>
+    <string name="plan_edit_note">Editar nota</string>
+    <string name="plan_cook">Cocinar</string>
+    <string name="plan_open_recipe">Abrir receta</string>
+    <string name="plan_move_to_day">Mover a otro día</string>
+    <string name="plan_move_up">Subir</string>
+    <string name="plan_move_down">Bajar</string>
+    <string name="plan_remove_from_plan">Quitar del plan</string>
+    <string name="plan_note_for">Nota para el %1$s</string>
+    <string name="plan_note_placeholder">p. ej. Cenamos fuera</string>
+    <string name="plan_move">Mover</string>
+    <string name="plan_generate_title">Generar semana</string>
+    <string name="plan_generate_message">Panko añadirá una cena al azar a cada día vacío (desde hoy) de la semana del %1$s. Elige de dónde sacar las recetas:</string>
+    <string name="plan_filter_all">Todas</string>
+    <plurals name="plan_recipes_available">
+        <item quantity="one">%1$d receta disponible</item>
+        <item quantity="other">%1$d recetas disponibles</item>
+    </plurals>
+    <string name="plan_generate">Generar</string>
+    <string name="plan_go_to_month">Ir a un mes</string>
+    <string name="plan_prev_year">Año anterior</string>
+    <string name="plan_next_year">Año siguiente</string>
+
+    <!-- Shopping list -->
+    <string name="shopping_bought_item">Comprado: %1$s</string>
+    <string name="shopping_nothing_to_copy">No hay nada pendiente que copiar</string>
+    <string name="shopping_copied">Lista copiada</string>
+    <string name="shopping_nothing_to_share">No hay nada pendiente que compartir</string>
+    <string name="shopping_share_list">Compartir lista</string>
+    <string name="shopping_copy_list">Copiar lista</string>
+    <string name="shopping_no_checked">No hay artículos marcados</string>
+    <plurals name="shopping_items_deleted">
+        <item quantity="one">%1$d artículo borrado</item>
+        <item quantity="other">%1$d artículos borrados</item>
+    </plurals>
+    <string name="shopping_deleted_item">Eliminado: %1$s</string>
+    <string name="shopping_add_item">Añadir artículo</string>
+    <string name="shopping_clear_checked">Quitar comprados</string>
+    <string name="shopping_list_options">Opciones de la lista</string>
+    <string name="shopping_clear_list">Vaciar lista</string>
+    <string name="shopping_add_placeholder">Añadir artículo (p. ej. 2 l de leche)</string>
+    <string name="shopping_empty_title">Tu lista está vacía</string>
+    <string name="shopping_all_bought">¡Todo comprado!</string>
+    <string name="shopping_empty_message">Añade artículos arriba, o envía los ingredientes de una receta o del plan.</string>
+    <string name="shopping_all_bought_message">Escribe arriba para añadir más artículos.</string>
+    <string name="shopping_bought">Comprados</string>
+    <string name="shopping_clear">Borrar</string>
+    <string name="shopping_show_bought">Mostrar comprados</string>
+    <string name="shopping_hide_bought">Ocultar comprados</string>
+    <plurals name="shopping_hidden_bought">
+        <item quantity="one">%1$d artículo comprado oculto</item>
+        <item quantity="other">%1$d artículos comprados ocultos</item>
+    </plurals>
+    <string name="shopping_clear_list_title">¿Vaciar la lista?</string>
+    <string name="shopping_clear_list_message">Se borrarán todos los artículos, también los no comprados.</string>
+    <string name="shopping_list_cleared">Lista vaciada</string>
+    <string name="shopping_clear_confirm">Vaciar</string>
+    <string name="shopping_check_item">Marcar %1$s</string>
+    <string name="shopping_uncheck_item">Desmarcar %1$s</string>
+    <string name="shopping_change_aisle">Cambiar pasillo</string>
+    <string name="shopping_aisle">Pasillo</string>
+
+    <!-- Timers -->
+    <string name="timer_create_title">Crear temporizador</string>
+    <string name="timer_start">Empezar</string>
+    <string name="timer_edit_title">Editar temporizador</string>
+    <string name="timer_update">Actualizar</string>
+    <string name="timer_status_finished">terminado</string>
+    <string name="timer_status_paused">en pausa, quedan %1$s</string>
+    <string name="timer_status_remaining">quedan %1$s</string>
+    <string name="timer_card_description">Temporizador %1$s, %2$s</string>
+    <plurals name="timer_card_description_stack">
+        <item quantity="one">Temporizador %1$s, %2$s, %3$d temporizador</item>
+        <item quantity="other">Temporizador %1$s, %2$s, %3$d temporizadores</item>
+    </plurals>
+    <plurals name="timer_add_minutes">
+        <item quantity="one">Añadir %1$d minuto</item>
+        <item quantity="other">Añadir %1$d minutos</item>
+    </plurals>
+    <string name="timer_resume">Reanudar</string>
+    <string name="timer_pause">Pausar</string>
+    <string name="timer_dismiss">Descartar</string>
+    <string name="timer_cancel">Cancelar temporizador</string>
+    <string name="timer_expand">Mostrar controles</string>
+    <string name="timer_collapse">Plegar temporizadores</string>
+    <string name="timer_duration_description">Duración %1$s</string>
+
+    <!-- Cook mode -->
+    <string name="cook_timer_label">%1$s · Paso %2$d</string>
+    <string name="cook_also_cook">Cocinar también</string>
+    <string name="cook_close">Cerrar modo cocina</string>
+    <string name="cook_text_size">Tamaño del texto</string>
+    <string name="cook_text_scale_percent">%1$d %%</string>
+    <string name="cook_reset_size">Restablecer tamaño</string>
+    <string name="cook_add_recipe">Cocinar otra receta a la vez</string>
+    <string name="cook_hide_ingredients">Ocultar ingredientes</string>
+    <string name="cook_show_ingredients">Mostrar ingredientes</string>
+    <string name="cook_stop_cooking">Dejar de cocinar %1$s</string>
+    <string name="cook_no_steps">Esta receta no tiene pasos.</string>
+    <string name="cook_step_of">de %1$d</string>
+    <string name="cook_next">Siguiente</string>
+    <string name="cook_this_step">Este paso</string>
+    <string name="cook_all_short">Todos</string>
+    <string name="cook_prev_step">Paso anterior</string>
+    <string name="cook_next_step">Paso siguiente</string>
+    <string name="cook_step_n_of_m">Paso %1$d de %2$d</string>
+    <string name="cook_current_step">Paso actual</string>
+    <string name="cook_all_ingredients">Todos los ingredientes</string>
+    <string name="cook_uncheck_all">Desmarcar todos</string>
+    <string name="cook_scale_recipe">Escalar receta</string>
+    <string name="cook_step_no_ingredients">Este paso no menciona ingredientes.</string>
+    <string name="cook_recipe_no_ingredients">Esta receta no tiene ingredientes.</string>
+    <string name="cook_fewer_servings">Menos raciones</string>
+    <string name="cook_more_servings">Más raciones</string>
+    <string name="cook_quantity">Cantidad</string>
+    <string name="cook_decrease">Reducir</string>
+    <string name="cook_increase">Aumentar</string>
+    <string name="cook_timer">Temporizador</string>
+    <string name="plan_week_no_recipes">Esta semana no tiene recetas</string>
+    <string name="plan_move_to">Mover a</string>
+    <string name="plan_other_day">Otro día…</string>
+    <string name="plan_pick_other_recipe">Elegir otra receta</string>
+    <string name="plan_remove_note">Quitar nota</string>
+    <string name="shopping_mark_bought">Marcar como comprado</string>
+    <string name="shopping_mark_pending">Marcar como pendiente</string>
+    <string name="shopping_pick_select_all">Seleccionar todo</string>
+    <string name="shopping_pick_deselect_all">Deseleccionar todo</string>
+    <string name="cook_screen">Pantalla</string>
+    <string name="cook_remove_recipe">Quitar «%1$s»</string>
+</resources>

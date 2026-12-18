@@ -1,0 +1,347 @@
+{
+  "$comment": "schema.org genérico (.json / .html / .zip de .json). Cada caso: `file` (relativo a este fichero) → `expected` = { format, container, recipes: [ImportedRecipe], errors: [nombre de entrada] }. Los `recipes` se casan por `id` (el orden no se comprueba; el número sí) y cada receta se compara COMPLETA (todas las claves). `photoCount` = fotos con bytes de imagen válidos (firma JPEG/PNG/WebP/HEIC/GIF) que se guardarían, antes de recodificar. `createdAt` en ms epoch o null (= momento de la importación). `errors` lista las entradas que fallaron (orden no comprobado). docs/IMPORTERS.md §4.",
+  "cases": [
+    {
+      "name": "graph_howtosection_datauri",
+      "file": "import-fixtures/schemaorg/graph.json",
+      "contents": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://www.cremas.example/calabaza",
+            "name": "Crema de calabaza | Cremas"
+          },
+          {
+            "@type": "Recipe",
+            "@id": "urn:uuid:3E4F5A6B-7C8D-4E9F-A0B1-C2D3E4F5A6B7",
+            "name": "Crema de calabaza",
+            "description": "<p>Suave &amp; cremosa</p>",
+            "recipeYield": [
+              "4",
+              "4 raciones"
+            ],
+            "prepTime": "PT15M",
+            "cookTime": "PT30M",
+            "totalTime": "PT45M",
+            "recipeIngredient": [
+              "1 kg calabaza",
+              "1 puerro",
+              "500 ml caldo"
+            ],
+            "recipeInstructions": [
+              {
+                "@type": "HowToSection",
+                "name": "Sofrito",
+                "itemListElement": [
+                  {
+                    "@type": "HowToStep",
+                    "text": "Pocha el puerro."
+                  }
+                ]
+              },
+              {
+                "@type": "HowToSection",
+                "name": "Crema:",
+                "itemListElement": [
+                  {
+                    "@type": "HowToStep",
+                    "text": "Añade la calabaza y el caldo."
+                  },
+                  {
+                    "@type": "HowToStep",
+                    "name": "Tritura",
+                    "text": "Tritura y sirve."
+                  }
+                ]
+              }
+            ],
+            "recipeCategory": "Cremas",
+            "recipeCuisine": [
+              "Española"
+            ],
+            "keywords": "otoño, vegetariana, Cremas",
+            "nutrition": {
+              "@type": "NutritionInformation",
+              "calories": "180 kcal",
+              "proteinContent": "4 g"
+            },
+            "image": [
+              {
+                "@type": "ImageObject",
+                "url": "https://img.cremas.example/c.jpg"
+              },
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGN4UCUHAAO2AXn8Xqz4AAAAAElFTkSuQmCC"
+            ],
+            "url": "https://www.cremas.example/calabaza",
+            "author": {
+              "@type": "Person",
+              "name": "Autora Inventada"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "Cremas Example"
+            },
+            "dateCreated": "2024-10-01T08:00:00+02:00",
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": 4.8,
+              "ratingCount": 12
+            }
+          }
+        ]
+      },
+      "expected": {
+        "format": "schemaorg",
+        "container": "file",
+        "recipes": [
+          {
+            "id": "3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7",
+            "title": "Crema de calabaza",
+            "summary": "Suave & cremosa",
+            "servings": 4,
+            "prepMinutes": 15,
+            "cookMinutes": 30,
+            "sourceURL": "https://www.cremas.example/calabaza",
+            "sourceName": "Cremas Example",
+            "notes": "",
+            "nutrition": "Calorías: 180 kcal\nProteínas: 4 g",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [
+              {
+                "name": "Cremas",
+                "color": "blue"
+              },
+              {
+                "name": "Española",
+                "color": "blue"
+              },
+              {
+                "name": "otoño",
+                "color": "blue"
+              },
+              {
+                "name": "vegetariana",
+                "color": "blue"
+              }
+            ],
+            "folders": [],
+            "ingredientsText": "1 kg calabaza\n1 puerro\n500 ml caldo",
+            "stepsText": "# Sofrito\nPocha el puerro.\n# Crema\nAñade la calabaza y el caldo.\nTritura y sirve.",
+            "createdAt": 1727762400000,
+            "photoCount": 1
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "array_varias_recetas_imagen_url_y_receta_vacia",
+      "file": "import-fixtures/schemaorg/array.json",
+      "contents": [
+        {
+          "@context": "https://schema.org",
+          "@type": "Recipe",
+          "name": "Bizcocho",
+          "recipeIngredient": [
+            "3 huevos",
+            "<b>200 g</b> harina"
+          ],
+          "recipeInstructions": "Paso 1: Mezcla.\nPaso 2: Hornea 40 min.",
+          "recipeYield": 6,
+          "prepTime": "1 h 15 min"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "name": "No es receta"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": [
+            "Recipe",
+            "NewsArticle"
+          ],
+          "name": "Pan rápido",
+          "url": "https://pan.example/rapido",
+          "image": "https://pan.example/p.jpg",
+          "recipeIngredient": [
+            "500 g harina"
+          ],
+          "recipeInstructions": [
+            {
+              "@type": "HowToStep",
+              "text": "Amasa."
+            },
+            {
+              "@type": "HowToStep",
+              "text": "Hornea."
+            }
+          ],
+          "cookTime": "PT1H",
+          "recipeYield": "1 pan"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "Recipe",
+          "name": ""
+        }
+      ],
+      "expected": {
+        "format": "schemaorg",
+        "container": "file",
+        "recipes": [
+          {
+            "id": "da193d38-d332-565c-8e7e-bb03158d3e7d",
+            "title": "Bizcocho",
+            "summary": "",
+            "servings": 6,
+            "prepMinutes": 75,
+            "cookMinutes": 0,
+            "sourceURL": null,
+            "sourceName": null,
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "3 huevos\n200 g harina",
+            "stepsText": "Mezcla.\nHornea 40 min.",
+            "createdAt": null,
+            "photoCount": 0
+          },
+          {
+            "id": "1f54fdb3-f58f-5c15-907f-e2cb1c66e387",
+            "title": "Pan rápido",
+            "summary": "",
+            "servings": 1,
+            "prepMinutes": 0,
+            "cookMinutes": 60,
+            "sourceURL": "https://pan.example/rapido",
+            "sourceName": "pan.example",
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "500 g harina",
+            "stepsText": "Amasa.\nHornea.",
+            "createdAt": null,
+            "photoCount": 0
+          }
+        ],
+        "errors": [
+          "array.json#2"
+        ]
+      }
+    },
+    {
+      "name": "zip_nextcloud_cookbook_full_jpg",
+      "file": "import-fixtures/schemaorg/nextcloud-cookbook.zip",
+      "contents": {
+        "Croquetas/recipe.json": {
+          "@context": "http://schema.org",
+          "@type": "Recipe",
+          "id": "17",
+          "name": "Croquetas",
+          "description": "",
+          "url": "",
+          "image": "https://cloud.example/apps/cookbook/17/image",
+          "prepTime": "PT0H30M0S",
+          "cookTime": "PT0H10M0S",
+          "totalTime": null,
+          "recipeCategory": "Tapas",
+          "keywords": "fritos,tapas",
+          "recipeYield": 12,
+          "tool": [],
+          "recipeIngredient": [
+            "1 l leche",
+            "100 g harina",
+            "Jamón picado"
+          ],
+          "recipeInstructions": [
+            "Haz la bechamel.",
+            "Forma y fríe."
+          ],
+          "nutrition": {
+            "@type": "NutritionInformation"
+          },
+          "dateCreated": "2025-02-03T10:00:00+0000",
+          "dateModified": "2025-02-04T10:00:00+0000"
+        },
+        "Croquetas/full.jpg": "(JPEG)",
+        "Croquetas/thumb*.jpg": "(se ignoran)"
+      },
+      "expected": {
+        "format": "schemaorg",
+        "container": "zip",
+        "recipes": [
+          {
+            "id": "29f60a84-fd80-570b-a48c-fe6d334e237b",
+            "title": "Croquetas",
+            "summary": "",
+            "servings": 12,
+            "prepMinutes": 30,
+            "cookMinutes": 10,
+            "sourceURL": null,
+            "sourceName": null,
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [
+              {
+                "name": "Tapas",
+                "color": "blue"
+              },
+              {
+                "name": "fritos",
+                "color": "blue"
+              }
+            ],
+            "folders": [],
+            "ingredientsText": "1 l leche\n100 g harina\nJamón picado",
+            "stepsText": "Haz la bechamel.\nForma y fríe.",
+            "createdAt": 1738576800000,
+            "photoCount": 1
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "html_con_json_ld",
+      "file": "import-fixtures/schemaorg/page.html",
+      "expected": {
+        "format": "schemaorg",
+        "container": "file",
+        "recipes": [
+          {
+            "id": "edaf6911-9925-5b3d-b5c1-5146378ecdd5",
+            "title": "Galletas",
+            "summary": "",
+            "servings": 0,
+            "prepMinutes": 0,
+            "cookMinutes": 0,
+            "sourceURL": "https://galletas.example/x",
+            "sourceName": "galletas.example",
+            "notes": "",
+            "nutrition": "",
+            "rating": 0,
+            "isFavorite": false,
+            "tags": [],
+            "folders": [],
+            "ingredientsText": "100 g mantequilla",
+            "stepsText": "Mezcla y hornea.",
+            "createdAt": null,
+            "photoCount": 0
+          }
+        ],
+        "errors": []
+      }
+    }
+  ]
+}

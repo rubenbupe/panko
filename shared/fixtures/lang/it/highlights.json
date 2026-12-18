@@ -1,0 +1,27 @@
+{
+  "description": "Evidenziazione degli ingredienti nei passaggi in italiano: plurali maschili -o/-i e -e/-i, parole vuote che uniscono («olio di oliva»), descrittori non evidenziati.",
+  "ingredients": [
+    "500 g di pomodori maturi",
+    "1 cipolla",
+    "2 spicchi di aglio",
+    "3 cucchiai di olio extravergine di oliva",
+    "400 g di spaghetti",
+    "1 mazzetto di basilico fresco",
+    "Sale q.b.",
+    "50 g di parmigiano grattugiato",
+    "2 limoni",
+    "2 zucchine"
+  ],
+  "cases": [
+    {"step": "Lava i pomodori e tagliali a pezzi.", "highlighted": ["pomodori"]},
+    {"step": "Aggiungi il pomodoro.", "highlighted": ["pomodoro"]},
+    {"step": "Trita la cipolla e l’aglio.", "highlighted": ["cipolla", "aglio"]},
+    {"step": "Scalda l’olio di oliva in una padella.", "highlighted": ["olio di oliva"]},
+    {"step": "Cuoci gli spaghetti in abbondante acqua salata per 10 minuti.", "highlighted": ["spaghetti"]},
+    {"step": "Aggiungi il basilico fresco e il parmigiano.", "highlighted": ["basilico", "parmigiano"]},
+    {"step": "Spremi il succo del limone.", "highlighted": ["limone"]},
+    {"step": "Taglia le zucchine a rondelle.", "highlighted": ["zucchine"]},
+    {"step": "Aggiusta di sale.", "highlighted": ["sale"]},
+    {"step": "Mescola bene il tutto.", "highlighted": []}
+  ]
+}

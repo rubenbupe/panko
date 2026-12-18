@@ -1,0 +1,133 @@
+{
+  "$comment": "parseMinutes(iso) -> int|null (null si no es válida), formatMinutes(min) -> iso canónico, normalize(iso) = formatMinutes(parseMinutes(iso)) o null. Los segundos se truncan.",
+  "parseMinutes": [
+    {
+      "iso": "PT1H30M",
+      "minutes": 90
+    },
+    {
+      "iso": "PT45M",
+      "minutes": 45
+    },
+    {
+      "iso": "P0DT1H",
+      "minutes": 60
+    },
+    {
+      "iso": "PT20M30S",
+      "minutes": 20
+    },
+    {
+      "iso": "P1DT2H",
+      "minutes": 1560
+    },
+    {
+      "iso": "PT90M",
+      "minutes": 90
+    },
+    {
+      "iso": "PT0M",
+      "minutes": 0
+    },
+    {
+      "iso": "PT30S",
+      "minutes": 0
+    },
+    {
+      "iso": "garbage",
+      "minutes": null
+    },
+    {
+      "iso": "",
+      "minutes": null
+    },
+    {
+      "iso": "P",
+      "minutes": null
+    },
+    {
+      "iso": "PT",
+      "minutes": null
+    }
+  ],
+  "formatMinutes": [
+    {
+      "minutes": 0,
+      "iso": "PT0M"
+    },
+    {
+      "minutes": 5,
+      "iso": "PT5M"
+    },
+    {
+      "minutes": 45,
+      "iso": "PT45M"
+    },
+    {
+      "minutes": 60,
+      "iso": "PT1H"
+    },
+    {
+      "minutes": 90,
+      "iso": "PT1H30M"
+    },
+    {
+      "minutes": 125,
+      "iso": "PT2H5M"
+    },
+    {
+      "minutes": 1560,
+      "iso": "PT26H"
+    }
+  ],
+  "normalize": [
+    {
+      "iso": "PT1H30M",
+      "expect": "PT1H30M"
+    },
+    {
+      "iso": "PT45M",
+      "expect": "PT45M"
+    },
+    {
+      "iso": "P0DT1H",
+      "expect": "PT1H"
+    },
+    {
+      "iso": "PT20M30S",
+      "expect": "PT20M"
+    },
+    {
+      "iso": "P1DT2H",
+      "expect": "PT26H"
+    },
+    {
+      "iso": "PT90M",
+      "expect": "PT1H30M"
+    },
+    {
+      "iso": "PT0M",
+      "expect": "PT0M"
+    },
+    {
+      "iso": "PT30S",
+      "expect": "PT0M"
+    },
+    {
+      "iso": "garbage",
+      "expect": null
+    },
+    {
+      "iso": "",
+      "expect": null
+    },
+    {
+      "iso": "P",
+      "expect": null
+    },
+    {
+      "iso": "PT",
+      "expect": null
+    }
+  ]
+}

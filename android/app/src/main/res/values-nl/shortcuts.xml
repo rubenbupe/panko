@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static launcher shortcuts (res/xml/shortcuts.xml) -->
+    <string name="shortcut_plan_short">Planning van vandaag</string>
+    <string name="shortcut_plan_long">De planning van vandaag bekijken</string>
+    <string name="shortcut_shopping_short">Boodschappenlijst</string>
+    <string name="shortcut_shopping_long">De boodschappenlijst openen</string>
+    <string name="shortcut_add_short">Op de boodschappenlijst</string>
+    <string name="shortcut_add_long">Iets op de boodschappenlijst zetten</string>
+    <string name="shortcut_search_short">Recept zoeken</string>
+    <string name="shortcut_search_long">Zoeken in mijn recepten</string>
+    <string name="shortcut_import_short">Recept importeren</string>
+    <string name="shortcut_import_long">Recept importeren via een link</string>
+    <string name="shortcut_discover_short">Ontdekken</string>
+    <string name="shortcut_settings_short">Instellingen</string>
+    <!-- Dynamic shortcut for the most recently opened recipes -->
+    <string name="shortcut_cook_recipe">%1$s koken</string>
+
+    <!-- Synonyms for App Actions (OPEN_APP_FEATURE) -->
+    <string-array name="feature_plan">
+        <item>planning</item>
+        <item>maaltijdplanning</item>
+        <item>weekmenu</item>
+        <item>planning van vandaag</item>
+    </string-array>
+    <string-array name="feature_shopping">
+        <item>boodschappen</item>
+        <item>boodschappenlijst</item>
+        <item>boodschappenlijstje</item>
+    </string-array>
+    <string-array name="feature_discover">
+        <item>ontdekken</item>
+        <item>ideeën</item>
+        <item>receptenblogs</item>
+    </string-array>
+    <string-array name="feature_settings">
+        <item>instellingen</item>
+        <item>configuratie</item>
+    </string-array>
+    <string-array name="feature_recipes">
+        <item>recepten</item>
+        <item>mijn recepten</item>
+        <item>receptenboek</item>
+    </string-array>
+    <string name="tile_shopping">Boodschappenlijst</string>
+    <string name="tile_new_timer">Nieuwe timer</string>
+</resources>

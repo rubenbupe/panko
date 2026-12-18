@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_plan_short">Today\'s plan</string>
+    <string name="shortcut_plan_long">See today\'s meal plan</string>
+    <string name="shortcut_shopping_short">Shopping List</string>
+    <string name="shortcut_shopping_long">Open the Shopping List</string>
+    <string name="shortcut_add_short">Add to Shopping</string>
+    <string name="shortcut_add_long">Add an item to the Shopping List</string>
+    <string name="shortcut_search_short">Search recipes</string>
+    <string name="shortcut_search_long">Search my recipes</string>
+    <string name="shortcut_import_short">Import recipe</string>
+    <string name="shortcut_import_long">Import a recipe from a link</string>
+    <string name="shortcut_discover_short">Discover</string>
+    <string name="shortcut_settings_short">Settings</string>
+    <string name="shortcut_cook_recipe">Cook %1$s</string>
+
+    <string-array name="feature_plan">
+        <item>plan</item>
+        <item>meal plan</item>
+        <item>weekly menu</item>
+        <item>today\'s plan</item>
+    </string-array>
+    <string-array name="feature_shopping">
+        <item>shopping</item>
+        <item>shopping list</item>
+        <item>grocery list</item>
+    </string-array>
+    <string-array name="feature_discover">
+        <item>discover</item>
+        <item>ideas</item>
+        <item>recipe blogs</item>
+    </string-array>
+    <string-array name="feature_settings">
+        <item>settings</item>
+        <item>preferences</item>
+    </string-array>
+    <string-array name="feature_recipes">
+        <item>recipes</item>
+        <item>my recipes</item>
+        <item>cookbook</item>
+    </string-array>
+    <string name="tile_shopping">Shopping List</string>
+    <string name="tile_new_timer">New timer</string>
+</resources>

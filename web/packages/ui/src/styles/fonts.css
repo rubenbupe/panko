@@ -1,0 +1,21 @@
+/* Fraunces, the serif (--font-serif), self-hosted via Fontsource. */
+@import "@fontsource-variable/fraunces/wght-italic.css";
+@import "@fontsource-variable/fraunces";
+
+/* Allo (Josh Puckett, OFL — src/fonts/allo/OFL.txt), built from AlloVariable 1.2.3 with fontTools:
+   fixed roundness (50 for text, 100 for titles with ss01 frozen), variable weight 100–900 and optical size,
+   Latin only (es/en). */
+@font-face {
+  font-family: "Allo";
+  src: url("../fonts/allo/Allo-Text.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Allo Rounded";
+  src: url("../fonts/allo/Allo-Rounded.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

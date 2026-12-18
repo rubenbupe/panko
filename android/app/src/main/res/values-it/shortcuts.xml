@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static launcher shortcuts (res/xml/shortcuts.xml) -->
+    <string name="shortcut_plan_short">Piano di oggi</string>
+    <string name="shortcut_plan_long">Vedi il piano di oggi</string>
+    <string name="shortcut_shopping_short">Lista della spesa</string>
+    <string name="shortcut_shopping_long">Apri la lista della spesa</string>
+    <string name="shortcut_add_short">Aggiungi alla spesa</string>
+    <string name="shortcut_add_long">Aggiungi un articolo alla spesa</string>
+    <string name="shortcut_search_short">Cerca ricetta</string>
+    <string name="shortcut_search_long">Cerca nelle mie ricette</string>
+    <string name="shortcut_import_short">Importa ricetta</string>
+    <string name="shortcut_import_long">Importa ricetta da link</string>
+    <string name="shortcut_discover_short">Scopri</string>
+    <string name="shortcut_settings_short">Impostazioni</string>
+    <!-- Dynamic shortcut for the most recently opened recipes -->
+    <string name="shortcut_cook_recipe">Cucina %1$s</string>
+
+    <!-- Synonyms for App Actions (OPEN_APP_FEATURE) -->
+    <string-array name="feature_plan">
+        <item>piano</item>
+        <item>piano dei pasti</item>
+        <item>menù settimanale</item>
+        <item>piano di oggi</item>
+    </string-array>
+    <string-array name="feature_shopping">
+        <item>spesa</item>
+        <item>lista della spesa</item>
+        <item>lista per la spesa</item>
+    </string-array>
+    <string-array name="feature_discover">
+        <item>scopri</item>
+        <item>idee</item>
+        <item>blog di ricette</item>
+    </string-array>
+    <string-array name="feature_settings">
+        <item>impostazioni</item>
+        <item>preferenze</item>
+    </string-array>
+    <string-array name="feature_recipes">
+        <item>ricette</item>
+        <item>le mie ricette</item>
+        <item>ricettario</item>
+    </string-array>
+    <string name="tile_shopping">Lista della spesa</string>
+    <string name="tile_new_timer">Nuovo timer</string>
+</resources>

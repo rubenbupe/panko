@@ -1,0 +1,7 @@
+[
+  {"text": "Preriscalda il forno a 180 °C.", "temps": [{"value": 180, "unit": "C", "match": "180 °C"}]},
+  {"text": "Inforna a 200°C, poi abbassa a 170 °C.", "temps": [{"value": 200, "unit": "C", "match": "200°C"}, {"value": 170, "unit": "C", "match": "170 °C"}]},
+  {"text": "Forno statico a 180 gradi per 30 minuti.", "temps": [{"value": 180, "unit": "C", "match": "180 gradi"}]},
+  {"text": "Cuoci a 350 °F.", "temps": [{"value": 350, "unit": "F", "match": "350 °F"}]},
+  {"text": "Aggiungi 2 uova e 180 g di farina.", "temps": []}
+]

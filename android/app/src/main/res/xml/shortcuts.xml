@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Static launcher shortcuts + Google Assistant capabilities (App Actions).
+  They all open MainActivity with a panko://… link (the same scheme iOS uses).
+  Capabilities can't be tested without publishing on Play: they are kept conservative.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ===== App Actions ===== -->
+
+    <!-- "Open the shopping list in Panko" -->
+    <capability android:name="actions.intent.OPEN_APP_FEATURE">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.panko.app"
+            android:targetClass="com.panko.MainActivity">
+            <url-template android:value="panko://{feature}" />
+            <parameter android:name="feature" android:key="feature" />
+        </intent>
+    </capability>
+
+    <!-- "Search for tortilla in Panko" -->
+    <capability android:name="actions.intent.GET_THING">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.panko.app"
+            android:targetClass="com.panko.MainActivity">
+            <url-template android:value="panko://recipes/search{?q}" />
+            <parameter android:name="thing.name" android:key="q" />
+        </intent>
+    </capability>
+
+    <!-- "Add milk to the shopping list in Panko" -->
+    <capability android:name="actions.intent.CREATE_ITEM_LIST">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.panko.app"
+            android:targetClass="com.panko.MainActivity">
+            <url-template android:value="panko://shopping/add{?item}" />
+            <parameter android:name="itemList.itemListElement.name" android:key="item" />
+        </intent>
+    </capability>
+
+    <!-- ===== Launcher shortcuts (and OPEN_APP_FEATURE entities) ===== -->
+
+    <shortcut
+        android:shortcutId="plan_today"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_plan"
+        android:shortcutShortLabel="@string/shortcut_plan_short"
+        android:shortcutLongLabel="@string/shortcut_plan_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="panko://plan/today"
+            android:targetPackage="com.panko.app"
+            android:targetClass="com.panko.MainActivity" />
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding android:key="feature" android:value="@array/feature_plan" />
+        </capability-binding>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shopping"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_shopping"
+        android:shortcutShortLabel="@string/shortcut_shopping_short"
+        android:shortcutLongLabel="@string/shortcut_shopping_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="panko://shopping"
+            android:targetPackage="com.panko.app"
+            android:targetClass="com.panko.MainActivity" />
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding android:key="feature" android:value="@array/feature_shopping" />
+        </capability-binding>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="shopping_add"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add_shopping"
+        android:shortcutShortLabel="@string/shortcut_add_short"
+        android:shortcutLongLabel="@string/shortcut_add_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="panko://shopping/add"
+            android:targetPackage="com.panko.app"
+            android:targetClass="com.panko.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutShortLabel="@string/shortcut_search_short"
+        android:shortcutLongLabel="@string/shortcut_search_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="panko://recipes/search"
+            android:targetPackage="com.panko.app"
+            android:targetClass="com.panko.MainActivity" />
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding android:key="feature" android:value="@array/feature_recipes" />
+        </capability-binding>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="import_link"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_link"
+        android:shortcutShortLabel="@string/shortcut_import_short"
+        android:shortcutLongLabel="@string/shortcut_import_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="panko://import"
+            android:targetPackage="com.panko.app"
+            android:targetClass="com.panko.MainActivity" />
+    </shortcut>
+
+    <!-- Assistant-only entities (not visible in the launcher). In OPEN_APP_FEATURE the {feature}
+         parameter receives the entity's shortcutId, which is why the ids match panko://<id> routes. -->
+    <shortcut android:shortcutId="discover" android:enabled="false" android:shortcutShortLabel="@string/shortcut_discover_short">
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding android:key="feature" android:value="@array/feature_discover" />
+        </capability-binding>
+    </shortcut>
+    <shortcut android:shortcutId="settings" android:enabled="false" android:shortcutShortLabel="@string/shortcut_settings_short">
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding android:key="feature" android:value="@array/feature_settings" />
+        </capability-binding>
+    </shortcut>
+</shortcuts>

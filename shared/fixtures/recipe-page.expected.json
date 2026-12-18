@@ -1,0 +1,12 @@
+{
+  "url": "https://www.cocinatest.com/recetas/tortilla",
+  "title": "Tortilla de patatas & cebolla",
+  "summary": "La clásica tortilla, jugosa por dentro.",
+  "imageUrl": "https://example.com/tortilla.jpg",
+  "servings": 4,
+  "prepMinutes": 15,
+  "cookMinutes": 30,
+  "ingredientsText": "600 g de patatas\n1 cebolla\n6 huevos\n250 ml de aceite de oliva\nSal",
+  "stepsText": "Preparación:\nPela y corta las patatas en láminas finas.\nPocha las patatas y la cebolla en el aceite durante 20 minutos.\nCuajado:\nMezcla con los huevos batidos y cuaja 3 min por cada lado.",
+  "sourceName": "cocinatest.com"
+}

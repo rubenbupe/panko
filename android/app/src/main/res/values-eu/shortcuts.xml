@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static launcher shortcuts (res/xml/shortcuts.xml) -->
+    <string name="shortcut_plan_short">Gaurko plana</string>
+    <string name="shortcut_plan_long">Ikusi gaurko plana</string>
+    <string name="shortcut_shopping_short">Erosketa-zerrenda</string>
+    <string name="shortcut_shopping_long">Ireki erosketa-zerrenda</string>
+    <string name="shortcut_add_short">Gehitu erosketetara</string>
+    <string name="shortcut_add_long">Gehitu elementu bat erosketetara</string>
+    <string name="shortcut_search_short">Bilatu errezeta</string>
+    <string name="shortcut_search_long">Bilatu nire errezetetan</string>
+    <string name="shortcut_import_short">Inportatu errezeta</string>
+    <string name="shortcut_import_long">Inportatu errezeta esteka batetik</string>
+    <string name="shortcut_discover_short">Aurkitu</string>
+    <string name="shortcut_settings_short">Ezarpenak</string>
+    <!-- Dynamic shortcut for the most recently opened recipes -->
+    <string name="shortcut_cook_recipe">Sukaldatu: %1$s</string>
+
+    <!-- Synonyms for App Actions (OPEN_APP_FEATURE) -->
+    <string-array name="feature_plan">
+        <item>plana</item>
+        <item>otordu-plana</item>
+        <item>asteko menua</item>
+        <item>gaurko plana</item>
+    </string-array>
+    <string-array name="feature_shopping">
+        <item>erosketak</item>
+        <item>erosketa-zerrenda</item>
+        <item>erosteko zerrenda</item>
+    </string-array>
+    <string-array name="feature_discover">
+        <item>aurkitu</item>
+        <item>ideiak</item>
+        <item>errezeta-blogak</item>
+    </string-array>
+    <string-array name="feature_settings">
+        <item>ezarpenak</item>
+        <item>konfigurazioa</item>
+    </string-array>
+    <string-array name="feature_recipes">
+        <item>errezetak</item>
+        <item>nire errezetak</item>
+        <item>errezeta-liburua</item>
+    </string-array>
+    <string name="tile_shopping">Erosketa-zerrenda</string>
+    <string name="tile_new_timer">Tenporizadore berria</string>
+</resources>

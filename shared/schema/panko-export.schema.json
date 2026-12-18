@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/panko-export.schema.json",
+  "title": "Panko export document (panko.export v1)",
+  "description": "`panko.json` inside a `.panko` library archive (docs/PANKO-FORMAT.md). Every platform writes exactly this shape. Each record is `{\"id\": …}` plus its field values as defined by shared/schema/records/<type>.schema.json (no HLC clocks, no meta, no spaceId). Photos are never inlined: they travel as `photos/<sha256>.<ext>` archive entries.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "exportedAt", "spaceName", "records"],
+  "properties": {
+    "format": { "const": "panko.export" },
+    "version": { "const": 1 },
+    "exportedAt": { "$ref": "common.schema.json#/$defs/epochMs" },
+    "spaceName": { "description": "Name of the exported space; empty without an account.", "type": "string", "maxLength": 200 },
+    "records": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recipe", "collection", "tag", "mealPlanEntry", "shoppingItem", "feed", "cookLog", "mealSection"],
+      "properties": {
+        "recipe": { "$ref": "#/$defs/records" },
+        "collection": { "$ref": "#/$defs/records" },
+        "tag": { "$ref": "#/$defs/records" },
+        "mealPlanEntry": { "$ref": "#/$defs/records" },
+        "shoppingItem": { "$ref": "#/$defs/records" },
+        "feed": { "$ref": "#/$defs/records" },
+        "cookLog": { "$ref": "#/$defs/records" },
+        "mealSection": { "$ref": "#/$defs/records" }
+      }
+    }
+  },
+  "$defs": {
+    "records": {
+      "description": "Live (non-deleted) records of one type. The fields other than `id` are validated against the record schema of that type.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "deleted", "createdAt"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/uuid" },
+          "deleted": { "const": false },
+          "createdAt": { "$ref": "common.schema.json#/$defs/epochMs" }
+        }
+      }
+    }
+  }
+}

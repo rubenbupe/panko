@@ -1,0 +1,69 @@
+{
+  "description": "Aisle of shopping items written in this language (see shared/fixtures/categories.json for the rules). Includes compound words (de, nl) and suffixed nouns (eu) where the language has them.",
+  "cases": [
+    {
+      "name": "tipula",
+      "category": "produce"
+    },
+    {
+      "name": "tipularekin",
+      "category": "produce"
+    },
+    {
+      "name": "baratxuria",
+      "category": "produce"
+    },
+    {
+      "name": "piper gorria",
+      "category": "produce"
+    },
+    {
+      "name": "oilasko bularra",
+      "category": "meat"
+    },
+    {
+      "name": "esnea",
+      "category": "dairy"
+    },
+    {
+      "name": "gazta",
+      "category": "dairy"
+    },
+    {
+      "name": "ogia",
+      "category": "bakery"
+    },
+    {
+      "name": "irina",
+      "category": "pantry"
+    },
+    {
+      "name": "oliba olioa",
+      "category": "pantry"
+    },
+    {
+      "name": "gatza",
+      "category": "spices"
+    },
+    {
+      "name": "izokina",
+      "category": "meat"
+    },
+    {
+      "name": "ardo beltza",
+      "category": "drinks"
+    },
+    {
+      "name": "jogurta",
+      "category": "dairy"
+    },
+    {
+      "name": "limoia",
+      "category": "produce"
+    },
+    {
+      "name": "arrautzak",
+      "category": "dairy"
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plan, shopping, timers and cook mode (docs/I18N.md). values-eu/ = Basque. -->
+<resources>
+    <!-- Plan: date patterns (java.time) -->
+    <string name="plan_pattern_day_month">MMMM\'ren\' d\'a\'</string>
+    <string name="plan_pattern_short_date">MMM d</string>
+    <string name="plan_pattern_month_year">yyyy MMMM</string>
+    <string name="plan_pattern_day_long">MMMM\'ren\' d\'a\', EEEE</string>
+
+    <!-- Plan: calendar -->
+    <string-array name="plan_weekday_initials">
+        <item>A</item>
+        <item>A</item>
+        <item>A</item>
+        <item>O</item>
+        <item>O</item>
+        <item>L</item>
+        <item>I</item>
+    </string-array>
+    <string name="plan_show_week">Ikusi astea</string>
+    <string name="plan_show_month">Ikusi hilabetea</string>
+    <string name="plan_cell_today">%1$s, gaur</string>
+    <plurals name="plan_cell_entries">
+        <item quantity="one">%1$s, sarrera %2$d</item>
+        <item quantity="other">%1$s, %2$d sarrera</item>
+    </plurals>
+
+    <!-- Plan: screen -->
+    <string name="plan_day_with_date">%1$s, %2$s</string>
+    <string name="plan_add_random">Ausazko errezeta</string>
+    <string name="plan_add_recipe">Errezeta</string>
+    <string name="plan_note">Oharra</string>
+    <string name="plan_no_recipes_to_add">Ez dago errezetarik gehitzeko</string>
+    <plurals name="plan_shopping_added_week">
+        <item quantity="one">Asteko osagai %1$d erosketetara gehitu da</item>
+        <item quantity="other">Asteko %1$d osagai erosketetara gehitu dira</item>
+    </plurals>
+    <plurals name="plan_shopping_added_day">
+        <item quantity="one">Egun honetako osagai %1$d erosketetara gehitu da</item>
+        <item quantity="other">Egun honetako %1$d osagai erosketetara gehitu dira</item>
+    </plurals>
+    <plurals name="plan_shopping_added_recipe">
+        <item quantity="one">Errezetako osagai %1$d erosketetara gehitu da</item>
+        <item quantity="other">Errezetako %1$d osagai erosketetara gehitu dira</item>
+    </plurals>
+    <string name="plan_no_recipes_yet">Oraindik ez duzu errezetarik</string>
+    <string name="plan_random_added">«%1$s» gehitu da. Eguna: %2$s</string>
+    <string name="plan_pick_month_year">Aukeratu hilabetea eta urtea</string>
+    <string name="plan_prev_month">Aurreko hilabetea</string>
+    <string name="plan_prev_week">Aurreko astea</string>
+    <string name="plan_next_month">Hurrengo hilabetea</string>
+    <string name="plan_next_week">Hurrengo astea</string>
+    <string name="plan_week_options">Astearen aukerak</string>
+    <string name="plan_week_of">Astea: %1$s</string>
+    <string name="plan_week_add_to_shopping">Gehitu astea erosketetara…</string>
+    <string name="plan_week_generate_menu">Sortu astea…</string>
+    <string name="plan_week_clear">Hustu astea</string>
+    <string name="plan_day_no_recipes">Egun honek ez du errezetarik</string>
+    <string name="plan_day_cleared">Eguna hustu da</string>
+    <string name="plan_recipe_missing">Errezeta jada ez dago</string>
+    <string name="plan_removed">Planetik kendu da</string>
+    <string name="plan_change_recipe">Aldatu errezeta</string>
+    <string name="plan_add_recipe_title">Gehitu errezeta</string>
+    <string name="plan_add_note">Gehitu oharra</string>
+    <string name="plan_note_deleted">Oharra ezabatu da</string>
+    <string name="plan_moved_to">Hona mugitu da: %1$s, %2$s</string>
+    <string name="plan_week_full">Asteko egun guztiek badute zerbait planifikatuta</string>
+    <plurals name="plan_dinners_added">
+        <item quantity="one">Afari %1$d gehitu da</item>
+        <item quantity="other">%1$d afari gehitu dira</item>
+    </plurals>
+    <string name="plan_clear_week_title">Astea hustu?</string>
+    <string name="plan_clear_week_empty">Astea hutsik dago jada (%1$s).</string>
+    <plurals name="plan_clear_week_message">
+        <item quantity="one">Sarrera %1$d kenduko da astetik (%2$s).</item>
+        <item quantity="other">%1$d sarrera kenduko dira astetik (%2$s).</item>
+    </plurals>
+    <string name="plan_week_cleared">Astea hustu da</string>
+    <string name="plan_clear">Hustu</string>
+    <string name="plan_which_meal">Zein otordutan?</string>
+    <string name="plan_add_to_day">Gehitu egun honi: %1$s</string>
+    <string name="plan_day_options">Egunaren aukerak: %1$s</string>
+    <string name="plan_start_cooking">Hasi sukaldatzen</string>
+    <string name="plan_add_to_shopping">Gehitu erosketetara</string>
+    <string name="plan_remove_recipes">Kendu errezetak</string>
+    <string name="plan_options">Aukerak</string>
+    <string name="plan_deleted_recipe">Errezeta ezabatua</string>
+    <plurals name="plan_servings">
+        <item quantity="one">%1$d anoa</item>
+        <item quantity="other">%1$d anoa</item>
+    </plurals>
+    <string name="plan_edit_note">Editatu oharra</string>
+    <string name="plan_cook">Sukaldatu</string>
+    <string name="plan_open_recipe">Ireki errezeta</string>
+    <string name="plan_move_to_day">Mugitu beste egun batera</string>
+    <string name="plan_move_up">Igo</string>
+    <string name="plan_move_down">Jaitsi</string>
+    <string name="plan_remove_from_plan">Kendu planetik</string>
+    <string name="plan_note_for">Oharra: %1$s</string>
+    <string name="plan_note_placeholder">adib. Kanpoan afalduko dugu</string>
+    <string name="plan_move">Mugitu</string>
+    <string name="plan_generate_title">Sortu astea</string>
+    <string name="plan_generate_message">Pankok ausazko afari bat gehituko dio egun huts bakoitzari (gaurtik aurrera) aste honetan: %1$s. Aukeratu errezetak nondik hartu:</string>
+    <string name="plan_filter_all">Guztiak</string>
+    <plurals name="plan_recipes_available">
+        <item quantity="one">Errezeta %1$d erabilgarri</item>
+        <item quantity="other">%1$d errezeta erabilgarri</item>
+    </plurals>
+    <string name="plan_generate">Sortu</string>
+    <string name="plan_go_to_month">Joan hilabete batera</string>
+    <string name="plan_prev_year">Aurreko urtea</string>
+    <string name="plan_next_year">Hurrengo urtea</string>
+
+    <!-- Shopping list -->
+    <string name="shopping_bought_item">Erosita: %1$s</string>
+    <string name="shopping_nothing_to_copy">Ez dago kopiatzeko ezer egiteke</string>
+    <string name="shopping_copied">Zerrenda kopiatu da</string>
+    <string name="shopping_nothing_to_share">Ez dago partekatzeko ezer egiteke</string>
+    <string name="shopping_share_list">Partekatu zerrenda</string>
+    <string name="shopping_copy_list">Kopiatu zerrenda</string>
+    <string name="shopping_no_checked">Ez dago markatutako elementurik</string>
+    <plurals name="shopping_items_deleted">
+        <item quantity="one">Elementu %1$d ezabatu da</item>
+        <item quantity="other">%1$d elementu ezabatu dira</item>
+    </plurals>
+    <string name="shopping_deleted_item">Ezabatuta: %1$s</string>
+    <string name="shopping_add_item">Gehitu elementua</string>
+    <string name="shopping_clear_checked">Kendu erosiak</string>
+    <string name="shopping_list_options">Zerrendaren aukerak</string>
+    <string name="shopping_clear_list">Hustu zerrenda</string>
+    <string name="shopping_add_placeholder">Gehitu elementua (adib. 2 l esne)</string>
+    <string name="shopping_empty_title">Zure zerrenda hutsik dago</string>
+    <string name="shopping_all_bought">Dena erosita!</string>
+    <string name="shopping_empty_message">Gehitu elementuak goian, edo bidali errezeta baten edo planaren osagaiak.</string>
+    <string name="shopping_all_bought_message">Idatzi goian elementu gehiago gehitzeko.</string>
+    <string name="shopping_bought">Erosiak</string>
+    <string name="shopping_clear">Ezabatu</string>
+    <string name="shopping_show_bought">Erakutsi erosiak</string>
+    <string name="shopping_hide_bought">Ezkutatu erosiak</string>
+    <plurals name="shopping_hidden_bought">
+        <item quantity="one">Erositako elementu %1$d ezkutatuta</item>
+        <item quantity="other">Erositako %1$d elementu ezkutatuta</item>
+    </plurals>
+    <string name="shopping_clear_list_title">Zerrenda hustu?</string>
+    <string name="shopping_clear_list_message">Elementu guztiak ezabatuko dira, erosi gabeak ere bai.</string>
+    <string name="shopping_list_cleared">Zerrenda hustu da</string>
+    <string name="shopping_clear_confirm">Hustu</string>
+    <string name="shopping_check_item">Markatu: %1$s</string>
+    <string name="shopping_uncheck_item">Desmarkatu: %1$s</string>
+    <string name="shopping_change_aisle">Aldatu saila</string>
+    <string name="shopping_aisle">Saila</string>
+
+    <!-- Timers -->
+    <string name="timer_create_title">Sortu tenporizadorea</string>
+    <string name="timer_start">Hasi</string>
+    <string name="timer_edit_title">Editatu tenporizadorea</string>
+    <string name="timer_update">Eguneratu</string>
+    <string name="timer_status_finished">amaituta</string>
+    <string name="timer_status_paused">pausatuta, %1$s falta dira</string>
+    <string name="timer_status_remaining">%1$s falta dira</string>
+    <string name="timer_card_description">Tenporizadorea: %1$s, %2$s</string>
+    <plurals name="timer_card_description_stack">
+        <item quantity="one">Tenporizadorea: %1$s, %2$s, tenporizadore %3$d</item>
+        <item quantity="other">Tenporizadorea: %1$s, %2$s, %3$d tenporizadore</item>
+    </plurals>
+    <plurals name="timer_add_minutes">
+        <item quantity="one">Gehitu minutu %1$d</item>
+        <item quantity="other">Gehitu %1$d minutu</item>
+    </plurals>
+    <string name="timer_resume">Berrekin</string>
+    <string name="timer_pause">Pausatu</string>
+    <string name="timer_dismiss">Baztertu</string>
+    <string name="timer_cancel">Utzi tenporizadorea</string>
+    <string name="timer_expand">Erakutsi kontrolak</string>
+    <string name="timer_collapse">Tolestu tenporizadoreak</string>
+    <string name="timer_duration_description">Iraupena: %1$s</string>
+
+    <!-- Cook mode -->
+    <string name="cook_timer_label">%1$s · %2$d. urratsa</string>
+    <string name="cook_also_cook">Sukaldatu hau ere</string>
+    <string name="cook_close">Itxi sukaldatze modua</string>
+    <string name="cook_text_size">Testuaren tamaina</string>
+    <string name="cook_text_scale_percent">%% %1$d</string>
+    <string name="cook_reset_size">Berrezarri tamaina</string>
+    <string name="cook_add_recipe">Sukaldatu beste errezeta bat aldi berean</string>
+    <string name="cook_hide_ingredients">Ezkutatu osagaiak</string>
+    <string name="cook_show_ingredients">Erakutsi osagaiak</string>
+    <string name="cook_stop_cooking">Utzi sukaldatzeari: %1$s</string>
+    <string name="cook_no_steps">Errezeta honek ez du urratsik.</string>
+    <string name="cook_step_of">/ %1$d</string>
+    <string name="cook_next">Hurrengoa</string>
+    <string name="cook_this_step">Urrats hau</string>
+    <string name="cook_all_short">Guztiak</string>
+    <string name="cook_prev_step">Aurreko urratsa</string>
+    <string name="cook_next_step">Hurrengo urratsa</string>
+    <string name="cook_step_n_of_m">%1$d. urratsa / %2$d</string>
+    <string name="cook_current_step">Uneko urratsa</string>
+    <string name="cook_all_ingredients">Osagai guztiak</string>
+    <string name="cook_uncheck_all">Desmarkatu guztiak</string>
+    <string name="cook_scale_recipe">Eskalatu errezeta</string>
+    <string name="cook_step_no_ingredients">Urrats honek ez du osagairik aipatzen.</string>
+    <string name="cook_recipe_no_ingredients">Errezeta honek ez du osagairik.</string>
+    <string name="cook_fewer_servings">Anoa gutxiago</string>
+    <string name="cook_more_servings">Anoa gehiago</string>
+    <string name="cook_quantity">Kantitatea</string>
+    <string name="cook_decrease">Txikitu</string>
+    <string name="cook_increase">Handitu</string>
+    <string name="cook_timer">Tenporizadorea</string>
+    <string name="plan_week_no_recipes">Aste honek ez du errezetarik</string>
+    <string name="plan_move_to">Mugitu hona</string>
+    <string name="plan_other_day">Beste egun bat…</string>
+    <string name="plan_pick_other_recipe">Aukeratu beste errezeta bat</string>
+    <string name="plan_remove_note">Kendu oharra</string>
+    <string name="shopping_mark_bought">Markatu erositzat</string>
+    <string name="shopping_mark_pending">Markatu egiteke gisa</string>
+    <string name="shopping_pick_select_all">Hautatu guztiak</string>
+    <string name="shopping_pick_deselect_all">Desautatu guztiak</string>
+    <string name="cook_screen">Pantaila</string>
+    <string name="cook_remove_recipe">Kendu «%1$s»</string>
+</resources>

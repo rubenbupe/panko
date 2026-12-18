@@ -1,0 +1,69 @@
+{
+  "description": "Aisle of shopping items written in this language (see shared/fixtures/categories.json for the rules). Includes compound words (de, nl) and suffixed nouns (eu) where the language has them.",
+  "cases": [
+    {
+      "name": "2 cebes",
+      "category": "produce"
+    },
+    {
+      "name": "all",
+      "category": "produce"
+    },
+    {
+      "name": "pebrot vermell",
+      "category": "produce"
+    },
+    {
+      "name": "pit de pollastre",
+      "category": "meat"
+    },
+    {
+      "name": "llet sencera",
+      "category": "dairy"
+    },
+    {
+      "name": "formatge ratllat",
+      "category": "dairy"
+    },
+    {
+      "name": "pa de motlle",
+      "category": "bakery"
+    },
+    {
+      "name": "farina",
+      "category": "pantry"
+    },
+    {
+      "name": "oli d’oliva",
+      "category": "pantry"
+    },
+    {
+      "name": "sal",
+      "category": "spices"
+    },
+    {
+      "name": "pebre negre",
+      "category": "spices"
+    },
+    {
+      "name": "pèsols congelats",
+      "category": "frozen"
+    },
+    {
+      "name": "tonyina en llauna",
+      "category": "pantry"
+    },
+    {
+      "name": "vi negre",
+      "category": "drinks"
+    },
+    {
+      "name": "iogurt natural",
+      "category": "dairy"
+    },
+    {
+      "name": "llimona",
+      "category": "produce"
+    }
+  ]
+}

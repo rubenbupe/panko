@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Common texts (docs/I18N.md). values/ = Spanish (default language); values-fr/ = French. -->
+<resources>
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Annuler</string>
+    <string name="common_save">Enregistrer</string>
+    <string name="common_delete">Supprimer</string>
+    <string name="common_remove">Retirer</string>
+    <string name="common_edit">Modifier</string>
+    <string name="common_add">Ajouter</string>
+    <string name="common_done">Terminé</string>
+    <string name="common_close">Fermer</string>
+    <string name="common_back">Retour</string>
+    <string name="common_retry">Réessayer</string>
+    <string name="common_undo">Annuler</string>
+    <string name="common_share">Partager</string>
+    <string name="common_search">Rechercher</string>
+    <string name="common_more">Plus d’options</string>
+    <string name="common_create">Créer</string>
+    <string name="common_rename">Renommer</string>
+    <string name="common_continue">Continuer</string>
+    <string name="common_yes">Oui</string>
+    <string name="common_no">Non</string>
+    <string name="common_today">Aujourd’hui</string>
+    <string name="common_tomorrow">Demain</string>
+    <string name="common_yesterday">Hier</string>
+    <string name="common_loading">Chargement…</string>
+    <string name="common_error_generic">Une erreur s’est produite</string>
+    <string name="common_error_network">Hors ligne</string>
+
+    <!-- Glossary (docs/I18N.md §5) -->
+    <string name="term_recipes">Recettes</string>
+    <string name="term_all_recipes">Toutes les recettes</string>
+    <string name="term_folders">Dossiers</string>
+    <string name="term_no_folder">Sans dossier</string>
+    <string name="term_tags">Étiquettes</string>
+    <string name="term_plan">Planning</string>
+    <string name="term_shopping">Courses</string>
+    <string name="term_shopping_list">Liste de courses</string>
+    <string name="term_discover">Découvrir</string>
+    <string name="term_settings">Paramètres</string>
+    <string name="term_account">Compte</string>
+    <string name="term_ingredients">Ingrédients</string>
+    <string name="term_steps">Étapes</string>
+    <string name="term_servings">Portions</string>
+    <string name="term_notes">Notes</string>
+    <string name="term_nutrition">Valeurs nutritionnelles</string>
+    <string name="term_cook_mode">Mode cuisine</string>
+    <string name="term_import">Importer</string>
+    <string name="term_import_ai">Importer avec l’IA</string>
+
+    <!-- Plan meals (stored by id) -->
+    <string name="meal_breakfast">Petit-déjeuner</string>
+    <string name="meal_lunch">Déjeuner</string>
+    <string name="meal_dinner">Dîner</string>
+    <string name="meal_dessert">Dessert</string>
+    <string name="meal_snack">En-cas</string>
+    <string name="meal_none">Sans repas</string>
+
+    <!-- Shopping aisles (stored by id) -->
+    <string name="aisle_produce">Fruits et légumes</string>
+    <string name="aisle_meat">Viandes et poissons</string>
+    <string name="aisle_dairy">Produits laitiers et œufs</string>
+    <string name="aisle_bakery">Boulangerie</string>
+    <string name="aisle_pantry">Épicerie</string>
+    <string name="aisle_spices">Épices</string>
+    <string name="aisle_frozen">Surgelés</string>
+    <string name="aisle_drinks">Boissons</string>
+    <string name="aisle_other">Autres</string>
+
+    <!-- Language (Settings) -->
+
+    <plurals name="common_recipes_count">
+        <item quantity="one">%1$d recette</item>
+        <item quantity="many">%1$d recettes</item>
+        <item quantity="other">%1$d recettes</item>
+    </plurals>
+</resources>

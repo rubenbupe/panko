@@ -1,0 +1,86 @@
+{
+  "$schema": "../../schema/lexicon.schema.json",
+  "language": "en",
+  "pluralRules": {"one": "i = 1 and v = 0"},
+  "units": {
+    "g": {"aliases": ["gram", "grams"]},
+    "kg": {"aliases": ["kgs"]},
+    "ml": {"aliases": ["milliliter", "milliliters", "millilitre", "millilitres"]},
+    "l": {"aliases": ["liter", "liters", "litre", "litres"]},
+    "cup": {"aliases": ["cup", "cups", "c"], "display": {"one": "cup", "other": "cups"}},
+    "tbsp": {"aliases": ["tbsp", "tablespoon", "tablespoons", "tbs"], "display": {"one": "tbsp", "other": "tbsp"}},
+    "tsp": {"aliases": ["tsp", "teaspoon", "teaspoons"], "display": {"one": "tsp", "other": "tsp"}},
+    "oz": {"aliases": ["ounce", "ounces"]},
+    "lb": {"aliases": ["lbs", "pound", "pounds"]},
+    "clove": {"aliases": ["clove", "cloves"], "display": {"one": "clove", "other": "cloves"}},
+    "pinch": {"aliases": ["pinch", "pinches"], "display": {"one": "pinch", "other": "pinches"}},
+    "can": {"aliases": ["can", "cans"], "display": {"one": "can", "other": "cans"}},
+    "slice": {"aliases": ["slice", "slices"], "display": {"one": "slice", "other": "slices"}},
+    "bunch": {"aliases": ["bunch", "bunches"], "display": {"one": "bunch", "other": "bunches"}},
+    "piece": {"aliases": ["piece", "pieces"], "display": {"one": "piece", "other": "pieces"}}
+  },
+  "caseSensitiveUnitAliases": {"T": "tbsp", "t": "tsp"},
+  "articles": ["a", "an"],
+  "rangeWords": ["to"],
+  "ofWords": ["of"],
+  "durations": {
+    "day": ["day", "days"],
+    "hour": ["hour", "hours", "hr", "hrs"],
+    "minute": ["minute", "minutes", "min", "mins"],
+    "second": ["second", "seconds", "sec", "secs"]
+  },
+  "temperatureWords": [],
+  "stopwords": ["a", "of", "the", "and", "or", "to", "taste", "fresh", "large", "small", "chopped", "minced"],
+  "ignoredWords": [
+    "natural", "extra", "medium", "ground", "whole", "finely", "sliced", "diced", "cup", "cups", "can", "cans", "clove",
+    "cloves", "pinch", "slice", "slices", "piece", "pieces", "for", "with", "into", "from"
+  ],
+  "clauseWords": ["to", "for"],
+  "qualifierWords": ["for"],
+  "stemRules": [{"suffix": "s", "minLength": 4}, {"suffix": "e", "minLength": 5}],
+  "pluralSuffixes": ["s", "es"],
+  "addVerbs": ["add", "stir", "pour", "fold", "toss"],
+  "listConjunctions": ["and"],
+  "textImport": {
+    "ingredientHeaders": ["ingredients", "what you need", "you will need", "youll need"],
+    "stepHeaders": ["method", "instructions", "directions", "steps", "how to make it", "how to"],
+    "noteHeaders": ["notes", "tips"],
+    "notInlineHeaders": [],
+    "servingsNouns": ["servings", "serving"],
+    "servingsPrefixes": ["serves"],
+    "yieldNouns": [],
+    "stepWords": ["step"]
+  },
+  "nutrition": {
+    "servingSize": {"label": "Serving size", "aliases": ["serving size", "serving"]},
+    "calories": {"label": "Calories", "aliases": ["calories", "kcal"]},
+    "fat": {"label": "Fat", "aliases": ["fat", "total fat"]},
+    "saturatedFat": {"label": "Saturated fat", "aliases": ["saturated fat"]},
+    "unsaturatedFat": {"label": "Unsaturated fat", "aliases": ["unsaturated fat"]},
+    "transFat": {"label": "Trans fat", "aliases": ["trans fat"]},
+    "carbs": {"label": "Carbohydrates", "aliases": ["carbs", "carbohydrates", "carbohydrate"]},
+    "sugar": {"label": "Sugar", "aliases": ["sugar", "sugars"]},
+    "fiber": {"label": "Fiber", "aliases": ["fiber", "fibre"]},
+    "protein": {"label": "Protein", "aliases": ["protein"]},
+    "sodium": {"label": "Sodium", "aliases": ["sodium"]},
+    "salt": {"label": "Salt", "aliases": ["salt"]},
+    "cholesterol": {"label": "Cholesterol", "aliases": ["cholesterol"]}
+  },
+  "conversionText": {
+    "rangeWords": ["to"],
+    "byWords": ["x", "by"],
+    "degreeWords": ["degree", "degrees"],
+    "celsius": ["c", "celsius", "centigrade"],
+    "fahrenheit": ["f", "fahrenheit"],
+    "units": {
+      "floz": ["fl oz", "fl. oz", "floz", "fluid ounce", "fluid ounces"],
+      "pint": ["pint", "pints"],
+      "quart": ["quart", "quarts", "qt", "qts"],
+      "cl": ["cl"],
+      "dl": ["dl"],
+      "inch": ["in", "inch", "inches"],
+      "cm": ["cm", "centimeter", "centimeters", "centimetre", "centimetres"]
+    }
+  },
+  "defaultNames": {"untitledRecipe": "Untitled", "unnamed": "Untitled"}
+}

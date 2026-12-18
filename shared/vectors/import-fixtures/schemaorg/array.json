@@ -1,0 +1,49 @@
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  "name": "Bizcocho",
+  "recipeIngredient": [
+   "3 huevos",
+   "<b>200 g</b> harina"
+  ],
+  "recipeInstructions": "Paso 1: Mezcla.\nPaso 2: Hornea 40 min.",
+  "recipeYield": 6,
+  "prepTime": "1 h 15 min"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "No es receta"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": [
+   "Recipe",
+   "NewsArticle"
+  ],
+  "name": "Pan rápido",
+  "url": "https://pan.example/rapido",
+  "image": "https://pan.example/p.jpg",
+  "recipeIngredient": [
+   "500 g harina"
+  ],
+  "recipeInstructions": [
+   {
+    "@type": "HowToStep",
+    "text": "Amasa."
+   },
+   {
+    "@type": "HowToStep",
+    "text": "Hornea."
+   }
+  ],
+  "cookTime": "PT1H",
+  "recipeYield": "1 pan"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  "name": ""
+ }
+]

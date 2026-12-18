@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static launcher shortcuts (res/xml/shortcuts.xml) -->
+    <string name="shortcut_plan_short">Planning du jour</string>
+    <string name="shortcut_plan_long">Voir le planning du jour</string>
+    <string name="shortcut_shopping_short">Liste de courses</string>
+    <string name="shortcut_shopping_long">Ouvrir la liste de courses</string>
+    <string name="shortcut_add_short">Ajouter aux courses</string>
+    <string name="shortcut_add_long">Ajouter un article aux courses</string>
+    <string name="shortcut_search_short">Rechercher une recette</string>
+    <string name="shortcut_search_long">Rechercher dans mes recettes</string>
+    <string name="shortcut_import_short">Importer une recette</string>
+    <string name="shortcut_import_long">Importer une recette depuis un lien</string>
+    <string name="shortcut_discover_short">Découvrir</string>
+    <string name="shortcut_settings_short">Paramètres</string>
+    <!-- Dynamic shortcut for the most recently opened recipes -->
+    <string name="shortcut_cook_recipe">Cuisiner %1$s</string>
+
+    <!-- Synonyms for App Actions (OPEN_APP_FEATURE) -->
+    <string-array name="feature_plan">
+        <item>planning</item>
+        <item>planning des repas</item>
+        <item>menu de la semaine</item>
+        <item>planning du jour</item>
+    </string-array>
+    <string-array name="feature_shopping">
+        <item>courses</item>
+        <item>liste de courses</item>
+        <item>liste des courses</item>
+    </string-array>
+    <string-array name="feature_discover">
+        <item>découvrir</item>
+        <item>idées</item>
+        <item>blogs de cuisine</item>
+    </string-array>
+    <string-array name="feature_settings">
+        <item>paramètres</item>
+        <item>réglages</item>
+    </string-array>
+    <string-array name="feature_recipes">
+        <item>recettes</item>
+        <item>mes recettes</item>
+        <item>livre de recettes</item>
+    </string-array>
+    <string name="tile_shopping">Liste de courses</string>
+    <string name="tile_new_timer">Nouveau minuteur</string>
+</resources>

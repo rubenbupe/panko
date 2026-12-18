@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts outside Compose (docs/I18N.md): notifications, PDF, errors, sync, services. Dutch. -->
+<resources>
+    <!-- API errors -->
+    <string name="error_session_invalid">Ongeldige sessie</string>
+    <string name="error_not_found_server">Niet gevonden (controleer het serveradres)</string>
+    <string name="error_server_status">Serverfout (%1$d)</string>
+    <string name="error_status">Fout (%1$d)</string>
+    <string name="error_sign_in">Log in</string>
+    <string name="error_sign_in_discover">Log in om Ontdekken te gebruiken</string>
+    <string name="error_no_feed_found">Geen RSS- of Atom-feed gevonden op deze website</string>
+    <string name="error_feed_check_failed">De feed kon niet worden gecontroleerd</string>
+
+    <!-- Import with AI -->
+    <string name="ai_error_sign_in">Log in om te importeren met AI</string>
+    <string name="ai_error_save_failed">Het recept kon niet worden opgeslagen</string>
+    <string name="ai_error_timeout">Het importeren duurt te lang. Probeer het later opnieuw.</string>
+    <string name="ai_error_import_failed">Het recept kon niet worden geïmporteerd</string>
+    <string name="ai_error_not_allowed">Importeren met AI is niet beschikbaar voor je account.</string>
+    <string name="ai_error_quota">Je hebt je AI-imports voor vandaag opgebruikt.</string>
+    <string name="ai_error_quota_reset">Je hebt je AI-imports voor vandaag opgebruikt. Je limiet wordt %1$s weer aangevuld.</string>
+    <string name="ai_quota_reset_pattern">EEEE \'om\' HH:mm</string>
+    <string name="ai_error_signed_out">Je bent op dit apparaat uitgelogd.</string>
+    <string name="ai_error_server">Serverfout</string>
+    <string name="ai_error_network">Kan geen verbinding maken met de server. Controleer je verbinding.</string>
+    <string name="ai_stage_sending">Versturen…</string>
+    <string name="ai_stage_saving">Opslaan…</string>
+    <string name="ai_stage_fetching_page">Pagina downloaden…</string>
+    <string name="ai_stage_reading">Lezen…</string>
+    <string name="ai_stage_reading_images">Afbeeldingen lezen…</string>
+    <string name="ai_stage_extracting">Recept extraheren met AI…</string>
+    <string name="ai_stage_validating">Controleren…</string>
+    <string name="ai_stage_saving_photos">Foto’s opslaan…</string>
+    <string name="ai_stage_queued">In de wachtrij…</string>
+
+    <!-- Sync -->
+    <string name="sync_offline">Offline</string>
+    <string name="sync_error_connect">Kan geen verbinding maken met de server</string>
+    <string name="sync_error_generic">Synchronisatiefout</string>
+    <string name="sync_error_server">Serverfout</string>
+    <string name="sync_error_token">Ongeldig token</string>
+    <string name="sync_error_server_not_found">Server niet gevonden (controleer de URL)</string>
+    <string name="sync_error_sign_in">Log in om te synchroniseren</string>
+    <string name="sync_error_device_revoked">Je bent op dit apparaat uitgelogd</string>
+    <string name="sync_issue_photo_too_large">Foto te groot</string>
+    <string name="sync_issue_photo_invalid">Ongeldige foto</string>
+
+    <!-- Notification channels -->
+    <string name="notif_channel_timers">Lopende timers</string>
+    <string name="notif_channel_timers_desc">Aftellen van de kooktimers</string>
+    <string name="notif_channel_alarm">Timer afgelopen</string>
+    <string name="notif_channel_alarm_desc">Alarm wanneer een kooktimer afloopt</string>
+    <string name="notif_channel_cook">Recept bezig</string>
+    <string name="notif_channel_cook_desc">Huidige stap van het recept dat je aan het koken bent</string>
+
+    <!-- Timer notifications -->
+    <string name="timer_notif_default_label">Timer</string>
+    <string name="timer_notif_add_minute">+1 min</string>
+    <string name="timer_notif_paused">Gepauzeerd · nog %1$s</string>
+    <string name="timer_notif_resume">Hervatten</string>
+    <string name="timer_notif_running">Timer van %1$s</string>
+    <string name="timer_notif_pause">Pauzeren</string>
+    <string name="timer_notif_finished_title">De tijd is om!</string>
+    <string name="timer_notif_finished_text">%1$s: %2$s voorbij</string>
+    <string name="timer_notif_stop">Stoppen</string>
+
+    <!-- "Recipe in progress" notification -->
+    <string name="cook_notif_no_steps">Geen stappen</string>
+    <string name="cook_notif_step_of">Stap %1$d van %2$d</string>
+    <string name="cook_notif_recipe_fallback">Recept</string>
+    <plurals name="cook_notif_more_recipes">
+        <item quantity="one">+%1$d recept</item>
+        <item quantity="other">+%1$d recepten</item>
+    </plurals>
+    <string name="cook_notif_previous">Vorige</string>
+    <string name="cook_notif_next">Volgende</string>
+    <string name="cook_notif_next_recipe">Volgend recept</string>
+    <string name="cook_notif_finish">Afronden</string>
+
+    <!-- Exported PDF -->
+    <string name="pdf_export_chooser">PDF exporteren</string>
+    <string name="pdf_recipe_fallback">Recept</string>
+    <string name="pdf_footer_page">Panko · %1$d</string>
+    <string name="pdf_prep_label">Voorbereiding</string>
+    <string name="pdf_cook_label">Koken</string>
+    <string name="pdf_total_label">Totaal</string>
+
+    <!-- Backup -->
+    <string name="backup_error_not_panko_file">Dit is geen Panko-bestand</string>
+    <string name="backup_error_unsupported_version">Exportversie niet ondersteund</string>
+
+    <!-- Data: Discover, import, images -->
+    <string name="data_feeds_refresh_failed">De feeds konden niet worden vernieuwd. Controleer je verbinding.</string>
+    <string name="data_feeds_refresh_some_failed">Vernieuwen mislukt: %1$s</string>
+    <string name="data_discover_refresh_failed">Ontdekken kon niet worden vernieuwd. Controleer je verbinding.</string>
+    <string name="data_feed_open_failed">%1$s kon niet worden geopend. Controleer het adres en je verbinding.</string>
+    <string name="data_feed_invalid">De feed is ongeldig</string>
+    <string name="data_feed_already_following">Je volgt deze feed al</string>
+    <string name="data_suggested_directo_al_paladar">Recepten en gastronomie (Spaanstalig)</string>
+    <string name="data_suggested_rechupete">Stap voor stap Spaans thuiskoken (Spaanstalig)</string>
+    <string name="data_suggested_pequerecetas">Makkelijke recepten voor het hele gezin (Spaanstalig)</string>
+    <string name="data_suggested_javirecetas">Makkelijke, huisgemaakte recepten (Spaanstalig)</string>
+    <string name="data_suggested_anna">Bakken en eenvoudig koken (Spaanstalig)</string>
+    <string name="data_suggested_in_bloom">Zelf bakken (Engelstalig)</string>
+    <string name="data_suggested_love_lemons">Vegetarische seizoensrecepten (Engelstalig)</string>
+    <string name="data_suggested_recipetin">Beproefde internationale recepten (Engelstalig)</string>
+    <string name="data_suggested_minimalist">Eenvoudige recepten met weinig ingrediënten (Engelstalig)</string>
+    <string name="data_suggested_woks">Chinees thuiskoken (Engelstalig)</string>
+    <string name="data_file_fallback">bestand</string>
+    <string name="data_open_failed">Openen mislukt</string>
+    <string name="data_image_read_failed">De afbeelding kon niet worden gelezen</string>
+    <string name="data_pdf_open_failed">De pdf kon niet worden geopend</string>
+    <string name="data_pdf_no_pages">De pdf heeft geen pagina’s</string>
+    <string name="data_redirect_no_target">Doorverwijzing zonder bestemming</string>
+    <string name="data_page_error">De pagina gaf een fout (%1$d)</string>
+    <string name="data_too_many_redirects">Te veel doorverwijzingen</string>
+    <string name="data_image_save_failed">De afbeelding kon niet worden opgeslagen</string>
+    <string name="data_untitled_recipe">Recept zonder titel</string>
+
+    <!-- core: relative time, parser errors -->
+    <string name="core_ago_moment">zojuist</string>
+    <string name="core_ago_minutes">%1$d min geleden</string>
+    <plurals name="core_ago_hours">
+        <item quantity="one">%1$d uur geleden</item>
+        <item quantity="other">%1$d uur geleden</item>
+    </plurals>
+    <string name="core_yesterday">gisteren</string>
+    <plurals name="core_ago_days">
+        <item quantity="one">%1$d dag geleden</item>
+        <item quantity="other">%1$d dagen geleden</item>
+    </plurals>
+    <plurals name="core_ago_weeks">
+        <item quantity="one">%1$d week geleden</item>
+        <item quantity="other">%1$d weken geleden</item>
+    </plurals>
+    <string name="core_last_month">vorige maand</string>
+    <plurals name="core_ago_months">
+        <item quantity="one">%1$d maand geleden</item>
+        <item quantity="other">%1$d maanden geleden</item>
+    </plurals>
+    <plurals name="core_ago_years">
+        <item quantity="one">%1$d jaar geleden</item>
+        <item quantity="other">%1$d jaar geleden</item>
+    </plurals>
+    <string name="core_on_date">op %1$s</string>
+    <string name="core_date_medium_pattern">d MMM yyyy</string>
+    <string name="core_feed_invalid_xml">De feed is geen geldige XML</string>
+    <string name="core_feed_empty">Lege feed</string>
+    <string name="core_feed_not_rss">Geen RSS- of Atom-feed</string>
+    <string name="core_crouton_not_recipe">Het bestand is geen Crouton-recept</string>
+    <string name="core_recipe_not_found">Geen recept gevonden op deze pagina</string>
+    <string name="search_index_keyword">recept</string>
+</resources>

@@ -1,0 +1,56 @@
+{
+  "$schema": "../schema/units.schema.json",
+  "$comment": "Language-independent unit data shared by web, iOS and Android (docs/UNITS.md). Words and display names live in shared/data/lexicon/<lang>.json. Regenerate the platform copies with shared/lexicon/build_lexicon.py.",
+  "units": {
+    "g": { "dimension": "mass", "system": "metric", "toBase": 1, "symbols": ["g"], "format": { "maxFractionDigits": 1, "wholeFrom": 10 } },
+    "kg": { "dimension": "mass", "system": "metric", "toBase": 1000, "symbols": ["kg"], "format": { "maxFractionDigits": 2 } },
+    "ml": { "dimension": "volume", "system": "metric", "toBase": 1, "symbols": ["ml"], "format": { "maxFractionDigits": 1, "wholeFrom": 10 } },
+    "l": { "dimension": "volume", "system": "metric", "toBase": 1000, "symbols": ["l"], "format": { "maxFractionDigits": 2 } },
+    "cup": { "dimension": "volume", "system": "us", "toBase": 240, "symbols": [] },
+    "tbsp": { "dimension": "volume", "system": "none", "toBase": 15, "symbols": [] },
+    "tsp": { "dimension": "volume", "system": "none", "toBase": 5, "symbols": [] },
+    "oz": { "dimension": "mass", "system": "us", "toBase": 28.3495, "symbols": ["oz"] },
+    "lb": { "dimension": "mass", "system": "us", "toBase": 453.592, "symbols": ["lb"] },
+    "clove": { "dimension": "count", "system": "none", "symbols": [] },
+    "pinch": { "dimension": "count", "system": "none", "symbols": [] },
+    "can": { "dimension": "count", "system": "none", "symbols": [] },
+    "slice": { "dimension": "count", "system": "none", "symbols": [] },
+    "bunch": { "dimension": "count", "system": "none", "symbols": [] },
+    "piece": { "dimension": "count", "system": "none", "symbols": [] }
+  },
+  "conversions": {
+    "$comment": "Target system → source unit → candidates. The first candidate whose condition holds wins. value = quantity × multiply ÷ divide[0] ÷ divide[1]…; `min` (inclusive) and `below` (exclusive) test that converted value. The maximum of a range uses the candidate chosen for the minimum.",
+    "metric": {
+      "oz": [
+        { "unit": "kg", "multiply": 28.3495, "divide": [1000], "min": 1 },
+        { "unit": "g", "multiply": 28.3495 }
+      ],
+      "lb": [
+        { "unit": "kg", "multiply": 453.592, "divide": [1000], "min": 1 },
+        { "unit": "g", "multiply": 453.592 }
+      ],
+      "cup": [
+        { "unit": "l", "multiply": 240, "divide": [1000], "min": 1 },
+        { "unit": "ml", "multiply": 240 }
+      ]
+    },
+    "imperial": {
+      "g": [
+        { "unit": "lb", "divide": [28.3495, 16], "min": 1 },
+        { "unit": "oz", "divide": [28.3495] }
+      ],
+      "kg": [{ "unit": "lb", "multiply": 2.20462 }],
+      "ml": [
+        { "unit": "tbsp", "divide": [15], "below": 4 },
+        { "unit": "cup", "divide": [236.588] }
+      ],
+      "l": [{ "unit": "cup", "multiply": 4.22675 }]
+    }
+  },
+  "durations": {
+    "day": { "seconds": 86400, "inSteps": false, "symbols": ["d"], "stepSymbols": [] },
+    "hour": { "seconds": 3600, "inSteps": true, "symbols": ["h"], "stepSymbols": ["h"] },
+    "minute": { "seconds": 60, "inSteps": true, "symbols": ["m"], "stepSymbols": [] },
+    "second": { "seconds": 1, "inSteps": true, "symbols": ["s"], "stepSymbols": [] }
+  }
+}

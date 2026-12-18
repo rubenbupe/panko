@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plan, shopping, timers and cook mode (docs/I18N.md). Dutch. -->
+<resources>
+    <!-- Plan: date patterns (java.time) -->
+    <string name="plan_pattern_day_month">d MMMM</string>
+    <string name="plan_pattern_short_date">d MMM</string>
+    <string name="plan_pattern_month_year">MMMM yyyy</string>
+    <string name="plan_pattern_day_long">EEEE d MMMM</string>
+
+    <!-- Plan: calendar -->
+    <string-array name="plan_weekday_initials">
+        <item>M</item>
+        <item>D</item>
+        <item>W</item>
+        <item>D</item>
+        <item>V</item>
+        <item>Z</item>
+        <item>Z</item>
+    </string-array>
+    <string name="plan_show_week">Weekweergave</string>
+    <string name="plan_show_month">Maandweergave</string>
+    <string name="plan_cell_today">%1$s, vandaag</string>
+    <plurals name="plan_cell_entries">
+        <item quantity="one">%1$s, %2$d item</item>
+        <item quantity="other">%1$s, %2$d items</item>
+    </plurals>
+
+    <!-- Plan: screen -->
+    <string name="plan_day_with_date">%1$s %2$s</string>
+    <string name="plan_add_random">Willekeurig recept</string>
+    <string name="plan_add_recipe">Recept</string>
+    <string name="plan_note">Notitie</string>
+    <string name="plan_no_recipes_to_add">Er zijn geen recepten om toe te voegen</string>
+    <plurals name="plan_shopping_added_week">
+        <item quantity="one">%1$d ingrediënt van deze week op de boodschappenlijst gezet</item>
+        <item quantity="other">%1$d ingrediënten van deze week op de boodschappenlijst gezet</item>
+    </plurals>
+    <plurals name="plan_shopping_added_day">
+        <item quantity="one">%1$d ingrediënt van deze dag op de boodschappenlijst gezet</item>
+        <item quantity="other">%1$d ingrediënten van deze dag op de boodschappenlijst gezet</item>
+    </plurals>
+    <plurals name="plan_shopping_added_recipe">
+        <item quantity="one">%1$d ingrediënt van het recept op de boodschappenlijst gezet</item>
+        <item quantity="other">%1$d ingrediënten van het recept op de boodschappenlijst gezet</item>
+    </plurals>
+    <string name="plan_no_recipes_yet">Je hebt nog geen recepten</string>
+    <string name="plan_random_added">“%1$s” gepland op %2$s</string>
+    <string name="plan_pick_month_year">Maand en jaar kiezen</string>
+    <string name="plan_prev_month">Vorige maand</string>
+    <string name="plan_prev_week">Vorige week</string>
+    <string name="plan_next_month">Volgende maand</string>
+    <string name="plan_next_week">Volgende week</string>
+    <string name="plan_week_options">Weekopties</string>
+    <string name="plan_week_of">Week van %1$s</string>
+    <string name="plan_week_add_to_shopping">Week op de boodschappenlijst…</string>
+    <string name="plan_week_generate_menu">Week genereren…</string>
+    <string name="plan_week_clear">Week leegmaken</string>
+    <string name="plan_day_no_recipes">Deze dag heeft geen recepten</string>
+    <string name="plan_day_cleared">Dag leeggemaakt</string>
+    <string name="plan_recipe_missing">Dit recept bestaat niet meer</string>
+    <string name="plan_removed">Verwijderd uit de planning</string>
+    <string name="plan_change_recipe">Ander recept kiezen</string>
+    <string name="plan_add_recipe_title">Recept toevoegen</string>
+    <string name="plan_add_note">Notitie toevoegen</string>
+    <string name="plan_note_deleted">Notitie verwijderd</string>
+    <string name="plan_moved_to">Verplaatst naar %1$s %2$s</string>
+    <string name="plan_week_full">Er is al iets gepland voor elke dag van de week</string>
+    <plurals name="plan_dinners_added">
+        <item quantity="one">%1$d diner toegevoegd</item>
+        <item quantity="other">%1$d diners toegevoegd</item>
+    </plurals>
+    <string name="plan_clear_week_title">De week leegmaken?</string>
+    <string name="plan_clear_week_empty">De week van %1$s is al leeg.</string>
+    <plurals name="plan_clear_week_message">
+        <item quantity="one">%1$d item van de week van %2$s wordt verwijderd.</item>
+        <item quantity="other">%1$d items van de week van %2$s worden verwijderd.</item>
+    </plurals>
+    <string name="plan_week_cleared">Week leeggemaakt</string>
+    <string name="plan_clear">Leegmaken</string>
+    <string name="plan_which_meal">Voor welke maaltijd?</string>
+    <string name="plan_add_to_day">Toevoegen aan %1$s</string>
+    <string name="plan_day_options">Opties voor %1$s</string>
+    <string name="plan_start_cooking">Beginnen met koken</string>
+    <string name="plan_add_to_shopping">Op de boodschappenlijst</string>
+    <string name="plan_remove_recipes">Recepten verwijderen</string>
+    <string name="plan_options">Opties</string>
+    <string name="plan_deleted_recipe">Verwijderd recept</string>
+    <plurals name="plan_servings">
+        <item quantity="one">%1$d portie</item>
+        <item quantity="other">%1$d porties</item>
+    </plurals>
+    <string name="plan_edit_note">Notitie bewerken</string>
+    <string name="plan_cook">Koken</string>
+    <string name="plan_open_recipe">Recept openen</string>
+    <string name="plan_move_to_day">Naar een andere dag verplaatsen</string>
+    <string name="plan_move_up">Omhoog</string>
+    <string name="plan_move_down">Omlaag</string>
+    <string name="plan_remove_from_plan">Uit planning verwijderen</string>
+    <string name="plan_note_for">Notitie voor %1$s</string>
+    <string name="plan_note_placeholder">bijv. Uit eten</string>
+    <string name="plan_move">Verplaatsen</string>
+    <string name="plan_generate_title">Week genereren</string>
+    <string name="plan_generate_message">Panko zet een willekeurig diner op elke lege dag (vanaf vandaag) van de week van %1$s. Kies waar de recepten vandaan komen:</string>
+    <string name="plan_filter_all">Alle</string>
+    <plurals name="plan_recipes_available">
+        <item quantity="one">%1$d recept beschikbaar</item>
+        <item quantity="other">%1$d recepten beschikbaar</item>
+    </plurals>
+    <string name="plan_generate">Genereren</string>
+    <string name="plan_go_to_month">Naar een maand</string>
+    <string name="plan_prev_year">Vorig jaar</string>
+    <string name="plan_next_year">Volgend jaar</string>
+
+    <!-- Shopping list -->
+    <string name="shopping_bought_item">Gekocht: %1$s</string>
+    <string name="shopping_nothing_to_copy">Er staat niets open om te kopiëren</string>
+    <string name="shopping_copied">Lijst gekopieerd</string>
+    <string name="shopping_nothing_to_share">Er staat niets open om te delen</string>
+    <string name="shopping_share_list">Lijst delen</string>
+    <string name="shopping_copy_list">Lijst kopiëren</string>
+    <string name="shopping_no_checked">Er zijn geen afgevinkte items</string>
+    <plurals name="shopping_items_deleted">
+        <item quantity="one">%1$d item verwijderd</item>
+        <item quantity="other">%1$d items verwijderd</item>
+    </plurals>
+    <string name="shopping_deleted_item">Verwijderd: %1$s</string>
+    <string name="shopping_add_item">Artikel toevoegen</string>
+    <string name="shopping_clear_checked">Gekochte items verwijderen</string>
+    <string name="shopping_list_options">Lijstopties</string>
+    <string name="shopping_clear_list">Lijst leegmaken</string>
+    <string name="shopping_add_placeholder">Artikel toevoegen (bijv. 2 l melk)</string>
+    <string name="shopping_empty_title">Je lijst is leeg</string>
+    <string name="shopping_all_bought">Alles gekocht!</string>
+    <string name="shopping_empty_message">Voeg hierboven items toe of stuur de ingrediënten van een recept of van de planning hierheen.</string>
+    <string name="shopping_all_bought_message">Typ hierboven om meer items toe te voegen.</string>
+    <string name="shopping_bought">Gekocht</string>
+    <string name="shopping_clear">Wissen</string>
+    <string name="shopping_show_bought">Gekochte items tonen</string>
+    <string name="shopping_hide_bought">Gekochte items verbergen</string>
+    <plurals name="shopping_hidden_bought">
+        <item quantity="one">%1$d gekocht item verborgen</item>
+        <item quantity="other">%1$d gekochte items verborgen</item>
+    </plurals>
+    <string name="shopping_clear_list_title">Lijst leegmaken?</string>
+    <string name="shopping_clear_list_message">Alle items worden verwijderd, ook de items die je nog niet hebt gekocht.</string>
+    <string name="shopping_list_cleared">Lijst leeggemaakt</string>
+    <string name="shopping_clear_confirm">Leegmaken</string>
+    <string name="shopping_check_item">%1$s afvinken</string>
+    <string name="shopping_uncheck_item">%1$s uitvinken</string>
+    <string name="shopping_change_aisle">Afdeling wijzigen</string>
+    <string name="shopping_aisle">Afdeling</string>
+
+    <!-- Timers -->
+    <string name="timer_create_title">Timer maken</string>
+    <string name="timer_start">Starten</string>
+    <string name="timer_edit_title">Timer bewerken</string>
+    <string name="timer_update">Bijwerken</string>
+    <string name="timer_status_finished">afgelopen</string>
+    <string name="timer_status_paused">gepauzeerd, nog %1$s</string>
+    <string name="timer_status_remaining">nog %1$s</string>
+    <string name="timer_card_description">Timer %1$s, %2$s</string>
+    <plurals name="timer_card_description_stack">
+        <item quantity="one">Timer %1$s, %2$s, %3$d timer</item>
+        <item quantity="other">Timer %1$s, %2$s, %3$d timers</item>
+    </plurals>
+    <plurals name="timer_add_minutes">
+        <item quantity="one">%1$d minuut toevoegen</item>
+        <item quantity="other">%1$d minuten toevoegen</item>
+    </plurals>
+    <string name="timer_resume">Hervatten</string>
+    <string name="timer_pause">Pauzeren</string>
+    <string name="timer_dismiss">Sluiten</string>
+    <string name="timer_cancel">Timer annuleren</string>
+    <string name="timer_expand">Bediening tonen</string>
+    <string name="timer_collapse">Timers inklappen</string>
+    <string name="timer_duration_description">Duur %1$s</string>
+
+    <!-- Cook mode -->
+    <string name="cook_timer_label">%1$s · stap %2$d</string>
+    <string name="cook_also_cook">Ook koken</string>
+    <string name="cook_close">Kookmodus sluiten</string>
+    <string name="cook_text_size">Tekstgrootte</string>
+    <string name="cook_text_scale_percent">%1$d%%</string>
+    <string name="cook_reset_size">Grootte herstellen</string>
+    <string name="cook_add_recipe">Nog een recept tegelijk koken</string>
+    <string name="cook_hide_ingredients">Ingrediënten verbergen</string>
+    <string name="cook_show_ingredients">Ingrediënten tonen</string>
+    <string name="cook_stop_cooking">Stoppen met %1$s koken</string>
+    <string name="cook_no_steps">Dit recept heeft geen stappen.</string>
+    <string name="cook_step_of">van %1$d</string>
+    <string name="cook_next">Volgende</string>
+    <string name="cook_this_step">Deze stap</string>
+    <string name="cook_all_short">Alle</string>
+    <string name="cook_prev_step">Vorige stap</string>
+    <string name="cook_next_step">Volgende stap</string>
+    <string name="cook_step_n_of_m">Stap %1$d van %2$d</string>
+    <string name="cook_current_step">Huidige stap</string>
+    <string name="cook_all_ingredients">Alle ingrediënten</string>
+    <string name="cook_uncheck_all">Alles uitvinken</string>
+    <string name="cook_scale_recipe">Recept schalen</string>
+    <string name="cook_step_no_ingredients">In deze stap worden geen ingrediënten genoemd.</string>
+    <string name="cook_recipe_no_ingredients">Dit recept heeft geen ingrediënten.</string>
+    <string name="cook_fewer_servings">Minder porties</string>
+    <string name="cook_more_servings">Meer porties</string>
+    <string name="cook_quantity">Hoeveelheid</string>
+    <string name="cook_decrease">Verlagen</string>
+    <string name="cook_increase">Verhogen</string>
+    <string name="cook_timer">Timer</string>
+    <string name="plan_week_no_recipes">Deze week heeft geen recepten</string>
+    <string name="plan_move_to">Verplaatsen naar</string>
+    <string name="plan_other_day">Andere dag…</string>
+    <string name="plan_pick_other_recipe">Ander recept kiezen</string>
+    <string name="plan_remove_note">Notitie verwijderen</string>
+    <string name="shopping_mark_bought">Markeren als gekocht</string>
+    <string name="shopping_mark_pending">Markeren als nog te kopen</string>
+    <string name="shopping_pick_select_all">Alles selecteren</string>
+    <string name="shopping_pick_deselect_all">Alles deselecteren</string>
+    <string name="cook_screen">Scherm</string>
+    <string name="cook_remove_recipe">“%1$s” verwijderen</string>
+</resources>

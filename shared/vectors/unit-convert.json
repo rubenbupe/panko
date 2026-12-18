@@ -1,0 +1,139 @@
+{
+  "$comment": "Conversión de sistema de medidas en la importación (AR §8.7; AR §1.1 punto 11). kitchenRound(value, unit); convertText(text, units, lang); defaultUnitsForLocale(locale); convertDraftUnits(recipe, units, lang). Regla de redondeo: g/ml <5 → 0,5, <10 → 1, <250 → 5, <1000 → 10; kg/l 0,05; oz <1 → 0,25, resto 0,5; lb 0,25; cup cuartos o tercios; tbsp 0,5; tsp 0,25; °C 5; °F 25; cm 1; in <5 → 0,5, resto 1. Taza → 240 ml en métrico; ml → taza US (236,6 ml) en imperial; ≥1000 g/ml → kg/l; ≥16 oz → lb; <15 ml → tsp, <59 ml → tbsp. Cucharadas, cucharaditas y contables no se convierten; tampoco temperaturas sin unidad («180°»). Números con coma decimal salvo en inglés (y ja, zh, ko, th, he, hi, ms, my); cup/tbsp/tsp con fracciones unicode.",
+  "kitchenRound": [
+    { "value": 113.4, "unit": "g", "expect": 115 },
+    { "value": 28.35, "unit": "g", "expect": 30 },
+    { "value": 3.2, "unit": "g", "expect": 3 },
+    { "value": 7.4, "unit": "g", "expect": 7 },
+    { "value": 453.6, "unit": "g", "expect": 450 },
+    { "value": 1134, "unit": "g", "expect": 1130 },
+    { "value": 1.36, "unit": "kg", "expect": 1.35 },
+    { "value": 3.53, "unit": "oz", "expect": 3.5 },
+    { "value": 0.4, "unit": "oz", "expect": 0.5 },
+    { "value": 1.1, "unit": "lb", "expect": 1 },
+    { "value": 0.3, "unit": "cup", "expect": 0.333 },
+    { "value": 1.6, "unit": "cup", "expect": 1.667 },
+    { "value": 2.03, "unit": "tbsp", "expect": 2 },
+    { "value": 0.2, "unit": "tsp", "expect": 0.25 },
+    { "value": 176.7, "unit": "C", "expect": 175 },
+    { "value": 356, "unit": "F", "expect": 350 },
+    { "value": 392, "unit": "F", "expect": 400 },
+    { "value": 22.86, "unit": "cm", "expect": 23 },
+    { "value": 7.87, "unit": "in", "expect": 8 },
+    { "value": 3.9, "unit": "in", "expect": 4 }
+  ],
+  "defaultUnitsForLocale": [
+    {"locale": "es-ES", "expect": "metric"},
+    {"locale": "en-US", "expect": "imperial"},
+    {"locale": "en_US", "expect": "imperial"},
+    {"locale": "en-GB", "expect": "metric"},
+    {"locale": "en-LR", "expect": "imperial"},
+    {"locale": "my-MM", "expect": "imperial"},
+    {"locale": "fr-FR", "expect": "metric"},
+    {"locale": null, "expect": "metric"},
+    {"locale": "es-US", "expect": "imperial"},
+    {"locale": "en-Latn-US", "expect": "imperial"},
+    {"locale": "en", "expect": "metric"},
+    {"locale": "pt-BR", "expect": "metric"},
+    {"locale": "es-MX", "expect": "metric"}
+  ],
+  "convertText": [
+    { "text": "4 oz butter", "units": "metric", "lang": "en", "expect": "115 g butter" },
+    { "text": "8 oz flour", "units": "metric", "lang": "en", "expect": "225 g flour" },
+    { "text": "1 lb ground beef", "units": "metric", "lang": "en", "expect": "450 g ground beef" },
+    { "text": "2 1/2 lbs potatoes", "units": "metric", "lang": "en", "expect": "1.15 kg potatoes" },
+    { "text": "2 cups milk", "units": "metric", "lang": "en", "expect": "480 ml milk" },
+    { "text": "1-2 cups milk", "units": "metric", "lang": "en", "expect": "240–480 ml milk" },
+    { "text": "½ cup sugar", "units": "metric", "lang": "en", "expect": "120 ml sugar" },
+    { "text": "8 fl oz cream", "units": "metric", "lang": "en", "expect": "235 ml cream" },
+    { "text": "1 pint stock", "units": "metric", "lang": "en", "expect": "470 ml stock" },
+    { "text": "1 quart water", "units": "metric", "lang": "en", "expect": "950 ml water" },
+    { "text": "2 tbsp olive oil", "units": "metric", "lang": "en", "expect": "2 tbsp olive oil" },
+    { "text": "3 eggs", "units": "metric", "lang": "en", "expect": "3 eggs" },
+    { "text": "1 clove garlic", "units": "metric", "lang": "en", "expect": "1 clove garlic" },
+    { "text": "Bake at 350°F for 30 minutes.", "units": "metric", "lang": "en", "expect": "Bake at 175 °C for 30 minutes." },
+    { "text": "Preheat oven to 425 degrees F.", "units": "metric", "lang": "en", "expect": "Preheat oven to 220 °C." },
+    { "text": "Grease a 9-inch pan.", "units": "metric", "lang": "en", "expect": "Grease a 23 cm pan." },
+    { "text": "Use a 9x13 inch baking dish.", "units": "metric", "lang": "en", "expect": "Use a 23 x 33 cm baking dish." },
+    { "text": "1 (14 oz) can tomatoes", "units": "metric", "lang": "en", "expect": "1 (400 g) can tomatoes" },
+    { "text": "200 g de harina", "units": "imperial", "lang": "es", "expect": "7 oz de harina" },
+    { "text": "113 g de mantequilla", "units": "imperial", "lang": "es", "expect": "4 oz de mantequilla" },
+    { "text": "1 kg de patatas", "units": "imperial", "lang": "es", "expect": "2,25 lb de patatas" },
+    { "text": "500 ml de leche", "units": "imperial", "lang": "es", "expect": "2 tazas de leche" },
+    { "text": "30 ml de aceite", "units": "imperial", "lang": "es", "expect": "2 cdas de aceite" },
+    { "text": "5 ml de vainilla", "units": "imperial", "lang": "es", "expect": "1 cdta de vainilla" },
+    { "text": "1 l de caldo", "units": "imperial", "lang": "es", "expect": "4¼ tazas de caldo" },
+    { "text": "Hornea a 180 °C durante 30 minutos.", "units": "imperial", "lang": "es", "expect": "Hornea a 350 °F durante 30 minutos." },
+    { "text": "Molde de 23 cm", "units": "imperial", "lang": "es", "expect": "Molde de 9 in" },
+    { "text": "2 cdas de aceite", "units": "imperial", "lang": "es", "expect": "2 cdas de aceite" },
+    { "text": "200 g de harina", "units": "metric", "lang": "es", "expect": "200 g de harina" },
+    { "text": "Hornea a 180 °C", "units": "metric", "lang": "es", "expect": "Hornea a 180 °C" },
+    { "text": "Corta en dados de 2 cm.", "units": "imperial", "lang": "en", "expect": "Corta en dados de 1 in." },
+    { "text": "2 tazas de harina", "units": "metric", "lang": "es", "expect": "480 ml de harina" },
+    { "text": "1 lata de 400 g de tomate", "units": "imperial", "lang": "es", "expect": "1 lata de 14 oz de tomate" },
+    { "text": "Mix 2 cups of flour with 1 cup sugar.", "units": "metric", "lang": "en", "expect": "Mix 480 ml of flour with 240 ml sugar." },
+    { "text": "450-500 g carne", "units": "imperial", "lang": "es", "expect": "1 lb carne" },
+    { "text": "2-3 lb chicken", "units": "metric", "lang": "en", "expect": "0.9–1.35 kg chicken" },
+    { "text": "Hornear a 180°", "units": "imperial", "lang": "es", "expect": "Hornear a 180°" },
+    { "text": "2 C sugar", "units": "metric", "lang": "en", "expect": "2 C sugar" },
+    { "text": "2 tasses de farine", "units": "metric", "lang": "fr", "expect": "480 ml de farine" },
+    { "text": "Cuire à 180 °C pendant 20 minutes", "units": "imperial", "lang": "fr", "expect": "Cuire à 350 °F pendant 20 minutes" },
+    { "text": "un moule de 24 centimètres", "units": "imperial", "lang": "fr", "expect": "un moule de 9 in" },
+    { "text": "2 Tassen Mehl", "units": "metric", "lang": "de", "expect": "480 ml Mehl" },
+    { "text": "Bei 350 Grad Fahrenheit backen", "units": "metric", "lang": "de", "expect": "Bei 175 °C backen" },
+    { "text": "500 g Mehl", "units": "imperial", "lang": "de", "expect": "1 lb Mehl" },
+    { "text": "1 tazza di zucchero", "units": "metric", "lang": "it", "expect": "240 ml di zucchero" },
+    { "text": "250 ml di latte", "units": "imperial", "lang": "it", "expect": "1 tazza di latte" },
+    { "text": "una teglia da 20 x 30 cm", "units": "imperial", "lang": "it", "expect": "una teglia da 8 x 12 in" },
+    { "text": "2 xícaras de farinha", "units": "metric", "lang": "pt", "expect": "480 ml de farinha" },
+    { "text": "1,5 kg de batatas", "units": "imperial", "lang": "pt", "expect": "3,25 lb de batatas" },
+    { "text": "forno a 200 graus", "units": "imperial", "lang": "pt", "expect": "forno a 200 graus" }
+  ],
+  "convertDraftUnits": [
+    {
+      "units": "metric",
+      "lang": "en",
+      "recipe": {
+        "title": "Brownies",
+        "language": "en",
+        "ingredients": [
+          {
+            "name": null,
+            "items": [
+              { "text": "8 oz dark chocolate", "quantity": 8, "unit": "oz", "name": "dark chocolate" },
+              { "text": "1 cup sugar", "quantity": 1, "unit": "cup", "name": "sugar" },
+              { "text": "2 eggs", "quantity": 2, "unit": null, "name": "eggs" },
+              { "text": "1 tsp vanilla", "quantity": 1, "unit": "tsp", "name": "vanilla" }
+            ]
+          }
+        ],
+        "steps": [
+          { "name": null, "items": [{ "text": "Preheat the oven to 350°F and line a 9x9 inch pan." }, { "text": "Melt the chocolate." }] }
+        ],
+        "notes": "Keeps 3 days. Freeze up to 1 lb of brownies."
+      },
+      "expect": {
+        "title": "Brownies",
+        "language": "en",
+        "ingredients": [
+          {
+            "name": null,
+            "items": [
+              { "text": "225 g dark chocolate", "quantity": 225, "quantityMax": null, "unit": "g", "name": "dark chocolate" },
+              { "text": "240 ml sugar", "quantity": 240, "quantityMax": null, "unit": "ml", "name": "sugar" },
+              { "text": "2 eggs", "quantity": 2, "unit": null, "name": "eggs" },
+              { "text": "1 tsp vanilla", "quantity": 1, "unit": "tsp", "name": "vanilla" }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "name": null,
+            "items": [{ "text": "Preheat the oven to 175 °C and line a 23 x 23 cm pan." }, { "text": "Melt the chocolate." }]
+          }
+        ],
+        "notes": "Keeps 3 days. Freeze up to 450 g of brownies."
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "panko-dev",
+      "credentials": [{ "accessKey": "panko", "secretKey": "panko-dev-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

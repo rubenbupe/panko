@@ -1,0 +1,10 @@
+[
+  {"step": "Cociña o polbo durante 40 minutos a lume medio.", "seconds": [2400]},
+  {"step": "Deixa repousar 1 hora e logo coce 10 min.", "seconds": [3600, 600]},
+  {"step": "Bate as claras 30 segundos.", "seconds": [30]},
+  {"step": "Asa no forno 1 hora 15 minutos.", "seconds": [3600, 900]},
+  {"step": "Ferve as patacas de 15 a 20 minutos.", "seconds": [1200]},
+  {"step": "Deixa fermentar a masa 2 horas.", "seconds": [7200]},
+  {"step": "Saltea os grelos 5 mins e serve.", "seconds": [300]},
+  {"step": "Mestura todo ben.", "seconds": []}
+]

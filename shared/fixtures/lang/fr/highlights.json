@@ -1,0 +1,75 @@
+{
+  "description": "Surlignage des ingrédients dans les étapes (français) : pluriels en -s/-x, articles élidés et descripteurs non surlignés.",
+  "ingredients": [
+    "250 g de farine",
+    "3 tomates bien mûres",
+    "2 gousses d’ail hachées",
+    "1 oignon émincé",
+    "20 cl de crème fraîche épaisse",
+    "4 poireaux",
+    "1 citron jaune",
+    "200 g de lardons fumés",
+    "1 pincée de noix de muscade râpée",
+    "100 g de sucre en poudre"
+  ],
+  "cases": [
+    {
+      "step": "Préchauffez le four à 180 °C.",
+      "highlighted": []
+    },
+    {
+      "step": "Faites revenir l’oignon et l’ail.",
+      "highlighted": [
+        "oignon",
+        "ail"
+      ]
+    },
+    {
+      "step": "Ajoutez les tomates coupées en dés.",
+      "highlighted": [
+        "tomates"
+      ]
+    },
+    {
+      "step": "Lavez le poireau et coupez-le en rondelles.",
+      "highlighted": [
+        "poireau"
+      ]
+    },
+    {
+      "step": "Versez la crème fraîche et les lardons.",
+      "highlighted": [
+        "crème",
+        "lardons"
+      ]
+    },
+    {
+      "step": "Pressez le jus du citron.",
+      "highlighted": [
+        "citron"
+      ]
+    },
+    {
+      "step": "Incorporez la farine petit à petit.",
+      "highlighted": [
+        "farine"
+      ]
+    },
+    {
+      "step": "Râpez un peu de noix de muscade.",
+      "highlighted": [
+        "noix de muscade"
+      ]
+    },
+    {
+      "step": "Saupoudrez de sucre et servez.",
+      "highlighted": [
+        "sucre"
+      ]
+    },
+    {
+      "step": "Laissez reposer 10 minutes.",
+      "highlighted": []
+    }
+  ]
+}

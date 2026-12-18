@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- European Portuguese (pt-PT) translation of values/shortcuts.xml. -->
+<resources>
+    <string name="shortcut_plan_short">Plano de hoje</string>
+    <string name="shortcut_plan_long">Ver o plano de hoje</string>
+    <string name="shortcut_shopping_short">Lista de compras</string>
+    <string name="shortcut_shopping_long">Abrir a lista de compras</string>
+    <string name="shortcut_add_short">Adicionar às compras</string>
+    <string name="shortcut_add_long">Adicionar um artigo à lista de compras</string>
+    <string name="shortcut_search_short">Pesquisar receitas</string>
+    <string name="shortcut_search_long">Pesquisar nas minhas receitas</string>
+    <string name="shortcut_import_short">Importar receita</string>
+    <string name="shortcut_import_long">Importar receita a partir de uma ligação</string>
+    <string name="shortcut_discover_short">Descobrir</string>
+    <string name="shortcut_settings_short">Definições</string>
+    <string name="shortcut_cook_recipe">Cozinhar %1$s</string>
+    <string-array name="feature_plan">
+        <item>plano</item>
+        <item>plano de refeições</item>
+        <item>ementa semanal</item>
+        <item>plano de hoje</item>
+    </string-array>
+    <string-array name="feature_shopping">
+        <item>compras</item>
+        <item>lista de compras</item>
+        <item>lista do supermercado</item>
+    </string-array>
+    <string-array name="feature_discover">
+        <item>descobrir</item>
+        <item>ideias</item>
+        <item>blogues de receitas</item>
+    </string-array>
+    <string-array name="feature_settings">
+        <item>definições</item>
+        <item>configuração</item>
+    </string-array>
+    <string-array name="feature_recipes">
+        <item>receitas</item>
+        <item>as minhas receitas</item>
+        <item>livro de receitas</item>
+    </string-array>
+    <string name="tile_shopping">Lista de compras</string>
+    <string name="tile_new_timer">Novo temporizador</string>
+</resources>

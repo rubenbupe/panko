@@ -1,0 +1,12 @@
+{
+  "name": "panko",
+  "private": true,
+  "workspaces": ["core", "server"],
+  "scripts": {
+    "core:types": "bun run --cwd core types",
+    "test:core": "cd core && bun test",
+    "test:server": "cd server && bun test",
+    "test": "bun run test:core && bun run test:server",
+    "typecheck": "bun run --cwd core typecheck && bun run --cwd server typecheck"
+  }
+}

@@ -1,0 +1,8 @@
+[
+  {"text": "Precalienta el horno a 180 ºC.", "lang": "es", "temps": [{"value": 180, "unit": "C", "match": "180 ºC"}]},
+  {"text": "Hornea a 200°C y luego baja a 170 °C.", "lang": "es", "temps": [{"value": 200, "unit": "C", "match": "200°C"}, {"value": 170, "unit": "C", "match": "170 °C"}]},
+  {"text": "Preheat the oven to 350°F.", "lang": "en", "temps": [{"value": 350, "unit": "F", "match": "350°F"}]},
+  {"text": "Horno a 220 grados con ventilador.", "lang": "es", "temps": [{"value": 220, "unit": "C", "match": "220 grados"}]},
+  {"text": "Bake at 425 F for 20 minutes.", "lang": "en", "temps": [{"value": 425, "unit": "F", "match": "425 F"}]},
+  {"text": "Añade 2 huevos y 180 g de harina.", "lang": "es", "temps": []}
+]

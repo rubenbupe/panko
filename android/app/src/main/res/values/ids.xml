@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- View tag: how many screens keep the screen on (ui/components/KeepScreenOn.kt). -->
+    <item name="keep_screen_on_holders" type="id" />
+</resources>

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plan, shopping, timers and cook mode (docs/I18N.md). values-ca/ = Catalan. -->
+<resources>
+    <!-- Plan: date patterns (java.time) -->
+    <string name="plan_pattern_day_month">d MMMM</string>
+    <string name="plan_pattern_short_date">d MMM</string>
+    <string name="plan_pattern_month_year">LLLL \'de\' yyyy</string>
+    <string name="plan_pattern_day_long">EEEE, d MMMM</string>
+
+    <!-- Plan: calendar -->
+    <string-array name="plan_weekday_initials">
+        <item>dl</item>
+        <item>dt</item>
+        <item>dc</item>
+        <item>dj</item>
+        <item>dv</item>
+        <item>ds</item>
+        <item>dg</item>
+    </string-array>
+    <string name="plan_show_week">Veure la setmana</string>
+    <string name="plan_show_month">Veure el mes</string>
+    <string name="plan_cell_today">%1$s, avui</string>
+    <plurals name="plan_cell_entries">
+        <item quantity="one">%1$s, %2$d entrada</item>
+        <item quantity="many">%1$s, %2$d entrades</item>
+        <item quantity="other">%1$s, %2$d entrades</item>
+    </plurals>
+
+    <!-- Plan: screen -->
+    <string name="plan_day_with_date">%1$s, %2$s</string>
+    <string name="plan_add_random">Recepta a l’atzar</string>
+    <string name="plan_add_recipe">Recepta</string>
+    <string name="plan_note">Nota</string>
+    <string name="plan_no_recipes_to_add">No hi ha receptes per afegir</string>
+    <plurals name="plan_shopping_added_week">
+        <item quantity="one">S’ha afegit a la compra %1$d ingredient de la setmana</item>
+        <item quantity="many">S’han afegit a la compra %1$d ingredients de la setmana</item>
+        <item quantity="other">S’han afegit a la compra %1$d ingredients de la setmana</item>
+    </plurals>
+    <plurals name="plan_shopping_added_day">
+        <item quantity="one">S’ha afegit a la compra %1$d ingredient d’aquest dia</item>
+        <item quantity="many">S’han afegit a la compra %1$d ingredients d’aquest dia</item>
+        <item quantity="other">S’han afegit a la compra %1$d ingredients d’aquest dia</item>
+    </plurals>
+    <plurals name="plan_shopping_added_recipe">
+        <item quantity="one">S’ha afegit a la compra %1$d ingredient de la recepta</item>
+        <item quantity="many">S’han afegit a la compra %1$d ingredients de la recepta</item>
+        <item quantity="other">S’han afegit a la compra %1$d ingredients de la recepta</item>
+    </plurals>
+    <string name="plan_no_recipes_yet">Encara no tens receptes</string>
+    <string name="plan_random_added">S’ha afegit «%1$s» al %2$s</string>
+    <string name="plan_pick_month_year">Triar el mes i l’any</string>
+    <string name="plan_prev_month">Mes anterior</string>
+    <string name="plan_prev_week">Setmana anterior</string>
+    <string name="plan_next_month">Mes següent</string>
+    <string name="plan_next_week">Setmana següent</string>
+    <string name="plan_week_options">Opcions de la setmana</string>
+    <string name="plan_week_of">Setmana del %1$s</string>
+    <string name="plan_week_add_to_shopping">Afegir la setmana a la compra…</string>
+    <string name="plan_week_generate_menu">Generar la setmana…</string>
+    <string name="plan_week_clear">Buidar la setmana</string>
+    <string name="plan_day_no_recipes">Aquest dia no té receptes</string>
+    <string name="plan_day_cleared">S’ha buidat el dia</string>
+    <string name="plan_recipe_missing">La recepta ja no existeix</string>
+    <string name="plan_removed">S’ha tret del pla</string>
+    <string name="plan_change_recipe">Canviar la recepta</string>
+    <string name="plan_add_recipe_title">Afegir una recepta</string>
+    <string name="plan_add_note">Afegir una nota</string>
+    <string name="plan_note_deleted">S’ha suprimit la nota</string>
+    <string name="plan_moved_to">S’ha mogut al %1$s %2$s</string>
+    <string name="plan_week_full">Tots els dies de la setmana ja tenen alguna cosa planificada</string>
+    <plurals name="plan_dinners_added">
+        <item quantity="one">S’ha afegit %1$d sopar</item>
+        <item quantity="many">S’han afegit %1$d sopars</item>
+        <item quantity="other">S’han afegit %1$d sopars</item>
+    </plurals>
+    <string name="plan_clear_week_title">Vols buidar la setmana?</string>
+    <string name="plan_clear_week_empty">La setmana del %1$s ja és buida.</string>
+    <plurals name="plan_clear_week_message">
+        <item quantity="one">Es traurà %1$d entrada de la setmana del %2$s.</item>
+        <item quantity="many">Es trauran %1$d entrades de la setmana del %2$s.</item>
+        <item quantity="other">Es trauran %1$d entrades de la setmana del %2$s.</item>
+    </plurals>
+    <string name="plan_week_cleared">S’ha buidat la setmana</string>
+    <string name="plan_clear">Buidar</string>
+    <string name="plan_which_meal">A quin àpat?</string>
+    <string name="plan_add_to_day">Afegir al %1$s</string>
+    <string name="plan_day_options">Opcions del %1$s</string>
+    <string name="plan_start_cooking">Començar a cuinar</string>
+    <string name="plan_add_to_shopping">Afegir a la compra</string>
+    <string name="plan_remove_recipes">Treure les receptes</string>
+    <string name="plan_options">Opcions</string>
+    <string name="plan_deleted_recipe">Recepta suprimida</string>
+    <plurals name="plan_servings">
+        <item quantity="one">%1$d ració</item>
+        <item quantity="many">%1$d racions</item>
+        <item quantity="other">%1$d racions</item>
+    </plurals>
+    <string name="plan_edit_note">Editar la nota</string>
+    <string name="plan_cook">Cuinar</string>
+    <string name="plan_open_recipe">Obrir la recepta</string>
+    <string name="plan_move_to_day">Moure a un altre dia</string>
+    <string name="plan_move_up">Pujar</string>
+    <string name="plan_move_down">Baixar</string>
+    <string name="plan_remove_from_plan">Treure del pla</string>
+    <string name="plan_note_for">Nota per al %1$s</string>
+    <string name="plan_note_placeholder">p. ex. Sopem fora</string>
+    <string name="plan_move">Moure</string>
+    <string name="plan_generate_title">Generar la setmana</string>
+    <string name="plan_generate_message">Panko afegirà un sopar a l’atzar a cada dia buit (a partir d’avui) de la setmana del %1$s. Tria d’on vols treure les receptes:</string>
+    <string name="plan_filter_all">Totes</string>
+    <plurals name="plan_recipes_available">
+        <item quantity="one">%1$d recepta disponible</item>
+        <item quantity="many">%1$d receptes disponibles</item>
+        <item quantity="other">%1$d receptes disponibles</item>
+    </plurals>
+    <string name="plan_generate">Generar</string>
+    <string name="plan_go_to_month">Anar a un mes</string>
+    <string name="plan_prev_year">Any anterior</string>
+    <string name="plan_next_year">Any següent</string>
+
+    <!-- Shopping list -->
+    <string name="shopping_bought_item">Comprat: %1$s</string>
+    <string name="shopping_nothing_to_copy">No hi ha res pendent per copiar</string>
+    <string name="shopping_copied">S’ha copiat la llista</string>
+    <string name="shopping_nothing_to_share">No hi ha res pendent per compartir</string>
+    <string name="shopping_share_list">Compartir la llista</string>
+    <string name="shopping_copy_list">Copiar la llista</string>
+    <string name="shopping_no_checked">No hi ha cap article marcat</string>
+    <plurals name="shopping_items_deleted">
+        <item quantity="one">S’ha esborrat %1$d article</item>
+        <item quantity="many">S’han esborrat %1$d articles</item>
+        <item quantity="other">S’han esborrat %1$d articles</item>
+    </plurals>
+    <string name="shopping_deleted_item">Suprimit: %1$s</string>
+    <string name="shopping_add_item">Afegir un article</string>
+    <string name="shopping_clear_checked">Treure els comprats</string>
+    <string name="shopping_list_options">Opcions de la llista</string>
+    <string name="shopping_clear_list">Buidar la llista</string>
+    <string name="shopping_add_placeholder">Afegir un article (p. ex. 2 l de llet)</string>
+    <string name="shopping_empty_title">La llista és buida</string>
+    <string name="shopping_all_bought">Tot comprat!</string>
+    <string name="shopping_empty_message">Afegeix articles a dalt o envia-hi els ingredients d’una recepta o del pla.</string>
+    <string name="shopping_all_bought_message">Escriu a dalt per afegir més articles.</string>
+    <string name="shopping_bought">Comprats</string>
+    <string name="shopping_clear">Esborrar</string>
+    <string name="shopping_show_bought">Mostrar els comprats</string>
+    <string name="shopping_hide_bought">Amagar els comprats</string>
+    <plurals name="shopping_hidden_bought">
+        <item quantity="one">%1$d article comprat amagat</item>
+        <item quantity="many">%1$d articles comprats amagats</item>
+        <item quantity="other">%1$d articles comprats amagats</item>
+    </plurals>
+    <string name="shopping_clear_list_title">Vols buidar la llista?</string>
+    <string name="shopping_clear_list_message">S’esborraran tots els articles, també els que no s’han comprat.</string>
+    <string name="shopping_list_cleared">S’ha buidat la llista</string>
+    <string name="shopping_clear_confirm">Buidar</string>
+    <string name="shopping_check_item">Marcar %1$s</string>
+    <string name="shopping_uncheck_item">Desmarcar %1$s</string>
+    <string name="shopping_change_aisle">Canviar de secció</string>
+    <string name="shopping_aisle">Secció</string>
+
+    <!-- Timers -->
+    <string name="timer_create_title">Crear un temporitzador</string>
+    <string name="timer_start">Començar</string>
+    <string name="timer_edit_title">Editar el temporitzador</string>
+    <string name="timer_update">Actualitzar</string>
+    <string name="timer_status_finished">acabat</string>
+    <string name="timer_status_paused">en pausa, en queden %1$s</string>
+    <string name="timer_status_remaining">en queden %1$s</string>
+    <string name="timer_card_description">Temporitzador %1$s, %2$s</string>
+    <plurals name="timer_card_description_stack">
+        <item quantity="one">Temporitzador %1$s, %2$s, %3$d temporitzador</item>
+        <item quantity="many">Temporitzador %1$s, %2$s, %3$d temporitzadors</item>
+        <item quantity="other">Temporitzador %1$s, %2$s, %3$d temporitzadors</item>
+    </plurals>
+    <plurals name="timer_add_minutes">
+        <item quantity="one">Afegir %1$d minut</item>
+        <item quantity="many">Afegir %1$d minuts</item>
+        <item quantity="other">Afegir %1$d minuts</item>
+    </plurals>
+    <string name="timer_resume">Reprendre</string>
+    <string name="timer_pause">Posar en pausa</string>
+    <string name="timer_dismiss">Descartar</string>
+    <string name="timer_cancel">Cancel·lar el temporitzador</string>
+    <string name="timer_expand">Mostrar els controls</string>
+    <string name="timer_collapse">Plegar els temporitzadors</string>
+    <string name="timer_duration_description">Durada %1$s</string>
+
+    <!-- Cook mode -->
+    <string name="cook_timer_label">%1$s · Pas %2$d</string>
+    <string name="cook_also_cook">Cuinar també</string>
+    <string name="cook_close">Tancar el mode cuina</string>
+    <string name="cook_text_size">Mida del text</string>
+    <string name="cook_text_scale_percent">%1$d %%</string>
+    <string name="cook_reset_size">Restablir la mida</string>
+    <string name="cook_add_recipe">Cuinar una altra recepta alhora</string>
+    <string name="cook_hide_ingredients">Amagar els ingredients</string>
+    <string name="cook_show_ingredients">Mostrar els ingredients</string>
+    <string name="cook_stop_cooking">Deixar de cuinar %1$s</string>
+    <string name="cook_no_steps">Aquesta recepta no té passos.</string>
+    <string name="cook_step_of">de %1$d</string>
+    <string name="cook_next">Següent</string>
+    <string name="cook_this_step">Aquest pas</string>
+    <string name="cook_all_short">Tots</string>
+    <string name="cook_prev_step">Pas anterior</string>
+    <string name="cook_next_step">Pas següent</string>
+    <string name="cook_step_n_of_m">Pas %1$d de %2$d</string>
+    <string name="cook_current_step">Pas actual</string>
+    <string name="cook_all_ingredients">Tots els ingredients</string>
+    <string name="cook_uncheck_all">Desmarcar-ho tot</string>
+    <string name="cook_scale_recipe">Escalar la recepta</string>
+    <string name="cook_step_no_ingredients">Aquest pas no esmenta cap ingredient.</string>
+    <string name="cook_recipe_no_ingredients">Aquesta recepta no té ingredients.</string>
+    <string name="cook_fewer_servings">Menys racions</string>
+    <string name="cook_more_servings">Més racions</string>
+    <string name="cook_quantity">Quantitat</string>
+    <string name="cook_decrease">Reduir</string>
+    <string name="cook_increase">Augmentar</string>
+    <string name="cook_timer">Temporitzador</string>
+    <string name="plan_week_no_recipes">Aquesta setmana no té receptes</string>
+    <string name="plan_move_to">Moure a</string>
+    <string name="plan_other_day">Un altre dia…</string>
+    <string name="plan_pick_other_recipe">Triar una altra recepta</string>
+    <string name="plan_remove_note">Treure la nota</string>
+    <string name="shopping_mark_bought">Marcar com a comprat</string>
+    <string name="shopping_mark_pending">Marcar com a pendent</string>
+    <string name="shopping_pick_select_all">Seleccionar-ho tot</string>
+    <string name="shopping_pick_deselect_all">Desseleccionar-ho tot</string>
+    <string name="cook_screen">Pantalla</string>
+    <string name="cook_remove_recipe">Treure «%1$s»</string>
+</resources>

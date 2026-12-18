@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_recent_title">Recherches récentes</string>
+    <string name="search_recent_clear">Effacer</string>
+    <string name="search_recent_remove">Retirer des récentes</string>
+    <string name="shopping_added_manually">Ajouté manuellement</string>
+    <string name="shopping_group_by">Regrouper</string>
+    <string name="shopping_group_aisle">Par rayon</string>
+    <string name="shopping_group_recipe">Par recette</string>
+    <string name="shopping_uncheck_all">Tout décocher</string>
+    <plurals name="shopping_unchecked_count">
+        <item quantity="one">%1$d article décoché</item>
+        <item quantity="many">%1$d articles décochés</item>
+        <item quantity="other">%1$d articles décochés</item>
+    </plurals>
+    <string name="organize_mixed">dans certaines</string>
+    <string name="organize_bulk_hint">%1$d recettes. Cochez pour ajouter à toutes, décochez pour retirer de toutes ; ce qui est partiel ne change pas.</string>
+    <string name="bulk_more_actions">Plus d’actions</string>
+    <string name="bulk_add_to_plan">Ajouter au planning…</string>
+    <string name="bulk_add_to_shopping">Ajouter les ingrédients aux courses…</string>
+    <string name="bulk_export_panko">Exporter en .panko</string>
+    <string name="bulk_nothing_to_add">Rien à ajouter</string>
+    <plurals name="bulk_added_to_plan">
+        <item quantity="one">%1$d recette ajoutée au planning : %2$s</item>
+        <item quantity="many">%1$d recettes ajoutées au planning : %2$s</item>
+        <item quantity="other">%1$d recettes ajoutées au planning : %2$s</item>
+    </plurals>
+    <plurals name="bulk_pdf_title">
+        <item quantity="one">%1$d recette</item>
+        <item quantity="many">%1$d recettes</item>
+        <item quantity="other">%1$d recettes</item>
+    </plurals>
+    <plurals name="bulk_exported">
+        <item quantity="one">%1$d recette exportée</item>
+        <item quantity="many">%1$d recettes exportées</item>
+        <item quantity="other">%1$d recettes exportées</item>
+    </plurals>
+    <string name="bulk_export_file">panko-%1$d-recettes-%2$s.panko</string>
+    <string name="export_recipe_panko">Exporter en .panko</string>
+    <string name="export_recipe_done">Recette exportée</string>
+    <string name="export_recipe_missing">Recette introuvable</string>
+    <string name="library_add_from_media">Depuis une photo ou un PDF…</string>
+    <string name="import_media_title">Depuis une photo ou un PDF</string>
+    <string name="import_media_message">Panko ouvre un brouillon dans l’éditeur : il extrait le texte des PDF quand c’est possible et joint les photos pour que vous écriviez la recette. Avec un compte doté de l’IA, Panko la lit pour vous.</string>
+    <string name="import_media_message_ai">Panko lit la recette de la photo ou du PDF avec l’IA et l’ouvre dans l’éditeur pour que vous la vérifiiez.</string>
+    <string name="import_media_camera">Prendre une photo</string>
+    <string name="import_media_gallery">Choisir des photos</string>
+    <string name="import_media_pdf">Choisir un PDF</string>
+    <string name="import_no_camera">Aucune app d’appareil photo</string>
+</resources>

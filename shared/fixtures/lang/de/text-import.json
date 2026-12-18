@@ -1,0 +1,24 @@
+[
+  {
+    "text": "Kartoffelsuppe mit Würstchen\nEin Klassiker für kalte Tage.\nFür 4 Personen\n\nZutaten:\n- 1 kg Kartoffeln\n- 2 Möhren\n• 1 l Gemüsebrühe\nFür die Einlage:\n4 Wiener Würstchen\n\nZubereitung\n1. Die Kartoffeln schälen und würfeln.\n2) Mit der Brühe 20 Minuten kochen.\nSchritt 3: Die Würstchen in Scheiben schneiden und dazugeben.\n\nTipps:\nSchmeckt aufgewärmt noch besser.",
+    "expected": {
+      "title": "Kartoffelsuppe mit Würstchen",
+      "summary": "Ein Klassiker für kalte Tage.",
+      "servings": 4,
+      "ingredientsText": "1 kg Kartoffeln\n2 Möhren\n1 l Gemüsebrühe\nFür die Einlage:\n4 Wiener Würstchen",
+      "stepsText": "Die Kartoffeln schälen und würfeln.\nMit der Brühe 20 Minuten kochen.\nDie Würstchen in Scheiben schneiden und dazugeben.",
+      "notes": "Schmeckt aufgewärmt noch besser."
+    }
+  },
+  {
+    "text": "Pfannkuchen\n4 Portionen\nZutaten für den Teig\n* 250 g Mehl\n* 3 Eier\n* 500 ml Milch\nAnleitung\nSchritt 1: Alles glatt rühren.\nSchritt 2: In einer heißen Pfanne ausbacken.",
+    "expected": {
+      "title": "Pfannkuchen",
+      "summary": "",
+      "servings": 4,
+      "ingredientsText": "250 g Mehl\n3 Eier\n500 ml Milch",
+      "stepsText": "Alles glatt rühren.\nIn einer heißen Pfanne ausbacken.",
+      "notes": ""
+    }
+  }
+]

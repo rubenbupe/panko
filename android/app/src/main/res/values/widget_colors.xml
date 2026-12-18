@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget colors (light). On Android 12+ they're replaced by the system dynamic colors (values-v31). -->
+<resources>
+    <color name="widget_background">#FFFBF7</color>
+    <color name="widget_surface">#F4ECE3</color>
+    <color name="widget_on_background">#1F1B16</color>
+    <color name="widget_on_background_variant">#74685C</color>
+    <color name="widget_accent">#C8740C</color>
+    <color name="widget_accent_container">#FFE0B8</color>
+    <color name="widget_on_accent_container">#3A2300</color>
+    <color name="widget_outline">#C9BDB0</color>
+</resources>

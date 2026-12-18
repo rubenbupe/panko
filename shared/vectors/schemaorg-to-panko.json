@@ -1,0 +1,324 @@
+{
+  "$comment": "fromSchemaOrg(jsonld | html, pageUrl) -> Panko Recipe JSON | null. Reglas en docs/ARCHITECTURE.md §9.1. Comparación por subconjunto (README §comparación); los arrays se comparan completos por posición y sus elementos por subconjunto.",
+  "cases": [
+    {
+      "name": "fixture-recipe-page",
+      "description": "HTML de shared/fixtures/recipe-page.html: varios <script ld+json>, @graph, @type en array, entidades HTML, HowToSection, recipeYield en array.",
+      "input": {
+        "htmlFile": "../fixtures/recipe-page.html",
+        "pageUrl": "https://www.cocinatest.com/recetas/tortilla?utm_source=feed"
+      },
+      "expect": {
+        "title": "Tortilla de patatas & cebolla",
+        "summary": "La clásica tortilla, jugosa por dentro.",
+        "source": {
+          "kind": "web",
+          "url": "https://www.cocinatest.com/recetas/tortilla",
+          "name": "cocinatest.com"
+        },
+        "yield": {
+          "servings": 4,
+          "text": "4 raciones"
+        },
+        "prepTime": "PT15M",
+        "cookTime": "PT30M",
+        "totalTime": "PT45M",
+        "images": [
+          {
+            "url": "https://example.com/tortilla.jpg"
+          }
+        ],
+        "ingredients": [
+          {
+            "name": null,
+            "items": [
+              {
+                "text": "600 g de patatas",
+                "quantity": 600,
+                "unit": "g",
+                "name": "patatas"
+              },
+              {
+                "text": "1 cebolla"
+              },
+              {
+                "text": "6 huevos"
+              },
+              {
+                "text": "250 ml de aceite de oliva",
+                "quantity": 250,
+                "unit": "ml",
+                "name": "aceite de oliva"
+              },
+              {
+                "text": "Sal",
+                "quantity": null,
+                "unit": null,
+                "name": "Sal"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "name": "Preparación",
+            "items": [
+              {
+                "text": "Pela y corta las patatas en láminas finas."
+              },
+              {
+                "text": "Pocha las patatas y la cebolla en el aceite durante 20 minutos."
+              }
+            ]
+          },
+          {
+            "name": "Cuajado",
+            "items": [
+              {
+                "text": "Mezcla con los huevos batidos y cuaja 3 min por cada lado."
+              }
+            ]
+          }
+        ],
+        "categories": [],
+        "cuisines": [],
+        "tags": [],
+        "nutrition": null,
+        "author": null,
+        "video": null
+      }
+    },
+    {
+      "name": "rich-object",
+      "description": "Objeto JSON-LD directo: instrucciones como string con saltos de línea, yield numérico, keywords en string, author array, nutrition, ImageObject + string, duraciones no canónicas, cabecera de sección dentro de recipeIngredient, inLanguage, video y publisher.",
+      "input": {
+        "jsonld": {
+          "@context": "https://schema.org",
+          "@type": "Recipe",
+          "name": "  Lentejas estofadas ",
+          "description": "Con chorizo &amp; pimentón.",
+          "inLanguage": "es",
+          "author": [
+            {
+              "@type": "Person",
+              "name": "Carmen Ruiz",
+              "url": "https://example.com/carmen"
+            },
+            {
+              "@type": "Person",
+              "name": "Otro"
+            }
+          ],
+          "publisher": {
+            "@type": "Organization",
+            "name": "Recetas de Carmen"
+          },
+          "image": [
+            {
+              "@type": "ImageObject",
+              "url": "https://example.com/a.jpg"
+            },
+            "https://example.com/b.jpg",
+            "https://example.com/a.jpg"
+          ],
+          "recipeYield": 6,
+          "prepTime": "PT90M",
+          "cookTime": "P0DT1H",
+          "totalTime": "garbage",
+          "recipeIngredient": [
+            "300 g de lentejas pardinas",
+            "Para el sofrito:",
+            "1 cebolla",
+            "1 cdta de pimentón de la Vera"
+          ],
+          "recipeInstructions": "Pon las lentejas en remojo.\n\nSofríe la cebolla.\nCuece 40 minutos.",
+          "recipeCategory": "Plato principal",
+          "recipeCuisine": [
+            "Española"
+          ],
+          "keywords": "legumbres, cuchara,  invierno",
+          "nutrition": {
+            "@type": "NutritionInformation",
+            "calories": "420 kcal",
+            "proteinContent": "24 g",
+            "servingSize": "1 plato"
+          },
+          "video": {
+            "@type": "VideoObject",
+            "contentUrl": "https://www.youtube.com/watch?v=aBcDeFgHiJk&t=10"
+          }
+        },
+        "pageUrl": "https://recetasdecarmen.example/lentejas/"
+      },
+      "expect": {
+        "title": "Lentejas estofadas",
+        "summary": "Con chorizo & pimentón.",
+        "language": "es",
+        "author": {
+          "name": "Carmen Ruiz",
+          "url": "https://example.com/carmen"
+        },
+        "source": {
+          "kind": "web",
+          "url": "https://recetasdecarmen.example/lentejas",
+          "name": "Recetas de Carmen"
+        },
+        "images": [
+          {
+            "url": "https://example.com/a.jpg"
+          },
+          {
+            "url": "https://example.com/b.jpg"
+          }
+        ],
+        "yield": {
+          "servings": 6,
+          "text": null
+        },
+        "prepTime": "PT1H30M",
+        "cookTime": "PT1H",
+        "totalTime": null,
+        "ingredients": [
+          {
+            "name": null,
+            "items": [
+              {
+                "text": "300 g de lentejas pardinas",
+                "quantity": 300,
+                "unit": "g",
+                "name": "lentejas pardinas"
+              }
+            ]
+          },
+          {
+            "name": "Para el sofrito",
+            "items": [
+              {
+                "text": "1 cebolla"
+              },
+              {
+                "text": "1 cdta de pimentón de la Vera",
+                "quantity": 1,
+                "unit": "tsp",
+                "name": "pimentón de la Vera"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "name": null,
+            "items": [
+              {
+                "text": "Pon las lentejas en remojo."
+              },
+              {
+                "text": "Sofríe la cebolla."
+              },
+              {
+                "text": "Cuece 40 minutos."
+              }
+            ]
+          }
+        ],
+        "categories": [
+          "Plato principal"
+        ],
+        "cuisines": [
+          "Española"
+        ],
+        "tags": [
+          "legumbres",
+          "cuchara",
+          "invierno"
+        ],
+        "nutrition": {
+          "calories": "420 kcal",
+          "proteinContent": "24 g",
+          "servingSize": "1 plato"
+        },
+        "video": {
+          "url": "https://www.youtube.com/watch?v=aBcDeFgHiJk",
+          "platform": "youtube"
+        }
+      }
+    },
+    {
+      "name": "howto-clip-and-yield-text",
+      "description": "HowToStep con Clip (marcas de vídeo), recipeYield de texto con número, name en HowToStep sin text, author como string.",
+      "input": {
+        "jsonld": {
+          "@type": "Recipe",
+          "name": "Galletas",
+          "author": "Ana",
+          "recipeYield": "Unas 12 galletas",
+          "recipeIngredient": [
+            "250 g de harina"
+          ],
+          "recipeInstructions": [
+            {
+              "@type": "HowToStep",
+              "text": "Mezcla la harina.",
+              "video": {
+                "@type": "Clip",
+                "startOffset": 12,
+                "endOffset": 30
+              }
+            },
+            {
+              "@type": "HowToStep",
+              "name": "Hornea 10 minutos."
+            }
+          ]
+        },
+        "pageUrl": "https://www.galletas.example/receta"
+      },
+      "expect": {
+        "title": "Galletas",
+        "author": {
+          "name": "Ana",
+          "url": null
+        },
+        "yield": {
+          "servings": 12,
+          "text": "Unas 12 galletas"
+        },
+        "source": {
+          "kind": "web",
+          "url": "https://www.galletas.example/receta",
+          "name": "galletas.example"
+        },
+        "steps": [
+          {
+            "name": null,
+            "items": [
+              {
+                "text": "Mezcla la harina.",
+                "video": {
+                  "start": 12,
+                  "end": 30
+                }
+              },
+              {
+                "text": "Hornea 10 minutos."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-recipe",
+      "description": "Sin objeto Recipe → null (el importador responde not_a_recipe).",
+      "input": {
+        "jsonld": {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "name": "Noticia"
+        },
+        "pageUrl": "https://example.com/n"
+      },
+      "expect": null
+    }
+  ]
+}

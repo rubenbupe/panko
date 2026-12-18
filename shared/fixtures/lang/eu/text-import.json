@@ -1,0 +1,24 @@
+[
+  {
+    "text": "Patata tortilla\nEtxeko klasiko bat, beti arrakastatsua.\n4 laguntzako\n\nOsagaiak:\n- 5 patata\n- 6 arrautza\n• 1 tipula\nFrijitzeko:\n200 ml oliba-olio\n\nPrestaketa\n1. Zuritu patatak eta moztu xerra finetan.\n2) Frijitu patatak eta tipula olioarekin.\nPausoa 3: Irabiatu arrautzak eta nahastu dena.\n\nOharrak:\nHobea da hurrengo egunean.",
+    "expected": {
+      "title": "Patata tortilla",
+      "summary": "Etxeko klasiko bat, beti arrakastatsua.",
+      "servings": 4,
+      "ingredientsText": "5 patata\n6 arrautza\n1 tipula\nFrijitzeko:\n200 ml oliba-olio",
+      "stepsText": "Zuritu patatak eta moztu xerra finetan.\nFrijitu patatak eta tipula olioarekin.\nIrabiatu arrautzak eta nahastu dena.",
+      "notes": "Hobea da hurrengo egunean."
+    }
+  },
+  {
+    "text": "Porrusalda\nOSAGAIAK (4 laguntzako): 3 porru, 2 patata, 1 l ur\nEgiteko modua 👇\nUrratsa 1: Moztu porruak eta patatak.\nUrratsa 2: Egosi dena 30 minutuz.",
+    "expected": {
+      "title": "Porrusalda",
+      "summary": "",
+      "servings": 4,
+      "ingredientsText": "3 porru\n2 patata\n1 l ur",
+      "stepsText": "Moztu porruak eta patatak.\nEgosi dena 30 minutuz.",
+      "notes": ""
+    }
+  }
+]

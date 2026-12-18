@@ -1,0 +1,21 @@
+// Manual test of S3 mode against an S3-compatible bucket (docker compose --profile s3 up -d s3 s3-init). Not part of `bun test`.
+import { makeServer, pngBytes } from "../helpers";
+import { createImportService } from "../../src/import/routes";
+const srv = makeServer({ S3_ENDPOINT: "http://s3:9000", S3_BUCKET: "panko-uploads", S3_ACCESS_KEY: "panko", S3_SECRET_KEY: "panko-dev-secret", S3_REGION: "us-east-1" });
+const imp = createImportService(srv.services);
+const s = await srv.register("admin@panko.test");
+const bytes = pngBytes(9);
+const c = imp.uploads.create(s.user.id, { kind: "image", contentType: "image/png", size: bytes.length });
+console.log("mode", imp.uploads.mode, c.putUrl.slice(0, 60));
+const put = await fetch(c.putUrl, { method: "PUT", body: bytes as BodyInit, headers: c.headers });
+console.log("PUT", put.status, await put.text());
+console.log("complete", await imp.uploads.complete(s.user.id, c.uploadId));
+const row = imp.uploads.get(c.uploadId)!;
+console.log("bytes ok", (await imp.uploads.bytes(row)).length === bytes.length);
+const g = await fetch(imp.uploads.presignGet(row)!);
+console.log("presigned GET", g.status, (await g.arrayBuffer()).byteLength);
+const bad = imp.uploads.create(s.user.id, { kind: "image", contentType: "image/png", size: bytes.length + 5 });
+await fetch(bad.putUrl, { method: "PUT", body: bytes as BodyInit, headers: bad.headers });
+await imp.uploads.complete(s.user.id, bad.uploadId).catch((e) => console.log("mismatch ->", e.status, e.code));
+await imp.uploads.remove(row);
+srv.close();

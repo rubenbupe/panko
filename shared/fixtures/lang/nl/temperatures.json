@@ -1,0 +1,8 @@
+[
+  {"text": "Verwarm de oven voor op 180 °C.", "temps": [{"value": 180, "unit": "C", "match": "180 °C"}]},
+  {"text": "Bak op 200°C en verlaag daarna naar 170 °C.", "temps": [{"value": 200, "unit": "C", "match": "200°C"}, {"value": 170, "unit": "C", "match": "170 °C"}]},
+  {"text": "Verwarm de oven voor op 220 graden.", "temps": [{"value": 220, "unit": "C", "match": "220 graden"}]},
+  {"text": "Bak 25 minuten op 180 graden (hetelucht 160 graden).", "temps": [{"value": 180, "unit": "C", "match": "180 graden"}, {"value": 160, "unit": "C", "match": "160 graden"}]},
+  {"text": "Frituur de friet op 175 ºC.", "temps": [{"value": 175, "unit": "C", "match": "175 ºC"}]},
+  {"text": "Zet de oven op 350°F.", "temps": [{"value": 350, "unit": "F", "match": "350°F"}]}
+]

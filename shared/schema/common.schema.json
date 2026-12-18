@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://panko.local/schema/v1/common.schema.json",
+  "title": "Panko common definitions",
+  "description": "Types shared by Panko Recipe JSON, synced records and the API. See shared/schema/README.md.",
+  "$defs": {
+    "uuid": {
+      "description": "Lowercase UUID (v4 for records created by clients, v5 for deterministic ids, v7 for server entities).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "hlc": {
+      "description": "Hybrid Logical Clock: <13-digit ms>-<4-hex counter>-<16-hex node>. Total order = lexicographic order. See docs/ARCHITECTURE.md §5.2.",
+      "type": "string",
+      "pattern": "^[0-9]{13}-[0-9a-f]{4}-[0-9a-f]{16}$"
+    },
+    "sha256": {
+      "description": "Lowercase hex SHA-256 of a blob's content.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "epochMs": {
+      "description": "Milliseconds since 1970-01-01T00:00:00Z (integer).",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9999999999999
+    },
+    "day": {
+      "description": "Local date without time zone, yyyy-MM-dd.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "isoDuration": {
+      "description": "ISO 8601 duration (subset: days, hours, minutes, seconds). Canonical form when writing: PT<h>H<m>M without zero parts (PT0M if 0). See shared/vectors/durations.json.",
+      "type": "string",
+      "pattern": "^P(?!$)([0-9]+D)?(T(?=[0-9])([0-9]+H)?([0-9]+M)?([0-9]+(\\.[0-9]+)?S)?)?$"
+    },
+    "nullableIsoDuration": {
+      "oneOf": [{ "$ref": "#/$defs/isoDuration" }, { "type": "null" }]
+    },
+    "tagColor": {
+      "type": "string",
+      "enum": ["red", "orange", "yellow", "green", "teal", "blue", "indigo", "purple", "pink", "gray"]
+    },
+    "meal": {
+      "description": "Built-in meal section key (docs/ARCHITECTURE.md §4.5). null = no section.",
+      "type": ["string", "null"],
+      "enum": ["breakfast", "lunch", "dinner", "dessert", "snack", null]
+    },
+    "mealRef": {
+      "description": "Meal section of a plan entry: a built-in section key (`meal`, also for a renamed built-in), the id of a custom `mealSection` record, or null = no section. A reference to a section that is missing or deleted is shown as no section. See docs/ARCHITECTURE.md §4.5.",
+      "oneOf": [{ "$ref": "#/$defs/meal" }, { "$ref": "#/$defs/uuid" }]
+    },
+    "unit": {
+      "description": "Canonical unit of the ingredient parser (docs/SPEC.md). Any other unit stays in the name (unit = null).",
+      "type": ["string", "null"],
+      "enum": ["g", "kg", "ml", "l", "cup", "tbsp", "tsp", "oz", "lb", "clove", "pinch", "can", "slice", "bunch", "piece", null]
+    },
+    "shoppingCategory": {
+      "description": "Shopping aisle (display order = enum order).",
+      "type": "string",
+      "enum": ["produce", "meat", "dairy", "bakery", "pantry", "spices", "frozen", "drinks", "other"]
+    },
+    "videoPlatform": {
+      "type": ["string", "null"],
+      "enum": ["youtube", "tiktok", "instagram", "other", null]
+    },
+    "ingredient": {
+      "description": "One ingredient line. `text` is the full line as displayed and is the source of truth for scaling (Scaling.scaled). The structured fields are derived helpers: if missing, they are obtained with parseIngredient(text).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "quantity": { "type": ["number", "null"], "minimum": 0 },
+        "quantityMax": { "type": ["number", "null"], "minimum": 0 },
+        "unit": { "$ref": "#/$defs/unit" },
+        "name": { "type": ["string", "null"], "maxLength": 300 },
+        "note": { "description": "Clarification (\"finely chopped\", \"optional\").", "type": ["string", "null"], "maxLength": 300 },
+        "optional": { "type": "boolean", "default": false }
+      }
+    },
+    "ingredientSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "items"],
+      "properties": {
+        "name": { "description": "Section title (\"For the sauce\"), without a trailing ':'. null = no section.", "type": ["string", "null"], "maxLength": 200 },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/ingredient" }, "maxItems": 300 }
+      }
+    },
+    "timer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seconds"],
+      "properties": {
+        "seconds": { "type": "integer", "minimum": 1, "maximum": 172800 },
+        "label": { "type": ["string", "null"], "maxLength": 100 }
+      }
+    },
+    "videoSpan": {
+      "description": "Timestamp of the step in the recipe video (seconds from the start of the original video, not the sped-up audio).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start"],
+      "properties": {
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "timers": {
+          "description": "If present (even []), it replaces automatic detection (detectTimers). Absent = detect on the client.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/timer" },
+          "maxItems": 10
+        },
+        "video": { "oneOf": [{ "$ref": "#/$defs/videoSpan" }, { "type": "null" }] },
+        "imageHash": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+        "optional": { "type": "boolean", "default": false }
+      }
+    },
+    "stepSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "items"],
+      "properties": {
+        "name": { "type": ["string", "null"], "maxLength": 200 },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/step" }, "maxItems": 200 }
+      }
+    },
+    "yield": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["servings", "text"],
+      "properties": {
+        "servings": { "description": "Servings for scaling. null = unknown (scale factor 1).", "type": ["integer", "null"], "minimum": 1, "maximum": 1000 },
+        "text": { "description": "Original yield text if it is not just a number (\"12 cookies\").", "type": ["string", "null"], "maxLength": 100 }
+      }
+    },
+    "nutrition": {
+      "description": "schema.org NutritionInformation: values as text with a unit (\"320 kcal\", \"12 g\").",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "servingSize": { "type": ["string", "null"], "maxLength": 100 },
+        "calories": { "type": ["string", "null"], "maxLength": 50 },
+        "fatContent": { "type": ["string", "null"], "maxLength": 50 },
+        "saturatedFatContent": { "type": ["string", "null"], "maxLength": 50 },
+        "unsaturatedFatContent": { "type": ["string", "null"], "maxLength": 50 },
+        "transFatContent": { "type": ["string", "null"], "maxLength": 50 },
+        "cholesterolContent": { "type": ["string", "null"], "maxLength": 50 },
+        "carbohydrateContent": { "type": ["string", "null"], "maxLength": 50 },
+        "sugarContent": { "type": ["string", "null"], "maxLength": 50 },
+        "fiberContent": { "type": ["string", "null"], "maxLength": 50 },
+        "proteinContent": { "type": ["string", "null"], "maxLength": 50 },
+        "sodiumContent": { "type": ["string", "null"], "maxLength": 50 },
+        "other": { "description": "Free-form lines that do not fit the fields above, separated by \\n.", "type": ["string", "null"], "maxLength": 2000 }
+      }
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "url": { "type": ["string", "null"], "maxLength": 2000 }
+      }
+    },
+    "source": {
+      "description": "Where the recipe comes from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["web", "video", "book", "text", "image", "file", "manual"] },
+        "url": { "description": "Original web page or video (normalized).", "type": ["string", "null"], "maxLength": 2000 },
+        "name": { "description": "Site name (host without www.), channel name or book title.", "type": ["string", "null"], "maxLength": 300 },
+        "platform": { "$ref": "#/$defs/videoPlatform" },
+        "page": { "description": "Book page.", "type": ["string", "null"], "maxLength": 20 },
+        "isbn": { "type": ["string", "null"], "maxLength": 20 }
+      }
+    },
+    "video": {
+      "description": "Video associated with the recipe (from the source or embedded in the web page). Step timestamps refer to this video.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url": { "type": "string", "maxLength": 2000 },
+        "platform": { "$ref": "#/$defs/videoPlatform" },
+        "durationSec": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "imageRef": {
+      "description": "Recipe image. In synced records `hash` is required; in Panko Recipe JSON `url` (http/https or data:) is enough.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hash": { "$ref": "#/$defs/sha256" },
+        "url": { "type": "string", "maxLength": 4000000 },
+        "width": { "type": ["integer", "null"], "minimum": 1 },
+        "height": { "type": ["integer", "null"], "minimum": 1 },
+        "alt": { "type": ["string", "null"], "maxLength": 300 }
+      },
+      "anyOf": [
+        { "properties": { "hash": { "$ref": "#/$defs/sha256" } }, "required": ["hash"] },
+        { "properties": { "url": { "type": "string" } }, "required": ["url"] }
+      ]
+    },
+    "storedImageRef": {
+      "allOf": [
+        { "$ref": "#/$defs/imageRef" },
+        { "type": "object", "properties": { "hash": { "$ref": "#/$defs/sha256" } }, "required": ["hash"] }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+            "message": { "type": "string" },
+            "details": { "type": "object" }
+          }
+        }
+      }
+    }
+  }
+}

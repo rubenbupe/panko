@@ -1,0 +1,27 @@
+{
+  "description": "Ressaltat d’ingredients en passos en català: plurals femenins -a/-es i masculins -s, paraules buides que uneixen («formatge de cabra»), apòstrofs (l’all, l’oli), descriptors no ressaltats.",
+  "ingredients": [
+    "500 g de tomàquets madurs",
+    "1 ceba",
+    "2 grans d’all",
+    "3 cullerades d’oli",
+    "400 g de patates",
+    "1 manat de julivert fresc",
+    "Sal",
+    "50 g de formatge de cabra",
+    "2 llimones",
+    "2 carbassons"
+  ],
+  "cases": [
+    {"step": "Renta els tomàquets i talla’ls a trossos.", "highlighted": ["tomàquets"]},
+    {"step": "Afegeix el tomàquet.", "highlighted": ["tomàquet"]},
+    {"step": "Pica les cebes i l’all.", "highlighted": ["cebes", "all"]},
+    {"step": "Escalfa l’oli en una paella.", "highlighted": ["oli"]},
+    {"step": "Pela la patata i talla-la a daus.", "highlighted": ["patata"]},
+    {"step": "Afegeix el julivert fresc i el formatge de cabra.", "highlighted": ["julivert", "formatge de cabra"]},
+    {"step": "Esprem el suc de la llimona.", "highlighted": ["llimona"]},
+    {"step": "Talla els carbassons a rodanxes.", "highlighted": ["carbassons"]},
+    {"step": "Rectifica de sal.", "highlighted": ["sal"]},
+    {"step": "Remena-ho tot bé.", "highlighted": []}
+  ]
+}

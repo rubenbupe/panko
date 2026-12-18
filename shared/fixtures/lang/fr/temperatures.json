@@ -1,0 +1,51 @@
+[
+  {
+    "text": "Préchauffez le four à 180 °C.",
+    "temps": [
+      {
+        "value": 180,
+        "unit": "C",
+        "match": "180 °C"
+      }
+    ]
+  },
+  {
+    "text": "Enfournez à 200°C puis baissez à 160 °C.",
+    "temps": [
+      {
+        "value": 200,
+        "unit": "C",
+        "match": "200°C"
+      },
+      {
+        "value": 160,
+        "unit": "C",
+        "match": "160 °C"
+      }
+    ]
+  },
+  {
+    "text": "Four à 220 degrés, chaleur tournante.",
+    "temps": [
+      {
+        "value": 220,
+        "unit": "C",
+        "match": "220 degrés"
+      }
+    ]
+  },
+  {
+    "text": "Cuire à 350°F pendant 20 minutes.",
+    "temps": [
+      {
+        "value": 350,
+        "unit": "F",
+        "match": "350°F"
+      }
+    ]
+  },
+  {
+    "text": "Ajoutez 3 œufs et 200 g de farine.",
+    "temps": []
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {"step": "Coza durante 20 minutos.", "seconds": [1200]},
+  {"step": "Deixe repousar 1 hora e depois leve ao forno 15 min.", "seconds": [3600, 900]},
+  {"step": "Cozinhe por 2 a 3 horas em fogo baixo.", "seconds": [10800]},
+  {"step": "Bata durante 30 segundos.", "seconds": [30]},
+  {"step": "Asse por 40-45 minutos, até dourar.", "seconds": [2700]},
+  {"step": "Deixe marinar 20 ou 30 minutos.", "seconds": [1800]},
+  {"step": "Frite 5 min de cada lado.", "seconds": [300]},
+  {"step": "Deixe levedar 1 h 30 min.", "seconds": [3600, 1800]},
+  {"step": "Leve ao micro-ondas 45 seg.", "seconds": [45]},
+  {"step": "Coza em lume brando 1,5 hora.", "seconds": [5400]},
+  {"step": "Deixe a massa descansar 1 dia no frigorífico.", "seconds": []},
+  {"step": "Misture tudo muito bem.", "seconds": []}
+]

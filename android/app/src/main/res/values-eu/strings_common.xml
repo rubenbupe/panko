@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Common texts (docs/I18N.md). values/ = Spanish (default language); values-eu/ = Basque. -->
+<resources>
+    <string name="common_ok">Ados</string>
+    <string name="common_cancel">Utzi</string>
+    <string name="common_save">Gorde</string>
+    <string name="common_delete">Ezabatu</string>
+    <string name="common_remove">Kendu</string>
+    <string name="common_edit">Editatu</string>
+    <string name="common_add">Gehitu</string>
+    <string name="common_done">Eginda</string>
+    <string name="common_close">Itxi</string>
+    <string name="common_back">Atzera</string>
+    <string name="common_retry">Saiatu berriro</string>
+    <string name="common_undo">Desegin</string>
+    <string name="common_share">Partekatu</string>
+    <string name="common_search">Bilatu</string>
+    <string name="common_more">Aukera gehiago</string>
+    <string name="common_create">Sortu</string>
+    <string name="common_rename">Aldatu izena</string>
+    <string name="common_continue">Jarraitu</string>
+    <string name="common_yes">Bai</string>
+    <string name="common_no">Ez</string>
+    <string name="common_today">Gaur</string>
+    <string name="common_tomorrow">Bihar</string>
+    <string name="common_yesterday">Atzo</string>
+    <string name="common_loading">Kargatzen…</string>
+    <string name="common_error_generic">Zerbaitek huts egin du</string>
+    <string name="common_error_network">Konexiorik gabe</string>
+
+    <!-- Glossary (docs/I18N.md §5) -->
+    <string name="term_recipes">Errezetak</string>
+    <string name="term_all_recipes">Errezeta guztiak</string>
+    <string name="term_folders">Karpetak</string>
+    <string name="term_no_folder">Karpetarik gabe</string>
+    <string name="term_tags">Etiketak</string>
+    <string name="term_plan">Plana</string>
+    <string name="term_shopping">Erosketak</string>
+    <string name="term_shopping_list">Erosketa-zerrenda</string>
+    <string name="term_discover">Aurkitu</string>
+    <string name="term_settings">Ezarpenak</string>
+    <string name="term_account">Kontua</string>
+    <string name="term_ingredients">Osagaiak</string>
+    <string name="term_steps">Urratsak</string>
+    <string name="term_servings">Anoak</string>
+    <string name="term_notes">Oharrak</string>
+    <string name="term_nutrition">Nutrizio-informazioa</string>
+    <string name="term_cook_mode">Sukaldatze modua</string>
+    <string name="term_import">Inportatu</string>
+    <string name="term_import_ai">Inportatu AArekin</string>
+
+    <!-- Plan meals (stored by id) -->
+    <string name="meal_breakfast">Gosaria</string>
+    <string name="meal_lunch">Bazkaria</string>
+    <string name="meal_dinner">Afaria</string>
+    <string name="meal_dessert">Postrea</string>
+    <string name="meal_snack">Mokadutxoa</string>
+    <string name="meal_none">Otordurik gabe</string>
+
+    <!-- Shopping aisles (stored by id) -->
+    <string name="aisle_produce">Frutak eta barazkiak</string>
+    <string name="aisle_meat">Haragia eta arraina</string>
+    <string name="aisle_dairy">Esnekiak eta arrautzak</string>
+    <string name="aisle_bakery">Okindegia</string>
+    <string name="aisle_pantry">Jakitegia</string>
+    <string name="aisle_spices">Espeziak</string>
+    <string name="aisle_frozen">Izoztuak</string>
+    <string name="aisle_drinks">Edariak</string>
+    <string name="aisle_other">Besteak</string>
+
+    <plurals name="common_recipes_count">
+        <item quantity="one">Errezeta %1$d</item>
+        <item quantity="other">%1$d errezeta</item>
+    </plurals>
+</resources>

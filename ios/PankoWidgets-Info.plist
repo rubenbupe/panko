@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>es</string>
+		<string>en</string>
+		<string>ca</string>
+		<string>de</string>
+		<string>eu</string>
+		<string>fr</string>
+		<string>gl</string>
+		<string>it</string>
+		<string>nl</string>
+		<string>pt-PT</string>
+		<string>pt-BR</string>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+	<key>PankoAppGroup</key>
+	<string>$(PANKO_APP_GROUP_INFO)</string>
+	<key>PankoKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)$(PANKO_BUNDLE_ID).shared</string>
+</dict>
+</plist>

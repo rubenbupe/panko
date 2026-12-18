@@ -1,0 +1,54 @@
+[
+  {
+    "step": "Faites cuire 10 minutes.",
+    "seconds": [
+      600
+    ]
+  },
+  {
+    "step": "Laissez reposer 1 heure puis enfournez 25 min.",
+    "seconds": [
+      3600,
+      1500
+    ]
+  },
+  {
+    "step": "Mixez 30 secondes.",
+    "seconds": [
+      30
+    ]
+  },
+  {
+    "step": "Laissez lever 2 heures 15 minutes.",
+    "seconds": [
+      7200,
+      900
+    ]
+  },
+  {
+    "step": "Comptez 1 à 2 heures de cuisson.",
+    "seconds": [
+      7200
+    ]
+  },
+  {
+    "step": "Fouettez 45 sec.",
+    "seconds": [
+      45
+    ]
+  },
+  {
+    "step": "Cuire 5 mn de chaque côté.",
+    "seconds": [
+      300
+    ]
+  },
+  {
+    "step": "Laissez mariner 2 jours au frais.",
+    "seconds": []
+  },
+  {
+    "step": "Mélangez bien le tout.",
+    "seconds": []
+  }
+]

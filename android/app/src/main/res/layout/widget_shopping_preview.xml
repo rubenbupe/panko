@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static preview for the widget picker (Android 12+). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_background" android:orientation="vertical"
+    android:padding="@dimen/widget_padding">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="4dp" android:paddingBottom="6dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium"
+                android:text="@string/widget_preview_pending" android:textColor="@color/widget_accent" android:textSize="12sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium"
+                android:text="@string/widget_shopping_title" android:textColor="@color/widget_on_background" android:textSize="20sp" />
+        </LinearLayout>
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/widget_add_background"
+            android:padding="8dp" android:src="@drawable/ic_widget_add" />
+    </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="36dp" android:layout_height="36dp" android:padding="7dp" android:src="@drawable/ic_widget_unchecked" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+                android:layout_weight="1" android:maxLines="1" android:text="@string/widget_preview_item_1"
+                android:textColor="@color/widget_on_background" android:textSize="14sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="36dp" android:layout_height="36dp" android:padding="7dp" android:src="@drawable/ic_widget_unchecked" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+                android:layout_weight="1" android:maxLines="1" android:text="@string/widget_preview_item_2"
+                android:textColor="@color/widget_on_background" android:textSize="14sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="36dp" android:layout_height="36dp" android:padding="7dp" android:src="@drawable/ic_widget_unchecked" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+                android:layout_weight="1" android:maxLines="1" android:text="@string/widget_preview_item_3"
+                android:textColor="@color/widget_on_background" android:textSize="14sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="36dp" android:layout_height="36dp" android:padding="7dp" android:src="@drawable/ic_widget_unchecked" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+                android:layout_weight="1" android:maxLines="1" android:text="@string/widget_preview_item_4"
+                android:textColor="@color/widget_on_background" android:textSize="14sp" />
+        </LinearLayout>
+</LinearLayout>

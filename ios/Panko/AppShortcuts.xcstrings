@@ -1,0 +1,1080 @@
+{
+  "sourceLanguage": "es",
+  "strings": {
+    "Añade algo a la compra de ${applicationName}": {
+      "localizations": {
+        "ca": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Afegeix alguna cosa a la compra de ${applicationName}",
+              "Afegir a la llista de la compra de ${applicationName}",
+              "Apunta a la compra de ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Füge etwas zur ${applicationName}-Einkaufsliste hinzu",
+              "Auf die Einkaufsliste in ${applicationName}",
+              "Schreib etwas auf die ${applicationName}-Einkaufsliste"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add something to my ${applicationName} shopping list",
+              "Add to the ${applicationName} shopping list",
+              "Put something on the ${applicationName} shopping list"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Añade algo a la compra de ${applicationName}",
+              "Añadir a la lista de la compra de ${applicationName}",
+              "Apunta en la compra de ${applicationName}"
+            ]
+          }
+        },
+        "eu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Gehitu zerbait erosketa-zerrendara ${applicationName} aplikazioan",
+              "Gehitu erosketa-zerrendara ${applicationName} aplikazioan",
+              "Idatzi erosketetan ${applicationName} aplikazioan"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute quelque chose aux courses dans ${applicationName}",
+              "Ajouter à la liste de courses de ${applicationName}",
+              "Note dans les courses de ${applicationName}"
+            ]
+          }
+        },
+        "gl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Engade algo á compra de ${applicationName}",
+              "Engadir á lista da compra de ${applicationName}",
+              "Apunta na compra de ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aggiungi qualcosa alla spesa di ${applicationName}",
+              "Aggiungi alla lista della spesa di ${applicationName}",
+              "Segna nella spesa di ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Zet iets op de boodschappenlijst van ${applicationName}",
+              "Op de boodschappenlijst van ${applicationName} zetten",
+              "Noteer iets voor de boodschappen in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adicione algo às compras do ${applicationName}",
+              "Adicionar à lista de compras do ${applicationName}",
+              "Anote nas compras do ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adicione algo às compras do ${applicationName}",
+              "Adicionar à lista de compras do ${applicationName}",
+              "Aponte nas compras do ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Crear una receta en ${applicationName}": {
+      "localizations": {
+        "ca": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Crear una recepta a ${applicationName}",
+              "Nova recepta a ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Erstelle ein Rezept in ${applicationName}",
+              "Neues Rezept in ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Create a recipe in ${applicationName}",
+              "New recipe in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Crear una receta en ${applicationName}",
+              "Nueva receta en ${applicationName}"
+            ]
+          }
+        },
+        "eu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Sortu errezeta bat ${applicationName} aplikazioan",
+              "Errezeta berria ${applicationName} aplikazioan"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Créer une recette dans ${applicationName}",
+              "Nouvelle recette dans ${applicationName}"
+            ]
+          }
+        },
+        "gl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Crear unha receita en ${applicationName}",
+              "Nova receita en ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Crea una ricetta in ${applicationName}",
+              "Nuova ricetta in ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Maak een recept in ${applicationName}",
+              "Nieuw recept in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Criar uma receita no ${applicationName}",
+              "Nova receita no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Criar uma receita no ${applicationName}",
+              "Nova receita no ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Empieza a cocinar con ${applicationName}": {
+      "localizations": {
+        "ca": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Comença a cuinar amb ${applicationName}",
+              "Comença a cuinar ${recipe} amb ${applicationName}",
+              "Cuina ${recipe} amb ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Mit ${applicationName} kochen",
+              "${recipe} mit ${applicationName} kochen",
+              "Koche ${recipe} mit ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Start cooking with ${applicationName}",
+              "Start cooking ${recipe} with ${applicationName}",
+              "Cook ${recipe} with ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Empieza a cocinar con ${applicationName}",
+              "Empieza a cocinar ${recipe} con ${applicationName}",
+              "Cocina ${recipe} con ${applicationName}"
+            ]
+          }
+        },
+        "eu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Hasi sukaldatzen ${applicationName} aplikazioarekin",
+              "Hasi ${recipe} sukaldatzen ${applicationName} aplikazioarekin",
+              "Sukaldatu ${recipe} ${applicationName} aplikazioarekin"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Commencer à cuisiner avec ${applicationName}",
+              "Cuisiner ${recipe} avec ${applicationName}",
+              "Lancer ${recipe} dans ${applicationName}"
+            ]
+          }
+        },
+        "gl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Comeza a cociñar con ${applicationName}",
+              "Comeza a cociñar ${recipe} con ${applicationName}",
+              "Cociña ${recipe} con ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Inizia a cucinare con ${applicationName}",
+              "Inizia a cucinare ${recipe} con ${applicationName}",
+              "Cucina ${recipe} con ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Begin met koken in ${applicationName}",
+              "Begin ${recipe} te koken in ${applicationName}",
+              "Kook ${recipe} met ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Comece a cozinhar com o ${applicationName}",
+              "Comece a cozinhar ${recipe} com o ${applicationName}",
+              "Cozinhe ${recipe} com o ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Começar a cozinhar com o ${applicationName}",
+              "Começar a cozinhar ${recipe} com o ${applicationName}",
+              "Cozinhar ${recipe} com o ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Importar receta desde enlace en ${applicationName}": {
+      "localizations": {
+        "ca": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Importar una recepta des d’un enllaç a ${applicationName}",
+              "Desa una recepta d’un web a ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Rezept aus Link in ${applicationName} importieren",
+              "Rezept von einer Website in ${applicationName} speichern"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Import a recipe from a link in ${applicationName}",
+              "Save a recipe from a website in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Importar receta desde enlace en ${applicationName}",
+              "Guarda una receta de una web en ${applicationName}"
+            ]
+          }
+        },
+        "eu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Inportatu errezeta esteka batetik ${applicationName} aplikazioan",
+              "Gorde webgune bateko errezeta ${applicationName} aplikazioan"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Importer une recette depuis un lien dans ${applicationName}",
+              "Enregistrer la recette d’un site dans ${applicationName}"
+            ]
+          }
+        },
+        "gl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Importar receita desde ligazón en ${applicationName}",
+              "Garda unha receita dunha web en ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Importa una ricetta da un link in ${applicationName}",
+              "Salva una ricetta da un sito in ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Importeer een recept via een link in ${applicationName}",
+              "Bewaar een recept van een website in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Importar receita de um link no ${applicationName}",
+              "Salve uma receita de um site no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Importar receita a partir de uma ligação no ${applicationName}",
+              "Guardar uma receita de um site no ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Paso anterior en ${applicationName}": {
+      "localizations": {
+        "ca": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pas anterior a ${applicationName}",
+              "Torna al pas anterior a ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Vorheriger Schritt in ${applicationName}",
+              "Einen Schritt zurück in ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Previous step in ${applicationName}",
+              "Go back a step in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Paso anterior en ${applicationName}",
+              "Vuelve al paso anterior en ${applicationName}"
+            ]
+          }
+        },
+        "eu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aurreko urratsa ${applicationName} aplikazioan",
+              "Itzuli aurreko urratsera ${applicationName} aplikazioan"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Étape précédente dans ${applicationName}",
+              "Revenir à l’étape précédente dans ${applicationName}"
+            ]
+          }
+        },
+        "gl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Paso anterior en ${applicationName}",
+              "Volve ao paso anterior en ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Passaggio precedente in ${applicationName}",
+              "Torna al passaggio precedente in ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Vorige stap in ${applicationName}",
+              "Ga een stap terug in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Passo anterior no ${applicationName}",
+              "Volte ao passo anterior no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Passo anterior no ${applicationName}",
+              "Voltar ao passo anterior no ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Planifica la semana en ${applicationName}": {
+      "localizations": {
+        "ca": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Planifica la setmana a ${applicationName}",
+              "Genera un pla a ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Plane die Woche in ${applicationName}",
+              "Essensplan in ${applicationName} erstellen"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Plan the week in ${applicationName}",
+              "Generate a meal plan in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Planifica la semana en ${applicationName}",
+              "Genera un plan en ${applicationName}"
+            ]
+          }
+        },
+        "eu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Planifikatu astea ${applicationName} aplikazioan",
+              "Sortu plan bat ${applicationName} aplikazioan"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Planifier la semaine dans ${applicationName}",
+              "Générer un planning dans ${applicationName}"
+            ]
+          }
+        },
+        "gl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Planifica a semana en ${applicationName}",
+              "Xera un plan en ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pianifica la settimana in ${applicationName}",
+              "Genera un piano dei pasti in ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Plan de week in ${applicationName}",
+              "Maak een maaltijdplanning in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Planeje a semana no ${applicationName}",
+              "Gere um plano no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Planear a semana no ${applicationName}",
+              "Gerar um plano no ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Pon un temporizador en ${applicationName}": {
+      "localizations": {
+        "ca": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Posa un temporitzador a ${applicationName}",
+              "Inicia un temporitzador de ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Stell einen Timer in ${applicationName}",
+              "Starte einen ${applicationName}-Timer"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Set a timer in ${applicationName}",
+              "Start a ${applicationName} timer"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon un temporizador en ${applicationName}",
+              "Inicia un temporizador de ${applicationName}"
+            ]
+          }
+        },
+        "eu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Jarri tenporizadore bat ${applicationName} aplikazioan",
+              "Abiarazi ${applicationName} aplikazioko tenporizadore bat"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lancer un minuteur dans ${applicationName}",
+              "Démarrer un minuteur ${applicationName}"
+            ]
+          }
+        },
+        "gl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon un temporizador en ${applicationName}",
+              "Inicia un temporizador de ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Imposta un timer in ${applicationName}",
+              "Avvia un timer di ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Zet een timer in ${applicationName}",
+              "Start een ${applicationName}-timer"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Defina um timer no ${applicationName}",
+              "Inicie um timer do ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Definir um temporizador no ${applicationName}",
+              "Iniciar um temporizador do ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Recetas de hoy en ${applicationName}": {
+      "localizations": {
+        "ca": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Receptes d’avui a ${applicationName}",
+              "Què mengem avui a ${applicationName}",
+              "Què hi ha avui al pla de ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Heutige Rezepte in ${applicationName}",
+              "Was essen wir heute in ${applicationName}",
+              "Was steht heute im ${applicationName}-Plan"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Today's recipes in ${applicationName}",
+              "What are we eating today in ${applicationName}",
+              "What's on the ${applicationName} plan today"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Recetas de hoy en ${applicationName}",
+              "Qué comemos hoy en ${applicationName}",
+              "Qué hay hoy en el plan de ${applicationName}"
+            ]
+          }
+        },
+        "eu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Gaurko errezetak ${applicationName} aplikazioan",
+              "Zer jango dugu gaur ${applicationName} aplikazioan",
+              "Zer dago gaurko planean ${applicationName} aplikazioan"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Recettes du jour dans ${applicationName}",
+              "Qu’est-ce qu’on mange aujourd’hui dans ${applicationName}",
+              "Qu’y a-t-il au planning aujourd’hui dans ${applicationName}"
+            ]
+          }
+        },
+        "gl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Receitas de hoxe en ${applicationName}",
+              "Que comemos hoxe en ${applicationName}",
+              "Que hai hoxe no plan de ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ricette di oggi in ${applicationName}",
+              "Cosa mangiamo oggi in ${applicationName}",
+              "Cosa c’è oggi nel piano di ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Recepten van vandaag in ${applicationName}",
+              "Wat eten we vandaag in ${applicationName}",
+              "Wat staat er vandaag op de planning in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Receitas de hoje no ${applicationName}",
+              "O que vamos comer hoje no ${applicationName}",
+              "O que tem hoje no plano do ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Receitas de hoje no ${applicationName}",
+              "O que comemos hoje no ${applicationName}",
+              "O que há hoje no plano do ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Siguiente paso en ${applicationName}": {
+      "localizations": {
+        "ca": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pas següent a ${applicationName}",
+              "Següent pas a ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Nächster Schritt in ${applicationName}",
+              "Zum nächsten Schritt in ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Next step in ${applicationName}",
+              "Go to the next step in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Siguiente paso en ${applicationName}",
+              "Paso siguiente en ${applicationName}"
+            ]
+          }
+        },
+        "eu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Hurrengo urratsa ${applicationName} aplikazioan",
+              "Joan hurrengo urratsera ${applicationName} aplikazioan"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Étape suivante dans ${applicationName}",
+              "Passer à l’étape suivante dans ${applicationName}"
+            ]
+          }
+        },
+        "gl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Seguinte paso en ${applicationName}",
+              "Paso seguinte en ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Passaggio successivo in ${applicationName}",
+              "Vai al passaggio successivo in ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Volgende stap in ${applicationName}",
+              "Ga naar de volgende stap in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Próximo passo no ${applicationName}",
+              "Vá para o próximo passo no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Passo seguinte no ${applicationName}",
+              "Avançar para o passo seguinte no ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "¿Qué hay para cenar en ${applicationName}?": {
+      "localizations": {
+        "ca": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Què hi ha per sopar a ${applicationName}?",
+              "Què sopem avui a ${applicationName}",
+              "Què hi ha de sopar a ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Was gibt’s zum Abendessen in ${applicationName}?",
+              "Was essen wir heute Abend in ${applicationName}",
+              "Was gibt’s heute Abend in ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "What's for dinner in ${applicationName}?",
+              "What are we having for dinner in ${applicationName}",
+              "What's for dinner tonight in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "¿Qué hay para cenar en ${applicationName}?",
+              "Qué cenamos hoy en ${applicationName}",
+              "Qué hay de cena en ${applicationName}"
+            ]
+          }
+        },
+        "eu": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Zer dago afaltzeko ${applicationName} aplikazioan?",
+              "Zer afalduko dugu gaur ${applicationName} aplikazioan",
+              "Zer dago afarirako ${applicationName} aplikazioan"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Qu’est-ce qu’on mange ce soir dans ${applicationName} ?",
+              "Qu’y a-t-il pour le dîner dans ${applicationName}",
+              "Quel est le dîner dans ${applicationName}"
+            ]
+          }
+        },
+        "gl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Que hai para cear en ${applicationName}?",
+              "Que ceamos hoxe en ${applicationName}",
+              "Que hai de cea en ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Cosa c’è per cena in ${applicationName}?",
+              "Cosa ceniamo oggi in ${applicationName}",
+              "Cosa c’è a cena stasera in ${applicationName}"
+            ]
+          }
+        },
+        "nl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Wat eten we vanavond in ${applicationName}?",
+              "Wat is het avondeten in ${applicationName}",
+              "Wat staat er vanavond op het menu in ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "O que tem para o jantar no ${applicationName}?",
+              "O que vamos jantar hoje no ${applicationName}",
+              "Qual é o jantar no ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "O que há para jantar no ${applicationName}?",
+              "O que jantamos hoje no ${applicationName}",
+              "O que há ao jantar no ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
