@@ -2,6 +2,12 @@
 
 export interface Config {
   publicUrl: string;
+  /**
+   * Optional public base for MCP and its OAuth (e.g. `https://mcp.example.com/<token>`), for a server whose
+   * PUBLIC_URL is only reachable on a private network. Requests on its host must carry its path (the token) and may
+   * only reach MCP, OAuth and their `.well-known` metadata (mcp/gate.ts). Null → everything uses PUBLIC_URL.
+   */
+  mcpPublicUrl: string | null;
   port: number;
   dataDir: string;
   webDistDir: string | null;
@@ -105,6 +111,18 @@ export function isPrivateHostUrl(url: string): boolean {
 
 export function loadConfig(env: Env = process.env): Config {
   const publicUrl = (str(env.PUBLIC_URL) ?? "http://localhost:8080").replace(/\/+$/, "");
+  const mcpPublicUrl = str(env.MCP_PUBLIC_URL)?.replace(/\/+$/, "") ?? null;
+  if (mcpPublicUrl) {
+    let u: URL;
+    try {
+      u = new URL(mcpPublicUrl);
+    } catch {
+      throw new Error("MCP_PUBLIC_URL is not a valid URL");
+    }
+    if (u.protocol !== "https:" && !isPrivateHostUrl(mcpPublicUrl)) throw new Error("MCP_PUBLIC_URL must use https");
+    if (u.search || u.hash) throw new Error("MCP_PUBLIC_URL can't have a query or fragment");
+    if (u.host === new URL(publicUrl).host) throw new Error("MCP_PUBLIC_URL must use a different host than PUBLIC_URL");
+  }
   const anthropicApiKey = str(env.ANTHROPIC_API_KEY);
   const geminiApiKey = str(env.GEMINI_API_KEY);
   const aiProvider = (str(env.AI_PROVIDER) ?? (anthropicApiKey ? "anthropic" : geminiApiKey ? "gemini" : "none")) as Config["aiProvider"];
@@ -141,6 +159,7 @@ export function loadConfig(env: Env = process.env): Config {
   const vapidPrivate = str(env.VAPID_PRIVATE_KEY);
   return {
     publicUrl,
+    mcpPublicUrl,
     port: int(env.PORT, 8080),
     dataDir: str(env.PANKO_DATA_DIR) ?? "/data",
     webDistDir: env.WEB_DIST_DIR === "" ? null : (str(env.WEB_DIST_DIR) ?? "/app/web"),

@@ -59,7 +59,7 @@ export function mcpModule(imports: ImportService | null, opts: ConstructorParame
     app.post("/mcp", async (c) => {
       // DNS rebinding protection: if there is an Origin, it must be ours.
       const origin = c.req.header("origin");
-      if (origin && origin !== new URL(s.config.publicUrl).origin) return c.json({ error: "forbidden_origin" }, 403);
+      if (origin && !oauth.isOwnOrigin(origin)) return c.json({ error: "forbidden_origin" }, 403);
       const m = /^Bearer\s+(.+)$/i.exec(c.req.header("authorization") ?? "");
       if (!m) return unauthorized();
       const auth = oauth.verifyAccess(m[1]!.trim());
@@ -84,7 +84,7 @@ export function mcpModule(imports: ImportService | null, opts: ConstructorParame
         if (missing.length) {
           return new Response(JSON.stringify({ error: "insufficient_scope", error_description: `Missing scope: ${missing.join(" ")}` }), {
             status: 403,
-            headers: { "Content-Type": "application/json", "WWW-Authenticate": `Bearer error="insufficient_scope", scope="${[...new Set([...auth.oauth!.scopes, ...need])].join(" ")}", resource_metadata="${s.config.publicUrl}/.well-known/oauth-protected-resource"` },
+            headers: { "Content-Type": "application/json", "WWW-Authenticate": `Bearer error="insufficient_scope", scope="${[...new Set([...auth.oauth!.scopes, ...need])].join(" ")}", resource_metadata="${oauth.protectedResourceMetadataUrl()}"` },
           });
         }
       }

@@ -91,6 +91,7 @@ Pick any free host port if 8080 is taken (`"127.0.0.1:<port>:8080"`) and point t
 | `TRUST_PROXY` | `true` behind a reverse proxy that terminates HTTPS (the usual case). |
 | `PANKO_OPEN_SIGNUP` | `false` so only people you invite can create accounts. |
 | `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` | Optional AI import (see [AI import](#ai-import)). |
+| `MCP_PUBLIC_URL` | Optional public address for MCP only, for cloud connectors on a private server (see [Public MCP address](#public-mcp-address)). |
 | `AI_ACCESS_DEFAULT` | `deny` (default): AI only for admins and people you allow. `allow`: everyone on the server. |
 
 Every other option (email, quotas, S3/R2 storage, app links, push) is documented in
@@ -142,7 +143,49 @@ The iOS and Mac apps only talk to `https://` servers, so put HTTPS in front of t
   Apps sync only while the VPN is on, and Universal Links can't work (Apple must reach the server).
 
 The MCP endpoint (`<PUBLIC_URL>/mcp`) works with clients that run on your devices in both setups. Connectors run from
-an AI provider's cloud need the public setup.
+an AI provider's cloud need a public address: the public setup, or [a public MCP address](#public-mcp-address) on a
+private server.
+
+### Public MCP address
+
+With a private server (VPN or LAN only), you can still add Panko as a connector in a cloud AI client (e.g. a custom
+connector on claude.ai) by publishing **only MCP and its OAuth endpoints** on a second hostname, behind a secret path:
+
+```
+MCP_PUBLIC_URL=https://mcp.example.com/<random token>
+```
+
+Requests on that hostname must start with the token (or carry it after the `.well-known` segment, as OAuth metadata
+discovery does). Everything else on it (the web app, the sync API, photos) and any request without the token is a
+404. The rest of the server keeps working on `PUBLIC_URL` as before. Generate the token with e.g. `openssl rand -hex 24`.
+
+The connector URL is then `https://mcp.example.com/<token>/mcp`. Signing in on the connector shows Panko's login and
+consent page on that address; you choose which spaces the client may use, and you can revoke it from any app.
+
+One way to publish it without opening ports is a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+on a domain managed by Cloudflare:
+
+1. In Cloudflare Zero Trust → Networks → Tunnels, create a tunnel and copy its token.
+2. Add `cloudflared` next to Panko in the compose file:
+
+   ```yaml
+     cloudflared:
+       image: cloudflare/cloudflared:latest
+       restart: unless-stopped
+       command: tunnel --no-autoupdate run
+       environment:
+         TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}   # in .env
+   ```
+
+3. In the tunnel, add a public hostname `mcp.example.com` → service `http://panko:8080` (the compose service name).
+4. Optional, so Cloudflare drops requests without the token before they reach your server: in the domain's
+   Security → WAF → Custom rules, add a **Block** rule with the expression
+
+   ```
+   (http.host eq "mcp.example.com" and not http.request.uri.path contains "/<token>")
+   ```
+
+Keep the token out of shared screenshots and logs: whoever has it can reach the login page (but still needs an account).
 
 ### AI import
 

@@ -228,7 +228,7 @@ _Snapshot: 2026-12-18, read from the working tree (uncommitted changes included)
 
 | Feature | Notes |
 |---|---|
-| MCP endpoint (`/mcp`) | About 37 tools: spaces; recipes (search, get, create, update, duplicate, delete, organize); folders and tags; plan; shopping list; cook log (`log_cooked`, `get_cook_history`); recipe history and restore; feeds; server-side import with status polling. |
+| MCP endpoint (`/mcp`) | About 37 tools: spaces; recipes (search, get, create, update, duplicate, delete, organize); folders and tags; plan; shopping list; cook log (`log_cooked`, `get_cook_history`); recipe history and restore; feeds; server-side import with status polling. Optional `MCP_PUBLIC_URL`: a second public address that serves only MCP and OAuth behind a secret path, so cloud connectors reach a private server (e.g. through a tunnel). |
 | OAuth 2 for connections | Dynamic client registration, authorize with login, token, revoke and `.well-known` metadata. Connections can be listed and revoked from every client. |
 | Server-side import pipeline | Structured data first, then AI; SSRF-safe fetching; presigned uploads; jobs can be cancelled; server-side archive imports (no client uses these yet). Video needs client-captured content; there is no server-side download. |
 | Account export | `GET /v1/me/export` returns the account's data as a `.panko` archive (same format as the clients' local backup). Web's Download my data uses it. |

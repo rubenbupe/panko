@@ -11,6 +11,7 @@ import { FetchError, safeFetch, type Resolver } from "../import/safe-fetch";
 import type { Services } from "../services";
 import { HttpError, hmacSha256, parseJson, randomToken, sha256Hex, timingSafeEqual } from "../util";
 import { uuidv7 } from "@panko/core/sync";
+import { mcpBasePath } from "./gate";
 import { codeMessage, renderMsg, resolveLang, t, type Lang, type Msg } from "../i18n";
 
 export const SCOPES = ["recipes:read", "recipes:write", "plan:read", "plan:write", "shopping:read", "shopping:write", "import"] as const;
@@ -77,17 +78,35 @@ export class OAuth {
     private readonly s: Services,
     private readonly opts: { fetchImpl?: typeof fetch; resolve?: Resolver } = {},
   ) {
-    this.resource = `${s.config.publicUrl}/mcp`;
+    this.base = s.config.mcpPublicUrl ?? s.config.publicUrl;
+    this.basePath = mcpBasePath(s.config);
+    this.resource = `${this.base}/mcp`;
+  }
+
+  /** Base URL clients reach MCP and OAuth on: MCP_PUBLIC_URL when set, else PUBLIC_URL. */
+  readonly base: string;
+  /** Path to prefix to the server's own OAuth paths in pages and redirects ("" unless MCP_PUBLIC_URL has one). */
+  readonly basePath: string;
+
+  /** An Origin header from one of our own origins (PUBLIC_URL or MCP_PUBLIC_URL). */
+  isOwnOrigin(origin: string): boolean {
+    return origin === new URL(this.s.config.publicUrl).origin || (this.s.config.mcpPublicUrl !== null && origin === new URL(this.s.config.mcpPublicUrl).origin);
   }
 
   // ── Metadata ──
 
+  /** Where clients fetch protectedResourceMetadata(). With a base path, the RFC 9728 form, which inserts the resource's path after the well-known segment. */
+  protectedResourceMetadataUrl(): string {
+    if (!this.basePath) return `${this.base}/.well-known/oauth-protected-resource`;
+    return `${new URL(this.base).origin}/.well-known/oauth-protected-resource${this.basePath}/mcp`;
+  }
+
   protectedResourceMetadata() {
-    return { resource: this.resource, authorization_servers: [this.s.config.publicUrl], scopes_supported: [...SCOPES], bearer_methods_supported: ["header"], resource_name: "Panko" };
+    return { resource: this.resource, authorization_servers: [this.base], scopes_supported: [...SCOPES], bearer_methods_supported: ["header"], resource_name: "Panko" };
   }
 
   authorizationServerMetadata() {
-    const u = this.s.config.publicUrl;
+    const u = this.base;
     return {
       issuer: u,
       authorization_endpoint: `${u}/oauth/authorize`,
@@ -104,7 +123,7 @@ export class OAuth {
   }
 
   wwwAuthenticate(extra = ""): string {
-    return `Bearer resource_metadata="${this.s.config.publicUrl}/.well-known/oauth-protected-resource", scope="${SCOPES.join(" ")}"${extra}`;
+    return `Bearer resource_metadata="${this.protectedResourceMetadataUrl()}", scope="${SCOPES.join(" ")}"${extra}`;
   }
 
   // ── Clients ──
@@ -198,8 +217,8 @@ export class OAuth {
   loginCookie(userId: string): string {
     const payload = Buffer.from(JSON.stringify({ u: userId, e: this.s.now() + LOGIN_TTL_MS })).toString("base64url");
     const value = `${payload}.${hmacSha256(this.s.secret, `oauth-login:${payload}`)}`;
-    const secure = this.s.config.publicUrl.startsWith("https://") ? "; Secure" : "";
-    return `${LOGIN_COOKIE}=${value}; Path=/oauth; HttpOnly; SameSite=Lax; Max-Age=${LOGIN_TTL_MS / 1000}${secure}`;
+    const secure = this.base.startsWith("https://") ? "; Secure" : "";
+    return `${LOGIN_COOKIE}=${value}; Path=${this.basePath}/oauth; HttpOnly; SameSite=Lax; Max-Age=${LOGIN_TTL_MS / 1000}${secure}`;
   }
 
   /** Browser user: OAuth login cookie or Panko web session (`panko_session`). */
@@ -414,7 +433,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff;fo
       lang,
       t(lang, "oauth_login_title"),
       `<h1>${esc(t(lang, "oauth_login_heading"))}</h1><p>${esc(t(lang, "oauth_login_intro"))}</p>${error ? `<p class="err">${esc(error)}</p>` : ""}
-<form method="post" action="/oauth/login"><input type="hidden" name="continue" value="${esc(query)}">
+<form method="post" action="${this.basePath}/oauth/login"><input type="hidden" name="continue" value="${esc(query)}">
 <label style="display:block">${esc(t(lang, "oauth_email"))}<input type="email" name="email" autocomplete="username" required></label>
 <label style="display:block">${esc(t(lang, "oauth_password"))}<input type="password" name="password" autocomplete="current-password" required></label>
 <div class="row"><button class="primary" type="submit">${esc(t(lang, "oauth_continue"))}</button></div></form>`,
@@ -437,7 +456,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff;fo
       t(lang, "oauth_consent_title"),
       `<h1>${esc(t(lang, "oauth_consent_heading", { client: name }))}</h1><p>${t(lang, "oauth_signed_in_as_html", { email: esc(user.email), host: esc(host) })}</p>
 <p>${esc(t(lang, "oauth_it_can"))}</p><ul>${p.scopes.map((x) => `<li>${esc(scopeLabel(lang, x))}</li>`).join("")}</ul>
-<form method="post" action="/oauth/authorize">${hidden("q", query)}${hidden("csrf", this.csrfFor(user.id, p))}
+<form method="post" action="${this.basePath}/oauth/authorize">${hidden("q", query)}${hidden("csrf", this.csrfFor(user.id, p))}
 <fieldset><legend>${esc(t(lang, "oauth_spaces_legend"))}</legend>${spaces
         .map((sp) => `<label><input type="checkbox" name="space_ids" value="${sp.id}" checked> <span>${esc(sp.name)} <small>(${esc(role(sp.role))})</small></span></label>`)
         .join("")}</fieldset>
@@ -495,7 +514,7 @@ export function oauthRoutes(app: Hono<AppEnv>, s: Services, oauth: OAuth): void 
   const handleParamsError = (e: unknown, lang: Lang) => {
     if (!(e instanceof OAuthError)) throw e;
     const r = e as OAuthError & { redirectUri?: string; state?: string };
-    if (r.redirectUri) return redirectWith(r.redirectUri, { error: r.error, error_description: r.description, state: r.state, iss: s.config.publicUrl });
+    if (r.redirectUri) return redirectWith(r.redirectUri, { error: r.error, error_description: r.description, state: r.state, iss: oauth.base });
     return oauth.messagePage(lang, t(lang, "oauth_error_title"), t(lang, "oauth_cannot_connect"), e.pageMsg ? renderMsg(lang, e.pageMsg) : e.description, "err");
   };
 
@@ -531,14 +550,14 @@ export function oauthRoutes(app: Hono<AppEnv>, s: Services, oauth: OAuth): void 
       s.limiter.record(`login:${ip}:${email}`);
       return oauth.loginPage(lang, query, codeMessage(lang, "invalid_credentials"));
     }
-    return new Response(null, { status: 303, headers: { Location: `/oauth/authorize?${query}`, "Set-Cookie": oauth.loginCookie(user.id), "Cache-Control": "no-store" } });
+    return new Response(null, { status: 303, headers: { Location: `${oauth.basePath}/oauth/authorize?${query}`, "Set-Cookie": oauth.loginCookie(user.id), "Cache-Control": "no-store" } });
   });
 
   app.post("/oauth/authorize", async (c) => {
     const origin = c.req.header("origin");
     const user = oauth.browserUser(c.req.header("cookie"));
     const lang = oauth.lang(c.req.header("accept-language"), user);
-    if (origin && origin !== "null" && origin !== new URL(s.config.publicUrl).origin) return oauth.messagePage(lang, t(lang, "oauth_error_title"), t(lang, "oauth_invalid_request"));
+    if (origin && origin !== "null" && !oauth.isOwnOrigin(origin)) return oauth.messagePage(lang, t(lang, "oauth_error_title"), t(lang, "oauth_invalid_request"));
     const form = await formBody(c);
     const query = form.q ?? "";
     let p;
@@ -549,12 +568,12 @@ export function oauthRoutes(app: Hono<AppEnv>, s: Services, oauth: OAuth): void 
     }
     if (!user) return oauth.loginPage(lang, query);
     if (!form.csrf || !timingSafeEqual(form.csrf, oauth.csrfFor(user.id, p))) return oauth.messagePage(lang, t(lang, "oauth_error_title"), t(lang, "oauth_invalid_request"), t(lang, "oauth_retry_from_app"));
-    if (form.action !== "allow") return redirectWith(p.redirectUri, { error: "access_denied", error_description: "The user denied access", state: p.state, iss: s.config.publicUrl });
+    if (form.action !== "allow") return redirectWith(p.redirectUri, { error: "access_denied", error_description: "The user denied access", state: p.state, iss: oauth.base });
     const mine = new Set(s.accounts.spacesOf(user.id).map((x) => x.id));
     const spaceIds = (form.space_ids ?? "").split(" ").filter((id) => mine.has(id));
     if (!spaceIds.length) return oauth.consentPage(lang, user, p, query);
     const code = oauth.issueCode(user, p, spaceIds);
-    return redirectWith(p.redirectUri, { code, state: p.state, iss: s.config.publicUrl });
+    return redirectWith(p.redirectUri, { code, state: p.state, iss: oauth.base });
   });
 
   app.post("/oauth/token", async (c) => {

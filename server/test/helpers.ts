@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp, type RouteModule } from "../src/app";
+import { mcpGate } from "../src/mcp/gate";
 import { loadConfig } from "../src/config";
 import { memoryMailer, type Mailer } from "../src/mail";
 import type { ApnsTransport } from "../src/push";
@@ -55,7 +56,11 @@ export function makeServer(env: Record<string, string> = {}, opts: { mailer?: Ma
   const mailer = opts.mailer ?? { enabled: false, async send() {} };
   const services = createServices(config, { mailer, now: () => fixedNow ?? Date.now(), apnsTransport: opts.apnsTransport });
   const app = createApp(services, opts.modules?.(services) ?? []);
-  const fetch = async (r: Request) => app.fetch(r);
+  // same entry point as src/index.ts: the public MCP gate first
+  const fetch = async (r: Request) => {
+    const g = mcpGate(r, config);
+    return g instanceof Response ? g : app.fetch(g);
+  };
   const req: TestServer["req"] = async (method, path, o = {}) => {
     const headers: Record<string, string> = { ...(o.headers ?? {}) };
     if (o.token) headers.Authorization = `Bearer ${o.token}`;
@@ -65,7 +70,7 @@ export function makeServer(env: Record<string, string> = {}, opts: { mailer?: Ma
       body = JSON.stringify(o.body);
       headers["Content-Type"] = "application/json";
     }
-    const res = await app.fetch(new Request(`http://localhost:8080${path}`, { method, headers, body }));
+    const res = await fetch(new Request(`http://localhost:8080${path}`, { method, headers, body }));
     const text = await res.text();
     let parsed: any = text;
     try {
