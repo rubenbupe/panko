@@ -240,7 +240,7 @@ ids, `shared/vectors/ids.json`). Exact schemas in `shared/schema/records/`.
 | `tag` | `name`, `color` | |
 | `mealPlanEntry` | `day`, `kind`, `meal`, `recipeId`, `title`, `servings`, `sortIndex` | `meal`: built-in key, custom section id or null = no section (§4.5) |
 | `mealSection` | `title`, `sortIndex` | plan sections shared by the space (§4.5) |
-| `shoppingItem` | `name`, `quantity`, `unit`, `category`, `isChecked`, `recipeId`, `recipeTitle` | |
+| `shoppingItem` | `name`, `quantity`, `unit`, `category`, `isChecked`, `recipeId`, `recipeTitle` | created from an Apple Reminders reminder (iOS/Mac Reminders mirror): id = `uuidv5(NS, "reminder:<spaceId>\n<reminder external id>\n0")`, so devices importing the same reminder write one record |
 | `feed` | `url`, `title` (client) + `feedUrl`, `siteUrl`, `iconUrl`, `sourceId`, `status` (server) | §10 |
 | `feedItemState` | `itemId`, `read`, `saved`, `hidden` | personal space only; id = `uuidv5(NS, itemId)` |
 | `cookLog` | `recipeId`, `cookedAt`, `servings`, `note` | "cooked by" (author = `meta.createdBy`) |

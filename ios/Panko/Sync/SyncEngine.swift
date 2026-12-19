@@ -1500,7 +1500,8 @@ final class SyncEngine {
         for r in (try? context.fetch(FetchDescriptor<T>())) ?? [] where r.spaceID == spaceID { context.delete(r) }
     }
 
-    private func isOffSpace(_ spaceID: String?) -> Bool {
+    /// Whether records of `spaceID` are hidden from the UI (not the active space).
+    func isOffSpace(_ spaceID: String?) -> Bool {
         guard let spaceID, let active = account.activeSpaceID ?? account.personalSpaceID else { return false }
         return spaceID != active
     }

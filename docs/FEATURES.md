@@ -9,7 +9,7 @@ Legend: ✅ done · 🟡 partial (Notes say what is missing) · ❌ missing · �
 - **Mac** is the Mac Catalyst build of the iOS app. It shares the iOS code, so a Mac cell differs from iOS only where the code hides, compiles out or doesn't ship something.
 - **Web** is local-first: IndexedDB plus a PWA. It works signed out except where Notes say an account is needed. It only talks to a server on its own origin.
 
-_Snapshot: 2026-12-19 (launch, progressive card blur and short store reads), read from the working tree (uncommitted changes included)._
+_Snapshot: 2026-12-19 (launch, progressive card blur, short store reads and the Reminders mirror), read from the working tree (uncommitted changes included)._
 
 ## Recipes / library
 
@@ -126,6 +126,7 @@ _Snapshot: 2026-12-19 (launch, progressive card blur and short store reads), rea
 | Edit item | ✅ | ✅ | ✅ | ✅ | |
 | Merge duplicate quantities | ✅ | ✅ | ✅ | ✅ | |
 | Share / copy as text | ✅ | ✅ | ✅ | ✅ | |
+| Reminders mirror | ✅ | ✅ | — | — | Apple only: Apple Reminders has no API on Android or the web. Off by default. Settings › General › Shopping list › Reminders asks for full Reminders access (denied: explains and opens the Settings app) and shows one picker per writable space (signed out: the local book) with the device's Reminders lists plus None (default); a list can be linked to one space only. Per device. The linked list mirrors that space's shopping list both ways, also for spaces that aren't active. Each mirrored reminder carries its item's link in its URL (`panko://shopping/item/<id>`), so every device and person sharing the iCloud list sees it; duplicate reminders for one item keep the oldest. A reminder without a link (Siri's «add milk to the shopping list», or typed in Reminders) becomes one item (not split: «milk and bread» is one item) with a name-based id (`uuidv5(NS, "reminder:<space>\n<external id>\n0")`), so two devices importing it write one record that sync merges; the reminder stays and gets the link. Only incomplete unlinked reminders are imported, and only unchecked items get new reminders (no bought history). Edits, check/uncheck and deletion go both ways; both sides changed: the later modification wins per field (title, checked). Each device remembers what it last saw on each side, so a deletion is never undone: a reminder this device had seen and is gone trashes the item; a linked reminder whose item is a tombstone is removed; a reminder whose item hasn't arrived through Panko sync yet is left alone, and an item whose reminder this device never saw isn't trashed. Unlinking (None) stops it and deletes nothing. Runs on launch/activation (2 s later, EventKit off the main thread), on `EKEventStoreChanged` (1 s debounce), after store saves (local edits and Panko sync, 2 s debounce), in the iOS background refresh, from the «Sync with Reminders» Shortcuts action (runs without opening the app; not an App Shortcut, the provider is at its limit of ten) and with «Sync now». Mac: «Open at login» (`SMAppService.mainApp`) so it stays near-instant while Panko runs in the background; sandbox entitlement `personal-information.calendars`. Timing: Reminders and the shopping list only catch up when Panko runs (open, Mac in the background, background refresh, Shortcuts). |
 
 ## Discover / feeds
 
@@ -163,7 +164,7 @@ _Snapshot: 2026-12-19 (launch, progressive card blur and short store reads), rea
 | Sync while the app is closed | ✅ | 🟡 | ✅ | — | iOS: background app refresh (`BGAppRefreshTask`, about every 30 min at the system's discretion) on every build; paid-team builds (`PANKO_PAID_TEAM = YES`) also register for silent APNs push, so a change made elsewhere syncs the app and reloads its widgets within about 10 s to 1 min when the server has APNs configured (`APNS_*`). No visible notifications. Free-team and simulator-without-push builds keep background refresh only. Mac: same code and entitlement (`com.apple.developer.aps-environment`); push only arrives while the app is running, so it adds little over SSE; unverified on a signed build. Android: periodic WorkManager sync (1 h); no push, by decision (no Firebase/FCM). Web: syncs on open; browsers can't receive silent push. |
 | Upload local recipes when signing in | ✅ | ✅ | ✅ | ✅ | |
 | Custom server URL | ✅ | ✅ | ✅ | — | Web uses its own origin. Android asks for local-network permission for LAN servers. |
-| Shared spaces: create, switch, invite link, accept, leave | ✅ | ✅ | ✅ | ✅ | |
+| Shared spaces: create, switch, invite link, accept, leave | ✅ | ✅ | ✅ | ✅ | Switching: iOS button at the top left of Recipes (with two or more spaces); Mac and web desktop from the account menu; web mobile from a button at the left of every screen's top bar (with two or more spaces), since there's no sidebar there. |
 | Spaces: members list | ✅ | ✅ | ✅ | ✅ | Android: on the space page (Account › a space). |
 | Spaces: list and revoke pending invites | ✅ | ✅ | ✅ | ✅ | |
 | Spaces: delete a shared space (owner) | ✅ | ✅ | ✅ | ✅ | Android: on the space page. |
@@ -197,6 +198,7 @@ _Snapshot: 2026-12-19 (launch, progressive card blur and short store reads), rea
 | Control Center controls / quick-settings tiles | ✅ | — | ✅ | — | iOS 18+: «Shopping list» and «New timer» controls (Control Center, Lock Screen, Action button). Android: «Lista de la compra» and «Nuevo temporizador» Quick Settings tiles (open the shopping tab / the new-timer picker; on a locked device after unlocking). |
 | Alternate app icons | ✅ | — | ✅ | — | 8 icon colours, following the accent by default. |
 | Install as an app, offline (PWA) | — | — | — | ✅ | Manifest, service worker and an update toast. |
+| Install from a GitHub release | — | — | ✅ | — | Android: every published release attaches a signed `panko-X.Y.Z.apk` (`.github/workflows/android-apk.yml`, android/README.md); later releases install as updates. No in-app update check. iOS/Mac go through TestFlight; the web ships in the server image. |
 | Mac menu bar commands and shortcuts | — | ✅ | — | — | File / Recipe / View menus (⌘N, ⇧⌘N, ⌘O, ⌘F, ⌘1…, ⌘E, ⌘D, ⌘⌫…), plus a separate Settings window (⌘,). |
 | Keyboard shortcuts and context menus | — | ✅ | — | ✅ | Web: ⌘K palette, right-click menus, "open in new tab". |
 
@@ -253,5 +255,6 @@ Ordered by priority: core cross-platform parity (iOS, Android, web) first, then 
 4. **Mac gaps.** Hands-free is hidden (no camera entitlement). Timers have no Live Activity or AlarmKit equivalent (notification plus Dock badge instead). Widgets and the share extension build for Mac but haven't been checked on a signed install.
 5. **Paid-team iOS features unverified on a device.** The App Group (widgets, share extension photos/PDF/text/`.panko`), Universal Links and silent APNs push build and are entitled on the simulator, but haven't been tried on a device signed with a paid team (push also needs the server's `APNS_*` settings). Free-team builds keep the shared keychain for widgets and links-only sharing.
 6. **Smaller items.**
+    - Reminders mirror (iOS/Mac): tested with an in-memory Reminders fake and on the simulator; not yet tried with two devices sharing an iCloud list. Changes only flow while Panko runs (iOS background refresh is at the system's discretion). A reminder imported by a device that hadn't yet received another device's deletion of the same item can bring it back if that import's clock is later. «Open at login» on Mac is unverified on a signed build.
     - System search on Android: indexed in AppSearch (Android 12+), but launcher visibility is up to the device's search app and unverified.
     - Push on Android: none by decision (no Firebase/FCM); closed-app sync is the hourly WorkManager job. Mac push is wired but only helps while the app runs.

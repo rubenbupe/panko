@@ -198,6 +198,30 @@ struct ShowShoppingListIntent: AppIntent {
     }
 }
 
+/// Runs the Reminders mirror (Settings › General › Shopping list › Reminders) without opening the app, for Shortcuts
+/// automations. Not an App Shortcut: the provider is at its limit of ten.
+struct SyncWithRemindersIntent: AppIntent {
+    static var title: LocalizedStringResource = "Sincronizar con Recordatorios"
+    static var description = IntentDescription("Pone al día la lista de la compra y las listas de Recordatorios enlazadas en Ajustes, en los dos sentidos.", categoryName: "Compra")
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
+        switch await RemindersMirror.shared.run() {
+        case .off:
+            return .result(value: 0, dialog: "No hay ninguna lista de Recordatorios enlazada. Elígela en Ajustes › General › Lista de la compra › Recordatorios.")
+        case .noAccess:
+            return .result(value: 0, dialog: "Panko no tiene acceso a Recordatorios. Permítelo en la app Ajustes.")
+        case .done(let results):
+            let total = results.reduce(0) { $0 + $1.changes }
+            guard total > 0 else { return .result(value: 0, dialog: "La compra y Recordatorios ya estaban al día.") }
+            let summary = results.filter { $0.changes > 0 }
+                .map { "\(RemindersMirror.spaceName($0.spaceKey)): \($0.changes)" }
+                .joined(separator: "; ")
+            return .result(value: total, dialog: "Cambios sincronizados con Recordatorios: \(summary).")
+        }
+    }
+}
+
 // MARK: - Cook
 
 struct NextStepIntent: AppIntent {

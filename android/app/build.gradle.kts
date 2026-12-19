@@ -26,8 +26,9 @@ android {
         applicationId = "com.panko.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.0.2"
+        // Release builds in CI pass the tag's version (-PpankoVersionName=0.0.8) and a growing code (-PpankoVersionCode).
+        versionCode = (project.findProperty("pankoVersionCode") as String?)?.toInt() ?: 2
+        versionName = (project.findProperty("pankoVersionName") as String?) ?: "0.0.2"
         // PUBLIC_URL domain for the invitation App Links (`https://<host>/i/*`, the server's assetlinks.json).
         // Not decided yet: `-PpankoAppLinkHost=panko.example.com` when building.
         manifestPlaceholders["pankoAppLinkHost"] = (project.findProperty("pankoAppLinkHost") as String?) ?: "panko.example.com"
@@ -52,13 +53,28 @@ android {
     // Per-app language (docs/I18N.md): an AAB must not split by language or English would be missing when switching in the app.
     bundle { language { enableSplit = false } }
 
+    // Release key for published APKs: only when the PANKO_KEYSTORE_* environment variables are set (the release workflow
+    // decodes it from a secret). Without them, release builds keep using the local debug key.
+    val releaseKeystore = System.getenv("PANKO_KEYSTORE_FILE")?.let(::file)?.takeIf { it.exists() }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("PANKO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PANKO_KEY_ALIAS")
+                keyPassword = System.getenv("PANKO_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Personal app: signed with the local debug key so it can be installed over the debug build.
-            signingConfig = signingConfigs.getByName("debug")
+            // The release key when configured (published APKs); otherwise the local debug key, so a local release build
+            // installs over the debug one.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

@@ -156,6 +156,7 @@
   "account.signOut.keep": "Bai, gorde",
   "account.spaces.title": "Zure guneak",
   "account.space.active": "Aktiboa",
+  "account.space.switcher": "Gunea: {name}",
   "account.space.personal": "Pertsonala",
   "account.space.shared": "Partekatua",
   "account.space.members": "{count, plural, one {Kide #} other {# kide}}",

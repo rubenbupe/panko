@@ -156,6 +156,7 @@
 	"account.signOut.keep": "Si, conservar",
 	"account.spaces.title": "Os teus espazos",
 	"account.space.active": "Activo",
+	"account.space.switcher": "Espazo: {name}",
 	"account.space.personal": "Persoal",
 	"account.space.shared": "Compartido",
 	"account.space.members": "{count, plural, one {# membro} other {# membros}}",

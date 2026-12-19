@@ -1,9 +1,10 @@
 import { PageBar, PageBarSearch, PageBarTitle, SidebarTrigger, useIsMobile } from "@panko/ui/react";
 import { useApp } from "../shell/AppShell";
+import { SpaceSwitcher } from "../shell/AccountWidgets";
 import { t } from "../i18n";
 
 /**
- * the bar on top of every screen: the menu toggle, the page title (its h1 unless `heading={false}`; no breadcrumbs) and the app's search (⌘K).
+ * the bar on top of every screen: the menu toggle (on mobile, the space switcher), the page title (its h1 unless `heading={false}`; no breadcrumbs) and the app's search (⌘K).
  * Each screen's actions live in its own content, not here.
  */
 export function ScreenBar({
@@ -18,7 +19,7 @@ export function ScreenBar({
 	const mobile = useIsMobile();
 	return (
 		<PageBar>
-			{!mobile && <SidebarTrigger label={t("common.ds.toggleSidebar")} />}
+			{mobile ? <SpaceSwitcher /> : <SidebarTrigger label={t("common.ds.toggleSidebar")} />}
 			<PageBarTitle heading={heading}>
 				{children}
 			</PageBarTitle>

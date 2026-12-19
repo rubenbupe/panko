@@ -622,6 +622,148 @@
         }
       }
     },
+    "NSRemindersFullAccessUsageDescription" : {
+      "comment" : "Privacy - Reminders usage description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko keeps the shopping list and the Reminders list you choose the same (for example, what you ask Siri)."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko manté iguals la llista de la compra i la llista de Recordatoris que triïs (per exemple, el que demanes a Siri)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko hält die Einkaufsliste und die von dir gewählte Erinnerungsliste gleich (zum Beispiel, was du Siri sagst)."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pankok berdin mantentzen ditu erosketa-zerrenda eta aukeratzen duzun Oroigarrien zerrenda (adibidez, Siriri eskatzen diozuna)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko garde identiques la liste de courses et la liste Rappels de votre choix (par exemple, ce que vous demandez à Siri)."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko mantén iguais a lista da compra e a lista de Lembretes que escollas (por exemplo, o que lle pides a Siri)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko mantiene uguali la lista della spesa e l'elenco di Promemoria che scegli (per esempio, ciò che chiedi a Siri)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko houdt de boodschappenlijst en de herinneringenlijst die je kiest gelijk (bijvoorbeeld wat je Siri vraagt)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Panko mantém iguais a lista de compras e a lista de Lembretes que escolher (por exemplo, o que pede à Siri)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Panko mantém iguais a lista de compras e a lista de Lembretes que você escolher (por exemplo, o que você pede à Siri)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko mantiene la lista de la compra y la lista de Recordatorios que elijas con lo mismo (por ejemplo, lo que le pides a Siri)."
+          }
+        }
+      }
+    },
+    "NSRemindersUsageDescription" : {
+      "comment" : "Privacy - Reminders usage description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko keeps the shopping list and the Reminders list you choose the same (for example, what you ask Siri)."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko manté iguals la llista de la compra i la llista de Recordatoris que triïs (per exemple, el que demanes a Siri)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko hält die Einkaufsliste und die von dir gewählte Erinnerungsliste gleich (zum Beispiel, was du Siri sagst)."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pankok berdin mantentzen ditu erosketa-zerrenda eta aukeratzen duzun Oroigarrien zerrenda (adibidez, Siriri eskatzen diozuna)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko garde identiques la liste de courses et la liste Rappels de votre choix (par exemple, ce que vous demandez à Siri)."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko mantén iguais a lista da compra e a lista de Lembretes que escollas (por exemplo, o que lle pides a Siri)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko mantiene uguali la lista della spesa e l'elenco di Promemoria che scegli (per esempio, ciò che chiedi a Siri)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko houdt de boodschappenlijst en de herinneringenlijst die je kiest gelijk (bijvoorbeeld wat je Siri vraagt)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Panko mantém iguais a lista de compras e a lista de Lembretes que escolher (por exemplo, o que pede à Siri)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Panko mantém iguais a lista de compras e a lista de Lembretes que você escolher (por exemplo, o que você pede à Siri)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko mantiene la lista de la compra y la lista de Recordatorios que elijas con lo mismo (por ejemplo, lo que le pides a Siri)."
+          }
+        }
+      }
+    },
     "Receta de Crouton" : {
       "localizations" : {
         "ca" : {

@@ -1728,6 +1728,209 @@
         }
       }
     },
+    "%lld cambios" : {
+      "comment" : "cambios sincronizados con Recordatorios",
+      "localizations" : {
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cambio"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cambios"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld change"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changes"
+                }
+              }
+            }
+          }
+        },
+        "ca" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld canvi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld canvis"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Änderung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Änderungen"
+                }
+              }
+            }
+          }
+        },
+        "eu" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aldaketa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld aldaketa"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld modification"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld modifications"
+                }
+              }
+            }
+          }
+        },
+        "gl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cambio"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cambios"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld modifica"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld modifiche"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wijziging"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wijzigingen"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alteração"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alterações"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mudança"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mudanças"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld caracteres" : {
       "localizations" : {
         "ca" : {
@@ -7315,6 +7518,70 @@
         }
       }
     },
+    "Abrir al iniciar sesión" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at Login"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obre en iniciar la sessió"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Anmelden öffnen"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ireki saioa hastean"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir à l'ouverture de session"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ao iniciar sesión"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri al login"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Openen bij inloggen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ao iniciar sessão"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ao iniciar sessão"
+          }
+        }
+      }
+    },
     "Abrir en Panko" : {
       "localizations" : {
         "ca" : {
@@ -9635,6 +9902,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coloque o dispositivo na vertical"
+          }
+        }
+      }
+    },
+    "Aprobar en Ajustes del Sistema" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve in System Settings"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprova-ho a Configuració del Sistema"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Systemeinstellungen genehmigen"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onartu Sistemaren ezarpenetan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver dans Réglages Système"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar en Axustes do Sistema"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approva in Impostazioni di Sistema"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goedkeuren in Systeeminstellingen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar nas Definições do Sistema"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar nos Ajustes do Sistema"
           }
         }
       }
@@ -15998,6 +16329,70 @@
         }
       }
     },
+    "Cambios sincronizados con Recordatorios: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes synced with Reminders: %@."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canvis sincronitzats amb Recordatoris: %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Erinnerungen synchronisierte Änderungen: %@."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oroigarriekin sinkronizatutako aldaketak: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifications synchronisées avec Rappels : %@."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambios sincronizados con Lembretes: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiche sincronizzate con Promemoria: %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzigingen gesynchroniseerd met Herinneringen: %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterações sincronizadas com os Lembretes: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudanças sincronizadas com os Lembretes: %@."
+          }
+        }
+      }
+    },
     "Cambió %@" : {
       "localizations" : {
         "ca" : {
@@ -19480,6 +19875,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verifique a ligação"
+          }
+        }
+      }
+    },
+    "Con Panko abierto, aunque sea en segundo plano, los cambios de Recordatorios llegan a la compra al momento." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While Panko is open, even in the background, changes in Reminders reach the shopping list right away."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amb Panko obert, encara que sigui en segon pla, els canvis de Recordatoris arriben a la compra al moment."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange Panko geöffnet ist, auch im Hintergrund, kommen Änderungen in Erinnerungen sofort in der Einkaufsliste an."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko irekita dagoela, atzeko planoan bada ere, Oroigarrietako aldaketak berehala iristen dira erosketa-zerrendara."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand Panko est ouvert, même en arrière-plan, les modifications des Rappels arrivent tout de suite dans la liste de courses."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con Panko aberto, aínda que sexa en segundo plano, os cambios de Lembretes chegan á compra ao momento."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con Panko aperto, anche in background, le modifiche in Promemoria arrivano subito nella lista della spesa."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zolang Panko open is, ook op de achtergrond, komen wijzigingen in Herinneringen meteen in de boodschappenlijst."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com o Panko aberto, mesmo em segundo plano, as alterações nos Lembretes chegam logo à lista de compras."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com o Panko aberto, mesmo em segundo plano, as mudanças nos Lembretes chegam na hora à lista de compras."
           }
         }
       }
@@ -29499,6 +29958,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ligação ou código do e-mail"
+          }
+        }
+      }
+    },
+    "Enlaza una lista de Recordatorios con un espacio y las dos listas tendrán lo mismo: lo que añadas, marques o borres en una cambia también en la otra. Así, lo que le pidas a Siri con «Añade leche a la lista de la compra» llega a Panko." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link a Reminders list to a space and both lists stay the same: whatever you add, check off or delete in one changes in the other too. That way, what you ask Siri with “Add milk to my shopping list” reaches Panko."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enllaça una llista de Recordatoris amb un espai i les dues llistes tindran el mateix: el que afegeixis, marquis o esborris en una també canvia a l'altra. Així, el que demanis a Siri amb «Afegeix llet a la llista de la compra» arriba a Panko."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verknüpfe eine Erinnerungsliste mit einem Bereich, und beide Listen bleiben gleich: Was du in einer hinzufügst, abhakst oder löschst, ändert sich auch in der anderen. So landet, was du Siri mit „Füge Milch zur Einkaufsliste hinzu“ sagst, in Panko."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lotu Oroigarrien zerrenda bat gune batekin, eta bi zerrendek gauza bera izango dute: batean gehitzen, markatzen edo ezabatzen duzuna bestean ere aldatzen da. Horrela, Siriri «Gehitu esnea erosketa-zerrendara» esaten diozuna Pankora iristen da."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liez une liste Rappels à un espace et les deux listes restent identiques : ce que vous ajoutez, cochez ou supprimez dans l'une change aussi dans l'autre. Ainsi, ce que vous demandez à Siri avec « Ajoute du lait à ma liste de courses » arrive dans Panko."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligue unha lista de Lembretes cun espazo e as dúas listas terán o mesmo: o que engadas, marques ou borres nunha cambia tamén na outra. Así, o que lle pidas a Siri con «Engade leite á lista da compra» chega a Panko."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collega un elenco di Promemoria a uno spazio e i due elenchi resteranno uguali: ciò che aggiungi, spunti o elimini in uno cambia anche nell'altro. Così, ciò che chiedi a Siri con «Aggiungi latte alla lista della spesa» arriva in Panko."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koppel een herinneringenlijst aan een ruimte en beide lijsten blijven gelijk: wat je in de ene toevoegt, afvinkt of verwijdert, verandert ook in de andere. Zo komt wat je Siri vraagt met ‘Zet melk op mijn boodschappenlijst’ in Panko terecht."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligue uma lista de Lembretes a um espaço e as duas listas ficam iguais: o que adicionar, marcar ou apagar numa muda também na outra. Assim, o que pedir à Siri com «Adiciona leite à lista de compras» chega ao Panko."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincule uma lista de Lembretes a um espaço e as duas listas ficam iguais: o que você adicionar, marcar ou apagar em uma muda também na outra. Assim, o que você pedir à Siri com “Adicione leite à lista de compras” chega ao Panko."
           }
         }
       }
@@ -41344,6 +41867,70 @@
         }
       }
     },
+    "La compra y Recordatorios ya estaban al día." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The shopping list and Reminders were already up to date."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La compra i Recordatoris ja estaven al dia."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einkaufsliste und Erinnerungen waren schon aktuell."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erosketa-zerrenda eta Oroigarriak egunean zeuden jada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste de courses et les Rappels étaient déjà à jour."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A compra e Lembretes xa estaban ao día."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista della spesa e Promemoria erano già aggiornati."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De boodschappenlijst en Herinneringen waren al bijgewerkt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lista de compras e os Lembretes já estavam atualizados."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lista de compras e os Lembretes já estavam atualizados."
+          }
+        }
+      }
+    },
     "La cámara no está disponible en este dispositivo." : {
       "localizations" : {
         "ca" : {
@@ -43079,6 +43666,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lista de compras"
+          }
+        }
+      }
+    },
+    "Lista enlazada por espacio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked List per Space"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llista enllaçada per espai"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verknüpfte Liste pro Bereich"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lotutako zerrenda guneko"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste liée par espace"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista ligada por espazo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elenco collegato per spazio"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekoppelde lijst per ruimte"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista ligada por espaço"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista vinculada por espaço"
           }
         }
       }
@@ -49572,6 +50223,70 @@
         }
       }
     },
+    "No hay ninguna lista de Recordatorios enlazada. Elígela en Ajustes › General › Lista de la compra › Recordatorios." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Reminders list is linked. Choose one in Settings › General › Shopping List › Reminders."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hi ha cap llista de Recordatoris enllaçada. Tria-la a Configuració › General › Llista de la compra › Recordatoris."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ist keine Erinnerungsliste verknüpft. Wähle eine unter Einstellungen › Allgemein › Einkaufsliste › Erinnerungen."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez dago Oroigarrien zerrendarik lotuta. Aukeratu Ezarpenak › Orokorra › Erosketa-zerrenda › Oroigarriak atalean."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune liste Rappels n'est liée. Choisissez-en une dans Réglages › Général › Liste de courses › Rappels."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non hai ningunha lista de Lembretes ligada. Escóllea en Axustes › Xeral › Lista da compra › Lembretes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun elenco di Promemoria è collegato. Sceglilo in Impostazioni › Generali › Lista della spesa › Promemoria."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is geen herinneringenlijst gekoppeld. Kies er een in Instellingen › Algemeen › Boodschappenlijst › Herinneringen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há nenhuma lista de Lembretes ligada. Escolha-a em Definições › Geral › Lista de compras › Lembretes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há nenhuma lista de Lembretes vinculada. Escolha uma em Ajustes › Geral › Lista de compras › Lembretes."
+          }
+        }
+      }
+    },
     "No hay recetas" : {
       "localizations" : {
         "ca" : {
@@ -55163,6 +55878,70 @@
         }
       }
     },
+    "Panko no tiene acceso a Recordatorios. Permítelo en la app Ajustes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko doesn't have access to Reminders. Allow it in the Settings app."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko no té accés a Recordatoris. Permet-ho a l'app Configuració."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko hat keinen Zugriff auf Erinnerungen. Erlaube ihn in der App „Einstellungen“."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pankok ez du Oroigarrietarako sarbiderik. Baimendu Ezarpenak aplikazioan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko n'a pas accès aux Rappels. Autorisez-le dans l'app Réglages."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko non ten acceso a Lembretes. Permíteo na app Axustes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko non ha accesso a Promemoria. Consentilo nell'app Impostazioni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko heeft geen toegang tot Herinneringen. Sta het toe in de Instellingen-app."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Panko não tem acesso aos Lembretes. Permita-o na app Definições."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Panko não tem acesso aos Lembretes. Permita no app Ajustes."
+          }
+        }
+      }
+    },
     "Pantalla" : {
       "localizations" : {
         "ca" : {
@@ -57057,6 +57836,70 @@
         }
       }
     },
+    "Permitir acceso a Recordatorios" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Access to Reminders"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permet l'accés a Recordatoris"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff auf Erinnerungen erlauben"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baimendu Oroigarrietarako sarbidea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l'accès aux Rappels"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir o acceso a Lembretes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti l'accesso a Promemoria"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegang tot Herinneringen toestaan"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir acesso aos Lembretes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir acesso aos Lembretes"
+          }
+        }
+      }
+    },
     "Pestañas" : {
       "localizations" : {
         "ca" : {
@@ -57833,6 +58676,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caril de frango"
+          }
+        }
+      }
+    },
+    "Pone al día la lista de la compra y las listas de Recordatorios enlazadas en Ajustes, en los dos sentidos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brings the shopping list and the Reminders lists linked in Settings up to date, both ways."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posa al dia la llista de la compra i les llistes de Recordatoris enllaçades a Configuració, en els dos sentits."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleicht die Einkaufsliste und die in den Einstellungen verknüpften Erinnerungslisten in beide Richtungen ab."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erosketa-zerrenda eta Ezarpenetan lotutako Oroigarrien zerrendak eguneratzen ditu, bi noranzkoetan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met à jour la liste de courses et les listes Rappels liées dans les Réglages, dans les deux sens."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon ao día a lista da compra e as listas de Lembretes ligadas en Axustes, nos dous sentidos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna la lista della spesa e gli elenchi di Promemoria collegati nelle Impostazioni, in entrambe le direzioni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkt de boodschappenlijst en de in Instellingen gekoppelde herinneringenlijsten in beide richtingen bij."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualiza a lista de compras e as listas de Lembretes ligadas nas Definições, nos dois sentidos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualiza a lista de compras e as listas de Lembretes vinculadas nos Ajustes, nos dois sentidos."
           }
         }
       }
@@ -61301,6 +62208,70 @@
         }
       }
     },
+    "Recordatorios" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatoris"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oroigarriak"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promemoria"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinneringen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes"
+          }
+        }
+      }
+    },
     "Recuperar contraseña" : {
       "localizations" : {
         "ca" : {
@@ -64674,6 +65645,70 @@
         }
       }
     },
+    "Se sincroniza al abrir Panko, mientras está abierto y de vez en cuando en segundo plano. En Atajos tienes la acción «Sincronizar con Recordatorios» para automatizarlo. Al quitar el enlace no se borra nada." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It syncs when you open Panko, while it's open and now and then in the background. Shortcuts has a “Sync with Reminders” action to automate it. Unlinking deletes nothing."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es sincronitza en obrir Panko, mentre és obert i de tant en tant en segon pla. A Dreceres tens l'acció «Sincronitza amb Recordatoris» per automatitzar-ho. Treure l'enllaç no esborra res."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Synchronisierung läuft beim Öffnen von Panko, solange es geöffnet ist, und ab und zu im Hintergrund. In Kurzbefehle gibt es die Aktion „Mit Erinnerungen synchronisieren“ zum Automatisieren. Beim Trennen wird nichts gelöscht."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panko irekitzean, irekita dagoen bitartean eta noizean behin atzeko planoan sinkronizatzen da. Lasterbideetan «Sinkronizatu Oroigarriekin» ekintza duzu automatizatzeko. Lotura kentzean ez da ezer ezabatzen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La synchronisation a lieu à l'ouverture de Panko, tant qu'il est ouvert et de temps en temps en arrière-plan. Raccourcis propose l'action « Synchroniser avec Rappels » pour l'automatiser. Délier ne supprime rien."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronízase ao abrir Panko, mentres está aberto e de cando en vez en segundo plano. En Atallos tes a acción «Sincronizar con Lembretes» para automatizalo. Ao quitar a ligazón non se borra nada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si sincronizza all'apertura di Panko, mentre è aperto e di tanto in tanto in background. In Comandi Rapidi c'è l'azione «Sincronizza con Promemoria» per automatizzarlo. Scollegare non elimina nulla."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er wordt gesynchroniseerd als je Panko opent, terwijl het open is en af en toe op de achtergrond. In Opdrachten vind je de actie ‘Synchroniseer met Herinneringen’ om het te automatiseren. Ontkoppelen verwijdert niets."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincroniza ao abrir o Panko, enquanto está aberto e de vez em quando em segundo plano. Nos Atalhos tem a ação «Sincronizar com Lembretes» para o automatizar. Remover a ligação não apaga nada."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincroniza ao abrir o Panko, enquanto ele está aberto e de vez em quando em segundo plano. No app Atalhos há a ação “Sincronizar com Lembretes” para automatizar. Desvincular não apaga nada."
+          }
+        }
+      }
+    },
     "Se usa en el paso %lld" : {
       "localizations" : {
         "ca" : {
@@ -67425,6 +68460,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizar agora"
+          }
+        }
+      }
+    },
+    "Sincronizar con Recordatorios" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync with Reminders"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronitza amb Recordatoris"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Erinnerungen synchronisieren"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinkronizatu Oroigarriekin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser avec Rappels"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar con Lembretes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizza con Promemoria"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniseer met Herinneringen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar com Lembretes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar com Lembretes"
           }
         }
       }

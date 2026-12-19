@@ -26,10 +26,13 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
+	DropdownMenu,
+	DropdownMenuContent,
 	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
+	DropdownMenuTrigger,
 	Field,
 	Input,
 	RadioGroup,
@@ -49,6 +52,36 @@ import { setAdoptionPrompt, useAdoptionPrompt } from "../data/auth";
 import { api, errorMessage, type Space } from "../data/api";
 import { dateTime } from "../parts/spaces";
 import { SignOutDialog } from "../screens/Account";
+
+/** Mobile has no sidebar: the active space is switched from this button in the screen bar (like the apps). Hidden with one space. */
+export function SpaceSwitcher() {
+	const session = useSession();
+	const spaces = useSpaces();
+	const active = useActiveSpace();
+	if (!session || spaces.length < 2) return null;
+	const personal = (s: Space) => s.kind === "personal";
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button variant="outline" size="icon" aria-label={t("account.space.switcher", { name: active?.name ?? "" })} data-testid="space-switcher">
+					{active && !personal(active) ? <IconUsers /> : <IconUser />}
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="start" className="min-w-56">
+				<DropdownMenuLabel>{t("account.spaces")}</DropdownMenuLabel>
+				{[...spaces]
+					.sort((a, b) => Number(personal(b)) - Number(personal(a)) || compareText(a.name, b.name))
+					.map((s) => (
+						<DropdownMenuItem key={s.id} onSelect={() => void chooseSpace(s.id)}>
+							{personal(s) ? <IconHome /> : <IconUsers />}
+							<span className="flex-1 truncate">{s.name}</span>
+							{s.id === active?.id && <IconCheck />}
+						</DropdownMenuItem>
+					))}
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}
 
 /** The only account bits in the sidebar: who you are, the active space, sync, sign in and sign out */
 export function AccountMenu() {

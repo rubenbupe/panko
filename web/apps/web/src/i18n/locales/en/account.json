@@ -156,6 +156,7 @@
 	"account.signOut.keep": "Yes, keep",
 	"account.spaces.title": "Your spaces",
 	"account.space.active": "Active",
+	"account.space.switcher": "Space: {name}",
 	"account.space.personal": "Personal",
 	"account.space.shared": "Shared",
 	"account.space.members": "{count, plural, one {# member} other {# members}}",

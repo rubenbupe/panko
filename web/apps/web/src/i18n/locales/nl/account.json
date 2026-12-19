@@ -156,6 +156,7 @@
 	"account.signOut.keep": "Ja, houden",
 	"account.spaces.title": "Je ruimtes",
 	"account.space.active": "Actief",
+	"account.space.switcher": "Ruimte: {name}",
 	"account.space.personal": "Persoonlijk",
 	"account.space.shared": "Gedeeld",
 	"account.space.members": "{count, plural, one {# lid} other {# leden}}",

@@ -113,6 +113,8 @@ enum BackgroundSync {
     @MainActor
     static func run() async {
         schedule()
+        // Reminders lists linked to a space (opt-in) are mirrored first, so this sync uploads their changes.
+        _ = await RemindersMirror.shared.run()
         guard AccountStore.shared.isSignedIn else { return }
         NSLog("[Sync] Background task")
         await syncWithinBudget()

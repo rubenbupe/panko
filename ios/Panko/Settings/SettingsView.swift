@@ -115,6 +115,7 @@ struct GeneralSettingsView: View {
     @AppStorage(Prefs.boldQuantity) private var boldQuantity = true
     @AppStorage(Prefs.showIngredientNotes) private var showNotes = true
     @AppStorage(Prefs.hiddenTabs) private var hiddenTabs = ""
+    @State private var remindersSummary = RemindersSettingsView.summary
 
     var body: some View {
         Form {
@@ -208,6 +209,12 @@ struct GeneralSettingsView: View {
                 Picker("Ocultar comprados", selection: hideBinding) {
                     ForEach(HideCheckedDelay.allCases) { Text($0.title).tag($0) }
                 }
+                NavigationLink {
+                    RemindersSettingsView()
+                } label: {
+                    LabeledContent("Recordatorios", value: remindersSummary)
+                }
+                .onAppear { remindersSummary = RemindersSettingsView.summary }
             } header: {
                 Text("Lista de la compra")
             }

@@ -27,6 +27,14 @@ enum ShoppingService {
         })
     }
 
+    /// Space a new item goes to when it isn't necessarily the one the UI shows (Reminders import): `hidden` is
+    /// whether that space is not the active one (`SyncEngine.isOffSpace`), so the item stays out of the visible list
+    /// and is compared only with that space's items. The space's next sync uploads it like any other new item.
+    struct Target: Equatable {
+        let spaceID: String
+        let hidden: Bool
+    }
+
     static func addLines(_ lines: [String], factor: Double = 1, recipeTitle: String?, to context: ModelContext) {
         let existing = (try? context.fetch(FetchDescriptor<ShoppingItem>(
             predicate: #Predicate { !$0.isChecked && !$0.trashed && !$0.offSpace }))) ?? []

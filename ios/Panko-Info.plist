@@ -105,6 +105,10 @@
 	</array>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Panko usa temporizadores del sistema para que suenen y te avisen aunque salgas de la app.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Panko mantiene la lista de la compra y la lista de Recordatorios que elijas con lo mismo (por ejemplo, lo que le pides a Siri).</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Panko mantiene la lista de la compra y la lista de Recordatorios que elijas con lo mismo (por ejemplo, lo que le pides a Siri).</string>
 	<key>PankoAPSEnvironment</key>
 	<string>$(PANKO_APS_ENVIRONMENT)</string>
 	<key>PankoAppGroup</key>

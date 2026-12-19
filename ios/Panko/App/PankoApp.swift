@@ -79,6 +79,13 @@ struct PankoApp: App {
                 } catch { NSLog("[AI] Error: \(error.localizedDescription)") }
             }
         }
+        // -remindersMirrorTest: end-to-end check of the Reminders mirror with its own list and items (logs only).
+        if LaunchArgs.has("-remindersMirrorTest") {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(6))
+                await RemindersMirror.selfTest()
+            }
+        }
         // -logoutTest keep|delete: signs out on launch (headless tests).
         if let mode = LaunchArgs.value("-logoutTest") {
             Task { @MainActor in
@@ -154,6 +161,8 @@ struct PankoApp: App {
                     try? await Task.sleep(for: .milliseconds(600))
                     AppIconSync.apply(AppIconChoice.effective)
                 }
+                // Reminders mirror (opt-in): waits for launch work to settle; EventKit runs off the main thread.
+                RemindersMirror.shared.appDidBecomeActive()
                 Task {
                     await WidgetSnapshotWriter.shared.refreshOnActivation()
                     if AccountStore.shared.isSignedIn {
