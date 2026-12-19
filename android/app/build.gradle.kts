@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -23,7 +24,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.panko.app"
+        // Overridable so a published build can use its own package (-PpankoApplicationId=…); the code namespace stays.
+        applicationId = (project.findProperty("pankoApplicationId") as String?) ?: "com.panko.app"
         minSdk = 26
         targetSdk = 37
         // Release builds in CI pass the tag's version (-PpankoVersionName=0.0.8) and a growing code (-PpankoVersionCode).
@@ -53,16 +55,18 @@ android {
     // Per-app language (docs/I18N.md): an AAB must not split by language or English would be missing when switching in the app.
     bundle { language { enableSplit = false } }
 
-    // Release key for published APKs: only when the PANKO_KEYSTORE_* environment variables are set (the release workflow
-    // decodes it from a secret). Without them, release builds keep using the local debug key.
-    val releaseKeystore = System.getenv("PANKO_KEYSTORE_FILE")?.let(::file)?.takeIf { it.exists() }
+    // Release key for published APKs, from a properties file named by PANKO_SIGNING_PROPERTIES (storeFile,
+    // storePassword, keyAlias, keyPassword; the release workflow writes it from secrets, so no secret travels in an
+    // environment variable that the logs would list). Without it, release builds keep using the local debug key.
+    val signing = System.getenv("PANKO_SIGNING_PROPERTIES")?.let(::file)?.takeIf { it.exists() }
+        ?.let { f -> Properties().apply { f.inputStream().use(::load) } }
     signingConfigs {
-        if (releaseKeystore != null) {
+        if (signing != null) {
             create("release") {
-                storeFile = releaseKeystore
-                storePassword = System.getenv("PANKO_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("PANKO_KEY_ALIAS")
-                keyPassword = System.getenv("PANKO_KEY_PASSWORD")
+                storeFile = file(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("keyPassword")
             }
         }
     }
@@ -149,4 +153,27 @@ dependencies {
     implementation(libs.camerax.lifecycle)
 
     testImplementation(libs.junit)
+}
+
+/** Writes res/xml/shortcuts.xml from src/main/shortcuts/shortcuts.xml with the variant's application id. */
+abstract class GenerateShortcutsTask : DefaultTask() {
+    @get:InputFile abstract val template: RegularFileProperty
+    @get:Input abstract val applicationId: Property<String>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val dir = outputDir.get().asFile.resolve("xml").apply { mkdirs() }
+        dir.resolve("shortcuts.xml").writeText(template.get().asFile.readText().replace("\${applicationId}", applicationId.get()))
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val task = tasks.register<GenerateShortcutsTask>("generate${variant.name.replaceFirstChar { it.uppercase() }}Shortcuts") {
+            template.set(layout.projectDirectory.file("src/main/shortcuts/shortcuts.xml"))
+            applicationId.set(variant.applicationId)
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(task, GenerateShortcutsTask::outputDir)
+    }
 }

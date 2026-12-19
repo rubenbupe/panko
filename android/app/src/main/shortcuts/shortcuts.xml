@@ -3,6 +3,8 @@
   Static launcher shortcuts + Google Assistant capabilities (App Actions).
   They all open MainActivity with a panko://… link (the same scheme iOS uses).
   Capabilities can't be tested without publishing on Play: they are kept conservative.
+  Template: the build writes it to res/xml/shortcuts.xml with ${applicationId} replaced (targetPackage must be the
+  installed package, which can be overridden with -PpankoApplicationId), see app/build.gradle.kts.
 -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -12,7 +14,7 @@
     <capability android:name="actions.intent.OPEN_APP_FEATURE">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.panko.app"
+            android:targetPackage="${applicationId}"
             android:targetClass="com.panko.MainActivity">
             <url-template android:value="panko://{feature}" />
             <parameter android:name="feature" android:key="feature" />
@@ -23,7 +25,7 @@
     <capability android:name="actions.intent.GET_THING">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.panko.app"
+            android:targetPackage="${applicationId}"
             android:targetClass="com.panko.MainActivity">
             <url-template android:value="panko://recipes/search{?q}" />
             <parameter android:name="thing.name" android:key="q" />
@@ -34,7 +36,7 @@
     <capability android:name="actions.intent.CREATE_ITEM_LIST">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.panko.app"
+            android:targetPackage="${applicationId}"
             android:targetClass="com.panko.MainActivity">
             <url-template android:value="panko://shopping/add{?item}" />
             <parameter android:name="itemList.itemListElement.name" android:key="item" />
@@ -52,7 +54,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:data="panko://plan/today"
-            android:targetPackage="com.panko.app"
+            android:targetPackage="${applicationId}"
             android:targetClass="com.panko.MainActivity" />
         <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
             <parameter-binding android:key="feature" android:value="@array/feature_plan" />
@@ -68,7 +70,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:data="panko://shopping"
-            android:targetPackage="com.panko.app"
+            android:targetPackage="${applicationId}"
             android:targetClass="com.panko.MainActivity" />
         <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
             <parameter-binding android:key="feature" android:value="@array/feature_shopping" />
@@ -84,7 +86,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:data="panko://shopping/add"
-            android:targetPackage="com.panko.app"
+            android:targetPackage="${applicationId}"
             android:targetClass="com.panko.MainActivity" />
     </shortcut>
 
@@ -97,7 +99,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:data="panko://recipes/search"
-            android:targetPackage="com.panko.app"
+            android:targetPackage="${applicationId}"
             android:targetClass="com.panko.MainActivity" />
         <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
             <parameter-binding android:key="feature" android:value="@array/feature_recipes" />
@@ -113,7 +115,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:data="panko://import"
-            android:targetPackage="com.panko.app"
+            android:targetPackage="${applicationId}"
             android:targetClass="com.panko.MainActivity" />
     </shortcut>
 

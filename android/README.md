@@ -17,9 +17,9 @@ On the emulator the local server is `http://10.0.2.2:8080` (the debug build's de
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-The release build is signed with the debug key unless the `PANKO_KEYSTORE_FILE`, `PANKO_KEYSTORE_PASSWORD`,
-`PANKO_KEY_ALIAS` and `PANKO_KEY_PASSWORD` environment variables point at a release keystore. Never commit the keystore
-or its passwords. The version defaults to `versionName` / `versionCode` in `app/build.gradle.kts`; pass
+The release build is signed with the debug key unless `PANKO_SIGNING_PROPERTIES` names a properties file with
+`storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Never commit the keystore, that file or its passwords. The
+version defaults to `versionName` / `versionCode` in `app/build.gradle.kts`; pass
 `-PpankoVersionName=X.Y.Z -PpankoVersionCode=N` to override them.
 
 ### APK on GitHub releases
@@ -32,10 +32,10 @@ release and attaches it as `panko-X.Y.Z.apk`, so anyone can install it from the 
 |---|---|
 | `ANDROID_KEYSTORE_BASE64` | the release keystore, base64-encoded (`base64 -i release.jks`) |
 | `ANDROID_KEYSTORE_PASSWORD` | the keystore password |
-| `ANDROID_KEY_ALIAS` | the key alias |
-| `ANDROID_KEY_PASSWORD` | the key password |
+| `ANDROID_KEY_PASSWORD` | the key password (the key's alias must be `panko`) |
 
-Optionally set the repository variable `PANKO_APP_LINK_HOST` to your server's public host for invitation App Links.
+Optionally set the repository variables `PANKO_ANDROID_APPLICATION_ID` (the published app's package; the default
+`com.panko.app` stays for local builds, which can pass `-PpankoApplicationId=…`) and `PANKO_APP_LINK_HOST` to your server's public host for invitation App Links.
 Create the keystore once (`keytool -genkeypair -keystore release.jks -alias panko -keyalg RSA -keysize 4096 -validity
 10000`) and keep a backup: an APK signed with another key can't update an installed Panko. An install signed with a
 different key (e.g. a local debug build) must be uninstalled before installing a release APK.
