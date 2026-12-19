@@ -106,7 +106,7 @@ struct RecipeArtwork: View {
     }
 
     /// First letter or digit of the title, uppercased; nil when it has none.
-    static func initial(of title: String?) -> String? {
+    nonisolated static func initial(of title: String?) -> String? {
         guard let first = title?.first(where: { $0.isLetter || $0.isNumber }) else { return nil }
         return String(first).uppercased()
     }

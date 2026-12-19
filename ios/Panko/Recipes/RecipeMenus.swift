@@ -261,6 +261,7 @@ struct RecipeTransferMenuItems: View {
 /// "+" menu to add recipes (in this order: Add manually · From link… · Smart import).
 struct AddRecipeMenuItems: View {
     @Binding var sheet: RecipeSheet?
+    var scannerAvailable: Bool? = nil
     var folder: UUID?
     var tag: UUID?
     @Environment(\.importFileAction) private var importFile
@@ -269,7 +270,7 @@ struct AddRecipeMenuItems: View {
         Button { sheet = .newRecipe(folder: folder, tag: tag) } label: { Label("Añadir manualmente", systemImage: "square.and.pencil") }
         Button { sheet = .importWeb(folder: folder) } label: { Label("Desde enlace…", systemImage: "safari") }
         Section("Importación inteligente") {
-            if DocumentScannerView.isSupported {
+            if scannerAvailable ?? DocumentScannerView.isSupported {
                 Button { sheet = .importScan(folder: folder, source: .camera) } label: { Label("Escanear…", systemImage: "doc.viewfinder") }
             }
             Button { sheet = .importScan(folder: folder, source: .library) } label: { Label("Desde foto…", systemImage: "photo") }

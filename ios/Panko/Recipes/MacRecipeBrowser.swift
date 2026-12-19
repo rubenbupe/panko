@@ -14,7 +14,8 @@ struct MacRecipeList: View {
 
     @Environment(\.scopesSearch) private var scopesSearch
     @Environment(\.modelContext) private var context
-    @Query(filter: #Predicate<Recipe> { !$0.trashed && !$0.offSpace }) private var recipes: [Recipe]
+    /// Visible recipes (`RecipeLibrary`: a `@Query` here fetched them all again on every redraw).
+    private var recipes: [Recipe] { RecipeLibrary.shared(context).recipes }
     @Query(filter: #Predicate<RecipeCollection> { !$0.trashed && !$0.offSpace }, sort: \RecipeCollection.name)
     private var collections: [RecipeCollection]
     @Query(filter: #Predicate<Tag> { !$0.trashed && !$0.offSpace }, sort: \Tag.name) private var tags: [Tag]

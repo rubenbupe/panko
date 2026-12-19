@@ -259,8 +259,6 @@ struct DiscoverRecipeCard: View {
             .frame(maxWidth: .infinity)
             .background {
                 if let url = item.imageURL {
-                    // One load: each phase's view carries its own progressive blur (the blur stacks
-                    // copies of it, and copies of an AsyncImage would each download the photo).
                     AsyncImage(url: url, transaction: Transaction(animation: .easeOut(duration: 0.2))) { phase in
                         switch phase {
                         case .success(let image):

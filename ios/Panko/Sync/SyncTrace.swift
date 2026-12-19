@@ -28,6 +28,9 @@ enum SyncTrace {
             p.max = Swift.max(p.max, ms)
             p.count += 1
             phases[key] = p
+            if ms >= 2, LaunchArgs.has("-hangWatch") {
+                NSLog("[Store] %@ %.1f ms at %.3f s (main)", key, ms, Date().timeIntervalSince(HangWatchdog.shared.launch) - ms / 1000)
+            }
             #endif
         }
         return try body()

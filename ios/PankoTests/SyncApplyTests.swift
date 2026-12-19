@@ -22,6 +22,120 @@ final class SyncApplyTests: XCTestCase {
         context = container.mainContext
     }
 
+    func testBackgroundScanFindsSavedAndUnsavedEdits() async throws {
+        context.autosaveEnabled = false
+        let book = (0..<90).map { Recipe(title: "Recipe \($0)") }
+        for recipe in book { context.insert(recipe) }
+        try context.save()
+        let initial = await engine.stampAllYielding()
+        XCTAssertEqual(initial, book.count)
+        SyncTrace.reset()
+        let unchanged = await engine.stampAllYielding()
+        XCTAssertEqual(unchanged, 0)
+        XCTAssertNil(SyncTrace.phases["stampFetch"], "An unchanged book needs no main-context fetch")
+
+        book[0].title = "Saved edit"
+        book[1].softDelete()
+        try context.save()
+        book[2].notes = "Unsaved edit"
+        let tag = Tag(name: "New tag")
+        context.insert(tag)
+        let changed = await engine.stampAllYielding()
+        XCTAssertEqual(changed, 4)
+        XCTAssertTrue(book[0].fieldValues.contains("Saved edit"))
+        XCTAssertTrue(book[2].fieldValues.contains("Unsaved edit"))
+        XCTAssertTrue(tag.pendingSync)
+        XCTAssertEqual(engine.stampAll(), 0)
+    }
+
+    /// `StoreScan` reads in pieces by id: every matching record exactly once, across piece boundaries, and a record
+    /// deleted after the ids were listed is skipped.
+    func testStoreScanVisitsEveryRecordOnce() throws {
+        let book = (0..<137).map { Recipe(title: "Recipe \($0)") }
+        for recipe in book { context.insert(recipe) }
+        for i in [3, 10, 11, 136] { book[i].trashed = true }
+        try context.save()
+        let container = context.container
+
+        var all: [UUID] = []
+        try StoreScan.forEach(Recipe.self, container: container, chunk: 10) { all += $0.map(\.id) }
+        XCTAssertEqual(all.count, book.count)
+        XCTAssertEqual(Set(all), Set(book.map(\.id)))
+
+        var alive: [UUID] = []
+        try StoreScan.forEach(Recipe.self, container: container, predicate: #Predicate { !$0.trashed }, chunk: 10) {
+            alive += $0.map(\.id)
+        }
+        XCTAssertEqual(alive.count, book.count - 4)
+        XCTAssertEqual(Set(alive), Set(book.filter { !$0.trashed }.map(\.id)))
+
+        let ids = try StoreScan.ids(Recipe.self, container: container)
+        XCTAssertEqual(ids.count, book.count)
+        let gone = book[42].persistentModelID
+        context.delete(book[42])
+        try context.save()
+        var seen: [PersistentIdentifier] = []
+        try StoreScan.forEach(ids, of: Recipe.self, container: container, chunk: 10) { seen += $0.map(\.persistentModelID) }
+        XCTAssertEqual(seen, ids.filter { $0 != gone }, "Every record still there, once, in the order listed")
+    }
+
+    /// The launch stamp pass finds saved local edits in pieces: none is missed at the edges of a piece.
+    func testChunkedStampScanFindsEveryLocalEdit() async throws {
+        context.autosaveEnabled = false
+        let book = (0..<230).map { Recipe(title: "Recipe \($0)") }
+        for recipe in book { context.insert(recipe) }
+        try context.save()
+        let initial = await engine.stampAllYielding()
+        XCTAssertEqual(initial, book.count)
+        let container = context.container
+        let none = try SyncEngine.stampCandidates(Recipe.self, container: container, assignLocal: false, chunk: 10)
+        XCTAssertEqual(none, [])
+
+        let edited = [0, 9, 10, 49, 50, 51, 99, 100, 228, 229]
+        for i in edited { book[i].title = "Edited \(i)" }
+        book[120].softDelete()
+        try context.save()
+        let found = try SyncEngine.stampCandidates(Recipe.self, container: container, assignLocal: false, chunk: 10)
+        XCTAssertEqual(Set(found), Set((edited + [120]).map { book[$0].id }))
+        XCTAssertEqual(found.count, edited.count + 1)
+        let changed = await engine.stampAllYielding()
+        XCTAssertEqual(changed, edited.count + 1)
+    }
+
+    /// The sync's lookup of records to upload, done off the main thread, finds what a main-context fetch finds:
+    /// saved and unsaved pending records of the space, not those of another space or no longer pending or deleted.
+    func testPendingLookupOffTheMainThreadMatchesTheMainContext() async throws {
+        context.autosaveEnabled = false
+        let book = (0..<12).map { Recipe(title: "Recipe \($0)") }
+        for recipe in book { context.insert(recipe) }
+        let tag = Tag(name: "Tag")
+        context.insert(tag)
+        for r in book { r.spaceID = space; r.pendingSync = false }
+        tag.spaceID = space
+        tag.pendingSync = true
+        book[0].pendingSync = true
+        book[1].pendingSync = true
+        book[2].pendingSync = true
+        book[3].pendingSync = true
+        book[3].spaceID = "another-space"
+        try context.save()
+        // Unsaved: one more becomes pending, one stops being pending, one is deleted, one is inserted.
+        book[4].pendingSync = true
+        book[1].pendingSync = false
+        context.delete(book[2])
+        let fresh = Recipe(title: "Unsaved")
+        fresh.spaceID = space
+        fresh.pendingSync = true
+        context.insert(fresh)
+
+        let ids: ([any SyncRecord]) -> Set<UUID> = { Set($0.map(\.id)) }
+        let expected: Set<UUID> = [book[0].id, book[4].id, fresh.id, tag.id]
+        XCTAssertEqual(ids(engine.collectDirty(space)), expected)
+        let offMain = await engine.collectDirtyOffMain(space)
+        XCTAssertEqual(ids(offMain), expected)
+        XCTAssertEqual(offMain.count, expected.count)
+    }
+
     private func nowMs() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
     private func hlc(_ ms: Int64) -> String { Hlc.fromMs(ms, node: remoteNode) }
 

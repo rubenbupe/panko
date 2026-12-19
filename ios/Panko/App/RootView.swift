@@ -107,8 +107,9 @@ struct RootView: View {
 /// Screens opened directly with launch arguments (screenshots and tests):
 /// `-openCook <n>[,<n>…]`, `-openEditor <n|new>`, `-widgetGallery <page>`, `-widgetToggleFirst`.
 private struct DebugLaunchScreens: ViewModifier {
-    @Query(filter: #Predicate<Recipe> { !$0.trashed && !$0.offSpace }, sort: \Recipe.title) private var recipes: [Recipe]
     @Environment(\.modelContext) private var context
+    /// Not a `@Query`: that fetched every recipe on each redraw of the root, in every DEBUG run.
+    private var recipes: [Recipe] { RecipeLibrary.shared(context).recipes }
     @State private var cook: CookSession?
     @State private var editor: Recipe?
     @State private var newRecipe = false

@@ -27,6 +27,12 @@ protocol SyncRecord: PersistentModel, Syncable {
     static func pendingIn(_ space: String) -> FetchDescriptor<Self>
     /// Records with any of these ids (every space).
     static func withIDs(_ ids: [UUID]) -> FetchDescriptor<Self>
+    /// Records with any of these store identifiers (written per type: SwiftData can't read a predicate written on
+    /// the protocol).
+    static func withModelIDs(_ ids: [PersistentIdentifier]) -> FetchDescriptor<Self>
+    /// Records whose `offSpace` is wrong for the active space `active` (nil: every record is visible): see
+    /// `SyncEngine.isOffSpace`. Usually none, so refreshing visibility doesn't load every record.
+    static func visibilityMismatch(_ active: String?) -> FetchDescriptor<Self>
 }
 
 private func localShape(_ d: [String: Any]) -> [String: JSONValue] {
@@ -40,7 +46,17 @@ extension Recipe: SyncRecord {
         FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
     }
     static func withIDs(_ ids: [UUID]) -> FetchDescriptor<Recipe> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
+    static func visibilityMismatch(_ active: String?) -> FetchDescriptor<Recipe> {
+        guard let active else { return FetchDescriptor(predicate: #Predicate { $0.offSpace }) }
+        let space: String? = active
+        return FetchDescriptor(predicate: #Predicate { r in
+            (r.offSpace && (r.spaceID == nil || r.spaceID == space)) || (!r.offSpace && r.spaceID != nil && r.spaceID != space)
+        })
+    }
     static var kind: RecordKind { .recipe }
+    static func withModelIDs(_ ids: [PersistentIdentifier]) -> FetchDescriptor<Recipe> {
+        FetchDescriptor(predicate: #Predicate { ids.contains($0.persistentModelID) })
+    }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
     static func makeEmpty() -> Recipe { Recipe() }
@@ -51,7 +67,17 @@ extension RecipeCollection: SyncRecord {
         FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
     }
     static func withIDs(_ ids: [UUID]) -> FetchDescriptor<RecipeCollection> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
+    static func visibilityMismatch(_ active: String?) -> FetchDescriptor<RecipeCollection> {
+        guard let active else { return FetchDescriptor(predicate: #Predicate { $0.offSpace }) }
+        let space: String? = active
+        return FetchDescriptor(predicate: #Predicate { r in
+            (r.offSpace && (r.spaceID == nil || r.spaceID == space)) || (!r.offSpace && r.spaceID != nil && r.spaceID != space)
+        })
+    }
     static var kind: RecordKind { .collection }
+    static func withModelIDs(_ ids: [PersistentIdentifier]) -> FetchDescriptor<RecipeCollection> {
+        FetchDescriptor(predicate: #Predicate { ids.contains($0.persistentModelID) })
+    }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
     static func makeEmpty() -> RecipeCollection { RecipeCollection(name: "") }
@@ -62,7 +88,17 @@ extension Tag: SyncRecord {
         FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
     }
     static func withIDs(_ ids: [UUID]) -> FetchDescriptor<Tag> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
+    static func visibilityMismatch(_ active: String?) -> FetchDescriptor<Tag> {
+        guard let active else { return FetchDescriptor(predicate: #Predicate { $0.offSpace }) }
+        let space: String? = active
+        return FetchDescriptor(predicate: #Predicate { r in
+            (r.offSpace && (r.spaceID == nil || r.spaceID == space)) || (!r.offSpace && r.spaceID != nil && r.spaceID != space)
+        })
+    }
     static var kind: RecordKind { .tag }
+    static func withModelIDs(_ ids: [PersistentIdentifier]) -> FetchDescriptor<Tag> {
+        FetchDescriptor(predicate: #Predicate { ids.contains($0.persistentModelID) })
+    }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
     static func makeEmpty() -> Tag { Tag(name: "") }
@@ -73,7 +109,17 @@ extension MealPlanEntry: SyncRecord {
         FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
     }
     static func withIDs(_ ids: [UUID]) -> FetchDescriptor<MealPlanEntry> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
+    static func visibilityMismatch(_ active: String?) -> FetchDescriptor<MealPlanEntry> {
+        guard let active else { return FetchDescriptor(predicate: #Predicate { $0.offSpace }) }
+        let space: String? = active
+        return FetchDescriptor(predicate: #Predicate { r in
+            (r.offSpace && (r.spaceID == nil || r.spaceID == space)) || (!r.offSpace && r.spaceID != nil && r.spaceID != space)
+        })
+    }
     static var kind: RecordKind { .mealPlanEntry }
+    static func withModelIDs(_ ids: [PersistentIdentifier]) -> FetchDescriptor<MealPlanEntry> {
+        FetchDescriptor(predicate: #Predicate { ids.contains($0.persistentModelID) })
+    }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
     static func makeEmpty() -> MealPlanEntry { MealPlanEntry(day: "", meal: nil, title: "", servings: 0, recipeID: nil) }
@@ -84,7 +130,17 @@ extension MealSection: SyncRecord {
         FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
     }
     static func withIDs(_ ids: [UUID]) -> FetchDescriptor<MealSection> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
+    static func visibilityMismatch(_ active: String?) -> FetchDescriptor<MealSection> {
+        guard let active else { return FetchDescriptor(predicate: #Predicate { $0.offSpace }) }
+        let space: String? = active
+        return FetchDescriptor(predicate: #Predicate { r in
+            (r.offSpace && (r.spaceID == nil || r.spaceID == space)) || (!r.offSpace && r.spaceID != nil && r.spaceID != space)
+        })
+    }
     static var kind: RecordKind { .mealSection }
+    static func withModelIDs(_ ids: [PersistentIdentifier]) -> FetchDescriptor<MealSection> {
+        FetchDescriptor(predicate: #Predicate { ids.contains($0.persistentModelID) })
+    }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
     static func makeEmpty() -> MealSection { MealSection(id: UUID(), title: nil, sortIndex: 0) }
@@ -95,7 +151,17 @@ extension ShoppingItem: SyncRecord {
         FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
     }
     static func withIDs(_ ids: [UUID]) -> FetchDescriptor<ShoppingItem> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
+    static func visibilityMismatch(_ active: String?) -> FetchDescriptor<ShoppingItem> {
+        guard let active else { return FetchDescriptor(predicate: #Predicate { $0.offSpace }) }
+        let space: String? = active
+        return FetchDescriptor(predicate: #Predicate { r in
+            (r.offSpace && (r.spaceID == nil || r.spaceID == space)) || (!r.offSpace && r.spaceID != nil && r.spaceID != space)
+        })
+    }
     static var kind: RecordKind { .shoppingItem }
+    static func withModelIDs(_ ids: [PersistentIdentifier]) -> FetchDescriptor<ShoppingItem> {
+        FetchDescriptor(predicate: #Predicate { ids.contains($0.persistentModelID) })
+    }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
     static func makeEmpty() -> ShoppingItem { ShoppingItem(name: "", quantity: nil, unit: nil, category: "other", recipeTitle: nil) }
@@ -106,7 +172,17 @@ extension Feed: SyncRecord {
         FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
     }
     static func withIDs(_ ids: [UUID]) -> FetchDescriptor<Feed> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
+    static func visibilityMismatch(_ active: String?) -> FetchDescriptor<Feed> {
+        guard let active else { return FetchDescriptor(predicate: #Predicate { $0.offSpace }) }
+        let space: String? = active
+        return FetchDescriptor(predicate: #Predicate { r in
+            (r.offSpace && (r.spaceID == nil || r.spaceID == space)) || (!r.offSpace && r.spaceID != nil && r.spaceID != space)
+        })
+    }
     static var kind: RecordKind { .feed }
+    static func withModelIDs(_ ids: [PersistentIdentifier]) -> FetchDescriptor<Feed> {
+        FetchDescriptor(predicate: #Predicate { ids.contains($0.persistentModelID) })
+    }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
     static func makeEmpty() -> Feed { Feed(url: "", title: "") }
@@ -117,7 +193,17 @@ extension FeedItemState: SyncRecord {
         FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
     }
     static func withIDs(_ ids: [UUID]) -> FetchDescriptor<FeedItemState> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
+    static func visibilityMismatch(_ active: String?) -> FetchDescriptor<FeedItemState> {
+        guard let active else { return FetchDescriptor(predicate: #Predicate { $0.offSpace }) }
+        let space: String? = active
+        return FetchDescriptor(predicate: #Predicate { r in
+            (r.offSpace && (r.spaceID == nil || r.spaceID == space)) || (!r.offSpace && r.spaceID != nil && r.spaceID != space)
+        })
+    }
     static var kind: RecordKind { .feedItemState }
+    static func withModelIDs(_ ids: [PersistentIdentifier]) -> FetchDescriptor<FeedItemState> {
+        FetchDescriptor(predicate: #Predicate { ids.contains($0.persistentModelID) })
+    }
     func localData() -> [String: JSONValue] {
         ["itemId": .string(itemID.lowercased()), "read": .bool(read), "saved": .bool(saved), "hidden": .bool(hidden),
          "createdAt": .number(Double(RecordCoding.ms(createdAt)))]
@@ -137,7 +223,17 @@ extension CookLog: SyncRecord {
         FetchDescriptor(predicate: #Predicate { $0.pendingSync && $0.spaceID == space })
     }
     static func withIDs(_ ids: [UUID]) -> FetchDescriptor<CookLog> { FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }) }
+    static func visibilityMismatch(_ active: String?) -> FetchDescriptor<CookLog> {
+        guard let active else { return FetchDescriptor(predicate: #Predicate { $0.offSpace }) }
+        let space: String? = active
+        return FetchDescriptor(predicate: #Predicate { r in
+            (r.offSpace && (r.spaceID == nil || r.spaceID == space)) || (!r.offSpace && r.spaceID != nil && r.spaceID != space)
+        })
+    }
     static var kind: RecordKind { .cookLog }
+    static func withModelIDs(_ ids: [PersistentIdentifier]) -> FetchDescriptor<CookLog> {
+        FetchDescriptor(predicate: #Predicate { ids.contains($0.persistentModelID) })
+    }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
     static func makeEmpty() -> CookLog { CookLog(recipeID: nil) }
@@ -158,7 +254,7 @@ final class SyncEngine {
     private(set) var issues: [String] = []
     private(set) var pendingCount = 0
 
-    static let types: [any SyncRecord.Type] = [Recipe.self, RecipeCollection.self, Tag.self, MealPlanEntry.self,
+    nonisolated static let types: [any SyncRecord.Type] = [Recipe.self, RecipeCollection.self, Tag.self, MealPlanEntry.self,
                                                ShoppingItem.self, Feed.self, FeedItemState.self, CookLog.self,
                                                MealSection.self]
 
@@ -284,12 +380,19 @@ final class SyncEngine {
 
     func attach(_ container: ModelContainer, observeSaves: Bool = true) {
         self.container = container
-        stampAll()
+        guard observeSaves else {
+            stampAll()
+            activeSpaceChanged()
+            return
+        }
         activeSpaceChanged()
-        guard observeSaves else { return }
+        updateCounts()
         NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.scheduleStamp() }
         }
+        // Edits saved but not stamped in an earlier run are stamped after launch, in slices (a walk over every
+        // record held the first frame). Signed in, the launch sync does it: it stamps before collecting the upload.
+        if !account.isSignedIn { scheduleStamp() }
     }
 
     private func scheduleStamp() {
@@ -386,21 +489,66 @@ final class SyncEngine {
         return changed
     }
 
-    static let stampSlice = 100
+    /// Small enough that a slice stays well under a frame budget on a phone with a cold value cache (the first pass
+    /// after launch parses every record's known values).
+    static let stampSlice = 40
+
+    /// Compare saved records in private contexts. Only IDs cross contexts, and stampRecord
+    /// always checks the live model again before changing its clocks or pending fields.
+    /// Read in short pieces by id (`StoreScan`): one fetch of every record held the shared store for tens of ms on a
+    /// large book, and any main-thread read in that time waited. A record saved after the ids are listed is left to
+    /// the stamp pass that its save schedules, as a record saved after the single fetch was before.
+    nonisolated static func stampCandidates<T: SyncRecord>(
+        _ type: T.Type, container: ModelContainer, assignLocal: Bool, chunk: Int = StoreScan.chunk
+    ) throws -> [UUID] {
+        try StoreTrace.span("stampCandidates") {
+            var ids: [UUID] = []
+            try StoreScan.forEach(type, container: container, chunk: chunk) { records in
+                for record in records {
+                    if assignLocal && record.spaceID == nil {
+                        ids.append(record.id)
+                        continue
+                    }
+                    let known = JSONValue.parse(record.fieldValues)?.object ?? [:]
+                    if known.isEmpty || record.trashed != (known["deleted"]?.bool ?? false)
+                        || !quickEqual(record.localData(), RecordFormat.localData(T.kind, values: known)) {
+                        ids.append(record.id)
+                    }
+                }
+            }
+            return ids
+        }
+    }
 
     private func stampYielding<T: SyncRecord>(_ type: T.Type) async -> Int {
-        let all = SyncTrace.measure("stampAll") { (try? context.fetch(FetchDescriptor<T>())) ?? [] }
+        guard let container else { return 0 }
+        let assignLocal = type == FeedItemState.self
+            ? account.isSignedIn && account.personalSpaceID != nil
+            : assignTarget != nil
+        let candidates = await Task.detached(priority: .utility) {
+            try? Self.stampCandidates(type, container: container, assignLocal: assignLocal)
+        }.value
+        // A private context cannot see edits that are still in the editor's context.
+        // Fall back to the original scan if the background read failed.
+        var records: [T]
+        if let candidates {
+            records = (context.insertedModelsArray + context.changedModelsArray).compactMap { $0 as? T }
+            for start in stride(from: 0, to: candidates.count, by: Self.stampSlice) {
+                if start > 0 { await Self.breathe() }
+                let ids = Array(candidates[start...].prefix(Self.stampSlice))
+                records += SyncTrace.measure("stampFetch") { (try? context.fetch(T.withIDs(ids))) ?? [] }
+            }
+        } else {
+            records = (try? context.fetch(FetchDescriptor<T>())) ?? []
+        }
         var n = 0
-        var start = 0
-        while start < all.count {
+        for start in stride(from: 0, to: records.count, by: Self.stampSlice) {
             if start > 0 { await Self.breathe() }
-            let end = min(start + Self.stampSlice, all.count)
             SyncTrace.measure("stampAll") {
                 let pt = nowMs()
                 let assign = assignTarget
-                for r in all[start..<end] where Self.isAlive(r) && stampRecord(r, pt: pt, assign: assign) { n += 1 }
+                for r in records[start...].prefix(Self.stampSlice) where Self.isAlive(r) && stampRecord(r, pt: pt, assign: assign) { n += 1 }
             }
-            start = end
         }
         return n
     }
@@ -467,7 +615,7 @@ final class SyncEngine {
     }
 
     /// Cheap comparison against the flat local shape (only the local model's keys), normalizing text.
-    private static func quickEqual(_ cur: [String: JSONValue], _ base: [String: JSONValue]) -> Bool {
+    nonisolated private static func quickEqual(_ cur: [String: JSONValue], _ base: [String: JSONValue]) -> Bool {
         for (k, v) in cur {
             let b = base[k] ?? .null
             if v == b { continue }
@@ -487,7 +635,7 @@ final class SyncEngine {
         return true
     }
 
-    private static func normalizedLines(_ text: String?) -> [String] {
+    nonisolated private static func normalizedLines(_ text: String?) -> [String] {
         Sections.splitLines(text ?? "").compactMap { raw in
             let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             if line.isEmpty { return nil }
@@ -595,7 +743,8 @@ final class SyncEngine {
 
         for _ in 0..<50 {
             await stampAllYielding()
-            let dirty = pushAllowed ? collectDirty(space.id) : []
+            let dirty = pushAllowed ? await collectDirtyOffMain(space.id) : []
+            guard generation == self.generation else { throw CancellationError() }
             // If any photo has been downscaled (422 photo_too_large), its hash has changed: re-stamp before sending.
             if await uploadBlobs(dirty.compactMap { $0 as? Recipe }, space: space.id, api: api) { stampAll() }
 
@@ -674,7 +823,7 @@ final class SyncEngine {
             persistClock()
             SyncTrace.measure("save") { try? context.save() }
 
-            if resp["hasMore"]?.bool != true && !page.skew && collectDirty(space.id).isEmpty { break }
+            if resp["hasMore"]?.bool != true, !page.skew, await collectDirtyOffMain(space.id).isEmpty { break }
             if !pushAllowed && resp["hasMore"]?.bool != true { break }
         }
 
@@ -797,12 +946,39 @@ final class SyncEngine {
         return index
     }
 
-    private func collectDirty(_ spaceID: String) -> [any SyncRecord] {
+    func collectDirty(_ spaceID: String) -> [any SyncRecord] {
         var out: [any SyncRecord] = []
         func collect<T: SyncRecord>(_ type: T.Type) {
             out.append(contentsOf: ((try? context.fetch(T.pendingIn(spaceID))) ?? []) as [any SyncRecord])
         }
         SyncTrace.measure("collectDirty") { for type in Self.types { collect(type) } }
+        return Array(out.prefix(1000))
+    }
+
+    /// `collectDirty` without its scan on the main thread. Finding the pending records reads every row of each
+    /// table (tens of ms for a large book when the store's cache is cold), so the saved ones are looked up in a
+    /// context of their own and only they are fetched here, with this context's unsaved changes, as a fetch here
+    /// would have included them.
+    func collectDirtyOffMain(_ spaceID: String) async -> [any SyncRecord] {
+        guard let container else { return [] }
+        let saved = await Task.detached(priority: .userInitiated) { () -> [[PersistentIdentifier]]? in
+            let reader = ModelContext(container)
+            func pending<T: SyncRecord>(_ type: T.Type) throws -> [PersistentIdentifier] {
+                try reader.fetchIdentifiers(T.pendingIn(spaceID))
+            }
+            return try? StoreTrace.span("pendingIDs") { try Self.types.map { try pending($0) } }
+        }.value
+        guard let saved else { return collectDirty(spaceID) }
+        var out: [any SyncRecord] = []
+        func collect<T: SyncRecord>(_ type: T.Type, _ ids: [PersistentIdentifier]) {
+            var found: [PersistentIdentifier: T] = [:]
+            if !ids.isEmpty {
+                for r in (try? context.fetch(T.withModelIDs(ids))) ?? [] { found[r.persistentModelID] = r }
+            }
+            for case let r as T in context.insertedModelsArray + context.changedModelsArray { found[r.persistentModelID] = r }
+            out.append(contentsOf: found.values.filter { Self.isAlive($0) && $0.pendingSync && $0.spaceID == spaceID } as [any SyncRecord])
+        }
+        SyncTrace.measure("collectDirty") { for (type, ids) in zip(Self.types, saved) { collect(type, ids) } }
         return Array(out.prefix(1000))
     }
 
@@ -1107,10 +1283,18 @@ final class SyncEngine {
         // down last time); walking every recipe on each sync isn't free.
         if recordsChanged { extrasComplete.remove(space) }
         guard !extrasComplete.contains(space) else { return }
-        let extras: Set<String> = SyncTrace.measure("coverCheck") {
-            let recipes = (try? context.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { !$0.trashed && $0.spaceID == space }))) ?? []
-            return Set(recipes.flatMap(\.extraImageHashes))
-        }
+        // Read from what's saved (the applied pages are), in a context of its own off the main thread.
+        guard let container else { return }
+        let extras: Set<String> = await Task.detached(priority: .utility) {
+            StoreTrace.span("extras") {
+                // In short pieces (`StoreScan`): one fetch of the whole space held the shared store.
+                var hashes = Set<String>()
+                try? StoreScan.forEach(Recipe.self, container: container, predicate: #Predicate { !$0.trashed && $0.spaceID == space }) {
+                    for recipe in $0 where !recipe.trashed && recipe.spaceID == space { hashes.formUnion(recipe.extraImageHashes) }
+                }
+                return hashes
+            }
+        }.value
         let result = await Self.downloadExtras(extras, space: space, api: api)
         if !result.fetched.isEmpty { NotificationCenter.default.post(name: .pankoPhotosChanged, object: nil) }
         for hash in result.fetched { uploaded.insert("\(space)|\(hash)") }
@@ -1329,7 +1513,9 @@ final class SyncEngine {
     }
 
     private func refreshVisibility<T: SyncRecord>(_ type: T.Type) {
-        for r in (try? context.fetch(FetchDescriptor<T>())) ?? [] {
+        // Only the records whose flag is wrong (the query matches `isOffSpace`); checked again here all the same.
+        let active = account.activeSpaceID ?? account.personalSpaceID
+        for r in (try? context.fetch(T.visibilityMismatch(active))) ?? [] {
             let off = isOffSpace(r.spaceID)
             if r.offSpace != off { r.offSpace = off }
         }

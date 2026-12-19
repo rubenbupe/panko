@@ -12,7 +12,7 @@ import PankoKit
 @MainActor
 final class SpotlightIndexer {
     static let shared = SpotlightIndexer()
-    static let domain = "recipes"
+    nonisolated static let domain = "recipes"
 
     private var container: ModelContainer?
     private var observer: NSObjectProtocol?
@@ -46,41 +46,54 @@ final class SpotlightIndexer {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    private func signature(_ r: Recipe) -> String {
+    nonisolated private static func signature(_ r: Recipe, language: String) -> String {
         // Fingerprint stable across launches (`hashValue` changes in every process).
         let text = [r.title, String(r.servings), String(r.prepMinutes), String(r.cookMinutes), r.imageHash ?? "",
                     r.ingredientsText, r.summary,
                     // The detail is written in the UI language: if it changes, everything is reindexed.
-                    Locale.preferredLanguages.first ?? ""].joined(separator: "\u{1F}")
+                    language].joined(separator: "\u{1F}")
         return Hashing.sha256(Data(text.utf8))
     }
 
+    /// Off the main thread, in its own model context: with a large book, fetching and fingerprinting every recipe
+    /// after each save held the main thread.
     func reindex() async {
         guard let container else { return }
-        let context = container.mainContext
-        let recipes = (try? context.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { !$0.trashed && !$0.offSpace }))) ?? []
+        let key = signaturesKey
+        await Task.detached(priority: .utility) { await Self.reindex(container: container, signaturesKey: key) }.value
+    }
+
+    nonisolated private static func reindex(container: ModelContainer, signaturesKey: String) async {
         let old = UserDefaults.standard.dictionary(forKey: signaturesKey) as? [String: String] ?? [:]
-        var current: [String: String] = [:]
-        var changed: [Recipe] = []
-        for recipe in recipes {
-            let id = recipe.id.uuidString
-            let sig = signature(recipe)
-            current[id] = sig
-            if old[id] != sig { changed.append(recipe) }
-        }
-        // Thumbnails are decoded off the main thread, a batch at a time (after a first sync that's every recipe).
-        var items: [CSSearchableItem] = []
-        for start in stride(from: 0, to: changed.count, by: 20) {
-            let batch = Array(changed[start..<min(start + 20, changed.count)])
-            let photos = batch.map(\.imageData)
-            let thumbnails = await Task.detached(priority: .utility) {
-                photos.map { data in (Self.thumbnail(data), data.flatMap(RecipeEntity.smallImage)) }
-            }.value
-            for (recipe, thumbs) in zip(batch, thumbnails) where !recipe.isDeleted && recipe.modelContext != nil {
-                items.append(item(recipe, thumbnail: thumbs.0, entityThumbnail: thumbs.1))
+        // Every read of the store happens here (no suspension while a context is in use), in short pieces
+        // (`StoreScan`): one fetch of every recipe held the shared store, and the main thread waited.
+        // A read that fails halfway changes nothing (a partial list would remove the rest from the index).
+        let scanned: ([CSSearchableItem], [String: String])? = StoreTrace.span("spotlight") {
+            let language = Locale.preferredLanguages.first ?? ""
+            var current: [String: String] = [:]
+            var items: [CSSearchableItem] = []
+            do {
+                try StoreScan.forEach(Recipe.self, container: container, predicate: #Predicate { !$0.trashed && !$0.offSpace }) { recipes in
+                    for recipe in recipes where !recipe.trashed && !recipe.offSpace {
+                        let id = recipe.id.uuidString
+                        let sig = signature(recipe, language: language)
+                        current[id] = sig
+                        guard old[id] != sig else { continue }
+                        // After a first sync that's every recipe: the photo bytes are let go after each one.
+                        autoreleasepool {
+                            let photo = recipe.imageData
+                            items.append(item(recipe, thumbnail: thumbnail(photo), entityThumbnail: photo.flatMap(RecipeEntity.smallImage)))
+                        }
+                    }
+                }
+            } catch {
+                return nil
             }
+            return (items, current)
         }
+        guard let (items, current) = scanned else { return }
         let removed = Set(old.keys).subtracting(current.keys)
+        guard !items.isEmpty || !removed.isEmpty || current != old else { return }
         let index = CSSearchableIndex.default()
         do {
             if !items.isEmpty {
@@ -96,7 +109,7 @@ final class SpotlightIndexer {
         }
     }
 
-    private func item(_ r: Recipe, thumbnail: Data?, entityThumbnail: Data?) -> CSSearchableItem {
+    nonisolated private static func item(_ r: Recipe, thumbnail: Data?, entityThumbnail: Data?) -> CSSearchableItem {
         let attributes = CSSearchableItemAttributeSet(contentType: .content)
         attributes.title = r.title
         attributes.displayName = r.title

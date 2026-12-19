@@ -75,10 +75,8 @@ extension View {
     }
 }
 
-/// Four copies of the content blurred at 2, 5, 11 and 24 pt, each masked to an overlapping band of
-/// the bottom zone (like the web's stacked backdrop blurs), so the blur grows with no visible step.
-/// The stack is flattened with `drawingGroup()`: it's rasterized once when the content changes, not
-/// re-blurred while scrolling. The wash is drawn on top of it.
+/// Resolve one view per card so the four blur bands share a single photo
+/// load and update together when its thumbnail arrives.
 struct ProgressiveBlur: ViewModifier {
     /// Part of the card's height (from the bottom) that blurs.
     let fraction: CGFloat
@@ -99,22 +97,27 @@ struct ProgressiveBlur: ViewModifier {
 
     func body(content: Content) -> some View {
         let top = 1 - fraction
-        ZStack {
-            content
-            ForEach(Self.bands.indices, id: \.self) { index in
-                let band = Self.bands[index]
-                // Flattened first: an opaque blur of a stack of translucent layers (the placeholder's
-                // tint wash) would otherwise blur and make opaque each layer on its own.
-                content
-                    .compositingGroup()
-                    .blur(radius: band.radius, opaque: true)
-                    .mask {
-                        LinearGradient(stops: band.stops.map { .init(color: .black.opacity($0.1), location: top + fraction * $0.0) },
-                                       startPoint: .top, endPoint: .bottom)
+        GeometryReader { proxy in
+            Canvas { context, size in
+                guard let photo = context.resolveSymbol(id: 0) else { return }
+                let bounds = CGRect(origin: .zero, size: size)
+                context.draw(photo, in: bounds)
+                for band in Self.bands {
+                    var layer = context
+                    let mask = Gradient(stops: band.stops.map {
+                        .init(color: .black.opacity($0.1), location: top + fraction * $0.0)
+                    })
+                    layer.clipToLayer { clip in
+                        clip.fill(Path(bounds), with: .linearGradient(mask, startPoint: .zero,
+                                                                     endPoint: CGPoint(x: 0, y: size.height)))
                     }
+                    layer.addFilter(.blur(radius: band.radius, options: .opaque))
+                    layer.draw(photo, in: bounds)
+                }
+            } symbols: {
+                content.frame(width: proxy.size.width, height: proxy.size.height).tag(0)
             }
         }
-        .drawingGroup()
         .overlay {
             LinearGradient(stops: [.init(color: .clear, location: top),
                                    .init(color: .black.opacity(0.18), location: top + fraction * 0.45),
@@ -227,13 +230,14 @@ struct FolderTile: View {
     let name: String
     let count: Int
     var previews: [Recipe] = []
+    var entries: [RecipeLibrary.Entry]?
     var muted = false
     var selected = false
 
     var body: some View {
         VStack(spacing: 6) {
-            FolderArt(previews: previews, muted: muted)
-                .frame(width: 96, height: 74)
+            FolderArt(previews: previews, entries: entries, muted: muted)
+                .frame(width: FolderArt.size.width, height: FolderArt.size.height)
                 .macHover()
                 .padding(.vertical, 6)
                 .frame(maxWidth: .infinity)
@@ -256,145 +260,6 @@ struct FolderTile: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name), \(Format.recipes(count))")
-    }
-}
-
-struct FolderArt: View {
-    let previews: [Recipe]
-    var muted = false
-
-    private var color: AnyShapeStyle { muted ? AnyShapeStyle(Color.gray) : AnyShapeStyle(Color.brand) }
-
-    /// Up to three photos fanned out of the folder (none when empty), behind a blurred front pocket.
-    var body: some View {
-        let pocket: CGFloat = 42
-        return ZStack(alignment: .bottom) {
-            folderInside
-
-            // Front pocket: a blurred copy of what's behind it (back + photos), tinted with the folder color.
-            folderInside
-                .blur(radius: 5)
-                .background { Rectangle().fill(color) }  // so the blur doesn't fade out at the edges
-                .overlay { Rectangle().fill(color).opacity(0.30) }
-                .overlay {
-                    LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: pocket)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                }
-                .mask {
-                    FolderPocketShape()
-                        .frame(height: pocket)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                }
-                .background {
-                    // Edge shadow cast on the photos by the pocket.
-                    FolderPocketShape()
-                        .fill(.black.opacity(0.25))
-                        .frame(height: pocket)
-                        .blur(radius: 2)
-                        .offset(y: -1)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                }
-        }
-        // Rendered once into a single bitmap: the blurred pocket, masks and up to 14 photos per tile made every
-        // visible folder an offscreen pass on each scroll frame.
-        .drawingGroup()
-        .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
-    }
-
-    /// Cards drawn at most: three fanned on top plus a pile underneath (never more than the folder holds).
-    static let maxCards = 7
-
-    /// Folder back with the recipe photos: a pile low in the folder, mostly hidden by the pocket, and up to
-    /// three fanned on top (what the front pocket blurs).
-    private var folderInside: some View {
-        let cards = Array(previews.prefix(Self.maxCards))
-        let fan = Array(cards.prefix(3))
-        let pile = Array(cards.dropFirst(3))
-        return ZStack(alignment: .bottom) {
-            FolderBackShape()
-                .fill(color)
-                .overlay {
-                    FolderBackShape().fill(LinearGradient(colors: [.black.opacity(0.10), .black.opacity(0.28)],
-                                                          startPoint: .top, endPoint: .bottom))
-                }
-
-            // Pile: slightly rotated and shifted, so the edges show between and around the fanned photos.
-            ZStack {
-                ForEach(Array(pile.enumerated().reversed()), id: \.offset) { index, recipe in
-                    let tilt: [Double] = [-5, 6, -2, 3]
-                    let shift: [CGFloat] = [-9, 10, 3, -4]
-                    photo(recipe)
-                        .rotationEffect(.degrees(tilt[index % tilt.count]), anchor: .bottom)
-                        .offset(x: shift[index % shift.count], y: CGFloat(index) * 2)
-                }
-            }
-            .offset(y: -14)
-
-            ZStack {
-                ForEach(Array(fan.enumerated()), id: \.offset) { index, recipe in
-                    let step = Double(index) - Double(fan.count - 1) / 2
-                    photo(recipe)
-                        .rotationEffect(.degrees(step * 11), anchor: .bottom)
-                        .offset(x: step * 20, y: abs(step) * 3)
-                        .zIndex(step == 0 ? 1 : 0)
-                }
-            }
-            .offset(y: -22)
-        }
-    }
-
-    private func photo(_ recipe: Recipe) -> some View {
-        RecipeImage(recipe: recipe, cornerRadius: 0, maxPixel: 160)
-        .frame(width: 42, height: 42)
-        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(.white, lineWidth: 1.5))
-        .shadow(color: .black.opacity(0.18), radius: 1.5, y: 0.5)
-    }
-}
-
-/// Folder back: tab on the left that slopes down with a smooth curve to the top edge.
-struct FolderBackShape: Shape {
-    var tabWidth: CGFloat = 0.38
-    var tabHeight: CGFloat = 9
-    var radius: CGFloat = 9
-
-    func path(in rect: CGRect) -> Path {
-        let w = rect.width, h = rect.height, t = tabHeight, r = radius
-        let tw = w * tabWidth, slope: CGFloat = 7, tabRadius: CGFloat = 6
-        // Body: soft-cornered rectangle (continuous, like the rest of iOS) below the tab.
-        let body = RoundedRectangle(cornerRadius: r, style: .continuous)
-            .path(in: CGRect(x: 0, y: t, width: w, height: h - t))
-        // Tab: covers the body's top-left corner and rises with a smooth slope.
-        var tab = Path()
-        tab.move(to: CGPoint(x: 0, y: t + r * 2))
-        tab.addLine(to: CGPoint(x: 0, y: tabRadius))
-        tab.addQuadCurve(to: CGPoint(x: tabRadius, y: 0), control: .zero)
-        tab.addLine(to: CGPoint(x: tw - slope, y: 0))
-        tab.addCurve(to: CGPoint(x: tw + slope, y: t),
-                     control1: CGPoint(x: tw, y: 0), control2: CGPoint(x: tw, y: t))
-        tab.addLine(to: CGPoint(x: tw + slope, y: t + r * 2))
-        tab.closeSubpath()
-        return body.union(tab)
-    }
-}
-
-/// Front pocket: slightly narrower at the top than the bottom (perspective) and with rounded corners.
-struct FolderPocketShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let w = rect.width, h = rect.height, inset: CGFloat = 1.5, rt: CGFloat = 7, rb: CGFloat = 9
-        var p = Path()
-        p.move(to: CGPoint(x: inset + rt, y: 0))
-        p.addLine(to: CGPoint(x: w - inset - rt, y: 0))
-        p.addQuadCurve(to: CGPoint(x: w - inset * 0.4, y: rt), control: CGPoint(x: w - inset, y: 0))
-        p.addLine(to: CGPoint(x: w, y: h - rb))
-        p.addQuadCurve(to: CGPoint(x: w - rb, y: h), control: CGPoint(x: w, y: h))
-        p.addLine(to: CGPoint(x: rb, y: h))
-        p.addQuadCurve(to: CGPoint(x: 0, y: h - rb), control: CGPoint(x: 0, y: h))
-        p.addLine(to: CGPoint(x: inset * 0.4, y: rt))
-        p.addQuadCurve(to: CGPoint(x: inset + rt, y: 0), control: CGPoint(x: inset, y: 0))
-        p.closeSubpath()
-        return p
     }
 }
 

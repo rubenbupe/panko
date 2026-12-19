@@ -35,9 +35,7 @@ enum RecipesRoot: Hashable {
 struct RecipesStack: View {
     let root: RecipesRoot
     @State private var path = NavigationPath()
-    @Query(filter: #Predicate<Recipe> { !$0.trashed && !$0.offSpace }, sort: \Recipe.title) private var recipes: [Recipe]
-    @Query(filter: #Predicate<RecipeCollection> { !$0.trashed && !$0.offSpace }, sort: \RecipeCollection.name)
-    private var collections: [RecipeCollection]
+    @Environment(\.modelContext) private var context
     @State private var didApplyLaunchArgs = false
     @Namespace private var zoom
 
@@ -70,6 +68,11 @@ struct RecipesStack: View {
         guard !didApplyLaunchArgs else { return }
         didApplyLaunchArgs = true
         guard AppSection.launch == .recipes || root != .collections else { return }
+        // Fetched here, only with these arguments: a `@Query` would fetch every recipe on each redraw of the stack.
+        guard LaunchArgs.value("-openFolder") != nil || LaunchArgs.value("-openRecipe") != nil else { return }
+        let recipes = RecipeLibrary.shared(context).recipes
+        let collections = (try? context.fetch(FetchDescriptor<RecipeCollection>(
+            predicate: #Predicate { !$0.trashed && !$0.offSpace }, sortBy: [SortDescriptor(\.name)]))) ?? []
         if root == .collections, let folder = LaunchArgs.value("-openFolder") {
             switch folder {
             case "all": path.append(RecipeFilter.all)

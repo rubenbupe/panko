@@ -66,8 +66,9 @@ struct RecipeEntity: AppEntity {
     }
 
     static func smallImage(_ data: Data) -> Data? {
-        guard let image = UIImage(data: data) else { return nil }
+        // Downsampled while decoding (a full-size decode of every cover was most of the cost).
         let side: CGFloat = 120
+        guard let image = ImageCache.downsample(data, maxPixel: side * 2) else { return nil }
         let scale = max(side / image.size.width, side / image.size.height)
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
         let format = UIGraphicsImageRendererFormat()
@@ -81,26 +82,43 @@ struct RecipeEntity: AppEntity {
 @available(iOS 18.0, *)
 extension RecipeEntity: IndexedEntity {}
 
-/// Recipe search by name or ingredient.
+/// Recipe search by name or ingredient. Off the main thread, in its own model context: the system asks for
+/// suggestions at launch (`updateAppShortcutParameters`), and making 30 entities with thumbnails held the first
+/// seconds of the app.
 struct RecipeQuery: EntityStringQuery {
-    @MainActor
     func entities(for identifiers: [RecipeEntity.ID]) async throws -> [RecipeEntity] {
-        let ids = Set(identifiers)
-        return RecipeStore.all().filter { ids.contains($0.id) }.map(RecipeEntity.init)
+        await Self.background { context in
+            ((try? context.fetch(Recipe.withIDs(identifiers))) ?? [])
+                .filter { !$0.trashed && !$0.offSpace }
+                .sorted { $0.title < $1.title }
+                .map(RecipeEntity.init)
+        }
     }
 
-    @MainActor
     func entities(matching string: String) async throws -> [RecipeEntity] {
-        RecipeTextSearch.filter(RecipeStore.all(), query: string).prefix(30).map(RecipeEntity.init)
+        await Self.background { RecipeTextSearch.filter(RecipeStore.all(in: $0), query: string).prefix(30).map(RecipeEntity.init) }
     }
 
-    @MainActor
     func suggestedEntities() async throws -> [RecipeEntity] {
-        // Recently viewed first; then by name.
-        RecipeStore.all()
-            .sorted { ($0.lastViewedAt ?? .distantPast, $1.title) > ($1.lastViewedAt ?? .distantPast, $0.title) }
-            .prefix(30)
-            .map(RecipeEntity.init)
+        // Recently viewed first; then by name. Sorted and cut by the store: reading every recipe held the shared
+        // store for tens of ms at launch.
+        await Self.background { context in
+            var top = FetchDescriptor<Recipe>(predicate: #Predicate { !$0.trashed && !$0.offSpace },
+                                              sortBy: [SortDescriptor(\.lastViewedAt, order: .reverse), SortDescriptor(\.title)])
+            top.fetchLimit = 30
+            return ((try? context.fetch(top)) ?? []).map(RecipeEntity.init)
+        }
+    }
+
+    /// `body` with a model context of its own, off the main thread.
+    private static func background(_ body: @escaping @Sendable (ModelContext) -> [RecipeEntity]) async -> [RecipeEntity] {
+        let container = PankoStore.container
+        return await Task.detached(priority: .userInitiated) {
+            StoreTrace.span("entities") {
+                let context = ModelContext(container)
+                return withExtendedLifetime(context) { body(context) }
+            }
+        }.value
     }
 }
 
@@ -109,7 +127,9 @@ struct RecipeQuery: EntityStringQuery {
 enum RecipeStore {
     static var context: ModelContext { PankoStore.context }
 
-    static func all() -> [Recipe] {
+    static func all() -> [Recipe] { all(in: context) }
+
+    nonisolated static func all(in context: ModelContext) -> [Recipe] {
         (try? context.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { !$0.trashed && !$0.offSpace }, sortBy: [SortDescriptor(\.title)]))) ?? []
     }
 

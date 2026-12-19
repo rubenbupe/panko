@@ -42,9 +42,7 @@ final class IslandWordmarkWindow: UIWindow {
         windowLevel = .statusBar + 1
         backgroundColor = .clear
         isUserInteractionEnabled = false
-        let host = UIHostingController(rootView: IslandWordmarkView())
-        host.view.backgroundColor = .clear
-        rootViewController = host
+        rootViewController = IslandWordmarkController()
         isHidden = false
     }
 
@@ -55,23 +53,29 @@ final class IslandWordmarkWindow: UIWindow {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { nil }
 }
 
-private struct IslandWordmarkView: View {
-    var body: some View {
-        GeometryReader { geo in
-            // (Inset read from the window: inside `ignoresSafeArea` the GeometryReader reports zero.)
-            let inset = IslandWordmarkWindow.shared?.safeAreaInsets.top ?? 0
-            let portrait = geo.size.height > geo.size.width
-            if UIDevice.current.userInterfaceIdiom == .phone, portrait, let y = Self.cutoutCenterY(topInset: inset) {
-                Image("IslandWordmark")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: Self.height)
-                    .position(x: geo.size.width / 2, y: y)
-                    .accessibilityHidden(true)
-            }
+/// Read the inset after UIKit lays out the window. Querying the window from a
+/// SwiftUI body re-enters the status bar preferences of that same hosting view.
+private final class IslandWordmarkController: UIViewController {
+    private let wordmark = UIImageView(image: UIImage(named: "IslandWordmark"))
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .clear
+        wordmark.isAccessibilityElement = false
+        wordmark.contentMode = .scaleAspectFit
+        view.addSubview(wordmark)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let bounds = view.bounds
+        guard UIDevice.current.userInterfaceIdiom == .phone, bounds.height > bounds.width,
+              let y = Self.cutoutCenterY(topInset: view.safeAreaInsets.top) else {
+            wordmark.isHidden = true
+            return
         }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
+        wordmark.isHidden = false
+        wordmark.frame = CGRect(x: 0, y: y - Self.height / 2, width: bounds.width, height: Self.height)
     }
 
     /// Wordmark height (~42×14 pt visible). Deliberately small so it fits with margin even in islands

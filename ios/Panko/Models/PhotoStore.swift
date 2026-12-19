@@ -77,6 +77,9 @@ final class ImageCache: @unchecked Sendable {
             kCGImageSourceThumbnailMaxPixelSize: maxPixel,
         ] as CFDictionary
         guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbOptions) else { return nil }
-        return UIImage(cgImage: cg)
+        // In the display's native format here, off the main thread: otherwise drawing it the first time converts it
+        // on the main thread.
+        let image = UIImage(cgImage: cg)
+        return image.preparingForDisplay() ?? image
     }
 }

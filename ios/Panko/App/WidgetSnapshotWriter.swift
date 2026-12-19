@@ -61,6 +61,17 @@ final class WidgetSnapshotWriter {
         }
     }
 
+    /// Apply shopping edits before sync. Otherwise coalesce the snapshot with
+    /// incoming saves so its SwiftData fetch stays out of the first frame.
+    func refreshOnActivation() async {
+        guard container != nil else { return }
+        if WidgetStore.pendingToggles().isEmpty {
+            schedule()
+        } else {
+            await refreshNow()
+        }
+    }
+
     /// Applies the widget queue and rewrites the snapshot now (if another is in progress, it repeats when done).
     func refreshNow() async {
         guard let container else { return }
@@ -81,7 +92,7 @@ final class WidgetSnapshotWriter {
         let previous = lastWritten
 
         let written = await Task.detached(priority: .utility) { () -> Data? in
-            let snapshot = Self.build(container: container, accentLight: light, accentDark: dark)
+            let snapshot = StoreTrace.span("widgets") { Self.build(container: container, accentLight: light, accentDark: dark) }
             guard let data = try? WidgetStore.encoder.encode(snapshot) else { return nil }
             // `generatedAt` always changes: compare without it so widgets aren't reloaded for nothing.
             var comparable = snapshot
@@ -131,9 +142,10 @@ final class WidgetSnapshotWriter {
         let keys = (0..<planDays).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }.map(WidgetDates.key)
         let keySet = Set(keys)
 
-        // Plan: history is small; filtered in memory by the days of interest.
-        let entries = ((try? context.fetch(FetchDescriptor<MealPlanEntry>(predicate: #Predicate { !$0.trashed && !$0.offSpace }))) ?? [])
-            .filter { keySet.contains($0.day) }
+        // Plan: only the days of interest (the whole history held the shared store at launch).
+        let entries = ((try? context.fetch(FetchDescriptor<MealPlanEntry>(predicate: #Predicate {
+            !$0.trashed && !$0.offSpace && keys.contains($0.day)
+        }))) ?? []).filter { keySet.contains($0.day) }
         let recipeIDs = Array(Set(entries.compactMap(\.recipeID)))
         let recipes = (try? context.fetch(FetchDescriptor<Recipe>(
             predicate: #Predicate { recipeIDs.contains($0.id) && !$0.trashed && !$0.offSpace }))) ?? []

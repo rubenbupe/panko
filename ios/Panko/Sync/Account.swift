@@ -295,9 +295,12 @@ final class AccountStore {
     private func apply(spaces items: [JSONValue]) {
         let new = items.compactMap(SpaceInfo.init)
         let removed = Set(spaces.map(\.id)).subtracting(new.map(\.id))
-        spaces = new.sorted { ($0.isPersonal ? 0 : 1, $0.name) < ($1.isPersonal ? 0 : 1, $1.name) }
+        let sorted = new.sorted { ($0.isPersonal ? 0 : 1, $0.name) < ($1.isPersonal ? 0 : 1, $1.name) }
         spacesFetchedAt = Date()
-        defaults.set(try? JSONEncoder().encode(spaces), forKey: "account.spaces")
+        if spaces != sorted {
+            spaces = sorted
+            defaults.set(try? JSONEncoder().encode(spaces), forKey: "account.spaces")
+        }
         // Spaces that disappear: their local data is deleted (AR §5.10).
         for id in removed { SyncEngine.shared.removeLocalData(spaceID: id) }
         if let active = activeSpaceID, !spaces.contains(where: { $0.id == active }) { activeSpaceID = personalSpaceID }

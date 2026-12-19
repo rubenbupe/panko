@@ -11,7 +11,6 @@ struct RecipeListScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scopesSearch) private var scopesSearch
     @Environment(\.openRecipe) private var openRecipe
-    @Query(filter: #Predicate<Recipe> { !$0.trashed && !$0.offSpace }) private var recipes: [Recipe]
     @Query(filter: #Predicate<RecipeCollection> { !$0.trashed && !$0.offSpace }, sort: \RecipeCollection.name)
     private var collections: [RecipeCollection]
     @Query(filter: #Predicate<Tag> { !$0.trashed && !$0.offSpace }, sort: \Tag.name) private var tags: [Tag]
@@ -33,6 +32,9 @@ struct RecipeListScreen: View {
     @State private var pankoFile: PankoFile?
     @State private var pankoName = ""
     @State private var exportError: String?
+
+    /// Visible recipes (`RecipeLibrary`: a `@Query` here fetched them all again on every redraw).
+    private var recipes: [Recipe] { RecipeLibrary.shared(context).recipes }
 
     private var folder: RecipeCollection? {
         if case .folder(let id) = filter { return collections.first { $0.id == id } }
@@ -60,12 +62,17 @@ struct RecipeListScreen: View {
         }
         switch sort {
         case .name:
-            return list.sorted {
-                let order = $0.title.localizedStandardCompare($1.title)
-                return ascending ? order != .orderedDescending : order == .orderedDescending
-            }
+            return list.map { ($0.title, $0) }
+                .sorted {
+                    let order = $0.0.localizedStandardCompare($1.0)
+                    return ascending ? order != .orderedDescending : order == .orderedDescending
+                }
+                .map(\.1)
         case .date:
-            return list.sorted { ascending ? $0.createdAt < $1.createdAt : $0.createdAt > $1.createdAt }
+            // Keys read once (a model property read is not free, and a sort reads them n·log n times).
+            return list.map { ($0.createdAt, $0) }
+                .sorted { ascending ? $0.0 < $1.0 : $0.0 > $1.0 }
+                .map(\.1)
         }
     }
 
@@ -75,6 +82,7 @@ struct RecipeListScreen: View {
 
     var body: some View {
         let items = visible
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if !tagFilter.isEmpty { activeTagFilter }
@@ -109,11 +117,25 @@ struct RecipeListScreen: View {
             .padding(.bottom, 24)
             .animation(.snappy, value: layout)
         }
+        #if DEBUG
+        // -autoScroll: scrolls the page from top to bottom, a row every two frames (scrolling measurements).
+        .task {
+            guard LaunchArgs.has("-autoScroll") else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            NSLog("[Perf] autoScroll start")
+            for recipe in items {
+                proxy.scrollTo(recipe.id, anchor: .top)
+                try? await Task.sleep(for: .milliseconds(16))
+            }
+            NSLog("[Perf] autoScroll end")
+        }
+        #endif
+        }
         .background(Color.screenBackground)
         .navigationTitle(title)
-        .toolbar { toolbar }
+        .toolbar { toolbar(items) }
         .safeAreaInset(edge: .bottom) {
-            if selecting { selectionBar }
+            if selecting { selectionBar(items) }
         }
         .pdfExport($pdfExport)
         .pankoFileExporter(document: $pankoFile, defaultFilename: pankoName) { exportError = $0.localizedDescription }
@@ -179,10 +201,11 @@ struct RecipeListScreen: View {
         }
     }
 
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+    /// `items`: `visible`, worked out once per redraw.
+    @ToolbarContentBuilder private func toolbar(_ items: [Recipe]) -> some ToolbarContent {
         if selecting {
             ToolbarItem(placement: .topBarLeading) { Group {
-                let all = visible.map(\.id)
+                let all = items.map(\.id)
                 Button(selection.count == all.count && !all.isEmpty ? "Ninguna" : "Todas") {
                     selection = selection.count == all.count ? [] : Set(all)
                 }
@@ -200,14 +223,14 @@ struct RecipeListScreen: View {
                     .tint(.primary)
                     .accessibilityLabel("Añadir receta")
                 }
-                Menu { optionsMenu } label: { NavDisc(systemImage: "ellipsis") }
+                Menu { optionsMenu(items) } label: { NavDisc(systemImage: "ellipsis") }
                 .tint(.primary)
                     .accessibilityLabel("Opciones")
             }.tint(.primary) }
         }
     }
 
-    @ViewBuilder private var optionsMenu: some View {
+    @ViewBuilder private func optionsMenu(_ items: [Recipe]) -> some View {
         ControlGroup {
             Button { withAnimation(.snappy) { layout = .grid } } label: {
                 Label("Cuadrícula", systemImage: layout == .grid ? "square.grid.2x2.fill" : "square.grid.2x2")
@@ -235,10 +258,10 @@ struct RecipeListScreen: View {
         }
         Section {
             // From what the page shows: this folder or tag (or all), with the tag filter applied.
-            Button { if let pick = visible.randomElement() { openRecipe(pick) } } label: {
+            Button { if let pick = items.randomElement() { openRecipe(pick) } } label: {
                 Label("Receta al azar", systemImage: "dice")
             }
-            .disabled(visible.isEmpty)
+            .disabled(items.isEmpty)
         }
         if let folder {
             Section {
@@ -296,8 +319,8 @@ struct RecipeListScreen: View {
         }
     }
 
-    private var selectionBar: some View {
-        let chosen = visible.filter { selection.contains($0.id) }
+    private func selectionBar(_ items: [Recipe]) -> some View {
+        let chosen = items.filter { selection.contains($0.id) }
         return HStack(spacing: 12) {
             Button { sheet = .organize(chosen) } label: {
                 ViewThatFits(in: .horizontal) {

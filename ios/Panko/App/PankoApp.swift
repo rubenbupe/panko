@@ -15,9 +15,11 @@ struct PankoApp: App {
     #endif
 
     init() {
+        #if DEBUG
+        HangWatchdog.startIfRequested()
+        #endif
         Prefs.registerDefaults()
         AppAccent.migrateStoredValues()
-        AudioMixing.keepOthersPlaying()
         UNUserNotificationCenter.current().delegate = TimerNotificationPresenter.shared
         #if DEBUG
         if let raw = LaunchArgs.value("-accent"), let accent = AppAccent(rawValue: raw) ?? AppAccent.legacy[raw] {
@@ -29,13 +31,13 @@ struct PankoApp: App {
             container = PankoStore.inMemory()
             return
         }
-        container = PankoStore.container
+        container = Self.trace("store") { PankoStore.container }
         guard StoreRecovery.message == nil else { return }
         if LaunchArgs.has("-seedSampleData") {
             SampleData.seedIfEmpty(container.mainContext)
         }
-        SyncEngine.shared.attach(container)
-        OneTimeCleanup.run(container.mainContext)
+        Self.trace("attach") { SyncEngine.shared.attach(container) }
+        Self.trace("cleanup") { OneTimeCleanup.run(container.mainContext) }
         #if DEBUG
         // -loginEmail <email> -loginPassword <password> [-serverURL <url>]: signs in on launch (tests).
         if let email = LaunchArgs.value("-loginEmail"), let password = LaunchArgs.value("-loginPassword"),
@@ -95,10 +97,28 @@ struct PankoApp: App {
             }
         }
         #endif
-        SyncEngine.shared.accountChanged()
-        SpotlightIndexer.shared.start(container: container)
-        WidgetSnapshotWriter.shared.start(container: container)
-        PankoShortcuts.updateAppShortcutParameters()
+        // attach already applied visibility. The active scene starts realtime and sync
+        // after widget toggles, and background launches have their own sync handlers.
+        if AppSection.launch == .recipes, UIDevice.current.userInterfaceIdiom == .phone,
+           UIApplication.shared.applicationState != .background {
+            RecipeLibrary.shared(container.mainContext).prepareForLaunch()
+        }
+        Self.trace("spotlight") { SpotlightIndexer.shared.start(container: container) }
+        Self.trace("widgets") { WidgetSnapshotWriter.shared.start(container: container) }
+        // The system then asks for the suggested recipes (`RecipeQuery`): not while the first screen loads.
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            PankoShortcuts.updateAppShortcutParameters()
+        }
+    }
+
+    /// DEBUG launch timings (`-hangWatch`); a plain call otherwise.
+    private static func trace<T>(_ name: String, _ body: () throws -> T) rethrows -> T {
+        #if DEBUG
+        return try LaunchTrace.measure(name, body)
+        #else
+        return try body()
+        #endif
     }
 
     var body: some Scene {
@@ -135,7 +155,7 @@ struct PankoApp: App {
                     AppIconSync.apply(AppIconChoice.effective)
                 }
                 Task {
-                    await WidgetSnapshotWriter.shared.refreshNow()
+                    await WidgetSnapshotWriter.shared.refreshOnActivation()
                     if AccountStore.shared.isSignedIn {
                         RealtimeClient.shared.start()
                         RemotePush.register()

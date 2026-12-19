@@ -3,14 +3,8 @@ import SwiftData
 
 /// Root of the Recipes tab: recently viewed, folders and tags (Collections).
 struct CollectionsView: View {
-    @AppStorage(Prefs.showUnsorted) private var showUnsorted = true
     @Environment(\.modelContext) private var context
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Query(filter: #Predicate<Recipe> { !$0.trashed && !$0.offSpace }, sort: \Recipe.title) private var recipes: [Recipe]
-    @Query(filter: #Predicate<RecipeCollection> { !$0.trashed && !$0.offSpace }, sort: \RecipeCollection.name)
-    private var collections: [RecipeCollection]
-    @Query(filter: #Predicate<Tag> { !$0.trashed && !$0.offSpace }, sort: \Tag.name) private var tags: [Tag]
-
     @State private var sheet: RecipeSheet?
     @State private var deleting: [Recipe]?
     @State private var newFolder = false
@@ -18,29 +12,9 @@ struct CollectionsView: View {
     @State private var deletingFolder: RecipeCollection?
     @State private var deletingTag: Tag?
 
-    /// Bumped when the cook history changes, so "Recently cooked" re-reads it.
-    @State private var historyTick = 0
-
-    /// Recently cooked (cook mode history) or, if there's none yet, recently viewed.
-    private var recent: (title: LocalizedStringKey, systemImage: String, recipes: [Recipe]) {
-        _ = historyTick
-        return RecentRecipes.list(recipes, limit: 10)
-    }
-
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                CookResumeCard()
-                if !recent.recipes.isEmpty { recentSection }
-                foldersSection
-                if !tags.isEmpty { tagsSection }
-                if recipes.isEmpty { emptyState }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 32)
-        }
-        .background(Color.screenBackground)
+        LibraryContent(sheet: $sheet, deleting: $deleting, renaming: $renaming,
+                       deletingFolder: $deletingFolder, deletingTag: $deletingTag)
         .navigationTitle("Recetas")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { Group { SpaceSwitcherMenu() }.tint(.primary) }
@@ -51,20 +25,11 @@ struct CollectionsView: View {
                         .accessibilityLabel("Ajustes")
                 }.tint(.primary) }
             }
-            ToolbarItem(placement: .topBarTrailing) { Group {
-                Menu {
-                    Section { AddRecipeMenuItems(sheet: $sheet) }
-                    Section {
-                        Button { newFolder = true } label: { Label("Nueva carpeta", systemImage: "folder.badge.plus") }
-                        Button { sheet = .newTag } label: { Label("Nueva etiqueta", systemImage: "tag") }
-                    }
-                } label: { NavDisc(systemImage: "plus") }
-                .tint(.primary)
-                .accessibilityLabel("Añadir")
-            }.tint(.primary) }
+            ToolbarItem(placement: .topBarTrailing) {
+                LibraryAddMenu(sheet: $sheet, newFolder: $newFolder)
+            }
         }
         .recipeActionHost(sheet: $sheet, deleting: $deleting)
-        .onReceive(NotificationCenter.default.publisher(for: CookHistory.didChange)) { _ in historyTick += 1 }
         .newFolderAlert(isPresented: $newFolder)
         .folderRenameAlert(collection: $renaming)
         .folderDeleteDialog(collection: $deletingFolder)
@@ -79,10 +44,92 @@ struct CollectionsView: View {
             Text("Las recetas no se borran.")
         }
     }
+}
+
+private struct LibraryAddMenu: View {
+    @Binding var sheet: RecipeSheet?
+    @Binding var newFolder: Bool
+    @State private var scannerAvailable = false
+
+    var body: some View {
+        Menu {
+            Section { AddRecipeMenuItems(sheet: $sheet, scannerAvailable: scannerAvailable) }
+            Section {
+                Button { newFolder = true } label: { Label("Nueva carpeta", systemImage: "folder.badge.plus") }
+                Button { sheet = .newTag } label: { Label("Nueva etiqueta", systemImage: "tag") }
+            }
+        } label: { NavDisc(systemImage: "plus") }
+        .tint(.primary)
+        .accessibilityLabel("Añadir")
+        // Checking VisionKit can load the camera framework during the first toolbar layout.
+        .task {
+            await Task.yield()
+            scannerAvailable = DocumentScannerView.isSupported
+        }
+    }
+}
+
+private struct UnsortedFolderLink: View {
+    let count: Int
+    let entries: [RecipeLibrary.Entry]
+    @AppStorage(Prefs.showUnsorted) private var showUnsorted = true
+
+    var body: some View {
+        if showUnsorted {
+            NavigationLink(value: RecipeFilter.unsorted) {
+                FolderTile(name: String(localized: "Sin carpeta"), count: count, entries: entries, muted: true)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+/// Keep toolbar and presentation state changes out of the grid's SwiftData queries.
+private struct LibraryContent: View {
+    @Binding var sheet: RecipeSheet?
+    @Binding var deleting: [Recipe]?
+    @Binding var renaming: RecipeCollection?
+    @Binding var deletingFolder: RecipeCollection?
+    @Binding var deletingTag: Tag?
+    @Environment(\.modelContext) private var context
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var folders: RecipeLibrary.FolderIndex { RecipeLibrary.shared(context).folders }
+    private var tags: [Tag] { folders.tags }
+
+    /// Display metadata only. Full recipes are resolved for the recent cards.
+    private var recipes: [RecipeLibrary.Entry] { folders.contents.all }
+
+    /// Bumped when the cook history changes, so "Recently cooked" re-reads it.
+    @State private var historyTick = 0
+
+    /// Recently cooked (cook mode history) or, if there's none yet, recently viewed.
+    private var recent: (title: LocalizedStringKey, systemImage: String, recipes: [Recipe]) {
+        _ = historyTick
+        let row = RecentRecipes.list(recipes, limit: 10)
+        return (row.title, row.systemImage, RecipeLibrary.shared(context).resolveRecent(row.recipes))
+    }
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 26) {
+                CookResumeCard()
+                let latest = recent
+                if !latest.recipes.isEmpty { recentSection(latest) }
+                foldersSection
+                if !tags.isEmpty { tagsSection }
+                if recipes.isEmpty { emptyState }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
+        }
+        .background(Color.screenBackground)
+        .onReceive(NotificationCenter.default.publisher(for: CookHistory.didChange)) { _ in historyTick += 1 }
+    }
 
     // MARK: - Sections
 
-    private var recentSection: some View {
+    private func recentSection(_ recent: (title: LocalizedStringKey, systemImage: String, recipes: [Recipe])) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: recent.title, systemImage: recent.systemImage)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -108,25 +155,20 @@ struct CollectionsView: View {
     }
 
     private var foldersSection: some View {
-        // One pass over the recipes for every folder (filtering per folder was folders × recipes on each redraw).
-        var byFolder: [UUID: [Recipe]] = [:]
-        var unsorted: [Recipe] = []
-        for r in recipes {
-            if r.collectionIDs.isEmpty { unsorted.append(r) }
-            for id in r.collectionIDs { byFolder[id, default: []].append(r) }
-        }
+        let index = folders
+        let unsorted = index.contents.unsorted
         return VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: "Carpetas")
             LazyVGrid(columns: folderColumns, spacing: 18) {
                 NavigationLink(value: RecipeFilter.all) {
-                    FolderTile(name: String(localized: "Todas las recetas"), count: recipes.count, previews: previews(recipes))
+                    FolderTile(name: String(localized: "Todas las recetas"), count: recipes.count, entries: previews(recipes))
                 }
                 .buttonStyle(.plain)
 
-                ForEach(collections) { c in
-                    let inside = byFolder[c.id] ?? []
+                ForEach(index.collections) { c in
+                    let inside = index.contents.byFolder[c.id] ?? []
                     NavigationLink(value: RecipeFilter.folder(c.id)) {
-                        FolderTile(name: c.name, count: inside.count, previews: previews(inside))
+                        FolderTile(name: c.name, count: inside.count, entries: previews(inside))
                     }
                     .buttonStyle(.plain)
                     .neutralContextMenu {
@@ -135,12 +177,7 @@ struct CollectionsView: View {
                     }
                 }
 
-                if showUnsorted {
-                    NavigationLink(value: RecipeFilter.unsorted) {
-                        FolderTile(name: String(localized: "Sin carpeta"), count: unsorted.count, previews: previews(unsorted), muted: true)
-                    }
-                    .buttonStyle(.plain)
-                }
+                UnsortedFolderLink(count: unsorted.count, entries: previews(unsorted))
             }
         }
     }
@@ -185,8 +222,18 @@ struct CollectionsView: View {
     }
 
     /// Recipes with a photo first, so the folder's cards look nice.
-    private func previews(_ list: [Recipe]) -> [Recipe] {
-        Array((list.filter(\.hasMainImage) + list.filter { !$0.hasMainImage }).prefix(FolderArt.maxCards))
+    private func previews(_ list: [RecipeLibrary.Entry]) -> [RecipeLibrary.Entry] {
+        var covers: [RecipeLibrary.Entry] = []
+        var placeholders: [RecipeLibrary.Entry] = []
+        for recipe in list {
+            if recipe.hasMainImage {
+                covers.append(recipe)
+                if covers.count == FolderArt.maxCards { return covers }
+            } else if placeholders.count < FolderArt.maxCards {
+                placeholders.append(recipe)
+            }
+        }
+        return covers + placeholders.prefix(FolderArt.maxCards - covers.count)
     }
 }
 
@@ -212,11 +259,18 @@ enum RecipeSearch {
     }
 }
 
+protocol RecentRecipe {
+    var id: UUID { get }
+    var lastViewedAt: Date? { get }
+}
+
+extension Recipe: RecentRecipe {}
+
 /// "Recent" in the library: recently cooked (cook mode history, this device only) or, if there's none yet,
 /// recently viewed.
 enum RecentRecipes {
-    static func list(_ recipes: [Recipe], limit: Int) -> (title: LocalizedStringKey, systemImage: String, recipes: [Recipe]) {
-        let cooked = CookHistory.cooked
+    static func list<T: RecentRecipe>(_ recipes: [T], limit: Int, cooked: [UUID: Date] = CookHistory.cooked)
+        -> (title: LocalizedStringKey, systemImage: String, recipes: [T]) {
         let byCooked = recipes.filter { cooked[$0.id] != nil }.sorted { cooked[$0.id]! > cooked[$1.id]! }
         if !byCooked.isEmpty { return ("Cocinadas hace poco", "frying.pan", Array(byCooked.prefix(limit))) }
         let viewed = recipes.filter { $0.lastViewedAt != nil }.sorted { $0.lastViewedAt! > $1.lastViewedAt! }

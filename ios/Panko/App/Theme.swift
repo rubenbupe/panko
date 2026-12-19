@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import UniformTypeIdentifiers
 import ImageIO
 import UIKit
@@ -238,6 +239,8 @@ struct RecipeImage: View {
     /// Lazy loading of the bytes: only called if the thumbnail isn't cached. `imageData` lives in
     /// external storage and reading it on every redraw (while scrolling) made lists janky.
     private let load: () -> Data?
+    /// Off the main thread, before `load`: the cover from the store in a context of its own.
+    private var stored: (@Sendable () -> Data?)?
     private let hash: String?
     var cornerRadius: CGFloat = 12
     /// Long side in pixels of the decoded thumbnail.
@@ -263,12 +266,19 @@ struct RecipeImage: View {
         self.artworkShift = artworkShift
     }
 
+    /// Bytes read off the main thread: the photo store, then the saved cover.
+    private var file: (@Sendable () -> Data?)? {
+        guard let hash else { return nil }
+        let stored = stored
+        return { @Sendable in PhotoStore.data(hash) ?? stored?() }
+    }
+
     var body: some View {
         // `Color.clear` takes exactly the proposed frame; the photo is clipped to it. Without this, a
         // portrait photo with `scaledToFill` grows beyond the caller's `.frame` and overflows.
         Color.clear
             .overlay {
-                CachedPhoto(key: hash, maxPixel: maxPixel, file: hash.map { h in { PhotoStore.data(h) } }, load: load) {
+                CachedPhoto(key: hash, maxPixel: maxPixel, file: file, load: load) {
                     RecipeArtwork(title: title, glyphShift: artworkShift)
                 }
             }
@@ -280,13 +290,30 @@ extension RecipeImage {
     /// The recipe's photo, or its `RecipeArtwork` when it has none.
     init(recipe: Recipe, cornerRadius: CGFloat = 12, maxPixel: CGFloat = 900, artworkShift: CGFloat = 0) {
         if let hash = recipe.imageHash {
-            // With a hash the bytes aren't touched unless it's missing from the cache.
+            // With a hash the bytes aren't touched unless it's missing from the cache. Then they're read off the main
+            // thread (opening the app read every visible cover's file on it); `load` only for a cover not saved yet.
             self.init(load: { [weak recipe] in recipe?.imageData }, hash: hash, cornerRadius: cornerRadius,
                       maxPixel: maxPixel, title: recipe.title, artworkShift: artworkShift)
+            if let container = recipe.modelContext?.container {
+                let id = recipe.id
+                stored = { Self.storedCover(container, id: id, hash: hash) }
+            }
         } else {
             let data = recipe.imageData
             self.init(load: { data }, hash: data.map { "\($0.count)-\($0.prefix(64).hashValue)" },
                       cornerRadius: cornerRadius, maxPixel: maxPixel, title: recipe.title, artworkShift: artworkShift)
+        }
+    }
+}
+
+extension RecipeImage {
+    /// The saved cover bytes of recipe `id` if its cover is still `hash`, read in a context of its own.
+    nonisolated static func storedCover(_ container: ModelContainer, id: UUID, hash: String) -> Data? {
+        StoreTrace.span("storedCover") {
+            let context = ModelContext(container)
+            var descriptor = FetchDescriptor<Recipe>(predicate: #Predicate { $0.id == id && $0.imageHash == hash })
+            descriptor.fetchLimit = 1
+            return (try? context.fetch(descriptor))?.first?.imageData
         }
     }
 }
