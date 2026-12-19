@@ -55,6 +55,8 @@ struct DiscoverView: View {
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
+                        // In a scroll view so "pull down to refresh" (the text below) works.
+                        ScrollView {
                         ContentUnavailableView {
                             Label("Sin recetas", systemImage: "safari")
                         } description: {
@@ -65,6 +67,9 @@ struct DiscoverView: View {
                             Button(String(localized: "Actualizar Descubrir", defaultValue: "Actualizar", comment: "volver a pedir las entradas de los feeds")) { Task { await store.refresh(feeds: feeds) } }
                                 .accentProminentButton().buttonBorderShape(.capsule)
                         }
+                        .containerRelativeFrame([.horizontal, .vertical])
+                        }
+                        .refreshable { await store.refresh(feeds: feeds) }
                     }
                 } else if showsFeed {
                     DiscoverFeedView(

@@ -115,7 +115,7 @@ struct ProgressiveBlur: ViewModifier {
                     layer.draw(photo, in: bounds)
                 }
             } symbols: {
-                content.frame(width: proxy.size.width, height: proxy.size.height).tag(0)
+                content.frame(width: proxy.size.width, height: proxy.size.height).drawingGroup().tag(0)
             }
         }
         .overlay {
