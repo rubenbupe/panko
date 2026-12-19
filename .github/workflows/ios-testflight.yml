@@ -15,7 +15,8 @@
 #   IOS_TEAM_ID        Apple team ID (paid team)
 #   IOS_BUNDLE_ID      the app's bundle ID (ios/Config/Local.xcconfig.example → PANKO_BUNDLE_ID)
 # Optional: IOS_APP_GROUP, IOS_ASSOCIATED_DOMAIN (same as PANKO_APP_GROUP / PANKO_ASSOCIATED_DOMAIN), LOG_MASK.
-# The build number is set by App Store Connect at upload (always one above the last).
+# The version comes from the release tag (see the Version step); the build number is set by App Store Connect at
+# upload (always one above the last).
 name: iOS TestFlight
 
 on:
@@ -48,6 +49,23 @@ jobs:
         if: env.HAS_SECRETS == 'true'
         with:
           persist-credentials: false
+          fetch-depth: 0 # the tags, for the version
+
+      # The app's version (CFBundleShortVersionString) follows the releases: the release's tag on a release, the latest
+      # vX.Y.Z tag otherwise (scheduled and manual runs). Without tags, the project's MARKETING_VERSION stays.
+      - name: Version
+        if: env.HAS_SECRETS == 'true'
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'release' && github.ref_name || '' }}
+        run: |
+          tag="$RELEASE_TAG"
+          if [ -z "$tag" ]; then tag="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -1)"; fi
+          version="${tag#v}"
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "arg=MARKETING_VERSION=$version" >> "$GITHUB_OUTPUT"
+            echo "::notice::Version $version"
+          fi
 
       - name: Select Xcode
         if: env.HAS_SECRETS == 'true'
@@ -118,7 +136,7 @@ jobs:
         run: |
           S="$RUNNER_TEMP/ci"
           xcodebuild archive -project Panko.xcodeproj -scheme Panko -configuration Release \
-            -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Panko.xcarchive" \
+            -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Panko.xcarchive" ${{ steps.version.outputs.arg }} \
             -allowProvisioningUpdates -authenticationKeyPath "$S/key.p8" \
             -authenticationKeyID "$(cat "$S/key_id")" -authenticationKeyIssuerID "$(cat "$S/issuer_id")" \
             > "$S/archive.log" 2>&1 && status=0 || status=$?
