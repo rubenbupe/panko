@@ -189,7 +189,7 @@ _Snapshot: 2026-12-19 (launch, progressive card blur, short store reads and the 
 
 | Feature | iOS | Mac | Android | Web | Notes |
 |---|---|---|---|---|---|
-| Meal plan widget | ✅ | ✅ | ✅ | — | iOS: small, medium, large and lock-screen sizes. Data reaches the widget through the App Group on paid-team builds, or the shared keychain group on free-team builds. Mac: the same widget extension built for Catalyst (sandboxed, same transports); no Live Activities or controls there. Unverified on a signed Mac build. |
+| Meal plan widget | ✅ | ✅ | ✅ | — | iOS: small, medium, large and lock-screen sizes. Data reaches the widget through the App Group on paid-team builds, or the shared keychain group on free-team builds. Mac: the same widget extension built for Catalyst (sandboxed, same transports); no Live Activities or controls there. Unverified on a signed Mac build. iOS 18+ tinted and clear (glass) modes keep recipe photos in full colour; text and icons follow the system tint. |
 | Shopping widget (check items off) | ✅ | ✅ | ✅ | — | Android adds a "+" button. Mac: same extension as the plan widget. |
 | Live Activities / Live Updates (timer, cooking) | ✅ | — | ✅ | — | Android uses promoted ongoing notifications. |
 | Share extension / share target | ✅ | ✅ | ✅ | ✅ | Same row as under Import. |

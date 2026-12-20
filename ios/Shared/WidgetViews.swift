@@ -85,11 +85,11 @@ struct WidgetThumbnail: View {
         .clipShape(RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
     }
 
-    /// In tinted / clear mode (iOS 18+) the photo is shown desaturated instead of as a flat blob.
+    /// In tinted / clear mode (iOS 18+) the photo keeps its colours instead of turning into a flat blob or grey.
     @ViewBuilder
     private static func styled(_ image: Image) -> some View {
         if #available(iOS 18.0, *) {
-            image.widgetAccentedRenderingMode(.desaturated).scaledToFill()
+            image.widgetAccentedRenderingMode(.fullColor).scaledToFill()
         } else {
             image.scaledToFill()
         }
