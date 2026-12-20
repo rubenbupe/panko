@@ -25,6 +25,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      revoke_stale_dev_certs:
+        description: "Also revoke development certificates left by earlier runs (named 'Created via API')"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -130,8 +135,47 @@ jobs:
           EOF
           chmod +x "$S/summary"
 
-      # Signed with Apple's cloud-managed distribution certificate: a development identity would create a new
-      # certificate on every fresh runner until the account hits Apple's limit.
+      # Revokes development certificates through the App Store Connect API: the ones whose SHA-1 is in local_sha1
+      # (this runner's keychain) and, with "true", the leftovers of earlier runs (named "Created via API", useless
+      # since their private keys went with their runners). Prints counts only.
+      - name: Certificate cleanup script
+        if: env.HAS_SECRETS == 'true'
+        run: |
+          cat > "$RUNNER_TEMP/ci/revoke.rb" <<'RUBY'
+          require "openssl"; require "json"; require "base64"; require "net/http"; require "digest"
+          dir, stale = ARGV[0], ARGV[1] == "true"
+          key = OpenSSL::PKey::EC.new(File.read("#{dir}/key.p8"))
+          b64 = ->(x) { Base64.urlsafe_encode64(x, padding: false) }
+          now = Time.now.to_i
+          input = b64.(JSON.generate(alg: "ES256", kid: File.read("#{dir}/key_id").strip, typ: "JWT")) + "." +
+                  b64.(JSON.generate(iss: File.read("#{dir}/issuer_id").strip, iat: now, exp: now + 600, aud: "appstoreconnect-v1"))
+          seq = OpenSSL::ASN1.decode(key.sign(OpenSSL::Digest::SHA256.new, input))
+          sig = seq.value.map { |i| i.value.to_s(2).rjust(32, "\0") }.join
+          token = "#{input}.#{b64.(sig)}"
+          http = Net::HTTP.new("api.appstoreconnect.apple.com", 443); http.use_ssl = true
+          call = ->(req) { req["Authorization"] = "Bearer #{token}"; http.request(req) }
+          res = call.(Net::HTTP::Get.new("/v1/certificates?filter[certificateType]=DEVELOPMENT,IOS_DEVELOPMENT&limit=200"))
+          abort "certificates list failed (#{res.code})" unless res.code == "200"
+          local = File.read("#{dir}/local_sha1").split.map(&:upcase)
+          revoked = 0
+          JSON.parse(res.body)["data"].each do |c|
+            der = Base64.decode64(c["attributes"]["certificateContent"].to_s)
+            mine = local.include?(Digest::SHA1.hexdigest(der).upcase)
+            leftover = stale && c["attributes"]["name"].to_s.include?("Created via API")
+            next unless mine || leftover
+            r = call.(Net::HTTP::Delete.new("/v1/certificates/#{c["id"]}"))
+            revoked += 1 if r.code == "204"
+          end
+          puts "Revoked #{revoked} development certificate(s)"
+          RUBY
+
+      - name: Revoke development certificates left by earlier runs
+        if: env.HAS_SECRETS == 'true' && inputs.revoke_stale_dev_certs
+        run: |
+          S="$RUNNER_TEMP/ci"
+          : > "$S/local_sha1"
+          ruby "$S/revoke.rb" "$S" true
+
       - name: Archive
         if: env.HAS_SECRETS == 'true'
         working-directory: ios
@@ -139,7 +183,6 @@ jobs:
           S="$RUNNER_TEMP/ci"
           xcodebuild archive -project Panko.xcodeproj -scheme Panko -configuration Release \
             -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Panko.xcarchive" ${{ steps.version.outputs.arg }} \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
             -allowProvisioningUpdates -authenticationKeyPath "$S/key.p8" \
             -authenticationKeyID "$(cat "$S/key_id")" -authenticationKeyIssuerID "$(cat "$S/issuer_id")" \
             > "$S/archive.log" 2>&1 && status=0 || status=$?
@@ -157,6 +200,16 @@ jobs:
             > "$S/export.log" 2>&1 && status=0 || status=$?
           "$S/summary" "error:|Upload succeeded|EXPORT (SUCCEEDED|FAILED)" "$S/export.log"
           exit $status
+
+      # Archiving with automatic signing makes a new development certificate on every fresh runner (its private key
+      # is lost with the runner), until the account reaches Apple's limit. Revoke the ones this run's keychain holds.
+      - name: Revoke this run's development certificate
+        if: always() && env.HAS_SECRETS == 'true'
+        run: |
+          S="$RUNNER_TEMP/ci"
+          [ -f "$S/revoke.rb" ] || exit 0
+          security find-identity -v -p codesigning | grep -o '[0-9A-F]\{40\}' > "$S/local_sha1" || true
+          ruby "$S/revoke.rb" "$S" false
 
       - name: Clean up
         if: always()
