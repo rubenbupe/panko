@@ -46,6 +46,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.VerticalFloatingToolbar
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -256,6 +257,13 @@ fun ShoppingScreen(focusAdd: Boolean = false, onFocusConsumed: () -> Unit = {}) 
         undoable(contextRes.getString(R.string.shopping_deleted_item, item.name), listOf(item))
     }
 
+    /** Ends an item's inline edit: an emptied line deletes it, a changed one is read again (quantity, unit, name). */
+    fun editDone(item: ShoppingItemEntity, text: String) {
+        editingId = null
+        if (text.isBlank()) delete(item)
+        else if (text.trim() != ShoppingRepository.displayText(item)) scope.launch { container.shopping.updateText(item, text.trim()) }
+    }
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -376,11 +384,7 @@ fun ShoppingScreen(focusAdd: Boolean = false, onFocusConsumed: () -> Unit = {}) 
                                         item = item,
                                         editing = editingId == item.id,
                                         onEdit = { editingId = item.id },
-                                        onEditDone = { text ->
-                                            editingId = null
-                                            if (text.isBlank()) delete(item)
-                                            else if (text.trim() != ShoppingRepository.displayText(item)) scope.launch { container.shopping.updateText(item, text.trim()) }
-                                        },
+                                        onEditDone = { text -> editDone(item, text) },
                                         onToggle = { toggle(item) },
                                         onSetAisle = { scope.launch { container.shopping.setCategory(item, it) } },
                                         onDelete = { delete(item) },
@@ -429,9 +433,10 @@ fun ShoppingScreen(focusAdd: Boolean = false, onFocusConsumed: () -> Unit = {}) 
                                     SwipeRow(onDelete = { delete(item) }) {
                                         ShoppingRow(
                                             item = item,
-                                            editing = false,
-                                            onEdit = { toggle(item) },
-                                            onEditDone = {},
+                                            // Tapping a bought row edits it too; only its checkbox puts it back on the list.
+                                            editing = editingId == item.id,
+                                            onEdit = { editingId = item.id },
+                                            onEditDone = { text -> editDone(item, text) },
                                             onToggle = { toggle(item) },
                                             onSetAisle = { scope.launch { container.shopping.setCategory(item, it) } },
                                             onDelete = { delete(item) },
@@ -578,7 +583,14 @@ private fun ShoppingRow(
             } else {
                 Column(
                     Modifier.weight(1f)
-                        .combinedClickable(onClick = onEdit, onLongClick = { menu = true }, onLongClickLabel = stringResource(R.string.shopping_change_aisle))
+                        // The text edits the item (TalkBack: "Edit <item>"); checking it off is only the checkbox's.
+                        .combinedClickable(
+                            onClick = onEdit,
+                            onClickLabel = stringResource(R.string.shopping_edit_item, item.name),
+                            role = Role.Button,
+                            onLongClick = { menu = true },
+                            onLongClickLabel = stringResource(R.string.shopping_change_aisle),
+                        )
                         .padding(vertical = 10.dp),
                 ) {
                     val (qty, name) = splitLine(item, decimals)

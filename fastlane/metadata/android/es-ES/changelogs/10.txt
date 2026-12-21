@@ -1,0 +1,1 @@
+Primera versión en F-Droid: la compilación de Panko solo con software libre.

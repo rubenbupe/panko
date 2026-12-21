@@ -157,6 +157,7 @@
     <string name="shopping_clear_confirm">Esvaziar</string>
     <string name="shopping_check_item">Marcar %1$s</string>
     <string name="shopping_uncheck_item">Desmarcar %1$s</string>
+    <string name="shopping_edit_item">Editar %1$s</string>
     <string name="shopping_change_aisle">Mudar seção</string>
     <string name="shopping_aisle">Seção</string>
 

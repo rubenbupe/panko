@@ -85,6 +85,7 @@
 	"plan.shopping.itemOptions": "Opciones de «{name}»",
 	"plan.shopping.aisle": "Pasillo",
 	"plan.shopping.editItem": "Editar «{name}»",
+	"plan.shopping.markBought": "Marcar «{name}» como comprado",
 	"plan.shopping.itemRemoved": "«{name}» quitado de la lista",
 	"plan.shopping.category.produce": "Frutas y verduras",
 	"plan.shopping.category.meat": "Carne y pescado",

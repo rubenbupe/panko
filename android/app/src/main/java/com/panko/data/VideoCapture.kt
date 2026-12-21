@@ -71,7 +71,7 @@ class VideoCaptureException(val platform: VideoPlatform, val loginRequired: Bool
  * web view's cookies, user agent and the page as Referer, and only its audio track (copied, not re-encoded) and a few frames
  * are kept. Temporary files are deleted as soon as they're no longer needed; cancelling the coroutine stops everything.
  */
-class VideoCapture(private val context: Context, private val images: ImageStore, private val ocr: TextOcr = MlKitTextOcr()) {
+class VideoCapture(private val context: Context, private val images: ImageStore, private val ocr: TextOcr? = com.panko.flavor.Flavor.textOcr) {
 
     suspend fun capture(url: String): VideoCaptureResult {
         val platform = VideoPlatform.from(url) ?: throw IOException("not a video link")
@@ -94,7 +94,7 @@ class VideoCapture(private val context: Context, private val images: ImageStore,
             coroutineContext.ensureActive()
             runCatching { downloadBytes(photo, finalUrl, MAX_IMAGE_BYTES) }.getOrNull()?.let(images::jpegFromBytes)
         }
-        val photoText = if (photos.isEmpty()) null else runCatching { ocr.recognizeAll(photos) }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+        val photoText = if (photos.isEmpty()) null else runCatching { ocr?.recognizeAll(photos) }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
 
         var audio: File? = null
         var frames: List<ByteArray> = emptyList()

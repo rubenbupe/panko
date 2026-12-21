@@ -27,17 +27,21 @@ sealed interface SharedMedia {
  *
  * - PDF with extractable text (PdfRenderer, Android 15+) → [RecipeDraft.fromText].
  * - Image, or PDF without text (scanned, or any PDF before Android 15: its first [MAX_PDF_PAGES] pages rendered) →
- *   on-device OCR ([TextOcr], ML Kit) → [OcrTextCleaner] → [RecipeDraft.fromText].
+ *   on-device OCR ([TextOcr], ML Kit; none in the foss flavor) → [OcrTextCleaner] → [RecipeDraft.fromText].
  * - If the local text has no ingredients or steps and the account has server AI ([recognizer]), the AI result is used.
  * - Nothing read: the draft carries the images as photos and [Result.recognized] = false to warn the user.
  */
 class MediaImportService(
     private val context: Context,
     private val images: ImageStore,
-    private val ocr: TextOcr = MlKitTextOcr(),
+    /** On-device OCR; null in builds without one (foss flavor): images then go only to the server [recognizer]. */
+    private val ocr: TextOcr? = com.panko.flavor.Flavor.textOcr,
 ) {
 
     data class Result(val draft: RecipeDraft, val recognized: Boolean)
+
+    /** This build reads text from images on the device (false in the foss flavor: only the server does). */
+    val onDeviceOcr: Boolean get() = ocr != null
 
     /**
      * Server AI recognition from pages/photos (JPEG) and, if any, the text extracted from the PDF.
@@ -54,7 +58,7 @@ class MediaImportService(
     suspend fun fromImages(uris: List<Uri>): Result = withContext(Dispatchers.IO) {
         val jpegs = uris.mapNotNull { images.jpegFromUri(it) }
         require(jpegs.isNotEmpty()) { AppLocale.str(R.string.data_image_read_failed) }
-        val text = ocr.recognizeAll(jpegs.take(MAX_PDF_PAGES))
+        val text = ocr?.recognizeAll(jpegs.take(MAX_PDF_PAGES))
         // No fallback title: a photo's name (IMG_2024…) isn't one.
         resolve(localDraft(text, null), pages = jpegs, extractedText = null, pdf = null)
     }
@@ -71,7 +75,7 @@ class MediaImportService(
         }
         val title = context.uriDisplayName(uri)?.let(::titleFromFileName)
         // No text layer (scanned, or Android < 15 where PdfRenderer can't extract it): OCR of the rendered pages.
-        val localText = text?.takeIf { it.isNotBlank() } ?: ocr.recognizeAll(pages)
+        val localText = text?.takeIf { it.isNotBlank() } ?: ocr?.recognizeAll(pages)
         val result = resolve(localDraft(localText, title), pages, text, pdf = {
             runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
         }, attachPages = false)

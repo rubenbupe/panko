@@ -6,21 +6,11 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.Matrix
 import android.net.Uri
-import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
-import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.ImageProxy
-import androidx.camera.core.resolutionselector.ResolutionSelector
-import androidx.camera.core.resolutionselector.ResolutionStrategy
-import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -72,35 +62,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.google.mediapipe.framework.image.BitmapImageBuilder
-import com.google.mediapipe.tasks.core.BaseOptions
-import com.google.mediapipe.tasks.core.Delegate
-import com.google.mediapipe.tasks.vision.core.RunningMode
-import com.google.mediapipe.tasks.vision.facelandmarker.FaceLandmarker
-import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker
 import com.panko.app.R
-import com.panko.core.FaceSignals
-import com.panko.core.HandJoints
-import com.panko.core.HandPoseClassifier
-import com.panko.core.HandPoseGestureDetector
 import com.panko.core.HandsFreeCommand
-import com.panko.core.MouthOpenDetector
-import com.panko.core.WinkGestureDetector
 import com.panko.data.HandsFreeMode
-import com.panko.data.HandsFreeModels
 import com.panko.ui.components.rememberAppContainer
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 /**
- * Camera hands-free (Settings → Cook mode → Hands-free: face or hand), as iOS HandsFree.swift: the front camera at
- * low resolution (~640×480), ~15 analysed frames per second, MediaPipe's hand or face landmarker on the device. Frames
- * never leave the phone and nothing is recorded. The camera only runs while cook mode is on screen and the app is in
- * the foreground (CameraX bound to the screen's lifecycle) and is released when cook mode closes.
+ * Camera hands-free (Settings → Cook mode → Hands-free: face or hand), as iOS HandsFree.swift. The camera and the
+ * landmark detection are flavor-specific ([CameraHandsFreeBackend]; the full flavor's MediaPipeHandsFree: the front
+ * camera at low resolution, ~15 analysed frames per second, MediaPipe on the device; the foss flavor has none, so
+ * the option is hidden). Frames never leave the phone and nothing is recorded. The camera only runs while cook mode
+ * is on screen and the app is in the foreground and is released when cook mode closes.
  */
 @Stable
 class CameraHandsFreeState {
@@ -147,13 +122,15 @@ fun rememberCameraHandsFree(
     // The model is downloaded the first time (normally already when the mode was chosen in Settings).
     val modelReady = rememberHandsFreeModelReady(if (camera && granted) mode else HandsFreeMode.OFF, onTurnOff)
     if (camera && granted && modelReady) {
-        DisposableEffect(mode, lifecycleOwner) {
-            val engine = HandsFreeCameraEngine(context, mode, sensitivity.toDouble(), state) { currentOnCommand(it) }
-            engine.start(lifecycleOwner)
-            onDispose { engine.stop() }
+        val backend = HandsFreeMode.cameraBackend
+        if (backend != null) {
+            DisposableEffect(mode, lifecycleOwner) {
+                val session = backend.start(context, lifecycleOwner, mode, sensitivity.toDouble(), state) { currentOnCommand(it) }
+                onDispose { session.stop() }
+            }
+            // Sensitivity changes don't restart the camera.
+            LaunchedEffect(sensitivity) { backend.setSensitivity(sensitivity.toDouble()) }
         }
-        // Sensitivity changes don't restart the camera.
-        LaunchedEffect(sensitivity) { HandsFreeCameraEngine.sensitivity = sensitivity.toDouble() }
     }
 
     if (camera && explain) {
@@ -202,20 +179,22 @@ fun rememberCameraHandsFree(
 }
 
 /**
- * Makes sure [mode]'s MediaPipe model is on the device ([HandsFreeModels]): while it downloads, just a loader; if it
- * fails (offline…), a friendly error with Retry or turning hands-free off. True once the model is there (or [mode]
- * doesn't use the camera). Used where the mode is chosen (Settings) and by cook mode.
+ * Makes sure [mode]'s model is on the device ([CameraHandsFreeBackend.ensureModel]): while it downloads, just a loader;
+ * if it fails (offline…), a friendly error with Retry or turning hands-free off. True once the model is there (or
+ * [mode] doesn't use the camera, or this build has no camera hands-free). Used where the mode is chosen (Settings) and
+ * by cook mode.
  */
 @Composable
 fun rememberHandsFreeModelReady(mode: HandsFreeMode, onTurnOff: () -> Unit): Boolean {
     val context = LocalContext.current
-    val model = HandsFreeModels.forMode(mode)?.takeIf { HandsFreeMode.cameraSupported }
+    val backend = HandsFreeMode.cameraBackend
+    val model = mode.takeIf { it.usesCamera && backend != null && HandsFreeMode.cameraSupported }
     val serverUrl = rememberAppContainer().accountStore.serverUrl
-    var ready by remember(model) { mutableStateOf(model == null || HandsFreeModels.isReady(context, model)) }
+    var ready by remember(model) { mutableStateOf(model == null || backend?.isModelReady(context, model) != false) }
     var failed by remember(model) { mutableStateOf(false) }
-    if (model != null && !ready && !failed) {
+    if (model != null && backend != null && !ready && !failed) {
         LaunchedEffect(model) {
-            val result = runCatching { HandsFreeModels.ensure(context.applicationContext, model, serverUrl) }
+            val result = runCatching { backend.ensureModel(context.applicationContext, model, serverUrl) }
             result.exceptionOrNull()?.let { Log.w("PankoHandsFree", "model download", it) }
             ready = result.isSuccess
             failed = result.isFailure
@@ -241,171 +220,6 @@ fun rememberHandsFreeModelReady(mode: HandsFreeMode, onTurnOff: () -> Unit): Boo
 
 private fun hasCameraPermission(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-
-/** CameraX front camera → MediaPipe on its own thread; every mutable field is touched only from [executor]. */
-private class HandsFreeCameraEngine(
-    private val context: Context,
-    private val mode: HandsFreeMode,
-    initialSensitivity: Double,
-    private val state: CameraHandsFreeState,
-    private val emit: (HandsFreeCommand) -> Unit,
-) {
-    private val executor: ExecutorService = Executors.newSingleThreadExecutor()
-    private val main = ContextCompat.getMainExecutor(context)
-    private var provider: ProcessCameraProvider? = null
-    private var analysis: ImageAnalysis? = null
-    @Volatile private var stopped = false
-
-    private var hands: HandLandmarker? = null
-    private var faces: FaceLandmarker? = null
-    private val pose = HandPoseGestureDetector()
-    private var appliedSensitivity = initialSensitivity
-    private var wink = WinkGestureDetector.withSensitivity(initialSensitivity)
-    private val mouth = MouthOpenDetector()
-    private var lastFrame = 0L
-    private var lastTracking: Boolean? = null
-
-    init {
-        sensitivity = initialSensitivity
-    }
-
-    fun start(owner: LifecycleOwner) {
-        val future = ProcessCameraProvider.getInstance(context)
-        future.addListener({
-            if (stopped) return@addListener
-            val p = runCatching { future.get() }.getOrNull()
-            if (p == null || !runCatching { p.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) }.getOrDefault(false)) {
-                state.status = CameraHandsFreeState.Status.UNAVAILABLE
-                return@addListener
-            }
-            val selector = ResolutionSelector.Builder()
-                .setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
-                .build()
-            val a = ImageAnalysis.Builder()
-                .setResolutionSelector(selector)
-                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
-                .build()
-            a.setAnalyzer(executor, ::analyze)
-            try {
-                p.bindToLifecycle(owner, CameraSelector.DEFAULT_FRONT_CAMERA, a)
-                provider = p
-                analysis = a
-                state.status = CameraHandsFreeState.Status.RUNNING
-            } catch (e: Exception) {
-                Log.w(TAG, "bind camera", e)
-                state.status = CameraHandsFreeState.Status.UNAVAILABLE
-            }
-        }, main)
-    }
-
-    fun stop() {
-        stopped = true
-        analysis?.let { a ->
-            a.clearAnalyzer()
-            provider?.unbind(a)
-        }
-        analysis = null
-        if (state.status == CameraHandsFreeState.Status.RUNNING) state.status = CameraHandsFreeState.Status.IDLE
-        state.tracking = false
-        executor.execute {
-            runCatching { hands?.close() }
-            runCatching { faces?.close() }
-            hands = null
-            faces = null
-        }
-        executor.shutdown()
-    }
-
-    private fun analyze(image: ImageProxy) {
-        image.use { frame ->
-            if (stopped) return
-            val now = SystemClock.elapsedRealtime()
-            // ~15 fps is enough for these gestures and spares the battery.
-            if (now - lastFrame < FRAME_INTERVAL_MS) return
-            lastFrame = now
-            val bitmap = runCatching { upright(frame) }.getOrNull() ?: return
-            val time = now / 1000.0
-            val (seen, command) = try {
-                if (mode == HandsFreeMode.HAND) detectHand(bitmap, now, time) else detectFace(bitmap, now, time)
-            } catch (e: Exception) {
-                Log.w(TAG, "landmarker", e)
-                if (hands == null && faces == null) {
-                    // The model couldn't load: release the camera too.
-                    stopped = true
-                    main.execute {
-                        analysis?.let { a -> provider?.unbind(a) }
-                        state.status = CameraHandsFreeState.Status.UNAVAILABLE
-                    }
-                }
-                return
-            }
-            if (seen != lastTracking) {
-                lastTracking = seen
-                main.execute { state.tracking = seen }
-            }
-            if (command != null) main.execute {
-                if (!stopped) {
-                    state.pulse++
-                    emit(command)
-                }
-            }
-        }
-    }
-
-    private fun detectHand(bitmap: Bitmap, ms: Long, time: Double): Pair<Boolean, HandsFreeCommand?> {
-        val landmarker = hands ?: HandLandmarker.createFromOptions(
-            context,
-            HandLandmarker.HandLandmarkerOptions.builder()
-                .setBaseOptions(BaseOptions.builder().setModelAssetBuffer(HandsFreeModels.buffer(context, HandsFreeModels.Model.HAND)).setDelegate(Delegate.CPU).build())
-                .setRunningMode(RunningMode.VIDEO)
-                .setNumHands(1)
-                .build(),
-        ).also { hands = it }
-        val result = landmarker.detectForVideo(BitmapImageBuilder(bitmap).build(), ms)
-        val hand = result.landmarks().firstOrNull()
-        val joints = hand?.let { l -> HandJoints.fromLandmarks(l.map { it.x() }, l.map { it.y() }, bitmap.width, bitmap.height) }
-        return (joints != null) to pose.feed(joints?.let(HandPoseClassifier::classify), time)
-    }
-
-    private fun detectFace(bitmap: Bitmap, ms: Long, time: Double): Pair<Boolean, HandsFreeCommand?> {
-        val landmarker = faces ?: FaceLandmarker.createFromOptions(
-            context,
-            FaceLandmarker.FaceLandmarkerOptions.builder()
-                .setBaseOptions(BaseOptions.builder().setModelAssetBuffer(HandsFreeModels.buffer(context, HandsFreeModels.Model.FACE)).setDelegate(Delegate.CPU).build())
-                .setRunningMode(RunningMode.VIDEO)
-                .setNumFaces(1)
-                .setOutputFaceBlendshapes(true)
-                .build(),
-        ).also { faces = it }
-        if (sensitivity != appliedSensitivity) {
-            appliedSensitivity = sensitivity
-            wink = WinkGestureDetector.withSensitivity(sensitivity)
-        }
-        val result = landmarker.detectForVideo(BitmapImageBuilder(bitmap).build(), ms)
-        val shapes = result.faceBlendshapes().orElse(null)?.firstOrNull()
-        val signals = shapes?.let { list -> FaceSignals.fromBlendshapes(list.associate { it.categoryName() to it.score() }) }
-        val winked = wink.feed(signals?.leftEye, signals?.rightEye, time)
-        val jaw = mouth.feed(signals?.mouth, time)
-        return (signals != null) to (winked ?: jaw)
-    }
-
-    /** The frame upright (as the camera sees it, not mirrored), so landmark x/y match the user's view. */
-    private fun upright(frame: ImageProxy): Bitmap {
-        val raw = frame.toBitmap()
-        val degrees = frame.imageInfo.rotationDegrees
-        if (degrees == 0) return raw
-        val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
-        return Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, false)
-    }
-
-    companion object {
-        private const val TAG = "PankoHandsFree"
-        private const val FRAME_INTERVAL_MS = 66L
-        /** Face-control sensitivity, read on the analysis thread (changes don't restart the camera). */
-        @Volatile var sensitivity: Double = WinkGestureDetector.DEFAULT_SENSITIVITY
-    }
-}
 
 // ---------- UI ----------
 

@@ -124,6 +124,7 @@
     <string name="import_ai_failed_local">Import mit KI fehlgeschlagen: %1$s Stattdessen wurde der lokale Import verwendet.</string>
     <string name="import_pdf_no_text">Das PDF hat keinen auswählbaren Text und wurde als Fotos hinzugefügt. Vervollständige das Rezept im Editor.</string>
     <string name="import_photo_added">Foto zum Entwurf hinzugefügt. Schreib den Rezepttext im Editor oder füge ihn ein.</string>
+    <string name="import_image_text_needs_server">Diese Version liest Text aus Fotos und gescannten PDFs über deinen Panko-Server, der gerade nicht verfügbar ist (abgemeldet, offline oder ohne diese Funktion). Es wurde als Fotos hinzugefügt: Vervollständige das Rezept im Editor.</string>
     <string name="import_feed_offer">%1$s hat einen Rezept-Feed</string>
     <string name="import_feed_follow">Folgen</string>
     <string name="import_feed_following">Du folgst %1$s in Entdecken</string>

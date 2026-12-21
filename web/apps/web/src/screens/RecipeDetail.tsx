@@ -570,12 +570,12 @@ function TabularView({ ingredients, steps, view }: { ingredients: string[]; step
 	if (!tab.rows.length) return <p className="text-muted">{t("recipe.tableEmpty")}</p>;
 	return (
 		<Stack>
-			{/* the table is at least as wide as its columns' minimums and scrolls sideways in its own box: a grid only
-			    as wide as its container would clip its own columns (it rounds its corners with overflow-hidden) and
-			    leave nothing to scroll */}
-			<div className="w-full min-w-0 overflow-x-auto overscroll-x-contain">
+			{/* the table is at least as wide as its columns' minimums and scrolls sideways in its own box, which also
+			    rounds the corners; the ingredients column stays fixed while the steps scroll (as in the apps), so the
+			    grid itself must not clip (overflow-hidden would make it the sticky cells' scroll box) */}
+			<div className="w-full min-w-0 overflow-x-auto overscroll-x-contain rounded-xl">
 				<div
-					className="grid w-full gap-px overflow-hidden rounded-xl bg-line text-sm"
+					className="grid w-full gap-px bg-line text-sm"
 					style={{
 						gridTemplateColumns: `minmax(9rem, max-content) repeat(${tab.columnCount}, minmax(11rem, 1fr))`,
 						minWidth: `calc(9rem + ${tab.columnCount} * (11rem + 1px))`,
@@ -584,7 +584,7 @@ function TabularView({ ingredients, steps, view }: { ingredients: string[]; step
 					aria-label={t("recipe.tableLabel")}
 				>
 					{tab.rows.map((r, i) => (
-						<div key={`i${i}`} role="cell" className="bg-paper px-item py-2 text-body" style={{ gridRow: i + 1, gridColumn: 1 }}>
+						<div key={`i${i}`} role="cell" className="sticky left-0 z-10 border-r border-line bg-paper px-item py-2 text-body" style={{ gridRow: i + 1, gridColumn: 1 }}>
 							<IngredientText line={ingredients[r.ingredient]!} view={view} />
 						</div>
 					))}

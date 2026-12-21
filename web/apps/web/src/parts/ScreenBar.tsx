@@ -9,9 +9,12 @@ import { t } from "../i18n";
  */
 export function ScreenBar({
 	heading = true,
+	search = true,
 	children,
 }: {
 	heading?: boolean;
+	/** the app's search button (false on the search page, which has its own field) */
+	search?: boolean;
 	children: React.ReactNode;
 }) {
 	const { openSearch } = useApp();
@@ -23,7 +26,7 @@ export function ScreenBar({
 			<PageBarTitle heading={heading}>
 				{children}
 			</PageBarTitle>
-			<PageBarSearch look="pill" placeholder={t("library.search.button")} label={t("library.search.label")} onOpen={openSearch} />
+			{search && <PageBarSearch look="pill" placeholder={t("library.search.button")} label={t("library.search.label")} onOpen={openSearch} />}
 		</PageBar>
 	);
 }

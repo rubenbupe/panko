@@ -124,6 +124,7 @@
     <string name="import_ai_failed_local">Importeren met AI is mislukt: %1$s Er is lokaal geïmporteerd.</string>
     <string name="import_pdf_no_text">De pdf heeft geen selecteerbare tekst: hij is als foto’s toegevoegd. Vul het recept aan in de editor.</string>
     <string name="import_photo_added">Foto toegevoegd aan het concept. Typ of plak de tekst van het recept in de editor.</string>
+    <string name="import_image_text_needs_server">Deze versie leest tekst uit foto’s en gescande pdf’s via je Panko-server, die nu niet beschikbaar is (afgemeld, offline of zonder die functie). Het is als foto’s toegevoegd: maak het recept af in de editor.</string>
     <string name="import_feed_offer">%1$s heeft een receptenfeed</string>
     <string name="import_feed_follow">Volgen</string>
     <string name="import_feed_following">Je volgt %1$s in Ontdekken</string>

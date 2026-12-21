@@ -1,0 +1,42 @@
+# DRAFT build recipe for fdroiddata (metadata/com.panko.app.yml). Not submitted: see docs/FDROID.md.
+# Builds the `foss` flavor (free software only, android/README.md) from the release tag.
+AntiFeatures:
+  NonFreeNet:
+    en-US: Importing a recipe from a video link (TikTok, Instagram, YouTube…) reads the platform's public page.
+Categories:
+  - Recipe Manager
+  - Shopping List
+License: AGPL-3.0-only
+SourceCode: https://github.com/rubenbupe/panko
+IssueTracker: https://github.com/rubenbupe/panko/issues
+Changelog: https://github.com/rubenbupe/panko/releases
+
+AutoName: Panko
+
+RepoType: git
+Repo: https://github.com/rubenbupe/panko.git
+
+Builds:
+  - versionName: 0.0.10
+    versionCode: 10
+    commit: v0.0.10
+    subdir: android/app
+    gradle:
+      - foss
+    # The version is otherwise derived from `git describe` (android/README.md → Version); pass it explicitly so the
+    # build never depends on the clone's tags.
+    gradleprops:
+      - pankoVersionName=0.0.10
+      - pankoVersionCode=10
+    # Test fixtures only (recipe-export archives from other apps, used by unit tests that F-Droid doesn't run):
+    # zip files the scanner would report as binaries. Nothing in the app build reads them.
+    scandelete:
+      - shared/vectors/import-fixtures
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+# versionCode isn't a literal in build.gradle.kts (it is X*10000 + Y*100 + Z of the tag vX.Y.Z), so checkupdates
+# can't read it from the source. The reviewer may prefer another UpdateCheckData / VercodeOperation; see
+# docs/FDROID.md → Version code.
+CurrentVersion: 0.0.10
+CurrentVersionCode: 10

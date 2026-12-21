@@ -24,8 +24,12 @@ enum class HandsFreeMode {
     val usesCamera: Boolean get() = this == FACE || this == HAND
 
     companion object {
-        /** MediaPipe (camera modes) needs Android 9; older devices only have Off. */
-        val cameraSupported: Boolean get() = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
+        /** The build's camera hands-free (null in the foss flavor: no MediaPipe). */
+        val cameraBackend: com.panko.ui.cook.CameraHandsFreeBackend? get() = com.panko.flavor.Flavor.cameraHandsFree
+
+        /** Camera modes need a backend in this build and Android 9 (MediaPipe); otherwise only Off. */
+        val cameraSupported: Boolean
+            get() = cameraBackend != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
 
         /** The modes this device can offer. */
         val available: List<HandsFreeMode> get() = entries.filter { !it.usesCamera || cameraSupported }
@@ -255,6 +259,8 @@ class AppPreferences(context: Context) {
                 null -> if (getBoolean("cookHandsFree", false)) wave else null
                 "WAVE" -> wave
                 else -> HandsFreeMode.entries.firstOrNull { it.name == name }
+                    // A camera mode saved where it isn't available (e.g. a backup from the full build) reads as Off.
+                    ?.let { if (it.usesCamera && !HandsFreeMode.cameraSupported) HandsFreeMode.OFF else it }
             }
         },
         { k, v -> putString(k, v.name).remove("cookHandsFree") },

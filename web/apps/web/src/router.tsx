@@ -141,8 +141,19 @@ export function useRoute(): Route {
 				if (root.dataset.nav === dir) delete root.dataset.nav;
 			});
 		};
+		// replace() (a search page's text): the address changes in place, without a transition or a history entry
+		const onReplace = () => {
+			const next = parse(window.location.hash);
+			trail[trail.length - 1]!.hash = window.location.hash;
+			current.current = next;
+			setRoute(next);
+		};
 		window.addEventListener("hashchange", on);
-		return () => window.removeEventListener("hashchange", on);
+		window.addEventListener(REPLACE_EVENT, onReplace);
+		return () => {
+			window.removeEventListener("hashchange", on);
+			window.removeEventListener(REPLACE_EVENT, onReplace);
+		};
 	}, []);
 	return route;
 }
@@ -150,4 +161,12 @@ export function useRoute(): Route {
 export const href = (path: string) => `#/${path}`;
 export const go = (path: string) => {
 	window.location.hash = `/${path}`;
+};
+
+const REPLACE_EVENT = "panko:replace-route";
+/** changes the address in place (no history entry, no page transition): a page's own state, like the search text */
+export const replace = (path: string) => {
+	if (window.location.hash === `#/${path}`) return;
+	window.history.replaceState(window.history.state, "", `#/${path}`);
+	window.dispatchEvent(new Event(REPLACE_EVENT));
 };

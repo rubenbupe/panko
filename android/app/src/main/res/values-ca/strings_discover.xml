@@ -131,6 +131,7 @@
     <string name="import_ai_failed_local">No s’ha pogut importar amb IA: %1$s S’ha fet servir la importació local.</string>
     <string name="import_pdf_no_text">El PDF no té text seleccionable: s’ha afegit com a fotos. Completa la recepta a l’editor.</string>
     <string name="import_photo_added">S’ha afegit la foto a l’esborrany. Escriu o enganxa el text de la recepta a l’editor.</string>
+    <string name="import_image_text_needs_server">Aquesta versió llegeix el text de fotos i PDF escanejats amb el teu servidor de Panko, que ara no està disponible (sense sessió, sense connexió o sense aquesta funció). S’ha afegit com a fotos: completa la recepta a l’editor.</string>
     <string name="import_feed_offer">%1$s té una font de receptes</string>
     <string name="import_feed_follow">Seguir</string>
     <string name="import_feed_following">Segueixes %1$s a Descobrir</string>

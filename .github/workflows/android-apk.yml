@@ -1,4 +1,4 @@
-# Builds a signed release APK and attaches it to the GitHub release (tag vX.Y.Z), so people can install Panko on
+# Builds a signed release APK (the `full` flavor, android/README.md) and attaches it to the GitHub release (tag vX.Y.Z), so people can install Panko on
 # Android by downloading it. Can also be run by hand from the Actions tab: with a release tag it builds that tag and
 # attaches the APK to its release; without one the APK is kept as a workflow artifact.
 #
@@ -101,18 +101,18 @@ jobs:
           if [ -n "$APP_LINK_HOST" ]; then host_arg="-PpankoAppLinkHost=$APP_LINK_HOST"; fi
           id_arg=""
           if [ -n "$APPLICATION_ID" ]; then id_arg="-PpankoApplicationId=$APPLICATION_ID"; fi
-          ./gradlew --no-daemon :app:assembleRelease \
+          ./gradlew --no-daemon :app:assembleFullRelease \
             -PpankoVersionName=${{ steps.version.outputs.name }} \
             -PpankoVersionCode=${{ steps.version.outputs.code }} \
             $host_arg $id_arg
           # Never publish an APK signed with a debug key (e.g. a tag older than the release signing config).
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
-          if "$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -q "CN=Android Debug"; then
+          if "$apksigner" verify --print-certs app/build/outputs/apk/full/release/app-full-release.apk | grep -q "CN=Android Debug"; then
             echo "::error::The APK is signed with a debug key"
             exit 1
           fi
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/panko-${{ steps.version.outputs.name }}.apk"
+          cp app/build/outputs/apk/full/release/app-full-release.apk "dist/panko-${{ steps.version.outputs.name }}.apk"
 
       - name: Remove keystore
         if: always()

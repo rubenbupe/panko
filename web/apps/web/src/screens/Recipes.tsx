@@ -5,7 +5,6 @@ import {
 	IconClock,
 	IconDots,
 	IconPencil,
-	IconSearch,
 	IconTrash,
 	IconLayoutGrid,
 	IconList,
@@ -48,12 +47,12 @@ import {
 	useIsMobile,
 	type MenuActionList,
 } from "@panko/ui/react";
-import { fold, minutesLabel } from "../core";
+import { minutesLabel } from "../core";
 import { useRecords } from "../data/store";
 import { useSession } from "../data/session";
 import { deleteCollection, deleteTag, useCollections, useTags, type Collection, type Tag } from "../data/library";
 import { LibraryPicker } from "../parts/LibraryPicker";
-import { coverHash, ingredientLines, servingsOf, totalMinutes, type Recipe } from "../data/recipes";
+import { coverHash, servingsOf, totalMinutes, type Recipe } from "../data/recipes";
 import { useResume } from "../state/cook";
 import { FolderGrid, ResumeCard, TagFilter } from "../parts/LibraryExtras";
 import { go, href } from "../router";
@@ -99,7 +98,7 @@ function meta(r: Recipe) {
  * the library, like the iPad's content column: what is shown (all, a folder, a smart folder or
  * a tag) is chosen in the sidebar; here only the sort order and grid or list
  */
-export function Recipes({ folder, tag, query = "" }: { folder?: string; tag?: string; query?: string }) {
+export function Recipes({ folder, tag }: { folder?: string; tag?: string }) {
 	const { editFolder, editTag } = useApp();
 	const mobile = useIsMobile();
 	const recipes = useRecords("recipe");
@@ -110,10 +109,8 @@ export function Recipes({ folder, tag, query = "" }: { folder?: string; tag?: st
 	const [sort, setSort] = React.useState<Sort>("recent");
 	const [view, setView] = React.useState<"grid" | "list">(readView);
 	const [limit, setLimit] = React.useState(PAGE);
-	// in-list filters: tags (AND, like iOS); `query` comes from the ⌘K search's «See all» (?q=) and is
-	// matched over title, description and ingredients
+	// in-list filter: tags (AND, like iOS); text searches have their own page (screens/Search.tsx)
 	const [tagFilter, setTagFilter] = React.useState<string[]>([]);
-	const q = fold(query.trim());
 	const resume = useResume();
 
 	const currentTag = tags.find((x) => x.id === tag);
@@ -130,15 +127,15 @@ export function Recipes({ folder, tag, query = "" }: { folder?: string; tag?: st
 
 	const shown = React.useMemo(() => {
 		const list = recipes.filter(
-			(r) => scope.test(r) && tagFilter.every((id) => r.tagIds.includes(id)) && (!q || fold(`${r.title}\n${r.summary}\n${ingredientLines(r).join("\n")}`).includes(q)),
+			(r) => scope.test(r) && tagFilter.every((id) => r.tagIds.includes(id)),
 		);
 		const mins = (r: Recipe) => totalMinutes(r) ?? Number.MAX_SAFE_INTEGER;
 		return list.sort((a, b) =>
 			sort === "title" ? compareText(a.title, b.title) : sort === "time" ? mins(a) - mins(b) || compareText(a.title, b.title) : b.createdAt - a.createdAt,
 		);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [recipes, sort, folder, tag, known, currentTag, currentFolder, tagFilter, q]);
-	const filtering = tagFilter.length > 0 || !!q;
+	}, [recipes, sort, folder, tag, known, currentTag, currentFolder, tagFilter]);
+	const filtering = tagFilter.length > 0;
 
 	const recent = React.useMemo(() => {
 		if (!isAll) return [];
@@ -309,16 +306,6 @@ export function Recipes({ folder, tag, query = "" }: { folder?: string; tag?: st
 											</a>
 										</Button>
 									)}
-									{q && (
-										// ds-check-ignore: the library's title row keeps md buttons (the owner's call), like the Add split button beside it
-										<Button variant="outline" size="md" asChild className="min-w-0 max-w-48">
-											<a href={href(currentTag ? `tag/${currentTag.id}` : folder ? `recipes/${folder}` : "recipes")} aria-label={t("library.filter.clearSearch")}>
-												<IconSearch />
-												<span className="truncate">{query.trim()}</span>
-												<IconX />
-											</a>
-										</Button>
-									)}
 									<TagFilter tags={tags} value={tagFilter} onChange={setTagFilter} />
 									{headerActions}
 								</Stack>
@@ -336,13 +323,7 @@ export function Recipes({ folder, tag, query = "" }: { folder?: string; tag?: st
 									</EmptyHeader>
 									{filtering && (
 										<EmptyContent>
-											<Button
-												variant="outline"
-												onClick={() => {
-													setTagFilter([]);
-													if (q) go(currentTag ? `tag/${currentTag.id}` : folder ? `recipes/${folder}` : "recipes");
-												}}
-											>
+											<Button variant="outline" onClick={() => setTagFilter([])}>
 												{t("library.filter.clear")}
 											</Button>
 										</EmptyContent>

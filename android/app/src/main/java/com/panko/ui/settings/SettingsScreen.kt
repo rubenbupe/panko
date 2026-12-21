@@ -358,22 +358,25 @@ fun GeneralSettingsScreen(onBack: () -> Unit, onOpenMealSections: () -> Unit = {
             )
             SettingsDivider()
             CookTextSizeRow(cookTextScale) { p.cookTextScale.set(it) }
-            SettingsDivider()
-            SettingsChoiceRow(
-                stringResource(R.string.settings_hands_free),
-                selected = handsFree,
-                options = HandsFreeMode.available.map { it to stringResource(com.panko.ui.cook.handsFreeModeLabelRes(it)) },
-                onSelect = { p.cookHandsFreeMode.set(it) },
-                subtitle = listOfNotNull(
-                    com.panko.ui.cook.handsFreeModeHint(handsFree),
-                    stringResource(R.string.hands_free_privacy).takeIf { handsFree.usesCamera },
-                ).joinToString("\n").ifEmpty { null },
-                icon = Icons.Outlined.WavingHand,
-            )
-            // A camera mode downloads its model when it's chosen (just a loader; offline → error with Retry).
-            com.panko.ui.cook.rememberHandsFreeModelReady(handsFree) { p.cookHandsFreeMode.set(HandsFreeMode.OFF) }
-            if (handsFree == HandsFreeMode.FACE) {
-                HandsFreeSensitivityRow(handsFreeSensitivity) { p.cookHandsFreeSensitivity.set(it) }
+            // Camera hands-free only where this build and device have it (not in the foss flavor).
+            if (HandsFreeMode.cameraSupported) {
+                SettingsDivider()
+                SettingsChoiceRow(
+                    stringResource(R.string.settings_hands_free),
+                    selected = handsFree,
+                    options = HandsFreeMode.available.map { it to stringResource(com.panko.ui.cook.handsFreeModeLabelRes(it)) },
+                    onSelect = { p.cookHandsFreeMode.set(it) },
+                    subtitle = listOfNotNull(
+                        com.panko.ui.cook.handsFreeModeHint(handsFree),
+                        stringResource(R.string.hands_free_privacy).takeIf { handsFree.usesCamera },
+                    ).joinToString("\n").ifEmpty { null },
+                    icon = Icons.Outlined.WavingHand,
+                )
+                // A camera mode downloads its model when it's chosen (just a loader; offline → error with Retry).
+                com.panko.ui.cook.rememberHandsFreeModelReady(handsFree) { p.cookHandsFreeMode.set(HandsFreeMode.OFF) }
+                if (handsFree == HandsFreeMode.FACE) {
+                    HandsFreeSensitivityRow(handsFreeSensitivity) { p.cookHandsFreeSensitivity.set(it) }
+                }
             }
         }
     }

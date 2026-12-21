@@ -147,6 +147,7 @@
     <string name="shopping_clear_confirm">Leeren</string>
     <string name="shopping_check_item">%1$s abhaken</string>
     <string name="shopping_uncheck_item">Haken bei %1$s entfernen</string>
+    <string name="shopping_edit_item">%1$s bearbeiten</string>
     <string name="shopping_change_aisle">Abteilung ändern</string>
     <string name="shopping_aisle">Abteilung</string>
 

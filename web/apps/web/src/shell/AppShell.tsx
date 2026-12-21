@@ -41,9 +41,11 @@ import {
 	SidebarRail,
 	type MenuActionList,
 	cn,
+	useIsMobile,
 } from "@panko/ui/react";
 import { useSettings, type TabId } from "../state/settings";
 import { go, href, importHandoff, type Route } from "../router";
+import { scopeOfRoute, searchPath } from "../data/search";
 import { SearchDialog } from "./SearchDialog";
 import { ImportDialog, type ImportKind } from "./ImportDialog";
 import { sharedImportKind, takeSharedFiles } from "../data/sharedFiles";
@@ -97,10 +99,18 @@ export function AppShell({ route, children }: { route: Route; children: React.Re
 		.filter((item) => item && (item.id === "recipes" || !settings.hiddenTabs.includes(item.id as TabId)));
 	const inRecipes = route.name === "recipes";
 
-	// ⌘K is listened for by the PageBarSearch in every screen's bar
+	// the search: on a phone its page (like the apps' Search tab), limited to the folder or tag on screen; on a
+	// larger screen the ⌘K palette (⌘K is listened for by the PageBarSearch in every screen's bar)
+	const mobile = useIsMobile();
+	const searchFrom = React.useRef({ mobile, route });
+	searchFrom.current = { mobile, route };
 	const state = React.useMemo<AppState>(
 		() => ({
-			openSearch: () => setSearchOpen(true),
+			openSearch: () => {
+				const { mobile, route } = searchFrom.current;
+				if (mobile) go(searchPath("", scopeOfRoute(route)));
+				else setSearchOpen(true);
+			},
 			openImport: (kind = "menu", initial, files) => {
 				setImportInitial(initial);
 				setImportFiles(files);
@@ -114,14 +124,13 @@ export function AppShell({ route, children }: { route: Route; children: React.Re
 		[],
 	);
 
-	// #/import?url=…|text=… (the PWA share target, an import link) and #/search (the app's shortcut): the import
-	// dialog or the search over the library, in place of the address (no history entry for it)
+	// #/import?url=…|text=… (the PWA share target, an import link): the import dialog, in place of the address (no
+	// history entry for it). #/search (the app's shortcut) is the search page (screens/Search.tsx)
 	React.useEffect(() => {
-		if (route.name !== "import" && route.name !== "search") return;
-		const handoff = route.name === "import" ? importHandoff(route.query) : null;
+		if (route.name !== "import") return;
+		const handoff = importHandoff(route.query);
 		window.location.replace("#/recipes");
-		if (route.name === "search") setSearchOpen(true);
-		else if (handoff?.kind === "files") void openShared();
+		if (handoff?.kind === "files") void openShared();
 		else state.openImport(handoff?.kind ?? "menu", handoff?.value);
 		// files shared to the app: photos or a PDF to read with AI, a .panko file, another app's export
 		async function openShared() {

@@ -85,6 +85,7 @@
   "plan.shopping.itemOptions": "Aukerak: «{name}»",
   "plan.shopping.aisle": "Saila",
   "plan.shopping.editItem": "Editatu «{name}»",
+  "plan.shopping.markBought": "Markatu «{name}» erosita bezala",
   "plan.shopping.itemRemoved": "«{name}» zerrendatik kendu da",
   "plan.shopping.category.produce": "Frutak eta barazkiak",
   "plan.shopping.category.meat": "Haragia eta arraina",

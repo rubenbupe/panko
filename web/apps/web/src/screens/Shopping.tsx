@@ -340,11 +340,23 @@ function ShoppingList({ items, onToggle, showSource = true, leaving = false }: {
 									<ItemEditor item={i} onDone={() => setEditing(null)} />
 								) : (
 								<>
-								<label className="flex min-w-0 flex-1 cursor-pointer items-center gap-group py-2" onDoubleClick={(e) => {
-									e.preventDefault();
-									setEditing(i.id);
-								}}>
-									<Checkbox checked={i.isChecked} onCheckedChange={() => state !== "leave" && onToggle(i)} tabIndex={state === "leave" ? -1 : undefined} />
+								{/* the check is its own target (a little wider than the box, the row's full height) */}
+								<label className="flex shrink-0 cursor-pointer items-center self-stretch pr-item">
+									<Checkbox
+										checked={i.isChecked}
+										onCheckedChange={() => state !== "leave" && onToggle(i)}
+										tabIndex={state === "leave" ? -1 : undefined}
+										aria-label={t("plan.shopping.markBought", { name: i.name })}
+									/>
+								</label>
+								{/* the rest of the row edits the item (like the apps): checking it off is only the box's */}
+								<button
+									type="button"
+									className="flex min-w-0 flex-1 cursor-pointer items-center gap-group py-2 text-left"
+									aria-label={t("plan.shopping.editItem", { name: i.name })}
+									tabIndex={state === "leave" ? -1 : undefined}
+									onClick={() => state !== "leave" && setEditing(i.id)}
+								>
 									<span className="grid min-w-0 flex-1">
 										<span className={cn("strike justify-self-start max-w-full truncate font-medium", i.isChecked ? "text-muted" : "text-navy")} data-on={i.isChecked ? "" : undefined}>
 											{i.name}
@@ -354,17 +366,7 @@ function ShoppingList({ items, onToggle, showSource = true, leaving = false }: {
 									{i.quantity !== null && (
 										<span className="text-sm whitespace-nowrap text-body tabular-nums">{shoppingLine("", i.quantity, i.unit).trim()}</span>
 									)}
-								</label>
-								<Button
-									variant="ghost"
-									size="icon-sm"
-									className="opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 max-md:hidden"
-									aria-label={t("plan.shopping.editItem", { name: i.name })}
-									tabIndex={state === "leave" ? -1 : undefined}
-									onClick={() => setEditing(i.id)}
-								>
-									<IconPencil />
-								</Button>
+								</button>
 								</>
 								)}
 							</div>

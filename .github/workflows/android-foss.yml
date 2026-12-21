@@ -1,0 +1,54 @@
+# Builds the `foss` flavor (free software only, android/README.md) unsigned, to catch regressions: a proprietary or
+# prebuilt-binary dependency reaching it, or code in src/main that needs the full flavor. Nothing is published.
+name: Android foss build
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "shared/**", ".github/workflows/android-foss.yml"]
+  pull_request:
+    paths: ["android/**", "shared/**", ".github/workflows/android-foss.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-foss-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  foss:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Dependencies are free software
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon -q :app:dependencies --configuration fossReleaseRuntimeClasspath > foss-deps.txt
+          if grep -iE "com\.google\.android\.gms|com\.google\.firebase|com\.google\.mlkit|com\.google\.mediapipe|play-services|crashlytics|analytics" foss-deps.txt; then
+            echo "::error::A non-free dependency reaches the foss flavor"
+            exit 1
+          fi
+
+      - name: Build and test
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleFossRelease :app:testFossDebugUnitTest :app:lintFossDebug
+
+      - name: No native code but AndroidX's
+        working-directory: android
+        run: |
+          libs=$(unzip -Z1 app/build/outputs/apk/foss/release/app-foss-release.apk 'lib/*' 2>/dev/null | grep -v '/libandroidx\.graphics\.path\.so$' || true)
+          if [ -n "$libs" ]; then
+            echo "::error::Unexpected native libraries in the foss APK:"
+            echo "$libs"
+            exit 1
+          fi

@@ -5,7 +5,8 @@
 
 import { getLang, localeTag, t, type MessageKey } from "../i18n";
 
-export const APP_VERSION = "1.0.0 (web)";
+/** the release this build comes from (VITE_PANKO_VERSION, set by the server image build from the release tag); "dev" otherwise */
+export const APP_VERSION = `${import.meta.env.VITE_PANKO_VERSION || "dev"} (web)`;
 
 export class ApiError extends Error {
 	constructor(

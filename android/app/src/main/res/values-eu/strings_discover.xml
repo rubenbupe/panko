@@ -124,6 +124,7 @@
     <string name="import_ai_failed_local">Ezin izan da AArekin inportatu: %1$s Tokiko inportazioa erabili da.</string>
     <string name="import_pdf_no_text">PDFak ez du testu hautagarririk: argazki gisa gehitu da. Osatu errezeta editorean.</string>
     <string name="import_photo_added">Argazkia zirriborroari gehitu zaio. Idatzi edo itsatsi errezetaren testua editorean.</string>
+    <string name="import_image_text_needs_server">Bertsio honek zure Panko zerbitzariarekin irakurtzen du argazkien eta eskaneatutako PDFen testua, eta orain ez dago erabilgarri (saiorik gabe, konexiorik gabe edo funtzio hori gabe). Argazki gisa gehitu da: osatu errezeta editorean.</string>
     <string name="import_feed_offer">Errezeta-jarioa du: %1$s</string>
     <string name="import_feed_follow">Jarraitu</string>
     <string name="import_feed_following">Aurkitu atalean jarraitzen: %1$s</string>

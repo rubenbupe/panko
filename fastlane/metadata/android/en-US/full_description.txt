@@ -1,0 +1,28 @@
+<p>Panko keeps your recipes, your meal plan and your shopping list in one place. Everything is stored on your phone and works offline; when you sign in to a Panko server — one you host yourself — it syncs with your other devices and with the people you share a book with.</p>
+
+<p><b>Recipes</b></p>
+<ul>
+<li>Write recipes with ingredients, steps, photos, times and notes, and organise them in folders and tags.</li>
+<li>Scale servings and convert units; ingredients and timers are detected in the text.</li>
+<li>Cook mode: large text, the screen stays on, step-by-step timers and checked ingredients.</li>
+<li>Export a recipe as PDF or as a .panko file, and back up your whole book.</li>
+</ul>
+
+<p><b>Import</b></p>
+<ul>
+<li>From a web page, from pasted text, from a photo or a PDF.</li>
+<li>From the export files of other recipe apps.</li>
+<li>Reading text from photos and scanned PDFs uses your Panko server (see below).</li>
+</ul>
+
+<p><b>Plan and shopping</b></p>
+<ul>
+<li>Plan your meals by day and section, with notes.</li>
+<li>Add a recipe's ingredients to the shopping list, grouped by aisle.</li>
+<li>Home screen widgets for today's plan and the shopping list.</li>
+</ul>
+
+<p><b>Your own server</b></p>
+<p>Sync, shared books, and importing from photos and scanned PDFs need a Panko server. The server is free software in the same repository and runs with Docker. Without an account the app works on its own, on your phone.</p>
+
+<p>This build contains only free software. It has no on-device text recognition and no camera hands-free control in cook mode: those use proprietary or prebuilt components and are only in the APK published on the project's releases page.</p>

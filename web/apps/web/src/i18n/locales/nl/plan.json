@@ -85,6 +85,7 @@
 	"plan.shopping.itemOptions": "Opties voor “{name}”",
 	"plan.shopping.aisle": "Afdeling",
 	"plan.shopping.editItem": "“{name}” bewerken",
+	"plan.shopping.markBought": "‘{name}’ als gekocht markeren",
 	"plan.shopping.itemRemoved": "“{name}” van de lijst verwijderd",
 	"plan.shopping.category.produce": "Groente & fruit",
 	"plan.shopping.category.meat": "Vlees & vis",

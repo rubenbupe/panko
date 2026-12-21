@@ -9,7 +9,7 @@ echo "› core"
 echo "› server"
 (cd server && bun test test/api.test.ts -t "space export")
 echo "› android"
-(cd android && ./gradlew -q :app:testDebugUnitTest --tests 'com.panko.sync.PankoExportTest' --tests 'com.panko.sync.PankoSelectionExportTest')
+(cd android && ./gradlew -q :app:testFullDebugUnitTest --tests 'com.panko.sync.PankoExportTest' --tests 'com.panko.sync.PankoSelectionExportTest')
 if command -v xcodebuild >/dev/null; then
   echo "› ios"
   xcodebuild test -quiet -project ios/Panko.xcodeproj -scheme PankoTests \

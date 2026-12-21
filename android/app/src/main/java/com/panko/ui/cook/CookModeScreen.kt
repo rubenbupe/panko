@@ -680,7 +680,7 @@ private fun TopBar(
                             }
                         }
                     }
-                    submenu(contextRes.getString(R.string.settings_hands_free), Icons.Outlined.PanTool) {
+                    if (HandsFreeMode.cameraSupported) submenu(contextRes.getString(R.string.settings_hands_free), Icons.Outlined.PanTool) {
                         group {
                             HandsFreeMode.available.forEach { m ->
                                 selectableItem(contextRes.getString(handsFreeModeLabelRes(m)), selected = menu.handsFree == m, icon = if (m == HandsFreeMode.OFF) null else handsFreeIcon(m)) {

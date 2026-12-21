@@ -157,6 +157,7 @@
     <string name="shopping_clear_confirm">Vider</string>
     <string name="shopping_check_item">Cocher %1$s</string>
     <string name="shopping_uncheck_item">Décocher %1$s</string>
+    <string name="shopping_edit_item">Modifier %1$s</string>
     <string name="shopping_change_aisle">Changer de rayon</string>
     <string name="shopping_aisle">Rayon</string>
 

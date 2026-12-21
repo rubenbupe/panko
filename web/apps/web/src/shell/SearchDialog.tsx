@@ -3,31 +3,29 @@ import {
 	IconAlarm,
 	IconArrowsShuffle,
 	IconCalendarWeek,
-	IconClock,
 	IconCompass,
 	IconFolder,
 	IconFolderQuestion,
 	IconHistory,
-	IconLeaf,
 	IconSearch,
 	IconSettings,
 	IconShoppingCart,
 	IconUser,
-	IconUsers,
 	IconX,
 } from "@tabler/icons-react";
 import { Dialog, DialogBareContent, DialogClose, DialogDescription, DialogTitle, Kbd, KbdGroup, cn } from "@panko/ui/react";
 import { useRecords } from "../data/store";
 import { useCollections, useTags, type Collection, type Tag } from "../data/library";
-import { coverHash, ingredientLines, servingsOf, totalMinutes, type Recipe } from "../data/recipes";
-import { fold, minutesLabel } from "../core";
-import { RecipePhotoCard } from "../parts/common";
+import type { Recipe } from "../data/recipes";
+import { indexRecipes, resolveScope, scopeOfRoute, searchIndex, searchPath, type Indexed, type ScopeRef } from "../data/search";
+import { fold } from "../core";
+import { SearchPhotoCard } from "../parts/SearchPhotoCard";
 import { TagIcon } from "../parts/tags";
 import { go, type Route } from "../router";
 import { clearSearches, rememberSearch, useRecentSearches, useRecentlyOpened } from "../state/recents";
 import { requestNewTimer } from "./TimerDock";
 import { openRandomRecipe } from "../screens/Recipes";
-import { compareText, t } from "../i18n";
+import { t } from "../i18n";
 
 const CARDS = 4;
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
@@ -38,28 +36,14 @@ type Entry =
 	| { kind: "search"; key: string; text: string }
 	| { kind: "row"; key: string; icon: React.ReactNode; label: string; count?: number; run: () => void; scope?: Scope };
 
-/** a recipe's searchable text, folded once per opening */
-type Indexed = { recipe: Recipe; title: string; summary: string; lines: string[]; folded: string[] };
-
 /**
- * how well a recipe matches: its title first (starting with it, then a word starting with it, then anywhere),
- * then an ingredient (that line is shown on the card), then its summary; null when it doesn't
+ * what the search is limited to: the folder or tag whose list it was opened from, or one picked with Tab
+ * (data/search.ts, with its icon)
  */
-function match(x: Indexed, q: string): { rank: number; ingredient?: string } | null {
-	if (x.title.startsWith(q)) return { rank: 0 };
-	if (x.title.includes(` ${q}`)) return { rank: 1 };
-	if (x.title.includes(q)) return { rank: 2 };
-	const i = x.folded.findIndex((l) => l.includes(q));
-	if (i >= 0) return { rank: 3, ingredient: x.lines[i] };
-	if (x.summary.includes(q)) return { rank: 4 };
-	return null;
-}
+type Scope = { ref: ScopeRef; key: string; label: string; icon: React.ReactNode; path: string; test: (r: Recipe) => boolean };
 
-/** what the search is limited to: the folder or tag whose list it was opened from, or one picked with Tab */
-type Scope = { key: string; label: string; icon: React.ReactNode; path: string; test: (r: Recipe) => boolean };
-
-const folderScope = (f: Collection): Scope => ({ key: `f:${f.id}`, label: f.name, icon: <IconFolder />, path: `recipes/${f.id}`, test: (r) => r.collectionIds.includes(f.id) });
-const tagScope = (x: Tag): Scope => ({ key: `t:${x.id}`, label: x.name, icon: <TagIcon color={x.color} />, path: `tag/${x.id}`, test: (r) => r.tagIds.includes(x.id) });
+const folderScope = (f: Collection): Scope => ({ ref: { kind: "folder", id: f.id }, key: `f:${f.id}`, label: f.name, icon: <IconFolder />, path: `recipes/${f.id}`, test: (r) => r.collectionIds.includes(f.id) });
+const tagScope = (x: Tag): Scope => ({ ref: { kind: "tag", id: x.id }, key: `t:${x.id}`, label: x.name, icon: <TagIcon color={x.color} />, path: `tag/${x.id}`, test: (r) => r.tagIds.includes(x.id) });
 
 /**
  * ⌘K: a floating search capsule over a card of results (recipes as photo cards, everything else as rows).
@@ -71,17 +55,13 @@ export function SearchDialog({ open, onOpenChange, route }: { open: boolean; onO
 	const folders = useCollections();
 	const tags = useTags();
 	const routeScope = React.useMemo<Scope | null>(() => {
-		if (route.name === "tag") {
-			const tag = tags.find((x) => x.id === route.param);
-			return tag ? tagScope(tag) : null;
-		}
-		if (route.name !== "recipes" || !route.param) return null;
-		if (route.param === "unsorted") {
-			const known = new Set(folders.map((f) => f.id));
-			return { key: "unsorted", label: t("library.nav.unsorted"), icon: <IconFolderQuestion />, path: "recipes/unsorted", test: (r) => !r.collectionIds.some((id) => known.has(id)) };
-		}
-		const folder = folders.find((f) => f.id === route.param);
-		return folder ? folderScope(folder) : null;
+		const found = resolveScope(scopeOfRoute(route), folders, tags, t("library.nav.unsorted"));
+		if (!found) return null;
+		const ref = found.ref;
+		const tag = ref.kind === "tag" ? tags.find((x) => x.id === ref.id) : undefined;
+		const icon = tag ? <TagIcon color={tag.color} /> : ref.kind === "unsorted" ? <IconFolderQuestion /> : <IconFolder />;
+		return { ...found, icon };
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [route.name, route.param, folders, tags]);
 	// the scope is taken from the screen each time the search opens; the user may drop it, or pick a folder or
 	// tag with Tab while its name is typed
@@ -125,25 +105,11 @@ export function SearchDialog({ open, onOpenChange, route }: { open: boolean; onO
 	};
 
 	const index = React.useMemo<Indexed[]>(
-		() =>
-			open
-				? (scope ? recipes.filter(scope.test) : recipes).map((r) => {
-						const lines = ingredientLines(r);
-						return { recipe: r, title: fold(r.title ?? ""), summary: fold(r.summary ?? ""), lines, folded: lines.map(fold) };
-					})
-				: [],
+		() => (open ? indexRecipes(scope ? recipes.filter(scope.test) : recipes) : []),
 		[recipes, open, scope],
 	);
 
-	const matches = React.useMemo(() => {
-		if (!q) return [];
-		const out: { recipe: Recipe; rank: number; ingredient?: string }[] = [];
-		for (const x of index) {
-			const m = match(x, q);
-			if (m) out.push({ recipe: x.recipe, ...m });
-		}
-		return out.sort((a, b) => a.rank - b.rank || compareText(a.recipe.title, b.recipe.title));
-	}, [index, q]);
+	const matches = React.useMemo(() => searchIndex(index, q), [index, q]);
 
 	const close = () => onOpenChange(false);
 	const goTo = (path: string) => () => {
@@ -259,7 +225,8 @@ export function SearchDialog({ open, onOpenChange, route }: { open: boolean; onO
 		const text = query.trim();
 		if (text) rememberSearch(query);
 		close();
-		go(text ? `${scope?.path ?? "recipes"}?q=${encodeURIComponent(text)}` : (scope?.path ?? "recipes"));
+		// the search page with every match (or, with nothing typed, the folder or tag's own list)
+		go(text ? searchPath(text, scope?.ref ?? null) : (scope?.path ?? "recipes"));
 	};
 
 	// what Tab would filter by: the chosen folder or tag, else the first one listed
@@ -525,73 +492,11 @@ function SearchRow({ entry, props, tab, onFilter }: { entry: Extract<Entry, { ki
 	);
 }
 
-/** the library's photo card (screens/Recipes.tsx RecipeCard): the query underlined in the title, the matching ingredient on the photo */
+/** a recipe of the palette: the search's photo card, chosen with the arrows */
 function SearchCard({ recipe, ingredient, q, selected }: { recipe: Recipe; ingredient?: string; q: string; selected: OptionProps }) {
-	const minutes = totalMinutes(recipe) ?? 0;
-	const servings = servingsOf(recipe);
-	const title = recipe.title || t("common.untitled");
 	return (
 		<div className="recipe-tile search-card group block" {...selected}>
-			<RecipePhotoCard hash={coverHash(recipe)} title={recipe.title} className={cn(selected["aria-selected"] && "ring-3 ring-accent ring-offset-2 ring-offset-paper")}>
-				{ingredient && (
-					<span className="search-card-chip">
-						<IconLeaf className="size-3.5 shrink-0" aria-hidden="true" />
-						<span className="sr-only">{t("library.search.fromIngredient", { line: ingredient })}</span>
-						<span className="truncate" aria-hidden="true">
-							{ingredient}
-						</span>
-					</span>
-				)}
-				<span className="photo-caption">
-					<span className="text-clamp-2 text-sm font-bold leading-snug">
-						<Underlined text={title} q={q} />
-					</span>
-					{(servings > 0 || minutes > 0) && (
-						<span className="flex items-center gap-2 text-xs font-semibold opacity-90">
-							{servings > 0 && (
-								<span className="flex items-center gap-1">
-									<IconUsers className="size-3.5" aria-hidden="true" />
-									<span aria-hidden="true">{servings}</span>
-									<span className="sr-only">{t("library.recipe.servingsShort", { count: servings })}</span>
-								</span>
-							)}
-							{minutes > 0 && (
-								<span className="flex items-center gap-1 truncate">
-									<IconClock className="size-3.5 shrink-0" aria-hidden="true" />
-									{minutesLabel(minutes)}
-								</span>
-							)}
-						</span>
-					)}
-				</span>
-			</RecipePhotoCard>
+			<SearchPhotoCard recipe={recipe} ingredient={ingredient} q={q} className={cn(selected["aria-selected"] && "ring-3 ring-accent ring-offset-2 ring-offset-paper")} />
 		</div>
-	);
-}
-
-/** `text` with the first match of the folded query underlined (accents and case don't count) */
-function Underlined({ text, q }: { text: string; q: string }) {
-	if (!q) return <>{text}</>;
-	// each folded character points back at the original one it came from
-	let folded = "";
-	const from: number[] = [];
-	for (let i = 0; i < text.length; ) {
-		const ch = String.fromCodePoint(text.codePointAt(i)!);
-		const f = fold(ch);
-		for (let k = 0; k < f.length; k++) from.push(i);
-		folded += f;
-		i += ch.length;
-	}
-	const at = folded.indexOf(q);
-	if (at < 0) return <>{text}</>;
-	const start = from[at]!;
-	const lastStart = from[at + q.length - 1]!;
-	const end = lastStart + String.fromCodePoint(text.codePointAt(lastStart)!).length;
-	return (
-		<>
-			{text.slice(0, start)}
-			<span className="search-mark">{text.slice(start, end)}</span>
-			{text.slice(end)}
-		</>
 	);
 }

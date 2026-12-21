@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Full flavor only (merged into src/main/AndroidManifest.xml). The foss flavor has neither ML Kit nor camera
+     hands-free, so it asks for no camera permission. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- MediaPipe (camera hands-free) needs Android 9: its classes are only touched there (HandsFreeMode.cameraSupported). -->
+    <uses-sdk tools:overrideLibrary="com.google.mediapipe.tasks.vision, com.google.mediapipe.tasks.core" />
+
+    <!-- Camera hands-free in cook mode (front camera, analysed on the device). Optional: not a store filter. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+
+    <application>
+        <!-- ML Kit text recognition: Play services downloads the OCR model at install time. -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr" />
+    </application>
+</manifest>

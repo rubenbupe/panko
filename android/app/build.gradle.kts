@@ -9,9 +9,21 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Default version: the latest `vX.Y.Z` tag reachable from HEAD (`git describe`, run through providers.exec so the
+// configuration cache tracks it). No git or no tags (a source tarball): "0.0.0-dev" and code 1.
+val gitTagVersionName: String = providers.exec {
+    commandLine("git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*")
+    isIgnoreExitValue = true
+}.let { r ->
+    runCatching { r.result.get().exitValue.takeIf { it == 0 }?.let { r.standardOutput.asText.get().trim().removePrefix("v") } }
+        .getOrNull()?.takeIf { it.isNotEmpty() } ?: "0.0.0-dev"
+}
+val gitTagVersionCode: Int = Regex("""^(\d+)\.(\d+)\.(\d+)$""").matchEntire(gitTagVersionName)
+    ?.destructured?.let { (x, y, z) -> x.toInt() * 10000 + y.toInt() * 100 + z.toInt() } ?: 1
+
 android {
     // docs/I18N.md: values/ (es) and values-en/ must have the same keys.
-    // Translations (docs/I18N.md): any gap fails `:app:lintDebug` (also TranslationResourcesTest in unit tests)
+    // Translations (docs/I18N.md): any gap fails `:app:lintFullDebug` (and lintFossDebug) (also TranslationResourcesTest in unit tests)
     lint {
         error += listOf("MissingTranslation", "ExtraTranslation", "MissingQuantity", "StringFormatInvalid", "StringFormatCount", "StringFormatMatches")
         abortOnError = true
@@ -29,8 +41,9 @@ android {
         minSdk = 26
         targetSdk = 37
         // Release builds in CI pass the tag's version (-PpankoVersionName=0.0.8) and a growing code (-PpankoVersionCode).
-        versionCode = (project.findProperty("pankoVersionCode") as String?)?.toInt() ?: 2
-        versionName = (project.findProperty("pankoVersionName") as String?) ?: "0.0.2"
+        // Without them: the latest vX.Y.Z git tag and X*10000 + Y*100 + Z, as the APK workflow does.
+        versionCode = (project.findProperty("pankoVersionCode") as String?)?.toInt() ?: gitTagVersionCode
+        versionName = (project.findProperty("pankoVersionName") as String?) ?: gitTagVersionName
         // PUBLIC_URL domain for the invitation App Links (`https://<host>/i/*`, the server's assetlinks.json).
         // Not decided yet: `-PpankoAppLinkHost=panko.example.com` when building.
         manifestPlaceholders["pankoAppLinkHost"] = (project.findProperty("pankoAppLinkHost") as String?) ?: "panko.example.com"
@@ -42,14 +55,29 @@ android {
             .map { m -> m.groupValues[1] + m.groupValues[2].let { r -> if (r.isEmpty()) "" else "-$r" } }
             .sorted()
         buildConfigField("String", "TRANSLATED_LANGUAGES", "\"${translated.joinToString(",")}\"")
-        // MediaPipe's native library is ~12–24 MB per ABI: only arm64 (every supported phone, and the emulator on Apple
-        // silicon). An x86_64 emulator: `-PpankoAbis=arm64-v8a,x86_64`.
-        ndk { abiFilters += ((project.findProperty("pankoAbis") as String?) ?: "arm64-v8a").split(",").map { it.trim() } }
-        // Camera hands-free downloads its models from the user's server first, where the web build self-hosts them
-        // under mediapipe/<version>/ (web/apps/web/mediapipe-plugin.ts): that version, read from the web app.
-        val webMediapipe = Regex("\"@mediapipe/tasks-vision\":\\s*\"([^\"]+)\"")
-            .find(rootProject.file("../web/apps/web/package.json").readText())?.groupValues?.get(1) ?: ""
-        buildConfigField("String", "WEB_MEDIAPIPE_VERSION", "\"$webMediapipe\"")
+    }
+
+    // Two distributions (android/README.md). `full`: the published APK, with Google ML Kit on-device OCR and MediaPipe
+    // camera hands-free. `foss`: only free software built from source (what F-Droid builds, docs/FDROID.md): photo/PDF
+    // text is read by the user's Panko server, and camera hands-free is left out. Flavor-specific code lives in
+    // src/full and src/foss behind com.panko.flavor.Flavor; nothing in src/main references ML Kit or MediaPipe.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("full") {
+            dimension = "distribution"
+            // MediaPipe's native library is ~12–24 MB per ABI: only arm64 (every supported phone, and the emulator on
+            // Apple silicon). An x86_64 emulator: `-PpankoAbis=arm64-v8a,x86_64`.
+            ndk { abiFilters += ((project.findProperty("pankoAbis") as String?) ?: "arm64-v8a").split(",").map { it.trim() } }
+            // Camera hands-free downloads its models from the user's server first, where the web build self-hosts them
+            // under mediapipe/<version>/ (web/apps/web/mediapipe-plugin.ts): that version, read from the web app.
+            val webMediapipe = Regex("\"@mediapipe/tasks-vision\":\\s*\"([^\"]+)\"")
+                .find(rootProject.file("../web/apps/web/package.json").readText())?.groupValues?.get(1) ?: ""
+            buildConfigField("String", "WEB_MEDIAPIPE_VERSION", "\"$webMediapipe\"")
+            proguardFile("proguard-full.pro")
+        }
+        create("foss") {
+            dimension = "distribution"
+        }
     }
 
     // Per-app language (docs/I18N.md): an AAB must not split by language or English would be missing when switching in the app.
@@ -101,7 +129,8 @@ android {
     sourceSets {
         getByName("main") {
             resources.srcDir("../../shared/data")
-            // The MediaPipe models (shared/models) aren't packaged: data/HandsFreeModels.kt downloads them on first use.
+            // The MediaPipe models (shared/models) aren't packaged: the full flavor's HandsFreeModels.kt downloads them
+            // on first use.
         }
     }
 }
@@ -144,13 +173,16 @@ dependencies {
     // GenericDocument schema, so no appsearch-compiler (it's a javac processor; the project only uses KSP).
     implementation(libs.androidx.appsearch)
     implementation(libs.androidx.appsearch.platform.storage)
+    // Full flavor only (proprietary or prebuilt, so not in the foss build):
     // On-device OCR for photo/scanned-PDF import. The Play services variant keeps the model out of the APK (~40 MB of
-    // native code otherwise); Play downloads it at install (manifest meta-data) and it then works offline.
-    implementation(libs.mlkit.text.recognition)
-    // Camera hands-free in cook mode (ui/cook/HandsFreeCamera.kt): CameraX frames → MediaPipe hand / face landmarkers.
-    implementation(libs.mediapipe.tasks.vision)
-    implementation(libs.camerax.camera2)
-    implementation(libs.camerax.lifecycle)
+    // native code otherwise); Play downloads it at install (src/full/AndroidManifest.xml meta-data) and it then works
+    // offline.
+    "fullImplementation"(libs.mlkit.text.recognition)
+    // Camera hands-free in cook mode (src/full/…/MediaPipeHandsFree.kt): CameraX frames → MediaPipe hand / face
+    // landmarkers.
+    "fullImplementation"(libs.mediapipe.tasks.vision)
+    "fullImplementation"(libs.camerax.camera2)
+    "fullImplementation"(libs.camerax.lifecycle)
 
     testImplementation(libs.junit)
 }

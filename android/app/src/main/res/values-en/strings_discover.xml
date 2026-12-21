@@ -124,6 +124,7 @@
     <string name="import_ai_failed_local">Couldn\'t import with AI: %1$s Local import was used instead.</string>
     <string name="import_pdf_no_text">The PDF has no selectable text, so it was added as photos. Complete the recipe in the editor.</string>
     <string name="import_photo_added">Photo added to the draft. Type or paste the recipe text in the editor.</string>
+    <string name="import_image_text_needs_server">This version reads text from photos and scanned PDFs with your Panko server, which isn’t available right now (signed out, offline or without that feature). It was added as photos: complete the recipe in the editor.</string>
     <string name="import_feed_offer">%1$s has a recipe feed</string>
     <string name="import_feed_follow">Follow</string>
     <string name="import_feed_following">Following %1$s in Discover</string>

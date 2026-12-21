@@ -377,6 +377,8 @@ fun ImportHost(controller: ImportController, snackbar: SnackbarHostState) {
                 if (!r.recognized || aiError != null) scope.launch {
                     snackbar.showSnackbar(
                         if (aiError != null) contextRes.getString(R.string.import_ai_failed_local, aiError)
+                        // Builds without on-device OCR (foss flavor): say why nothing was read.
+                        else if (!container.mediaImport.onDeviceOcr) contextRes.getString(R.string.import_image_text_needs_server)
                         else if (media is com.panko.data.SharedMedia.Pdf) contextRes.getString(R.string.import_pdf_no_text)
                         else contextRes.getString(R.string.import_photo_added),
                         withDismissAction = true,

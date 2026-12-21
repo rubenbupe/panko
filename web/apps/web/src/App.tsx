@@ -3,6 +3,8 @@ import { useRoute } from "./router";
 import { AppShell } from "./shell/AppShell";
 import { SignIn } from "./screens/SignIn";
 import { Recipes } from "./screens/Recipes";
+import { Search } from "./screens/Search";
+import { scopeOfRoute, searchPath } from "./data/search";
 import { RecipeDetail } from "./screens/RecipeDetail";
 import { RecipeHistory } from "./screens/RecipeHistory";
 import { RecipeEditor } from "./screens/RecipeEditor";
@@ -28,6 +30,12 @@ export function App() {
 	React.useEffect(() => {
 		if (space && space !== active && getSpaces().some((s) => s.id === space)) void chooseSpace(space);
 	}, [space, active]);
+	// the old «See all» links (#/recipes?q=…, #/recipes/<folder>?q=…, #/tag/<id>?q=…) open the search page
+	const oldSearch = (route.name === "recipes" || route.name === "tag") && route.query?.get("q") ? searchPath(route.query.get("q") ?? "", scopeOfRoute(route)) : null;
+	React.useEffect(() => {
+		if (oldSearch) window.location.replace(`#/${oldSearch}`);
+	}, [oldSearch]);
+	if (oldSearch) return null;
 	if (route.name === "sign-in") return <SignIn key={route.param ?? ""} mode={route.param} />;
 	if (route.name === "invite") return <InviteScreen key={route.param} token={route.param ?? ""} />;
 	if (route.name === "verify-email") return <VerifyEmailScreen key={route.param} token={route.param ?? ""} />;
@@ -53,11 +61,12 @@ export function App() {
 				return <Account section={route.param} />;
 			case "settings":
 				return <SettingsScreen section={route.param} />;
+			case "search":
+				return <Search query={route.query} />;
 			case "tag":
-				return <Recipes key={`t-${route.param}-${route.query?.get("q") ?? ""}`} tag={route.param} query={route.query?.get("q") ?? ""} />;
+				return <Recipes key={`t-${route.param}`} tag={route.param} />;
 			default:
-				// ?q=<text> (the ⌘K search's «See all»): the list opens showing only what matches it
-				return <Recipes key={`f-${route.param}-${route.query?.get("q") ?? ""}`} folder={route.name === "recipes" ? route.param : undefined} query={route.query?.get("q") ?? ""} />;
+				return <Recipes key={`f-${route.param}`} folder={route.name === "recipes" ? route.param : undefined} />;
 		}
 	})();
 	return <AppShell route={route}>{screen}</AppShell>;

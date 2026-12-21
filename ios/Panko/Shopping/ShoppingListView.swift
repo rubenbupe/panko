@@ -390,11 +390,15 @@ private struct ShoppingRow: View {
                     }
                 }
                 .frame(width: ProcessInfo.isMac ? 18 : 24, height: ProcessInfo.isMac ? 18 : 24)
+                // The check is its own target, larger than the box (the rest of the row edits the item).
+                .padding(10)
                 .contentShape(Rectangle())
+                .padding(-10)
             }
             .buttonStyle(.plain)
             .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
             .accessibilityLabel(showsChecked ? "Desmarcar \(item.name)" : "Marcar \(item.name)")
+            .accessibilityAddTraits(.isToggle)
 
             VStack(alignment: .leading, spacing: 2) {
                 if isEditing {
@@ -423,7 +427,11 @@ private struct ShoppingRow: View {
             .strikethrough(item.isChecked, color: .secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
+            // Tapping the text edits the item (bought ones too); checking it off is only the box's.
             .onTapGesture { if !isEditing { isEditing = true } }
+            .modifier(EditRowAccessibility(active: !isEditing, name: item.name,
+                                           value: [item.quantityText, item.recipeTitle].compactMap { $0 }.joined(separator: ", "),
+                                           edit: { isEditing = true }))
         }
         .padding(.vertical, 3)
         .accessibilityAddTraits(showsChecked ? .isSelected : [])
@@ -433,6 +441,27 @@ private struct ShoppingRow: View {
         guard isEditing else { return }
         commit(text)
         isEditing = false
+    }
+}
+
+/// VoiceOver: the row's text is one button, "Edit <item>", with its quantity and recipe as the value.
+private struct EditRowAccessibility: ViewModifier {
+    let active: Bool
+    let name: String
+    let value: String
+    let edit: () -> Void
+
+    func body(content: Content) -> some View {
+        if active {
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Editar \(name)")
+                .accessibilityValue(value)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { edit() }
+        } else {
+            content
+        }
     }
 }
 

@@ -1,0 +1,28 @@
+<p>Panko reúne tus recetas, tu plan de comidas y tu lista de la compra. Todo se guarda en el móvil y funciona sin conexión; si inicias sesión en un servidor de Panko —uno que alojas tú— se sincroniza con tus otros dispositivos y con las personas con las que compartes un recetario.</p>
+
+<p><b>Recetas</b></p>
+<ul>
+<li>Escribe recetas con ingredientes, pasos, fotos, tiempos y notas, y ordénalas en carpetas y etiquetas.</li>
+<li>Cambia las raciones y convierte unidades; los ingredientes y los temporizadores se detectan en el texto.</li>
+<li>Modo cocina: texto grande, la pantalla no se apaga, temporizadores en cada paso e ingredientes marcados.</li>
+<li>Exporta una receta en PDF o como archivo .panko, y haz copia de todo tu recetario.</li>
+</ul>
+
+<p><b>Importar</b></p>
+<ul>
+<li>Desde una página web, un texto pegado, una foto o un PDF.</li>
+<li>Desde los archivos de exportación de otras apps de recetas.</li>
+<li>Leer el texto de fotos y PDF escaneados usa tu servidor de Panko (ver abajo).</li>
+</ul>
+
+<p><b>Plan y compra</b></p>
+<ul>
+<li>Planifica las comidas por día y sección, con notas.</li>
+<li>Añade los ingredientes de una receta a la lista de la compra, agrupados por pasillo.</li>
+<li>Widgets en la pantalla de inicio con el plan de hoy y la lista de la compra.</li>
+</ul>
+
+<p><b>Tu propio servidor</b></p>
+<p>La sincronización, los recetarios compartidos y la importación desde fotos y PDF escaneados necesitan un servidor de Panko. El servidor es software libre, está en el mismo repositorio y funciona con Docker. Sin cuenta, la app funciona sola en tu móvil.</p>
+
+<p>Esta versión solo contiene software libre. No tiene reconocimiento de texto en el dispositivo ni control manos libres con la cámara en el modo cocina: usan componentes privativos o precompilados y solo están en el APK publicado en la página de versiones del proyecto.</p>

@@ -1,0 +1,1 @@
+First release on F-Droid: the free-software-only build of Panko.

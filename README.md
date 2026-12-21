@@ -128,9 +128,12 @@ Requires JDK 17+ and the Android SDK (compileSdk 37). Gradle 9 / AGP 9 with buil
 
 ```sh
 cd android
-./gradlew testDebugUnitTest              # domain tests against shared/fixtures
-./gradlew installDebug                   # installs on the connected emulator/device
+./gradlew testFullDebugUnitTest          # domain tests against shared/fixtures
+./gradlew installFullDebug               # installs on the connected emulator/device
 ```
+
+Two flavors: `full` (the published APK, with Google ML Kit and MediaPipe) and `foss` (free software only, for
+F-Droid). See [`android/README.md`](android/README.md).
 
 On the emulator the local server is `http://10.0.2.2:8080` (the debug build's default).
 

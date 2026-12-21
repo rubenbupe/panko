@@ -3,6 +3,9 @@
 
 # --- web (web/'s own workspace, with @panko/core alongside in case the web links it via file:) ---
 FROM node:22-bookworm-slim AS web
+# the release version shown in the web app's About (the image workflow passes the tag's X.Y.Z)
+ARG PANKO_VERSION=dev
+ENV VITE_PANKO_VERSION=$PANKO_VERSION
 COPY --from=oven/bun:1.2.23 /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /src
 COPY core core

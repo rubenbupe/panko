@@ -85,6 +85,7 @@
   "plan.shopping.itemOptions": "Optionen für „{name}“",
   "plan.shopping.aisle": "Abteilung",
   "plan.shopping.editItem": "„{name}“ bearbeiten",
+  "plan.shopping.markBought": "„{name}“ als gekauft markieren",
   "plan.shopping.itemRemoved": "„{name}“ von der Liste entfernt",
   "plan.shopping.category.produce": "Obst & Gemüse",
   "plan.shopping.category.meat": "Fleisch & Fisch",
