@@ -182,9 +182,9 @@ private fun IngredientCheckRow(on: Boolean, onToggle: () -> Unit, content: @Comp
     }
 }
 
-/** Adds the lines chosen in [AddToShoppingSheet] (each with its factor and recipe title); returns how many were added. */
+/** Adds the lines chosen in [AddToShoppingSheet] (each with its factor and recipe); returns how many were added. */
 suspend fun com.panko.data.ShoppingRepository.addPicked(chosen: List<Pair<ShoppingPick, List<String>>>): Int {
     var n = 0
-    for ((pick, lines) in chosen) n += addLines(lines, pick.factor, pick.recipe.title)
+    for ((pick, lines) in chosen) n += addLines(lines, pick.factor, com.panko.data.ShoppingRepository.ref(pick.recipe))
     return n
 }

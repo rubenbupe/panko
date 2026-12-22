@@ -11,9 +11,14 @@ import com.panko.core.TextUtils
 import com.panko.data.db.PankoDatabase
 import com.panko.data.db.RecipeEntity
 import com.panko.data.db.ShoppingItemEntity
+import com.panko.data.db.recipeRefs
+import com.panko.data.db.withRecipes
+import com.panko.sync.ShoppingRecipeRef
+import com.panko.sync.ShoppingRecipes
 import kotlinx.coroutines.flow.Flow
 
 class ShoppingRepository(private val db: PankoDatabase) {
+
     private val dao = db.shoppingDao()
 
     fun observeItems(): Flow<List<ShoppingItemEntity>> = dao.observeAll()
@@ -27,16 +32,20 @@ class ShoppingRepository(private val db: PankoDatabase) {
 
     /** Adds the ingredients multiplied by [factor] (free scaling from the detail screen). */
     suspend fun addRecipeScaled(recipe: RecipeEntity, factor: Double): Int =
-        addLines(RecipeText.lines(recipe.ingredientsText), factor, recipe.title)
+        addLines(RecipeText.lines(recipe.ingredientsText), factor, ref(recipe))
 
-    /** Adds some ingredient lines of a recipe multiplied by [factor] (sections are skipped). Returns how many were added. */
-    suspend fun addLines(lines: List<String>, factor: Double, recipeTitle: String?): Int = db.withWriteTransaction {
+    /**
+     * Adds some ingredient lines multiplied by [factor] (sections are skipped), attributed to [recipe] (null = by hand).
+     * A line that matches an unchecked item sums into it and appends the recipe to its recipes (docs/ARCHITECTURE.md
+     * §4.2, same as `@panko/core`). Returns how many were added.
+     */
+    suspend fun addLines(lines: List<String>, factor: Double, recipe: ShoppingRecipeRef?): Int = db.withWriteTransaction {
         val current = dao.getAll().toMutableList()
         var count = 0
         for (line in lines) {
             val p = IngredientParser.parse(line)
             if (p.isSection || p.name.isBlank()) continue
-            addOrMerge(current, p.name, p.quantity?.times(factor), p.unit, recipeTitle)
+            addOrMerge(current, p.name, p.quantity?.times(factor), p.unit, recipe)
             count++
         }
         count
@@ -94,7 +103,7 @@ class ShoppingRepository(private val db: PankoDatabase) {
         name: String,
         quantity: Double?,
         unit: String?,
-        recipeTitle: String?,
+        recipe: ShoppingRecipeRef?,
     ) {
         val ts = now()
         val key = TextUtils.normalize(name)
@@ -103,15 +112,19 @@ class ShoppingRepository(private val db: PankoDatabase) {
             val existing = current[index]
             val q = existing.quantity
             val merged = if (q != null && quantity != null) q + quantity else q ?: quantity
-            val updated = existing.copy(quantity = merged, updatedAt = ts, dirty = true)
+            val refs = existing.recipeRefs
+            val nextRefs = ShoppingRecipes.adding(recipe, refs)
+            val updated = existing.copy(quantity = merged, updatedAt = ts, dirty = true).let {
+                if (nextRefs == refs) it else it.withRecipes(nextRefs)
+            }
             current[index] = updated
             dao.upsert(updated)
         } else {
             val item = ShoppingItemEntity(
                 id = newId(), name = name, quantity = quantity, unit = unit,
-                category = ShoppingCategorizer.categorize(name), recipeTitle = recipeTitle,
+                category = ShoppingCategorizer.categorize(name),
                 createdAt = ts, updatedAt = ts, dirty = true,
-            )
+            ).withRecipes(ShoppingRecipes.adding(recipe, emptyList()))
             current += item
             dao.upsert(item)
         }
@@ -159,6 +172,9 @@ class ShoppingRepository(private val db: PankoDatabase) {
     }
 
     companion object {
+        /** The reference a shopping item keeps to [recipe]. */
+        fun ref(recipe: RecipeEntity) = ShoppingRecipeRef(recipe.id, recipe.title)
+
         /** "200 g harina", "1½ tazas leche", "Sal". */
         fun displayText(item: ShoppingItemEntity, decimals: Boolean = false): String =
             ShoppingText.line(item.name, item.quantity, item.unit, decimals)

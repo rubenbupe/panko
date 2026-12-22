@@ -119,7 +119,7 @@ final class SyncPerformanceTests: XCTestCase {
             ctx.insert(e)
         }
         for i in 0..<120 {
-            let s = ShoppingItem(name: "Item \(i)", quantity: Double(i % 5 + 1), unit: "g", category: "other", recipeTitle: nil)
+            let s = ShoppingItem(name: "Item \(i)", quantity: Double(i % 5 + 1), unit: "g", category: "other")
             s.spaceID = space
             ctx.insert(s)
         }

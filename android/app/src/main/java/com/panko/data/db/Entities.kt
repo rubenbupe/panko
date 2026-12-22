@@ -122,7 +122,13 @@ data class ShoppingItemEntity(
     val unit: String? = null,
     val category: String = "other",
     val isChecked: Boolean = false,
+    /** Legacy single recipe (= the first of [recipes]); older clients read only this. */
     val recipeTitle: String? = null,
+    /**
+     * JSON `[{id, title}]`: the recipes the item is for (docs/ARCHITECTURE.md §4.2). null = not known yet (rows from
+     * before the column: sync keeps the stored value and [recipeRefs] falls back to [recipeTitle]).
+     */
+    val recipes: String? = null,
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
     val deleted: Boolean = false,
@@ -169,3 +175,11 @@ object Meals {
         return sections.indexOfFirst { it.ref == ref }
     }
 }
+
+/** The recipes the item is for ([ShoppingItemEntity.recipes], or the legacy title for rows from before it). */
+val ShoppingItemEntity.recipeRefs: List<com.panko.sync.ShoppingRecipeRef>
+    get() = com.panko.sync.ShoppingRecipes.effective(com.panko.sync.ShoppingRecipes.decode(recipes), null, recipeTitle)
+
+/** Sets [ShoppingItemEntity.recipes] and the legacy title (its first entry). */
+fun ShoppingItemEntity.withRecipes(list: List<com.panko.sync.ShoppingRecipeRef>): ShoppingItemEntity =
+    copy(recipes = com.panko.sync.ShoppingRecipes.encode(list), recipeTitle = list.firstOrNull()?.title)

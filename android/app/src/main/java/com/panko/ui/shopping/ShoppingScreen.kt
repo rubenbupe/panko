@@ -1,5 +1,8 @@
 package com.panko.ui.shopping
 
+import com.panko.data.db.recipeRefs
+import com.panko.sync.ShoppingRecipeRef
+import com.panko.sync.ShoppingRecipes
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -155,9 +158,15 @@ fun ShoppingScreen(focusAdd: Boolean = false, onFocusConsumed: () -> Unit = {}) 
     // (key, title, items): by aisle (categoriser order) or by recipe (first added first, manual items last).
     val groups = remember(pending, byRecipe, manualLabel) {
         if (byRecipe) {
-            pending.sortedBy { it.createdAt }.groupBy { it.recipeTitle?.takeIf { t -> t.isNotBlank() } }.toList()
-                .sortedBy { it.first == null }
-                .map { (title, list) -> Triple("recipe-" + (title ?: ""), title ?: manualLabel, list) }
+            // An item for several recipes is listed under each of them.
+            val sorted = pending.sortedBy { it.createdAt }
+            val refs = mutableListOf<ShoppingRecipeRef>()
+            for (item in sorted) for (r in item.recipeRefs) if (refs.none { ShoppingRecipes.same(it, r) }) refs += r
+            val recipeGroups = refs.map { ref ->
+                Triple("recipe-" + (ref.id ?: ref.title), ref.title, sorted.filter { item -> item.recipeRefs.any { ShoppingRecipes.same(it, ref) } })
+            }
+            val manual = sorted.filter { it.recipeRefs.isEmpty() }
+            if (manual.isEmpty()) recipeGroups else recipeGroups + Triple("recipe-", manualLabel, manual)
         } else {
             pending.groupBy { it.category }.toList()
                 .sortedBy { ShoppingCategorizer.order(it.first) }
@@ -377,7 +386,8 @@ fun ShoppingScreen(focusAdd: Boolean = false, onFocusConsumed: () -> Unit = {}) 
                     // One row = one lazy item (previously the whole aisle was a single item with all its rows):
                     // M3 segmented list, tonal cards 2 dp apart instead of divider lines.
                     list.forEachIndexed { i, item ->
-                        item(key = item.id, contentType = "shopping-row") {
+                        // By recipe, an item for several recipes is in several groups: the key includes the group.
+                        item(key = if (byRecipe) "$category/${item.id}" else item.id, contentType = "shopping-row") {
                             SegmentedRow(index = i, count = list.size, modifier = Modifier.animateItem()) {
                                 SwipeRow(onDelete = { delete(item) }) {
                                     ShoppingRow(
@@ -594,14 +604,15 @@ private fun ShoppingRow(
                         .padding(vertical = 10.dp),
                 ) {
                     val (qty, name) = splitLine(item, decimals)
-                    val recipe = item.recipeTitle?.takeIf { it.isNotBlank() && showRecipe }
+                    // Listed under one of its recipes ([showRecipe] false): the names show only when there are several.
+                    val recipe = item.recipeRefs.map { it.title }.takeIf { it.isNotEmpty() && (showRecipe || it.size > 1) }
                     Text(
                         name,
                         style = MaterialTheme.typography.bodyLarge,
                         textDecoration = if (item.isChecked) TextDecoration.LineThrough else null,
                         color = if (item.isChecked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     )
-                    if (qty != null || recipe != null) {
+                    if (qty != null || (recipe != null)) {
                         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             // Quantity as a small neutral chip.
                             if (qty != null) {
@@ -620,9 +631,10 @@ private fun ShoppingRow(
                             }
                             if (qty != null && recipe != null) Spacer(Modifier.width(8.dp))
                             if (recipe != null) {
+                                // One comma-separated list, up to two lines: a long first title doesn't hide the others.
                                 Text(
-                                    recipe, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    recipe.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                                 )
                             }
                         }
@@ -649,3 +661,4 @@ private fun ShoppingRow(
         }
     }
 }
+

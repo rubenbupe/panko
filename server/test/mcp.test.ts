@@ -631,6 +631,88 @@ describe("MCP", () => {
     await client.close();
   });
 
+  test("shopping list: items grouped by recipe (subset, edited lines, unsaved recipe, several groups, merge, old style)", async () => {
+    const { admin, tokens } = await fullSetup();
+    const sp = admin.user.personalSpaceId;
+    const client = await connect(tokens.access_token);
+    const call = async (name: string, args: Record<string, unknown>) => {
+      const r = await client.callTool({ name, arguments: args });
+      if (r.isError) throw new Error(`${name}: ${(r.content as any)[0].text}`);
+      return r.structuredContent as any;
+    };
+    const recipe = (title: string, lines: string[]) =>
+      call("create_recipe", { recipe: { title, yield: { servings: 4, text: null }, ingredients: [{ name: null, items: lines.map((text) => ({ text })) }], steps: [{ name: null, items: [{ text: "Mix." }] }] } });
+    const cake = await recipe("Cheesecake", ["500 g cream cheese", "4 eggs", "200 g sugar"]);
+    const flan = await recipe("Flan", ["6 eggs", "1 l milk", "150 g sugar"]);
+    const values = (id: string) => srv.services.records.values(sp, "shoppingItem", id)!;
+    const refs = (line: any) => line.recipes.map((r: any) => r.title);
+
+    // Subset of a saved recipe, with one line edited (a substitution): only those lines, attributed to it.
+    const a = await call("add_to_shopping_list", { recipes: [{ recipe_id: cake.recipe_id, ingredients: ["500 g ricotta", "4 eggs"] }] });
+    expect(a.added.map((l: any) => l.name)).toEqual(["ricotta", "eggs"]);
+    for (const l of a.added) expect(l.recipes).toEqual([{ recipe_id: cake.recipe_id, title: "Cheesecake" }]);
+    const eggs = a.added[1];
+    expect(values(eggs.item_id)).toMatchObject({ recipes: [{ id: cake.recipe_id, title: "Cheesecake" }], recipeId: cake.recipe_id, recipeTitle: "Cheesecake" });
+
+    // Several groups in one call: a whole saved recipe scaled, an unsaved recipe and loose items. Merges append recipes.
+    const b = await call("add_to_shopping_list", {
+      recipes: [
+        { recipe_id: flan.recipe_id, servings: 8 },
+        { recipe_title: "Christmas punch", ingredients: ["1 l apple juice", "2 eggs"] },
+      ],
+      items: ["kitchen paper", "3 eggs"],
+    });
+    const mergedEggs = b.merged.find((l: any) => l.item_id === eggs.item_id);
+    expect(mergedEggs.quantity).toBe(4 + 12 + 2 + 3);
+    expect(refs(mergedEggs)).toEqual(["Cheesecake", "Flan", "Christmas punch"]);
+    expect(values(eggs.item_id).recipes).toEqual([
+      { id: cake.recipe_id, title: "Cheesecake" },
+      { id: flan.recipe_id, title: "Flan" },
+      { id: null, title: "Christmas punch" },
+    ]);
+    // The legacy pair stays the first recipe.
+    expect(values(eggs.item_id)).toMatchObject({ recipeId: cake.recipe_id, recipeTitle: "Cheesecake" });
+    expect(b.added.find((l: any) => l.name === "milk")).toMatchObject({ quantity: 2, unit: "l" });
+    expect(refs(b.added.find((l: any) => l.name === "apple juice"))).toEqual(["Christmas punch"]);
+    expect(refs(b.added.find((l: any) => l.name === "kitchen paper"))).toEqual([]);
+    expect(values(b.added.find((l: any) => l.name === "kitchen paper").item_id)).toMatchObject({ recipes: [], recipeId: null, recipeTitle: null });
+
+    // Adding the same recipe again only sums: no duplicate recipe (by id, and by folded title for unsaved ones).
+    const c = await call("add_to_shopping_list", { recipes: [{ recipe_id: flan.recipe_id, ingredients: ["2 eggs"] }, { recipe_title: "CHRISTMAS punch", ingredients: ["2 eggs"] }] });
+    expect(c.merged[0].quantity).toBe(25);
+    expect(refs(c.merged[0])).toEqual(["Cheesecake", "Flan", "Christmas punch"]);
+    // A line added by hand that matches leaves the recipes alone.
+    await call("add_to_shopping_list", { items: ["2 eggs"] });
+    expect(values(eggs.item_id).recipes).toHaveLength(3);
+
+    // A legacy item (only recipeId/recipeTitle) is read through the pair and gains the list on merge.
+    const legacy = "0b8f7c1e-1111-4a2b-8c3d-4e5f6a7b8c9d";
+    srv.services.records.write(sp, "shoppingItem", legacy, { name: "butter", quantity: 100, unit: "g", category: "dairy", isChecked: false, recipeId: cake.recipe_id, recipeTitle: "Cheesecake", createdAt: Date.now(), deleted: false }, { updatedBy: null });
+    let list = await call("get_shopping_list", {});
+    const butter = list.aisles.flatMap((x: any) => x.items).find((i: any) => i.item_id === legacy);
+    expect(butter).toMatchObject({ recipes: [{ recipe_id: cake.recipe_id, title: "Cheesecake" }], recipe_title: "Cheesecake" });
+    const d = await call("add_to_shopping_list", { recipes: [{ recipe_title: "Shortbread", ingredients: ["50 g butter"] }] });
+    expect(d.merged[0]).toMatchObject({ item_id: legacy, quantity: 150 });
+    expect(values(legacy).recipes).toEqual([{ id: cake.recipe_id, title: "Cheesecake" }, { id: null, title: "Shortbread" }]);
+    list = await call("get_shopping_list", {});
+    expect(list.aisles.flatMap((x: any) => x.items).find((i: any) => i.item_id === eggs.item_id).recipes.map((r: any) => r.title)).toEqual(["Cheesecake", "Flan", "Christmas punch"]);
+
+    // Old style: recipe_id + servings adds every ingredient, and items alongside it are attributed to that recipe.
+    await call("remove_shopping_items", { which: "all" });
+    const old = await call("add_to_shopping_list", { recipe_id: cake.recipe_id, servings: 2, items: ["1 lemon"] });
+    expect(old.added.map((l: any) => [l.name, l.quantity])).toEqual([["cream cheese", 250], ["eggs", 2], ["sugar", 100], ["lemon", 1]]);
+    for (const l of old.added) expect(refs(l)).toEqual(["Cheesecake"]);
+
+    // Invalid groups.
+    for (const bad of [
+      { recipes: [{ recipe_title: "No lines" }] },
+      { recipes: [{ servings: 2 }] },
+      { recipes: [{ recipe_title: "Scaled", servings: 2, ingredients: ["1 egg"] }] },
+      { recipes: [{ recipe_id: "00000000-0000-4000-8000-000000000000" }] },
+    ]) expect((await client.callTool({ name: "add_to_shopping_list", arguments: bad })).isError).toBe(true);
+    await client.close();
+  });
+
   test("cooking log, recipe history and restoring a version", async () => {
     const { admin, tokens } = await fullSetup();
     const sp = admin.user.personalSpaceId;

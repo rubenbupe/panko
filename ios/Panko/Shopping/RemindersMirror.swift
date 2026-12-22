@@ -396,7 +396,7 @@ extension ShoppingService {
         let p = IngredientParser.parse(line)
         guard !p.isSection, !p.name.isEmpty else { return "" }
         let item = ShoppingItem(name: p.name, quantity: p.quantity.map { max($0, p.quantityMax ?? 0) }, unit: p.unit,
-                                category: "", recipeTitle: nil)
+                                category: "")
         return displayText(item)
     }
 
@@ -418,7 +418,7 @@ extension ShoppingService {
             let p = IngredientParser.parse(line)
             guard !p.isSection, !p.name.isEmpty else { continue }
             let item = ShoppingItem(name: p.name, quantity: p.quantity.map { max($0, p.quantityMax ?? 0) }, unit: p.unit,
-                                    category: ShoppingCategorizer.categorize(p.name), recipeTitle: nil)
+                                    category: ShoppingCategorizer.categorize(p.name))
             item.id = id
             if let target {
                 item.spaceID = target.spaceID

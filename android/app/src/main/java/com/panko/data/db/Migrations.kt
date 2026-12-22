@@ -76,4 +76,9 @@ object Migrations {
             "CREATE TABLE IF NOT EXISTS `active_space` (`slot` INTEGER NOT NULL, `spaceId` TEXT NOT NULL, PRIMARY KEY(`slot`))",
         )
     }
+
+    /** DB version 3 → 4: the recipes a shopping item is for (docs/ARCHITECTURE.md §4.2); null until sync or an edit sets it. */
+    val MIGRATION_3_4 = Migration(3, 4) { db ->
+        db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `recipes` TEXT")
+    }
 }

@@ -165,6 +165,40 @@ export function shoppingText(items: ShoppingLineItem[], titleOf: (id: ShoppingCa
     .join("\n\n");
 }
 
+/** A recipe a shopping item is for; `id` null = a recipe that is not saved (e.g. a variation). */
+export interface ShoppingRecipeRef {
+  id: string | null;
+  title: string;
+}
+
+/**
+ * Recipes of a shopping item record: `recipes` when it has any, else the legacy `recipeId`/`recipeTitle` pair
+ * (records written before `recipes` existed, or by older clients).
+ */
+export function shoppingItemRecipes(item: { recipes?: readonly ShoppingRecipeRef[] | null; recipeId?: string | null; recipeTitle?: string | null }): ShoppingRecipeRef[] {
+  const list = (item.recipes ?? []).filter((r) => r && typeof r.title === "string" && r.title.trim().length > 0);
+  if (list.length) return list.map((r) => ({ id: r.id ?? null, title: r.title }));
+  const title = item.recipeTitle?.trim();
+  return title ? [{ id: item.recipeId ?? null, title }] : [];
+}
+
+/** Same recipe: equal ids when both have one, else equal folded titles. */
+export function sameShoppingRecipe(a: ShoppingRecipeRef, b: ShoppingRecipeRef): boolean {
+  if (a.id && b.id) return a.id === b.id;
+  return shoppingMergeKey(a.title) === shoppingMergeKey(b.title);
+}
+
+/** `list` with `recipe` appended unless it is already there (same list object if nothing changes). */
+export function withShoppingRecipe(list: ShoppingRecipeRef[], recipe: ShoppingRecipeRef | null | undefined): ShoppingRecipeRef[] {
+  if (!recipe || !recipe.title.trim() || list.some((r) => sameShoppingRecipe(r, recipe))) return list;
+  return [...list, { id: recipe.id ?? null, title: recipe.title.trim().slice(0, 300) }].slice(0, 50);
+}
+
+/** The record fields for a recipe list: `recipes` plus the legacy pair (= the first recipe) older clients read. */
+export function shoppingRecipeFields(list: ShoppingRecipeRef[]): { recipes: ShoppingRecipeRef[]; recipeId: string | null; recipeTitle: string | null } {
+  return { recipes: list, recipeId: list[0]?.id ?? null, recipeTitle: list[0]?.title ?? null };
+}
+
 export interface ExistingShoppingItem {
   id: string;
   name: string;
@@ -172,6 +206,10 @@ export interface ExistingShoppingItem {
   unit: string | null;
   isChecked: boolean;
   deleted?: boolean;
+  /** Its recipes (see `shoppingItemRecipes`); read from `recipeId`/`recipeTitle` when missing. */
+  recipes?: readonly ShoppingRecipeRef[] | null;
+  recipeId?: string | null;
+  recipeTitle?: string | null;
 }
 
 export interface NewShoppingItem {
@@ -179,49 +217,100 @@ export interface NewShoppingItem {
   quantity: number | null;
   unit: string | null;
   category: ShoppingCategoryId;
+  /** Recipes the item is for (empty = added by hand). */
+  recipes: ShoppingRecipeRef[];
+}
+
+export interface ShoppingMerge {
+  id: string;
+  name: string;
+  /** Final quantity. */
+  quantity: number | null;
+  unit: string | null;
+  /** Final recipe list. */
+  recipes: ShoppingRecipeRef[];
+  quantityChanged: boolean;
+  recipesChanged: boolean;
 }
 
 export interface ShoppingAddition {
   /** New items to create (in order). */
   added: NewShoppingItem[];
-  /** Existing items whose quantity changes: `quantity` is the final quantity. */
-  merged: { id: string; name: string; quantity: number | null; unit: string | null }[];
+  /** Existing items that change (quantity summed and/or a recipe appended). */
+  merged: ShoppingMerge[];
+}
+
+/** Lines to add, scaled by `factor` and attributed to `recipe` (null = added by hand). */
+export interface ShoppingGroup {
+  lines: string[];
+  factor?: number;
+  recipe?: ShoppingRecipeRef | null;
 }
 
 /**
- * Add ingredients to the shopping list (same algorithm as the apps): each line is parsed (scaled by `factor`),
- * sections are ignored; for ranges the maximum is bought; if there is already an UNCHECKED item with the same
- * normalized name and the same unit, the quantities are added up.
+ * Add ingredients to the shopping list (same algorithm as the apps): each line is parsed (scaled by its group's
+ * `factor`), sections are ignored; for ranges the maximum is bought; if there is already an UNCHECKED item with the
+ * same normalized name and the same unit (existing or added earlier in this call), the quantities are added up and
+ * the group's recipe is appended to that item's recipes (no duplicates: same id, else same folded title).
  */
-export function addLinesToShopping(lines: string[], existing: ExistingShoppingItem[], factor = 1): ShoppingAddition {
+export function addGroupsToShopping(groups: ShoppingGroup[], existing: ExistingShoppingItem[]): ShoppingAddition {
   const key = (name: string, unit: string | null) => `${shoppingMergeKey(name)}|${unit ?? ""}`;
-  type Slot = { kind: "existing"; id: string; name: string; quantity: number | null; unit: string | null; changed: boolean } | { kind: "new"; index: number };
+  type Existing = { kind: "existing"; id: string; name: string; quantity: number | null; unit: string | null; recipes: ShoppingRecipeRef[]; quantityChanged: boolean; recipesChanged: boolean };
+  type Slot = Existing | { kind: "new"; index: number };
   const byKey = new Map<string, Slot>();
-  for (const it of existing) if (!it.isChecked && !it.deleted) byKey.set(key(it.name, it.unit), { kind: "existing", id: it.id, name: it.name, quantity: it.quantity, unit: it.unit, changed: false });
+  const order: Existing[] = [];
+  for (const it of existing) {
+    if (it.isChecked || it.deleted) continue;
+    const slot: Existing = { kind: "existing", id: it.id, name: it.name, quantity: it.quantity, unit: it.unit, recipes: shoppingItemRecipes(it), quantityChanged: false, recipesChanged: false };
+    byKey.set(key(it.name, it.unit), slot);
+    order.push(slot);
+  }
   const added: NewShoppingItem[] = [];
-  for (const line of lines) {
-    const p = parseIngredient(line);
-    if (p.isSection || p.name.length === 0) continue;
-    const quantity = p.quantity === null ? null : Math.max(p.quantity, p.quantityMax ?? 0) * factor;
-    const k = key(p.name, p.unit);
-    const slot = byKey.get(k);
-    if (slot?.kind === "existing") {
-      if (quantity !== null) {
-        slot.quantity = (slot.quantity ?? 0) + quantity;
-        slot.changed = true;
+  for (const group of groups) {
+    const factor = group.factor ?? 1;
+    const recipe = group.recipe && group.recipe.title.trim() ? group.recipe : null;
+    for (const line of group.lines) {
+      const p = parseIngredient(line);
+      if (p.isSection || p.name.length === 0) continue;
+      const quantity = p.quantity === null ? null : Math.max(p.quantity, p.quantityMax ?? 0) * factor;
+      const k = key(p.name, p.unit);
+      const slot = byKey.get(k);
+      if (slot?.kind === "existing") {
+        if (quantity !== null) {
+          slot.quantity = (slot.quantity ?? 0) + quantity;
+          slot.quantityChanged = true;
+        }
+        const next = withShoppingRecipe(slot.recipes, recipe);
+        if (next !== slot.recipes) {
+          slot.recipes = next;
+          slot.recipesChanged = true;
+        }
+      } else if (slot?.kind === "new") {
+        const item = added[slot.index]!;
+        if (quantity !== null) item.quantity = (item.quantity ?? 0) + quantity;
+        item.recipes = withShoppingRecipe(item.recipes, recipe);
+      } else {
+        added.push({ name: p.name, quantity, unit: p.unit, category: categorize(p.name), recipes: withShoppingRecipe([], recipe) });
+        byKey.set(k, { kind: "new", index: added.length - 1 });
       }
-    } else if (slot?.kind === "new") {
-      const item = added[slot.index]!;
-      if (quantity !== null) item.quantity = (item.quantity ?? 0) + quantity;
-    } else {
-      added.push({ name: p.name, quantity, unit: p.unit, category: categorize(p.name) });
-      byKey.set(k, { kind: "new", index: added.length - 1 });
     }
   }
-  const merged = [...byKey.values()].flatMap((s) =>
-    s.kind === "existing" && s.changed ? [{ id: s.id, name: s.name, quantity: s.quantity, unit: s.unit }] : [],
+  const merged = order.flatMap((s) =>
+    s.quantityChanged || s.recipesChanged
+      ? [{ id: s.id, name: s.name, quantity: s.quantity, unit: s.unit, recipes: s.recipes, quantityChanged: s.quantityChanged, recipesChanged: s.recipesChanged }]
+      : [],
   );
   return { added, merged };
+}
+
+/** `addGroupsToShopping` with a single group. */
+export function addLinesToShopping(lines: string[], existing: ExistingShoppingItem[], factor = 1, recipe: ShoppingRecipeRef | null = null): ShoppingAddition {
+  return addGroupsToShopping([{ lines, factor, recipe }], existing);
+}
+
+/** Scale factor to take a recipe of `original` servings to `servings` (1 when either is unknown). */
+export function servingsFactor(original: number | null | undefined, servings: number | null | undefined): number {
+  return servings && original ? servings / original : 1;
 }
 
 /** A recipe's ingredients (text of each item) scaled to `servings`. */
@@ -229,9 +318,8 @@ export function addRecipeToShopping(
   recipe: { ingredients: { name: string | null; items: { text: string }[] }[]; yield?: { servings: number | null } | null },
   existing: ExistingShoppingItem[],
   servings?: number | null,
+  ref: ShoppingRecipeRef | null = null,
 ): ShoppingAddition {
-  const original = recipe.yield?.servings ?? 0;
-  const factor = servings && original ? servings / original : 1;
   const lines = recipe.ingredients.flatMap((s) => s.items.map((i) => i.text));
-  return addLinesToShopping(lines, existing, factor);
+  return addLinesToShopping(lines, existing, servingsFactor(recipe.yield?.servings, servings), ref);
 }

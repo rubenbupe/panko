@@ -17,6 +17,9 @@ import {
   parseTextRecipe,
   scaled,
   toSections,
+  addGroupsToShopping,
+  shoppingItemRecipes,
+  withShoppingRecipe,
 } from "../src/domain/index";
 import {
   LANGUAGES_DATA,
@@ -223,5 +226,38 @@ describe("lexicons (shared/data/lexicon)", () => {
         expect([lang, n, ours]).toEqual([lang, n, intl.select(n)]);
       }
     }
+  });
+});
+
+describe("shopping items and their recipes (shopping-recipes.json, AR §4.2)", () => {
+  type Ref = { id: string | null; title: string };
+  const v = vector<{ effective: { recipes: Ref[]; recipeId: string | null; recipeTitle: string | null; expected: Ref[] }[]; adding: { list: Ref[]; recipe: Ref | null; expected: Ref[] }[] }>("shopping-recipes.json");
+  test("effective", () => {
+    for (const c of v.effective) expect(shoppingItemRecipes(c)).toEqual(c.expected);
+  });
+  test("adding", () => {
+    for (const c of v.adding) expect(withShoppingRecipe(c.list, c.recipe)).toEqual(c.expected);
+  });
+  test("addGroupsToShopping: merges sum quantities and append recipes once", () => {
+    const cake = { id: "11111111-1111-4111-8111-111111111111", title: "Cheesecake" };
+    const existing = [
+      { id: "a", name: "eggs", quantity: 2, unit: null, isChecked: false, recipeId: cake.id, recipeTitle: cake.title },
+      { id: "b", name: "salt", quantity: null, unit: null, isChecked: false, recipes: [] },
+      { id: "c", name: "sugar", quantity: 100, unit: "g", isChecked: true, recipes: [] },
+    ];
+    const r = addGroupsToShopping(
+      [
+        { lines: ["4 eggs", "salt", "200 g sugar"], factor: 0.5, recipe: { id: null, title: "Flan" } },
+        { lines: ["1 eggs", "200 g sugar"], recipe: cake },
+        { lines: ["1 eggs"] },
+      ],
+      existing,
+    );
+    expect(r.merged).toEqual([
+      { id: "a", name: "eggs", quantity: 6, unit: null, recipes: [cake, { id: null, title: "Flan" }], quantityChanged: true, recipesChanged: true },
+      { id: "b", name: "salt", quantity: null, unit: null, recipes: [{ id: null, title: "Flan" }], quantityChanged: false, recipesChanged: true },
+    ]);
+    // the checked sugar isn't merged: a new item, for both recipes
+    expect(r.added).toEqual([{ name: "sugar", quantity: 300, unit: "g", category: "pantry", recipes: [{ id: null, title: "Flan" }, cake] }]);
   });
 });

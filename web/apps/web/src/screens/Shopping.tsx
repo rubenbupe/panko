@@ -51,7 +51,7 @@ import {
 	toast,
 	type MenuActionList,
 } from "@panko/ui/react";
-import { CATEGORIES, shoppingDraft, shoppingLine, type ShoppingCategoryId } from "../core";
+import { CATEGORIES, sameShoppingRecipe, shoppingDraft, shoppingItemRecipes, shoppingLine, type ShoppingCategoryId, type ShoppingRecipeRef } from "../core";
 import { create, get, remove, restore, update, useRecords, write, type Rec } from "../data/store";
 import { usePresence } from "../motion";
 import { useSettings } from "../state/settings";
@@ -127,7 +127,7 @@ export function Shopping() {
 		e.preventDefault();
 		const d = shoppingDraft(draft.trim());
 		if (!d) return;
-		await create("shoppingItem", { name: d.name.slice(0, 300), quantity: d.quantity, unit: d.unit, category: d.category, isChecked: false, recipeId: null, recipeTitle: null });
+		await create("shoppingItem", { name: d.name.slice(0, 300), quantity: d.quantity, unit: d.unit, category: d.category, isChecked: false, recipeId: null, recipeTitle: null, recipes: [] });
 		setDraft("");
 	};
 	const clearBought = async () => {
@@ -164,7 +164,12 @@ export function Shopping() {
 
 	const visible = sorted.filter(inMain);
 	const manual = t("plan.shopping.manual");
-	const byRecipe = [...new Set(sorted.map((i) => i.recipeTitle ?? manual))];
+	// by recipe: an item for several recipes is under each of them; the ones added by hand last
+	const recipeGroups = React.useMemo(() => {
+		const refs: ShoppingRecipeRef[] = [];
+		for (const i of sorted) for (const r of shoppingItemRecipes(i)) if (!refs.some((x) => sameShoppingRecipe(x, r))) refs.push(r);
+		return refs.map((r) => ({ id: r.id ?? `title:${r.title}`, title: r.title, ref: r as ShoppingRecipeRef | null })).concat([{ id: "manual", title: manual, ref: null }]);
+	}, [sorted, manual]);
 
 	return (
 		<>
@@ -270,7 +275,14 @@ export function Shopping() {
 										<ShoppingGroups
 											onToggle={toggle}
 											showSource={false}
-											groups={byRecipe.map((r) => ({ id: r, title: r, items: visible.filter((i) => (i.recipeTitle ?? manual) === r) }))}
+											groups={recipeGroups.map((g) => ({
+												id: g.id,
+												title: g.title,
+												items: visible.filter((i) => {
+													const refs = shoppingItemRecipes(i);
+													return g.ref ? refs.some((r) => sameShoppingRecipe(r, g.ref!)) : refs.length === 0;
+												}),
+											}))}
 										/>
 									</TabsContent>
 								</Stack>
@@ -361,7 +373,7 @@ function ShoppingList({ items, onToggle, showSource = true, leaving = false }: {
 										<span className={cn("strike justify-self-start max-w-full truncate font-medium", i.isChecked ? "text-muted" : "text-navy")} data-on={i.isChecked ? "" : undefined}>
 											{i.name}
 										</span>
-										{showSource && i.recipeTitle && <span className="truncate text-xs text-muted">{t("plan.shopping.from", { recipe: i.recipeTitle })}</span>}
+										<RecipeNames item={i} all={showSource} />
 									</span>
 									{i.quantity !== null && (
 										<span className="text-sm whitespace-nowrap text-body tabular-nums">{shoppingLine("", i.quantity, i.unit).trim()}</span>
@@ -376,6 +388,14 @@ function ShoppingList({ items, onToggle, showSource = true, leaving = false }: {
 			})}
 		</ul>
 	);
+}
+
+/** the recipes an item is for, under its name (AR §4.2); listed under one of its recipes (`all` false), only when it has several */
+function RecipeNames({ item, all }: { item: ShoppingItem; all: boolean }) {
+	const titles = shoppingItemRecipes(item).map((r) => r.title);
+	if (!titles.length || (!all && titles.length < 2)) return null;
+	// one comma-separated list, up to two lines: a long first title doesn't hide the others
+	return <span className="line-clamp-2 text-xs text-muted">{t("plan.shopping.from", { recipe: titles.join(", ") })}</span>;
 }
 
 /** what an item offers, in its «⋯» and its context menu (right click, long press): its aisle and remove */

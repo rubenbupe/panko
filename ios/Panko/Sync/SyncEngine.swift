@@ -164,7 +164,7 @@ extension ShoppingItem: SyncRecord {
     }
     func localData() -> [String: JSONValue] { localShape(RecordCoding.encode(self)) }
     func applyLocal(_ data: [String: JSONValue]) { RecordCoding.apply(data.mapValues(\.any), to: self) }
-    static func makeEmpty() -> ShoppingItem { ShoppingItem(name: "", quantity: nil, unit: nil, category: "other", recipeTitle: nil) }
+    static func makeEmpty() -> ShoppingItem { ShoppingItem(name: "", quantity: nil, unit: nil, category: "other") }
 }
 
 extension Feed: SyncRecord {
@@ -658,6 +658,9 @@ final class SyncEngine {
             return .array((new.array ?? []).map { item in
                 old.first { $0["hash"] == item["hash"] } ?? item
             })
+        case "recipes", "recipeId":
+            // Shopping rows from before `recipes`/`recipeID` existed don't hold them: keep the stored value.
+            return local[key] == nil ? (previous ?? new) : new
         default:
             return new
         }

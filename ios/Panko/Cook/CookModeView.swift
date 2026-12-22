@@ -939,7 +939,7 @@ struct CookModeView: View {
         let line = displayLine(index)
         ControlGroup {
             Button {
-                ShoppingService.addLines([line], recipeTitle: recipe.title, to: context)
+                ShoppingService.addLines([line], recipe: ShoppingService.ref(recipe), to: context)
                 flash(String(localized: "Añadido a la compra"))
             } label: { Label("A la compra", systemImage: "cart.badge.plus") }
             if let q = IngredientParser.parse(recipe.ingredientLines[index]).quantity, q > 0 {

@@ -3879,6 +3879,7 @@ export const schemas = {
       "quantity",
       "recipeId",
       "recipeTitle",
+      "recipes",
       "unit"
     ],
     "properties": {
@@ -3929,7 +3930,8 @@ export const schemas = {
             "type": "null"
           }
         ],
-        "default": null
+        "default": null,
+        "description": "Legacy single-recipe reference, kept equal to the first entry of `recipes` (older clients read only this pair)."
       },
       "recipeTitle": {
         "type": [
@@ -3937,7 +3939,39 @@ export const schemas = {
           "null"
         ],
         "maxLength": 300,
-        "default": null
+        "default": null,
+        "description": "Legacy single-recipe title, kept equal to the first entry of `recipes`."
+      },
+      "recipes": {
+        "description": "Recipes the item is for, in the order they were added (deduplicated by id, else by folded title). `id` null = a recipe that is not saved (e.g. a variation an agent proposed). Empty on records from before this field: readers then fall back to `recipeId`/`recipeTitle`.",
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "title"
+          ],
+          "properties": {
+            "id": {
+              "oneOf": [
+                {
+                  "$ref": "../common.schema.json#/$defs/uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        "default": []
       }
     }
   },

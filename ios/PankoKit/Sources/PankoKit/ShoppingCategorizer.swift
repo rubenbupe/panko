@@ -169,3 +169,59 @@ public enum ShoppingText {
         .joined(separator: "\n\n")
     }
 }
+
+/// A recipe a shopping item is for (AR §4.2 “Shopping items and their recipes”); `id` nil = a recipe that is not saved.
+public struct ShoppingRecipeRef: Hashable, Sendable, Codable {
+    public var id: String?
+    public var title: String
+
+    public init(id: String?, title: String) {
+        self.id = id
+        self.title = title
+    }
+}
+
+/// The recipe list of a shopping item: reading (with the legacy `recipeId`/`recipeTitle` fallback), deduplicated
+/// appends and the record value. Same rules as `@panko/core` (`shoppingItemRecipes`, `withShoppingRecipe`).
+public enum ShoppingRecipes {
+    /// `recipes` when it has any, else the legacy pair.
+    public static func effective(_ recipes: [ShoppingRecipeRef], legacyID: String?, legacyTitle: String?) -> [ShoppingRecipeRef] {
+        let list = recipes.filter { !$0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        if !list.isEmpty { return list }
+        guard let t = legacyTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return [] }
+        return [ShoppingRecipeRef(id: legacyID, title: t)]
+    }
+
+    /// Same recipe: equal ids when both have one, else equal folded titles.
+    public static func same(_ a: ShoppingRecipeRef, _ b: ShoppingRecipeRef) -> Bool {
+        if let x = a.id, let y = b.id { return x.lowercased() == y.lowercased() }
+        return ShoppingCategorizer.mergeKey(name: a.title) == ShoppingCategorizer.mergeKey(name: b.title)
+    }
+
+    /// `list` with `recipe` appended unless it's already there.
+    public static func adding(_ recipe: ShoppingRecipeRef?, to list: [ShoppingRecipeRef]) -> [ShoppingRecipeRef] {
+        guard let recipe else { return list }
+        let title = recipe.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, !list.contains(where: { same($0, recipe) }) else { return list }
+        return Array((list + [ShoppingRecipeRef(id: recipe.id?.lowercased(), title: String(title.prefix(300)))]).prefix(50))
+    }
+
+    /// Record value `[{id, title}]` (invalid entries dropped).
+    public static func value(_ list: [ShoppingRecipeRef]) -> JSONValue {
+        .array(list.compactMap { r in
+            let title = r.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !title.isEmpty else { return nil }
+            let id = r.id?.lowercased()
+            let valid = id.map { $0.range(of: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", options: .regularExpression) != nil } ?? false
+            return .object(["id": valid ? .string(id!) : .null, "title": .string(String(title.prefix(300)))])
+        }.prefix(50).map { $0 })
+    }
+
+    /// The list from a record value (anything else → empty).
+    public static func list(_ value: JSONValue?) -> [ShoppingRecipeRef] {
+        (value?.array ?? []).compactMap { v in
+            guard let t = v["title"]?.string, !t.isEmpty else { return nil }
+            return ShoppingRecipeRef(id: v["id"]?.string, title: t)
+        }
+    }
+}

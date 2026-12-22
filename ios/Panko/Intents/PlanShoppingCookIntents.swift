@@ -165,7 +165,7 @@ struct AddToShoppingListIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let lines = ShoppingTextInput.lines(item)
         guard !lines.isEmpty else { throw $item.needsValueError("¿Qué añado a la compra?") }
-        ShoppingService.addLines(lines, recipeTitle: nil, to: RecipeStore.context)
+        ShoppingService.addLines(lines, recipe: nil, to: RecipeStore.context)
         return .result(dialog: "He añadido \(SearchRecipesIntent.list(lines)) a la compra.")
     }
 }

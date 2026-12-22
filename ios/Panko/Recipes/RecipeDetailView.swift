@@ -581,7 +581,7 @@ struct RecipeDetailView: View {
         .neutralContextMenu {
             ControlGroup {
                 Button {
-                    ShoppingService.addLines([recipe.ingredientLines[index]], factor: factor, recipeTitle: recipe.title, to: context)
+                    ShoppingService.addLines([recipe.ingredientLines[index]], factor: factor, recipe: ShoppingService.ref(recipe), to: context)
                     flash(String(localized: "Añadido a la compra"))
                 } label: { Label("A la compra", systemImage: "cart.badge.plus") }
                 if let q = IngredientParser.parse(recipe.ingredientLines[index]).quantity, q > 0 {

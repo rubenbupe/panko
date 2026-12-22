@@ -84,7 +84,8 @@ ShoppingItem
   unit: String?                // "g" (canonical)
   category: String             // aisle id (see below)
   isChecked: Bool
-  recipeTitle: String?         // which recipe it came from
+  recipes: [{id, title}]       // the recipes it is for (id null = not saved); ARCHITECTURE §4.2
+  recipeTitle: String?         // legacy: the first of `recipes` (older clients read only this)
   createdAt
 ```
 
@@ -102,7 +103,8 @@ keep alongside so nothing is lost):
   `Hidratos`→`carbohydrateContent`, `Azúcares`→`sugarContent`, `Fibra`→`fiberContent`, `Proteínas`→`proteinContent`,
   `Sal`→`sodiumContent`; unrecognized lines joined with `\n` into `other`; empty text → `null`); `language`, `author`,
   `video` = `null`; `categories`, `cuisines` = `[]`.
-- `mealPlanEntry`: `meal` `""` → `null`. `shoppingItem`: `recipeId = null`. `collection`: `sortIndex = 0`. `feed`:
+- `mealPlanEntry`: `meal` `""` → `null`. `shoppingItem`: `recipes` as stored, `recipeId`/`recipeTitle` = its first entry (rows from
+  before `recipes` keep the stored values). `collection`: `sortIndex = 0`. `feed`:
   unchanged (server fields are not touched). Ids are lowercased.
 
 ### Ingredient and step text convention
@@ -187,7 +189,8 @@ Aisles (display order): `produce` Fruit & vegetables, `meat` Meat & fish,
 
 When adding a recipe to the shopping list: each ingredient is parsed (scaled to the chosen servings),
 sections are ignored, and if an unchecked item with the same (normalized) `name` and the same `unit`
-already exists, the quantities are added up.
+already exists, the quantities are added up and the recipe is appended to that item's `recipes` unless it is already
+there (same id, else same folded title); ARCHITECTURE §4.2 and `shared/vectors/shopping-recipes.json`.
 
 ### Unit conversion — `convert(line, system) -> String` (fixture `conversion.json`)
 
@@ -284,7 +287,8 @@ Collections root, plan as a continuous list of days, etc.). The per-feature, per
 6. **Plan**: current week (Mon–Sun) with ‹ › arrows; per day, a list of entries with their meal
    (Breakfast/Lunch/Dinner/Snack). `+` per day → pick a recipe or free text. Entry menu:
    open recipe, add to shopping list, delete. "Add week to shopping list" button.
-7. **Shopping**: items grouped by aisle in the defined order; tap toggles checked (strikethrough);
+7. **Shopping**: items grouped by aisle in the defined order; under each item, the recipes it is for as one
+   comma-separated list of up to two lines (no "·" separators); tap toggles checked (strikethrough);
    field to add a manual item (parsed); menu: "Clear checked", "Empty list".
 8. **Settings**: sync (URL + token, sync now, status), export/import a `.panko` file, version. The URL + token
    setting has since become Settings → Account (sign in with the server URL, ARCHITECTURE §11.4).

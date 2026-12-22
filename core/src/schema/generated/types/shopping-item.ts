@@ -13,6 +13,10 @@ export type ShoppingCategory =
  * Lowercase UUID (v4 for records created by clients, v5 for deterministic ids, v7 for server entities).
  */
 export type Uuid = string;
+/**
+ * Lowercase UUID (v4 for records created by clients, v5 for deterministic ids, v7 for server entities).
+ */
+export type Uuid1 = string;
 
 /**
  * Item of the space's shopping list. Each top-level property is an independent LWW field with its own HLC (lists are a single field). The `default` values are used when an old record lacks a field added later.
@@ -31,6 +35,21 @@ export interface ShoppingItemRecord {
   unit: string | null;
   category: ShoppingCategory;
   isChecked: boolean;
+  /**
+   * Legacy single-recipe reference, kept equal to the first entry of `recipes` (older clients read only this pair).
+   */
   recipeId: Uuid | null;
+  /**
+   * Legacy single-recipe title, kept equal to the first entry of `recipes`.
+   */
   recipeTitle: string | null;
+  /**
+   * Recipes the item is for, in the order they were added (deduplicated by id, else by folded title). `id` null = a recipe that is not saved (e.g. a variation an agent proposed). Empty on records from before this field: readers then fall back to `recipeId`/`recipeTitle`.
+   *
+   * @maxItems 50
+   */
+  recipes: {
+    id: Uuid1 | null;
+    title: string;
+  }[];
 }

@@ -83,7 +83,7 @@ final class RemindersMirrorTests: XCTestCase {
     }
 
     private func addItem(_ name: String, id: UUID = UUID(), to context: ModelContext) -> ShoppingItem {
-        let item = ShoppingItem(name: name, quantity: nil, unit: nil, category: "", recipeTitle: nil)
+        let item = ShoppingItem(name: name, quantity: nil, unit: nil, category: "")
         item.id = id
         item.spaceID = space
         context.insert(item)

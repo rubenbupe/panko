@@ -128,7 +128,7 @@ struct AddToShoppingSheet: View {
                 .filter { selected.contains(LineID(pick: p, line: $0)) }
                 .map { pick.recipe.ingredientLines[$0] }
             guard !lines.isEmpty else { continue }
-            ShoppingService.addLines(lines, factor: pick.factor, recipeTitle: pick.recipe.title, to: context)
+            ShoppingService.addLines(lines, factor: pick.factor, recipe: ShoppingService.ref(pick.recipe), to: context)
         }
         onAdded(selected.count)
         dismiss()

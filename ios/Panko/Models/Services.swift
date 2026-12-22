@@ -9,7 +9,12 @@ enum ShoppingService {
     }
 
     static func add(recipe: Recipe, factor: Double, to context: ModelContext) {
-        addLines(recipe.ingredientLines, factor: factor, recipeTitle: recipe.title, to: context)
+        addLines(recipe.ingredientLines, factor: factor, recipe: ref(recipe), to: context)
+    }
+
+    /// The reference a shopping item keeps to `recipe`.
+    static func ref(_ recipe: Recipe) -> ShoppingRecipeRef {
+        ShoppingRecipeRef(id: RecordCoding.id(recipe.id), title: recipe.title)
     }
 
     /// Marks an item as purchased: it moves to "Purchased" or, with "Hide when checked" (Settings), it's deleted.
@@ -35,7 +40,9 @@ enum ShoppingService {
         let hidden: Bool
     }
 
-    static func addLines(_ lines: [String], factor: Double = 1, recipeTitle: String?, to context: ModelContext) {
+    /// Adds lines scaled by `factor`, attributed to `recipe` (nil = by hand). A line that matches an unchecked item
+    /// (same name and unit) sums into it and appends the recipe to its recipes (AR §4.2, same as `@panko/core`).
+    static func addLines(_ lines: [String], factor: Double = 1, recipe: ShoppingRecipeRef?, to context: ModelContext) {
         let existing = (try? context.fetch(FetchDescriptor<ShoppingItem>(
             predicate: #Predicate { !$0.isChecked && !$0.trashed && !$0.offSpace }))) ?? []
         var byKey: [String: ShoppingItem] = [:]
@@ -49,10 +56,14 @@ enum ShoppingService {
             let k = key(p.name, p.unit)
             if let item = byKey[k] {
                 if let quantity { item.quantity = (item.quantity ?? 0) + quantity }
+                let current = item.recipes
+                let next = ShoppingRecipes.adding(recipe, to: current)
+                if next != current { item.setRecipes(next) }
                 item.touch()
             } else {
                 let item = ShoppingItem(name: p.name, quantity: quantity, unit: p.unit,
-                                        category: ShoppingCategorizer.categorize(p.name), recipeTitle: recipeTitle)
+                                        category: ShoppingCategorizer.categorize(p.name),
+                                        recipes: ShoppingRecipes.adding(recipe, to: []))
                 context.insert(item)
                 byKey[k] = item
             }
@@ -199,8 +210,12 @@ enum RecordCoding {
     }
 
     static func encode(_ s: ShoppingItem) -> [String: Any] {
-        ["id": id(s.id), "name": s.name, "quantity": opt(s.quantity), "unit": opt(s.unit), "category": s.category,
-         "isChecked": s.isChecked, "recipeTitle": opt(s.recipeTitle), "createdAt": ms(s.createdAt)]
+        var d: [String: Any] = ["id": id(s.id), "name": s.name, "quantity": opt(s.quantity), "unit": opt(s.unit), "category": s.category,
+                                "isChecked": s.isChecked, "recipeTitle": opt(s.recipeTitle), "createdAt": ms(s.createdAt)]
+        // Only when the row holds them: rows from before `recipes` leave the stored values alone (SyncEngine.preserve).
+        if !s.recipesData.isEmpty { d["recipes"] = (JSONValue.parse(s.recipesData) ?? .array([])).any }
+        if let rid = s.recipeID { d["recipeId"] = rid }
+        return d
     }
 
     static func apply(_ d: [String: Any], to s: ShoppingItem) {
@@ -210,6 +225,8 @@ enum RecordCoding {
         field(d, "category") { s.category = str($0) ?? "other" }
         field(d, "isChecked") { s.isChecked = bool($0) }
         field(d, "recipeTitle") { s.recipeTitle = str($0) }
+        field(d, "recipeId") { s.recipeID = str($0) }
+        field(d, "recipes") { s.recipesData = ShoppingRecipes.value(ShoppingRecipes.list(JSONValue(any: $0))).canon }
         field(d, "createdAt") { s.createdAt = date($0) }
     }
 }

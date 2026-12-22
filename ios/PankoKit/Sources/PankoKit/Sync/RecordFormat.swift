@@ -342,8 +342,13 @@ public enum RecordFormat {
             out["unit"] = d["unit"]?.string.flatMap { $0.isEmpty ? nil : JSONValue.string(clip($0, 30)) } ?? .null
             out["category"] = .string(cat.flatMap { categories.contains($0) ? $0 : nil } ?? "other")
             out["isChecked"] = .bool(d["isChecked"]?.bool == true)
-            out["recipeId"] = .null
-            out["recipeTitle"] = d["recipeTitle"]?.string.map { .string(clip($0, 300)) } ?? .null
+            // `recipes` + the legacy pair (= its first entry); the app's SyncEngine keeps the stored value of a field the
+            // local row doesn't hold yet (rows from before `recipes`: no "recipes"/"recipeId" key in `d`).
+            let recipes = ShoppingRecipes.value(ShoppingRecipes.list(d["recipes"]))
+            out["recipes"] = recipes
+            let first = recipes.array?.first
+            out["recipeId"] = first.map { $0["id"] ?? .null } ?? uuidOrNull(d["recipeId"])
+            out["recipeTitle"] = first?["title"] ?? d["recipeTitle"]?.string.map { .string(clip($0, 300)) } ?? .null
         case .collection:
             let name = d["name"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             out["name"] = .string(clip(name.isEmpty ? Lexicons.unnamed(lang: PankoLanguage.uiLanguage) : name, 100))
@@ -405,6 +410,7 @@ public enum RecordFormat {
             d["meal"] = v["meal"]?.string.map(JSONValue.string) ?? ""
         case .shoppingItem:
             for k in ["name", "quantity", "unit", "category", "isChecked", "recipeTitle", "recipeId"] { d[k] = v[k] ?? .null }
+            d["recipes"] = v["recipes"] ?? []
         case .collection:
             for k in ["name", "sortIndex"] { d[k] = v[k] ?? .null }
         case .tag:

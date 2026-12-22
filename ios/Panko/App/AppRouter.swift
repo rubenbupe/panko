@@ -234,7 +234,7 @@ struct RouteHost: ViewModifier {
             cook = CookSession(items: [CookItem(recipe: recipe)], step: step)
         case .shoppingAdd(let text):
             let lines = ShoppingTextInput.lines(text)
-            ShoppingService.addLines(lines, recipeTitle: nil, to: context)
+            ShoppingService.addLines(lines, recipe: nil, to: context)
             router.section = .shopping
             flash(lines.count == 1 ? String(localized: "«\(lines[0])» añadido a la compra")
                   : String(localized: "\(lines.count) artículos añadidos a la compra"))

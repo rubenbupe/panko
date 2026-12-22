@@ -211,3 +211,36 @@ final class SharedVectorTests: XCTestCase {
         XCTAssertEqual(v.canon, #"{"A":1e-7,"a":[true,null,1.5,"ñ\"\n"],"b":1,"c":1764900000000}"#)
     }
 }
+
+/// shared/vectors/shopping-recipes.json: the recipes of a shopping item (AR §4.2).
+final class ShoppingRecipesVectorTests: XCTestCase {
+    private func refs(_ v: JSONValue?) -> [ShoppingRecipeRef] {
+        (v?.array ?? []).map { ShoppingRecipeRef(id: $0["id"]?.string, title: $0["title"]?.string ?? "") }
+    }
+
+    func testEffectiveAndAdding() throws {
+        let v = try JSONValue.parse(Data(contentsOf: SharedVectorTests.vectors.appendingPathComponent("shopping-recipes.json")))
+        for c in v["effective"]?.array ?? [] {
+            XCTAssertEqual(ShoppingRecipes.effective(refs(c["recipes"]), legacyID: c["recipeId"]?.string, legacyTitle: c["recipeTitle"]?.string),
+                           refs(c["expected"]), c.canon)
+        }
+        for c in v["adding"]?.array ?? [] {
+            let recipe = c["recipe"].flatMap { $0.isNull ? nil : refs(.array([$0])).first }
+            XCTAssertEqual(ShoppingRecipes.adding(recipe, to: refs(c["list"])), refs(c["expected"]), c.canon)
+        }
+    }
+
+    func testRecordValueAndLegacyPair() {
+        let d: [String: JSONValue] = ["name": "eggs", "category": "dairy", "isChecked": false, "createdAt": 0,
+                                      "recipes": [["id": "11111111-1111-4111-8111-111111111111", "title": "Cheesecake"], ["id": .null, "title": "Flan"]]]
+        let w = RecordFormat.wireValues(.shoppingItem, data: d, updatedAt: 0, deleted: false)
+        XCTAssertEqual(w["recipeId"], "11111111-1111-4111-8111-111111111111")
+        XCTAssertEqual(w["recipeTitle"], "Cheesecake")
+        XCTAssertEqual(w["recipes"]?.array?.count, 2)
+        // A row from before `recipes`: the legacy pair passes through, `recipes` is empty.
+        let old = RecordFormat.wireValues(.shoppingItem, data: ["name": "eggs", "recipeTitle": "Flan", "createdAt": 0], updatedAt: 0, deleted: false)
+        XCTAssertEqual(old["recipes"], .array([]))
+        XCTAssertEqual(old["recipeTitle"], "Flan")
+        XCTAssertEqual(old["recipeId"], .null)
+    }
+}

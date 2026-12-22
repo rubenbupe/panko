@@ -37,15 +37,18 @@ struct ShoppingListView: View {
         } + unknownCategory(open)
     }
 
-    /// Pending items grouped by the recipe they came from, in order of appearance; manual ones last.
+    /// Pending items grouped by the recipes they are for, in order of appearance (an item for several recipes is
+    /// under each of them); manual ones last.
     private var groupedByRecipe: [(title: String, items: [ShoppingItem])] {
         let open = unchecked
-        var titles: [String] = []
+        var refs: [ShoppingRecipeRef] = []
         for item in open {
-            if let t = item.recipeTitle, !t.isEmpty, !titles.contains(t) { titles.append(t) }
+            for r in item.recipes where !refs.contains(where: { ShoppingRecipes.same($0, r) }) { refs.append(r) }
         }
-        var groups = titles.map { title in (title: title, items: open.filter { $0.recipeTitle == title }) }
-        let manual = open.filter { ($0.recipeTitle ?? "").isEmpty }
+        var groups = refs.map { ref in
+            (title: ref.title, items: open.filter { $0.recipes.contains { ShoppingRecipes.same($0, ref) } })
+        }
+        let manual = open.filter { $0.recipes.isEmpty }
         if !manual.isEmpty { groups.append((String(localized: "Añadido a mano"), manual)) }
         return groups
     }
@@ -71,7 +74,7 @@ struct ShoppingListView: View {
             .safeAreaInset(edge: .bottom) {
                 if showEntry {
                     ShoppingEntryCard(isPresented: $showEntry) { text in
-                        ShoppingService.addLines([text], recipeTitle: nil, to: context)
+                        ShoppingService.addLines([text], recipe: nil, to: context)
                     }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
@@ -107,9 +110,9 @@ struct ShoppingListView: View {
                 }
             }
             if groupBy == .recipe {
-                ForEach(groupedByRecipe, id: \.title) { group in
+                ForEach(Array(groupedByRecipe.enumerated()), id: \.offset) { _, group in
                     Section {
-                        ForEach(group.items) { item in row(item) }
+                        ForEach(group.items) { item in row(item, inRecipeGroup: true) }
                     } header: {
                         Label(group.title, systemImage: "book.closed")
                             .font(.subheadline.weight(.semibold))
@@ -160,8 +163,9 @@ struct ShoppingListView: View {
         .animation(.snappy, value: items.map(\.isChecked))
     }
 
-    private func row(_ item: ShoppingItem) -> some View {
+    private func row(_ item: ShoppingItem, inRecipeGroup: Bool = false) -> some View {
         ShoppingRow(item: item,
+                    inRecipeGroup: inRecipeGroup,
                     showsChecked: item.isChecked || pending.contains(item.id),
                     isEditing: Binding(get: { editing == item.id }, set: { editing = $0 ? item.id : nil }),
                     toggle: { toggle(item) },
@@ -363,6 +367,8 @@ extension ShoppingCategory {
 
 private struct ShoppingRow: View {
     let item: ShoppingItem
+    /// Listed under one of its recipes: the recipe names show only when there are several.
+    var inRecipeGroup = false
     let showsChecked: Bool
     @Binding var isEditing: Bool
     let toggle: () -> Void
@@ -416,12 +422,9 @@ private struct ShoppingRow: View {
                         .foregroundColor(showsChecked ? .secondary : .primary)
                     + Text(item.name).foregroundColor(showsChecked ? .secondary : .primary)
                 }
-                if let recipe = item.recipeTitle, !isEditing {
-                    Label(recipe, systemImage: "book.closed")
-                        .labelStyle(PillLabelStyle())
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                let recipes = item.recipes.map(\.title)
+                if !recipes.isEmpty, !isEditing, !(inRecipeGroup && recipes.count < 2) {
+                    ShoppingRecipesLabel(titles: recipes)
                 }
             }
             .strikethrough(item.isChecked, color: .secondary)
@@ -430,7 +433,7 @@ private struct ShoppingRow: View {
             // Tapping the text edits the item (bought ones too); checking it off is only the box's.
             .onTapGesture { if !isEditing { isEditing = true } }
             .modifier(EditRowAccessibility(active: !isEditing, name: item.name,
-                                           value: [item.quantityText, item.recipeTitle].compactMap { $0 }.joined(separator: ", "),
+                                           value: ([item.quantityText] + item.recipes.map(\.title)).compactMap { $0 }.joined(separator: ", "),
                                            edit: { isEditing = true }))
         }
         .padding(.vertical, 3)
@@ -539,5 +542,21 @@ struct ShoppingEntryCard: View {
         onAdd(trimmed)
         added.append(trimmed)
         text = ""
+    }
+}
+
+/// The recipes an item is for, under its name (AR §4.2): one comma-separated list, up to two lines, so a long first
+/// title doesn't hide the others.
+struct ShoppingRecipesLabel: View {
+    let titles: [String]
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Image(systemName: titles.count > 1 ? "books.vertical" : "book.closed").imageScale(.small)
+            Text(titles.joined(separator: ", "))
+                .lineLimit(2)
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 }

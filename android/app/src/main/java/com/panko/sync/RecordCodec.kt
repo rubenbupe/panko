@@ -52,7 +52,7 @@ object RecordTypes {
         COLLECTION to listOf("deleted", "createdAt", "name", "sortIndex"),
         TAG to listOf("deleted", "createdAt", "name", "color"),
         MEAL_PLAN_ENTRY to listOf("deleted", "createdAt", "day", "kind", "meal", "recipeId", "title", "servings", "sortIndex"),
-        SHOPPING_ITEM to listOf("deleted", "createdAt", "name", "quantity", "unit", "category", "isChecked", "recipeId", "recipeTitle"),
+        SHOPPING_ITEM to listOf("deleted", "createdAt", "name", "quantity", "unit", "category", "isChecked", "recipeId", "recipeTitle", "recipes"),
         FEED to listOf("deleted", "createdAt", "url", "title"),
     )
 }
@@ -222,9 +222,26 @@ object RecordCodec {
         "unit" to J.str(e.unit?.let { clip(it, 30) }),
         "category" to JsonPrimitive(e.category.takeIf { it in CATEGORIES } ?: "other"),
         "isChecked" to JsonPrimitive(e.isChecked),
-        "recipeId" to (prev?.get("recipeId") ?: JsonNull),
-        "recipeTitle" to J.str(e.recipeTitle?.let { clip(it, 300) }),
-    )
+    ) + shoppingRecipes(e, prev)
+
+    /**
+     * `recipes` and the legacy pair (= its first entry). A row from before the column ([ShoppingItemEntity.recipes] null)
+     * keeps the stored values; `recipeId` isn't in the entity, so it comes from the list or the stored value.
+     */
+    private fun shoppingRecipes(e: ShoppingItemEntity, prev: Values?): Values {
+        if (e.recipes == null) return mapOf(
+            "recipeId" to (prev?.get("recipeId") ?: JsonNull),
+            "recipeTitle" to J.str(e.recipeTitle?.let { clip(it, 300) }),
+            "recipes" to (prev?.get("recipes") ?: JsonArray(emptyList())),
+        )
+        val list = ShoppingRecipes.value(ShoppingRecipes.decode(e.recipes))
+        val first = list.firstOrNull()?.obj()
+        return mapOf(
+            "recipeId" to (first?.get("id")?.takeIf { it != JsonNull } ?: prev?.get("recipeId") ?: JsonNull),
+            "recipeTitle" to (first?.get("title") ?: J.str(e.recipeTitle?.let { clip(it, 300) })),
+            "recipes" to list,
+        )
+    }
 
     fun feed(e: FeedEntity): Values = base(e.createdAt, e.updatedAt, e.deleted) + mapOf(
         "url" to JsonPrimitive(clip(e.url, 2000)),
@@ -283,6 +300,7 @@ object RecordCodec {
                 name = v["name"].string() ?: "", quantity = v["quantity"].double(), unit = v["unit"].string(),
                 category = v["category"].string() ?: "other", isChecked = v["isChecked"].bool() ?: false,
                 recipeTitle = v["recipeTitle"].string(),
+                recipes = ShoppingRecipes.encode(ShoppingRecipes.list(v["recipes"])),
                 createdAt = createdAt, updatedAt = updatedAt, deleted = deleted, spaceId = spaceId,
             )
             RecordTypes.FEED -> (base as? FeedEntity ?: FeedEntity(id = id)).copy(

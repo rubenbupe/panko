@@ -240,7 +240,7 @@ ids, `shared/vectors/ids.json`). Exact schemas in `shared/schema/records/`.
 | `tag` | `name`, `color` | |
 | `mealPlanEntry` | `day`, `kind`, `meal`, `recipeId`, `title`, `servings`, `sortIndex` | `meal`: built-in key, custom section id or null = no section (§4.5) |
 | `mealSection` | `title`, `sortIndex` | plan sections shared by the space (§4.5) |
-| `shoppingItem` | `name`, `quantity`, `unit`, `category`, `isChecked`, `recipeId`, `recipeTitle` | created from an Apple Reminders reminder (iOS/Mac Reminders mirror): id = `uuidv5(NS, "reminder:<spaceId>\n<reminder external id>\n0")`, so devices importing the same reminder write one record |
+| `shoppingItem` | `name`, `quantity`, `unit`, `category`, `isChecked`, `recipes`, `recipeId`, `recipeTitle` | created from an Apple Reminders reminder (iOS/Mac Reminders mirror): id = `uuidv5(NS, "reminder:<spaceId>\n<reminder external id>\n0")`, so devices importing the same reminder write one record |
 | `feed` | `url`, `title` (client) + `feedUrl`, `siteUrl`, `iconUrl`, `sourceId`, `status` (server) | §10 |
 | `feedItemState` | `itemId`, `read`, `saved`, `hidden` | personal space only; id = `uuidv5(NS, itemId)` |
 | `cookLog` | `recipeId`, `cookedAt`, `servings`, `note` | "cooked by" (author = `meta.createdBy`) |
@@ -261,6 +261,20 @@ fields (`quantity`, `quantityMax`, `unit`, `name`, `note`, `optional`). Rules:
    `parseIngredient(text)`.
 3. `steps[].items[].timers`: if present (even `[]`) it replaces `detectTimers(text)`; if missing, it is detected at display time.
 4. `steps[].items[].video.start/end` in seconds of the original video (`recipe.video.url`, or `source.url` if `source.kind=video`).
+
+**Shopping items and their recipes.** An item can be for several recipes: `recipes` is a list of `{ id, title }` in the
+order they were added (`id` null = a recipe that is not saved, e.g. a variation an agent proposed). Rules, identical in
+`@panko/core` (`addGroupsToShopping`, used by the web and the MCP), iOS `ShoppingService` and Android `ShoppingRepository`:
+
+1. **Reading**: `recipes` when it is not empty; otherwise the legacy pair (`recipeTitle` not empty →
+   `[{ id: recipeId, title: recipeTitle }]`). Records from before the field, and from older clients, keep working.
+2. **Writing**: whenever `recipes` changes, `recipeId`/`recipeTitle` are written too, equal to its first entry, so older
+   clients still show a recipe.
+3. **Merging**: a line whose name (`shoppingMergeKey`) and unit match an UNCHECKED item sums the quantity into it and
+   appends the line's recipe to its `recipes` unless it is already there: same `id` when both have one, else same
+   folded title (`shoppingMergeKey(title)`). A line with no recipe (added by hand) leaves `recipes` alone.
+4. **Display**: the recipe names go under the item (see SPEC “Shopping list”); grouping by recipe lists the item under
+   each of its recipes.
 
 ### 4.3 Earlier platform discrepancies and the rules that settle them
 
@@ -1575,12 +1589,16 @@ announced in PLAN §7.1.
 - `serverInfo`: `{ name: "panko", version: "1.0.0" }`. `instructions` (exact text):
 
   > Panko is the user's recipe book. Recipes, folders, tags, the meal plan and the shopping list live in "spaces" (the
-  > user's personal book and shared household books); every tool works on the default space unless you pass space_id (see
-  > list_spaces). When the user wants to save a recipe and you can read it yourself — in this conversation, in an image or
-  > document they shared, or on a web page you can fetch with your own tools — extract it yourself into Panko Recipe JSON
-  > and call create_recipe. Use import_recipe only for content you cannot read: cooking videos, pages you cannot fetch, or
-  > files you do not have. Files on the user's machine (photos, or an export from another recipe app) go through
-  > create_upload: upload the bytes to the returned URL yourself (e.g. with curl) instead of putting them in a tool call.
+  > user's personal book and shared household books); every tool works on the default space unless you pass space_id
+  > (see list_spaces). When the user wants to save a recipe and you can read it yourself — in this conversation, in an
+  > image or document they shared, or on a web page you can fetch with your own tools — extract it yourself into Panko
+  > Recipe JSON and call create_recipe. Use import_recipe only for content you cannot read: cooking videos, pages you
+  > cannot fetch, or files you do not have. Files on the user's machine (photos, or an export from another recipe app)
+  > go through create_upload: upload the bytes to the returned URL yourself (e.g. with curl) instead of putting them in
+  > a tool call. Whenever you add ingredients that come from a recipe to the shopping list — a saved recipe, a variation
+  > you adjusted together, or a recipe you just proposed and that is not saved — pass them through the recipes groups of
+  > add_to_shopping_list (recipe_id, or recipe_title for an unsaved one, plus ingredients for a subset or edited lines),
+  > never as loose items, so the list shows which recipe each item is for.
 
 - `MCP_ENABLED=false` disables `/mcp`, `/oauth/*` and the OAuth `.well-known` metadata.
 
@@ -1794,15 +1812,38 @@ Description:
 #### `add_to_shopping_list`
 
 Description:
-> Add items to the shopping list. Either pass recipe_id (optionally with servings) to add all of a saved recipe's ingredients
-> scaled to those servings, or pass items as free-text lines like "200 g flour" or "2 lemons". Quantities are merged with
-> matching unchecked items and each item is filed under its supermarket aisle automatically.
+> Add items to the shopping list. Each item remembers which recipes it is for and the apps show those recipe names
+> under it, so ALWAYS attribute ingredients that come from a recipe: pass one group per recipe in recipes. A group
+> with recipe_id and no ingredients adds all of that saved recipe's ingredients scaled to servings; with ingredients
+> it adds only those lines (a subset the user chose, or lines you changed, e.g. a substitution or another quantity),
+> still attributed to the recipe; with recipe_title and no recipe_id it is a recipe that is not saved (one you
+> proposed, or a variation with a new name) and ingredients is required. Several recipes go in one call, one group
+> each. Use items only for loose lines that belong to no recipe, like "2 lemons" or "kitchen paper". Lines are free
+> text like "200 g flour". An ingredient that matches an unchecked item already on the list (same name and unit) is
+> merged into it: quantities are added and the recipe is added to that item's recipes.
 
-`inputSchema`: `{ recipe_id?: string, servings?: int (1–1000), items?: string (len 1–300)[] (0–100 items), space_id?: string } (anyOf: recipe_id | items)`
+`inputSchema`: `{ recipes?: RecipeGroup[] (1–30), items?: string (len 1–300)[] (0–100 items), recipe_id?: string, servings?: int (1–1000), space_id?: string } (anyOf: recipes | recipe_id | items)`
+  `RecipeGroup` = `{ recipe_id?: string, recipe_title?: string (1–300), servings?: int (1–1000), ingredients?: string (len 1–300)[] (1–100) } (anyOf: recipe_id | recipe_title + ingredients)`
+  - `recipe_id` without `ingredients`: every ingredient of the saved recipe, scaled to `servings`.
+  - `ingredients`: only those lines (a subset or edited lines), attributed to the recipe. `recipe_title` with
+    `recipe_id` replaces the saved title on the list; without `recipe_id` it is a recipe that is not saved (`id: null`).
+  - `items`: loose lines with no recipe. The old top-level `recipe_id` (+ `servings`) still works and attributes `items`
+    to that recipe, as before.
 `outputSchema`: `{ added: ShoppingLine[], merged: ShoppingLine[] }`
-  `ShoppingLine` = `{ item_id: string, name: string, quantity?: number | null, unit?: string | null, aisle: string, display: string }`
+  `ShoppingLine` = `{ item_id: string, name: string, quantity?: number | null, unit?: string | null, aisle: string, display: string, recipes: { recipe_id: string | null, title: string }[] }`
 
-(Same logic as the apps: `addRecipeToShopping` from `@panko/core`.)
+Example:
+
+```json
+{ "recipes": [
+    { "recipe_id": "3f2a9c1e-…", "servings": 6 },
+    { "recipe_id": "8c1d…", "ingredients": ["400 g cream cheese", "150 g gluten-free biscuits"] },
+    { "recipe_title": "Christmas punch", "ingredients": ["1 l apple juice", "2 oranges"] } ],
+  "items": ["kitchen paper"] }
+```
+
+(Same logic as the apps: `addGroupsToShopping` from `@panko/core`; merging into an unchecked item with the same name
+and unit sums the quantity and appends the recipe, §4.2 “Shopping items and their recipes”.)
 
 #### `get_shopping_list`
 
@@ -1811,7 +1852,8 @@ Description:
 > include_checked is true.
 
 `inputSchema`: `{ include_checked?: boolean = false, space_id? }`. `outputSchema`:
-`{ aisles: [{ aisle, title, items: [{ item_id, name, quantity, unit, display, is_checked, recipe_title }] }], text }`
+`{ aisles: [{ aisle, title, items: [{ item_id, name, quantity, unit, display, is_checked, recipes: [{ recipe_id, title }], recipe_title }] }], text }`
+(`recipe_title` = the first recipe, kept for older agents)
 (`text` = shopping text to copy, SPEC.md).
 
 #### `duplicate_recipe`

@@ -163,7 +163,7 @@ enum SampleData {
             let p = IngredientParser.parse(line)
             guard !p.isSection, !p.name.isEmpty else { continue }
             let item = ShoppingItem(name: p.name, quantity: p.quantity, unit: p.unit,
-                                    category: ShoppingCategorizer.categorize(p.name), recipeTitle: curry.title)
+                                    category: ShoppingCategorizer.categorize(p.name), recipes: [ShoppingService.ref(curry)])
             item.id = fixedID(60 + i)
             item.createdAt = Date().addingTimeInterval(Double(i))
             context.insert(item)

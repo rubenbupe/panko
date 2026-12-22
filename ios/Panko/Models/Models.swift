@@ -380,7 +380,12 @@ final class ShoppingItem: Syncable {
     var unit: String?
     var category: String = "other"
     var isChecked: Bool = false
+    /// Legacy single recipe (= the first of `recipes`); older clients read only this pair.
     var recipeTitle: String?
+    var recipeID: String?
+    /// JSON `[{id, title}]`: the recipes the item is for (AR §4.2). "" = not known yet (rows from before the field:
+    /// sync keeps the stored value and `recipes` falls back to the legacy pair).
+    var recipesData: String = ""
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
     @Attribute(originalName: "deleted") var trashed: Bool = false
@@ -400,12 +405,31 @@ final class ShoppingItem: Syncable {
     /// Outside the active space: the UI doesn't show it (local only, not synced).
     var offSpace: Bool = false
 
-    init(name: String, quantity: Double?, unit: String?, category: String, recipeTitle: String?) {
+    init(name: String, quantity: Double?, unit: String?, category: String, recipes: [ShoppingRecipeRef] = []) {
         self.name = name
         self.quantity = quantity
         self.unit = unit
         self.category = category
-        self.recipeTitle = recipeTitle
+        setRecipes(recipes)
+    }
+
+    /// The recipes the item is for (`recipesData`, or the legacy pair for rows from before it).
+    var recipes: [ShoppingRecipeRef] {
+        let stored = recipesData.isEmpty ? [] : ShoppingRecipes.list(JSONValue.parse(recipesData))
+        return ShoppingRecipes.effective(stored, legacyID: recipeID ?? legacyRecipeIDFromSync, legacyTitle: recipeTitle)
+    }
+
+    /// Sets `recipes` and the legacy pair (its first entry).
+    func setRecipes(_ list: [ShoppingRecipeRef]) {
+        recipesData = ShoppingRecipes.value(list).canon
+        recipeID = list.first?.id
+        recipeTitle = list.first?.title
+    }
+
+    /// Rows synced before the model held `recipeID` keep it only in the sync state.
+    private var legacyRecipeIDFromSync: String? {
+        guard recipeTitle != nil, !fieldValues.isEmpty else { return nil }
+        return JSONValue.parse(fieldValues)?["recipeId"]?.string
     }
 
     var quantityText: String? {

@@ -1,5 +1,5 @@
 /** MCP tools (AR §12.3): exact descriptions, JSON schemas and handlers on top of RecordStore. */
-import { addLinesToShopping, addRecipeToShopping, categorize, effectiveMeal, mealSectionOf, normalizeTitle, resolveMealSections, type MealSection, parseIngredient, SHOPPING_CATEGORIES, shoppingLine, shoppingText, type ExistingShoppingItem, type NewShoppingItem } from "@panko/core/domain";
+import { addGroupsToShopping, categorize, servingsFactor, shoppingItemRecipes, shoppingRecipeFields, type ShoppingGroup, type ShoppingRecipeRef, effectiveMeal, mealSectionOf, normalizeTitle, resolveMealSections, type MealSection, parseIngredient, SHOPPING_CATEGORIES, shoppingLine, shoppingText, type ExistingShoppingItem } from "@panko/core/domain";
 import { normalizeDraft, normalizeUrl, recipeToRecord, recordToRecipe } from "@panko/core/recipe";
 import { bundleSchema, createAjv, type PankoRecipe, type RecordType } from "@panko/core/schema";
 import { feedItemStateId, uuidv7 } from "@panko/core/sync";
@@ -18,7 +18,7 @@ type Json = Record<string, any>;
 export class ToolError extends Error {}
 
 export const INSTRUCTIONS =
-  'Panko is the user\'s recipe book. Recipes, folders, tags, the meal plan and the shopping list live in "spaces" (the user\'s personal book and shared household books); every tool works on the default space unless you pass space_id (see list_spaces). When the user wants to save a recipe and you can read it yourself — in this conversation, in an image or document they shared, or on a web page you can fetch with your own tools — extract it yourself into Panko Recipe JSON and call create_recipe. Use import_recipe only for content you cannot read: cooking videos, pages you cannot fetch, or files you do not have. Files on the user\'s machine (photos, or an export from another recipe app) go through create_upload: upload the bytes to the returned URL yourself (e.g. with curl) instead of putting them in a tool call.';
+  'Panko is the user\'s recipe book. Recipes, folders, tags, the meal plan and the shopping list live in "spaces" (the user\'s personal book and shared household books); every tool works on the default space unless you pass space_id (see list_spaces). When the user wants to save a recipe and you can read it yourself — in this conversation, in an image or document they shared, or on a web page you can fetch with your own tools — extract it yourself into Panko Recipe JSON and call create_recipe. Use import_recipe only for content you cannot read: cooking videos, pages you cannot fetch, or files you do not have. Files on the user\'s machine (photos, or an export from another recipe app) go through create_upload: upload the bytes to the returned URL yourself (e.g. with curl) instead of putting them in a tool call. Whenever you add ingredients that come from a recipe to the shopping list — a saved recipe, a variation you adjusted together, or a recipe you just proposed and that is not saved — pass them through the recipes groups of add_to_shopping_list (recipe_id, or recipe_title for an unsaved one, plus ingredients for a subset or edited lines), never as loose items, so the list shows which recipe each item is for.';
 
 const D = {
   list_spaces:
@@ -38,7 +38,7 @@ const D = {
   get_plan: "Get the meal plan between two dates (inclusive, at most 31 days), grouped by day and in the order of the meal sections (meal_name is the section's name; null = no section).",
   list_meal_sections: "List the meal plan's sections (breakfast, lunch… as the household named and ordered them). Use their meal value with plan_meal and update_plan_entry.",
   add_to_shopping_list:
-    'Add items to the shopping list. Either pass recipe_id (optionally with servings) to add all of a saved recipe\'s ingredients scaled to those servings, or pass items as free-text lines like "200 g flour" or "2 lemons". Quantities are merged with matching unchecked items and each item is filed under its supermarket aisle automatically.',
+    'Add items to the shopping list. Each item remembers which recipes it is for and the apps show those recipe names under it, so ALWAYS attribute ingredients that come from a recipe: pass one group per recipe in recipes. A group with recipe_id and no ingredients adds all of that saved recipe\'s ingredients scaled to servings; with ingredients it adds only those lines (a subset the user chose, or lines you changed, e.g. a substitution or another quantity), still attributed to the recipe; with recipe_title and no recipe_id it is a recipe that is not saved (one you proposed, or a variation with a new name) and ingredients is required. Several recipes go in one call, one group each. Use items only for loose lines that belong to no recipe, like "2 lemons" or "kitchen paper". Lines are free text like "200 g flour". An ingredient that matches an unchecked item already on the list (same name and unit) is merged into it: quantities are added and the recipe is added to that item\'s recipes.',
   get_shopping_list:
     "Get the shopping list grouped by supermarket aisle in store order. Checked (already bought) items are left out unless include_checked is true.",
   import_recipe:
@@ -104,7 +104,8 @@ function recipeSchema(): Json {
 }
 
 const FEED = { type: "object", required: ["feed_id", "url", "title", "status"], properties: { feed_id: S, url: S, title: S, site_url: { type: ["string", "null"] }, status: { enum: ["pending", "ok", "error"] } } };
-const SHOPPING_LINE = { type: "object", required: ["item_id", "name", "aisle", "display"], properties: { item_id: S, name: S, quantity: { type: ["number", "null"] }, unit: { type: ["string", "null"] }, aisle: S, display: S } };
+const SHOPPING_RECIPES = { type: "array", items: { type: "object", required: ["recipe_id", "title"], properties: { recipe_id: { type: ["string", "null"] }, title: S } } };
+const SHOPPING_LINE = { type: "object", required: ["item_id", "name", "aisle", "display", "recipes"], properties: { item_id: S, name: S, quantity: { type: ["number", "null"] }, unit: { type: ["string", "null"] }, aisle: S, display: S, recipes: SHOPPING_RECIPES } };
 
 export interface ToolDef {
   name: ToolName;
@@ -317,9 +318,31 @@ export function toolDefs(): ToolDef[] {
       scopes: ["shopping:write"],
       annotations: { ...WRITE, title: "Add to shopping list" },
       inputSchema: obj(
-        { recipe_id: S, servings: { type: "integer", minimum: 1, maximum: 1000 }, items: { type: "array", items: { type: "string", minLength: 1, maxLength: 300 }, maxItems: 100 }, ...SPACE },
+        {
+          recipes: {
+            type: "array",
+            minItems: 1,
+            maxItems: 30,
+            description: "One group per recipe the ingredients come from.",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              anyOf: [{ required: ["recipe_id"] }, { required: ["recipe_title", "ingredients"] }],
+              properties: {
+                recipe_id: { type: "string", description: "A saved recipe (from search_recipes or get_recipe)." },
+                recipe_title: { type: "string", minLength: 1, maxLength: 300, description: "Name shown on the list. Required for a recipe that is not saved; with recipe_id it replaces the saved title (e.g. \"Cheesecake (gluten-free)\")." },
+                servings: { type: "integer", minimum: 1, maximum: 1000, description: "Scale the recipe's ingredients to these servings (saved recipes only)." },
+                ingredients: { type: "array", minItems: 1, maxItems: 100, items: { type: "string", minLength: 1, maxLength: 300 }, description: "Only these lines (chosen or edited), as free text like \"200 g flour\". Leave out to add every ingredient of recipe_id." },
+              },
+            },
+          },
+          items: { type: "array", items: { type: "string", minLength: 1, maxLength: 300 }, maxItems: 100, description: "Loose lines that belong to no recipe." },
+          recipe_id: { type: "string", description: "Deprecated: use recipes. Adds all of a saved recipe's ingredients (and items, attributed to it)." },
+          servings: { type: "integer", minimum: 1, maximum: 1000, description: "Deprecated: goes with recipe_id." },
+          ...SPACE,
+        },
         [],
-        { anyOf: [{ required: ["recipe_id"] }, { required: ["items"] }] },
+        { anyOf: [{ required: ["recipes"] }, { required: ["recipe_id"] }, { required: ["items"] }] },
       ),
       outputSchema: { type: "object", required: ["added", "merged"], properties: { added: { type: "array", items: { $ref: "#/$defs/ShoppingLine" } }, merged: { type: "array", items: { $ref: "#/$defs/ShoppingLine" } } }, $defs: { ShoppingLine: SHOPPING_LINE } },
     },
@@ -341,7 +364,7 @@ export function toolDefs(): ToolDef[] {
               properties: {
                 aisle: S,
                 title: S,
-                items: { type: "array", items: { type: "object", required: ["item_id", "name", "display", "is_checked"], properties: { item_id: S, name: S, quantity: { type: ["number", "null"] }, unit: { type: ["string", "null"] }, display: S, is_checked: { type: "boolean" }, recipe_title: { type: ["string", "null"] } } } },
+                items: { type: "array", items: { type: "object", required: ["item_id", "name", "display", "is_checked"], properties: { item_id: S, name: S, quantity: { type: ["number", "null"] }, unit: { type: ["string", "null"] }, display: S, is_checked: { type: "boolean" }, recipes: SHOPPING_RECIPES, recipe_title: { type: ["string", "null"] } } } },
               },
             },
           },
@@ -807,7 +830,7 @@ export class McpTools {
   private shoppingItemJson(id: string, v: Record<string, unknown>, locale?: string | null): Json {
     const quantity = (v.quantity as number | null) ?? null;
     const unit = (v.unit as string | null) ?? null;
-    return { item_id: id, name: String(v.name), quantity, unit, aisle: String(v.category ?? "other"), display: shoppingLine(String(v.name), quantity, unit, locale ?? undefined) };
+    return { item_id: id, name: String(v.name), quantity, unit, aisle: String(v.category ?? "other"), display: shoppingLine(String(v.name), quantity, unit, locale ?? undefined), recipes: shoppingItemRecipes(v as never).map((r) => ({ recipe_id: r.id, title: r.title })) };
   }
 
   private feedJson(id: string, v: Record<string, unknown>): Json {
@@ -1151,31 +1174,59 @@ export class McpTools {
       case "add_to_shopping_list": {
         const sp = this.space(auth, args.space_id, "editor");
         const existingRecs = s.records.list(sp.id, "shoppingItem").filter((i) => i.values.deleted !== true);
-        const existing: ExistingShoppingItem[] = existingRecs.map((i) => ({ id: i.id, name: String(i.values.name), quantity: (i.values.quantity as number | null) ?? null, unit: (i.values.unit as string | null) ?? null, isChecked: i.values.isChecked === true }));
-        let addition;
-        let recipeId: string | null = null;
-        let recipeTitle: string | null = null;
-        if (args.recipe_id) {
-          recipeId = String(args.recipe_id).toLowerCase();
-          const v = this.recipeValues(sp.id, recipeId);
-          recipeTitle = String(v.title ?? "");
-          addition = addRecipeToShopping({ ingredients: (v.ingredients as never) ?? [], yield: (v.yield as never) ?? null }, existing, (args.servings as number | undefined) ?? null);
-          if (Array.isArray(args.items) && args.items.length) {
-            const more = addLinesToShopping(args.items as string[], existing);
-            addition = { added: [...addition.added, ...more.added], merged: [...addition.merged, ...more.merged] };
+        const existing: ExistingShoppingItem[] = existingRecs.map((i) => ({
+          id: i.id,
+          name: String(i.values.name),
+          quantity: (i.values.quantity as number | null) ?? null,
+          unit: (i.values.unit as string | null) ?? null,
+          isChecked: i.values.isChecked === true,
+          recipes: (i.values.recipes as ShoppingRecipeRef[] | undefined) ?? null,
+          recipeId: (i.values.recipeId as string | null) ?? null,
+          recipeTitle: (i.values.recipeTitle as string | null) ?? null,
+        }));
+        const groups: ShoppingGroup[] = [];
+        const savedGroup = (recipeId: unknown, title: unknown, servings: unknown, lines: unknown): ShoppingGroup => {
+          const id = String(recipeId).toLowerCase();
+          const v = this.recipeValues(sp.id, id);
+          const name = typeof title === "string" && title.trim() ? title.trim() : String(v.title ?? "").trim();
+          const recipe = name ? { id, title: name } : null;
+          if (Array.isArray(lines) && lines.length) return { lines: lines as string[], recipe };
+          const ingredients = ((v.ingredients as { items?: { text?: string }[] }[] | undefined) ?? []).flatMap((sec) => (sec.items ?? []).map((it) => String(it.text ?? "")));
+          const original = (v.yield as { servings?: number | null } | null | undefined)?.servings ?? null;
+          return { lines: ingredients, factor: servingsFactor(original, (servings as number | undefined) ?? null), recipe };
+        };
+        for (const g of (args.recipes as Json[] | undefined) ?? []) {
+          if (g.recipe_id) groups.push(savedGroup(g.recipe_id, g.recipe_title, g.servings, g.ingredients));
+          else {
+            const title = typeof g.recipe_title === "string" ? g.recipe_title.trim() : "";
+            if (!title) throw new ToolError("Each recipes group needs recipe_id or recipe_title");
+            if (!Array.isArray(g.ingredients) || !g.ingredients.length) throw new ToolError(`Group "${title}" has no recipe_id, so it needs its ingredients`);
+            if (g.servings != null) throw new ToolError(`servings only applies to saved recipes (recipe_id); write the quantities of "${title}" for the servings you want`);
+            groups.push({ lines: g.ingredients as string[], recipe: { id: null, title: title.slice(0, 300) } });
           }
-        } else addition = addLinesToShopping((args.items as string[]) ?? [], existing);
+        }
+        // Old style: recipe_id (+ servings) adds every ingredient; items alongside it are attributed to that recipe too.
+        if (args.recipe_id) {
+          const g = savedGroup(args.recipe_id, null, args.servings, null);
+          groups.push(g);
+          if (Array.isArray(args.items) && args.items.length) groups.push({ lines: args.items as string[], recipe: g.recipe });
+        } else if (Array.isArray(args.items) && args.items.length) groups.push({ lines: args.items as string[], recipe: null });
+        const addition = addGroupsToShopping(groups, existing);
+        const recipesJson = (list: ShoppingRecipeRef[]) => list.map((r) => ({ recipe_id: r.id, title: r.title }));
         const added: Json[] = [];
-        for (const it of addition.added as NewShoppingItem[]) {
+        for (const it of addition.added) {
           const id = uuidv7(s.now());
-          this.write(auth, sp.id, "shoppingItem", id, { name: it.name, quantity: it.quantity, unit: it.unit, category: it.category, isChecked: false, recipeId, recipeTitle, createdAt: s.now(), deleted: false });
-          added.push({ item_id: id, name: it.name, quantity: it.quantity, unit: it.unit, aisle: it.category, display: shoppingLine(it.name, it.quantity, it.unit, auth.user.locale) });
+          this.write(auth, sp.id, "shoppingItem", id, { name: it.name, quantity: it.quantity, unit: it.unit, category: it.category, isChecked: false, ...shoppingRecipeFields(it.recipes), createdAt: s.now(), deleted: false });
+          added.push({ item_id: id, name: it.name, quantity: it.quantity, unit: it.unit, aisle: it.category, display: shoppingLine(it.name, it.quantity, it.unit, auth.user.locale), recipes: recipesJson(it.recipes) });
         }
         const merged: Json[] = [];
         for (const m of addition.merged) {
-          this.write(auth, sp.id, "shoppingItem", m.id, { quantity: m.quantity });
+          const values: Json = {};
+          if (m.quantityChanged) values.quantity = m.quantity;
+          if (m.recipesChanged) Object.assign(values, shoppingRecipeFields(m.recipes));
+          this.write(auth, sp.id, "shoppingItem", m.id, values);
           const cat = String(existingRecs.find((r) => r.id === m.id)?.values.category ?? "other");
-          merged.push({ item_id: m.id, name: m.name, quantity: m.quantity, unit: m.unit, aisle: cat, display: shoppingLine(m.name, m.quantity, m.unit, auth.user.locale) });
+          merged.push({ item_id: m.id, name: m.name, quantity: m.quantity, unit: m.unit, aisle: cat, display: shoppingLine(m.name, m.quantity, m.unit, auth.user.locale), recipes: recipesJson(m.recipes) });
         }
         return { added, merged };
       }
@@ -1199,6 +1250,7 @@ export class McpTools {
               unit: (i.values.unit as string | null) ?? null,
               display: shoppingLine(String(i.values.name), (i.values.quantity as number | null) ?? null, (i.values.unit as string | null) ?? null, auth.user.locale),
               is_checked: i.values.isChecked === true,
+              recipes: shoppingItemRecipes(i.values as never).map((r) => ({ recipe_id: r.id, title: r.title })),
               recipe_title: (i.values.recipeTitle as string | null) ?? null,
             })),
         })).filter((a) => a.items.length);
