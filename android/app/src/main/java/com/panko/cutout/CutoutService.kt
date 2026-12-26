@@ -47,8 +47,9 @@ data class CardPrefs(val cardPhotos: Cutout.CardPhotos, val method: Cutout.Metho
 
 /**
  * Makes and keeps the cutouts of recipe covers (docs/ARCHITECTURE.md §4.6): on-device cutouts (ML Kit, full flavor),
- * finishing AI images the server left as `raw`, one-by-one AI requests for new covers, the batch offered when
- * switching to an AI method, and the per-recipe actions (regenerate, discard).
+ * finishing AI images the server left as `raw`, one-by-one AI requests for new covers, the AI batches (offered when
+ * switching to an AI method, and the covers device+ai left once the on-device pass is done), and the per-recipe actions
+ * (regenerate, discard).
  */
 class CutoutService(
     private val db: PankoDatabase,
@@ -74,6 +75,11 @@ class CutoutService(
     /** On-device segmentation runs here (null = not tried yet; false in the foss flavor). */
     private val _deviceAvailable = MutableStateFlow<Boolean?>(if (segmenter == null) false else null)
     val deviceAvailable: StateFlow<Boolean?> = _deviceAvailable.asStateFlow()
+
+    /** Covers the current AI method still leaves for a batch ([planBatch]), counted when the background pass ends; 0
+     *  while the on-device pass has covers to try. Offered in the library (device+ai) and in Settings → Recipe cards. */
+    private val _aiLeft = MutableStateFlow(0)
+    val aiLeft: StateFlow<Int> = _aiLeft.asStateFlow()
 
     private val passMutex = Mutex()
     private var timer: Job? = null
@@ -122,6 +128,7 @@ class CutoutService(
         prefsChangedAt = System.currentTimeMillis()
         aiStopped = false
         synchronized(gaveUp) { gaveUp.clear() }
+        _aiLeft.value = 0
         kick()
     }
 
@@ -171,15 +178,24 @@ class CutoutService(
     // ---------- background pass ----------
 
     private suspend fun pass() = passMutex.withLock {
+        try {
+            passLocked()
+        } finally {
+            refreshAiLeft()
+        }
+    }
+
+    private suspend fun passLocked() {
         val p = _prefs.value
-        if (p.cardPhotos != Cutout.CardPhotos.CUTOUT) return@withLock
+        if (p.cardPhotos != Cutout.CardPhotos.CUTOUT) return
         // 1. On-device cutouts of covers that don't have one.
         if (p.method != Cutout.Method.AI && _deviceAvailable.value != false) {
             val todo = writable().filter { Cutout.needsDevice(Cutout.parse(it.cutouts), it.imageHash, p.method) }
             _queued.value = todo.mapTo(HashSet()) { it.id }
+            if (todo.isNotEmpty()) _aiLeft.value = 0
             try {
                 for (r in todo) {
-                    if (_prefs.value.cardPhotos != Cutout.CardPhotos.CUTOUT) return@withLock
+                    if (_prefs.value.cardPhotos != Cutout.CardPhotos.CUTOUT) return
                     runDevice(r)
                     _queued.value = _queued.value - r.id
                     if (_deviceAvailable.value == false) break
@@ -188,13 +204,13 @@ class CutoutService(
                 _queued.value = emptySet()
             }
         }
-        if (!account.state.value.signedIn) return@withLock
+        if (!account.state.value.signedIn) return
         // 2. AI images waiting to be made transparent.
         for (r in writable()) for (e in Cutout.rawEntries(Cutout.parse(r.cutouts))) if (r.id !in _inFlight.value) finishRaw(r.id, e)
         // 3. One by one AI, only once a sync has run since the method changed (a batch's `pending` marks come with it),
         // and only for covers set after the method was chosen (older ones were offered in the batch).
         val synced = sync.status.value.lastSyncAt > prefsChangedAt
-        if (p.method == Cutout.Method.DEVICE || aiStopped || !synced || aiReason() != null) return@withLock
+        if (p.method == Cutout.Method.DEVICE || aiStopped || !synced || aiReason() != null) return
         // when the method in use was chosen: the account's, or this device's own while it keeps its settings
         val methodAt = if (followAccount()) account.state.value.user?.cutoutMethodAt ?: Long.MAX_VALUE else prefs.cutoutMethodAtLocal.value
         for (r in writable()) {
@@ -209,10 +225,10 @@ class CutoutService(
             } catch (e: ApiException) {
                 synchronized(gaveUp) { gaveUp += key }
                 if (e.status == 429 || e.status == 403) aiStopped = true
-                return@withLock
+                return
             } catch (e: Exception) {
                 synchronized(gaveUp) { gaveUp += key }
-                return@withLock
+                return
             }
         }
     }
@@ -374,15 +390,52 @@ class CutoutService(
         }
     }
 
-    // ---------- batch when switching to an AI method ----------
+    // ---------- AI batches ----------
 
-    data class BatchItem(val spaceId: String, val recipeId: String, val source: String)
+    /** A cover to send. [viewedAt] (when this device last opened the recipe, 0 = never) and [updatedAt] order it in
+     *  [Cutout.splitBatch] when the month's AI images don't cover them all. */
+    data class BatchItem(val spaceId: String, val recipeId: String, val source: String, val viewedAt: Long = 0, val updatedAt: Long = 0)
 
-    /** Covers of every space the user can edit that would go to the AI in a batch for [method]. */
-    suspend fun planBatch(method: Cutout.Method): List<BatchItem> = writable().mapNotNull { r ->
-        val space = r.spaceId ?: return@mapNotNull null
-        val cover = r.imageHash ?: return@mapNotNull null
-        if (Cutout.needsAi(Cutout.parse(r.cutouts), cover, method, batch = true)) BatchItem(space, r.id.lowercase(), cover) else null
+    /** ML Kit may run here: not known to fail yet (always false in the foss flavor). */
+    val deviceCapable: Boolean get() = _deviceAvailable.value != false
+
+    /** Switching to [method] asks for a batch at once: AI always, device+ai only where the device can't cut out (its
+     *  covers otherwise go through the on-device pass first and only the rejects are offered, see [aiLeft]). */
+    fun batchesOnSwitch(method: Cutout.Method): Boolean =
+        method == Cutout.Method.AI || (method == Cutout.Method.DEVICE_AI && !deviceCapable)
+
+    /** Covers of every space the user can edit that would go to the AI in a batch for [method]. With device+ai on a
+     *  device that can cut out, only those the device rejected or failed (never one it hasn't tried). Cut it to the
+     *  month's images left with [splitBatch]. */
+    suspend fun planBatch(method: Cutout.Method): List<BatchItem> {
+        if (method == Cutout.Method.DEVICE) return emptyList()
+        val capable = deviceCapable
+        val busy = _inFlight.value
+        return writable().mapNotNull { r ->
+            val space = r.spaceId ?: return@mapNotNull null
+            val cover = r.imageHash ?: return@mapNotNull null
+            if (r.id in busy) return@mapNotNull null
+            if (!Cutout.needsAi(Cutout.parse(r.cutouts), cover, method, batch = true, deviceAvailable = capable)) return@mapNotNull null
+            BatchItem(space, r.id.lowercase(), cover, r.lastViewedAt ?: 0, r.updatedAt)
+        }
+    }
+
+    /** [items] split by the month's AI images left: (send now, keep for later). */
+    fun splitBatch(items: List<BatchItem>): Pair<List<BatchItem>, List<BatchItem>> {
+        val (send, later) = Cutout.splitBatch(items.map { Cutout.BatchCandidate(it.recipeId, it.viewedAt, it.updatedAt, it) }, quota()?.first)
+        return send.map { it.item } to later.map { it.item }
+    }
+
+    private suspend fun refreshAiLeft() {
+        val p = _prefs.value
+        _aiLeft.value = if (p.cardPhotos != Cutout.CardPhotos.CUTOUT || p.method == Cutout.Method.DEVICE ||
+            !account.state.value.signedIn || aiReason() != null) 0 else planBatch(p.method).size
+        Log.d(TAG, "AI batch left: ${_aiLeft.value}")
+    }
+
+    /** Recounts [aiLeft] (e.g. after the capabilities change), without running a pass. */
+    fun recountAiLeft() {
+        scope.launch { passMutex.withLock { runCatching { refreshAiLeft() } } }
     }
 
     /** Sends the batch; returns how many covers the server accepted. */
@@ -398,6 +451,7 @@ class CutoutService(
             accepted += res?.get("accepted")?.jsonPrimitive?.intOrNull ?: 0
         }
         sync.syncAll()
+        kick(500)
         return accepted
     }
 
@@ -406,7 +460,7 @@ class CutoutService(
         val q = account.capabilities.value.cutout?.get("quota") as? JsonObject ?: return null
         val limit = (q["limit"] as? JsonPrimitive)?.intOrNull ?: return null
         val remaining = (q["remaining"] as? JsonPrimitive)?.intOrNull ?: return null
-        return remaining to limit
+        return max(0, remaining) to limit
     }
 
     fun batchPriceUsd(): Double? = (account.capabilities.value.cutout?.get("batchPriceUsd") as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()

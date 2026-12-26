@@ -20,8 +20,6 @@
     </plurals>
     <string name="cutout_batch_body">Envíanse xuntas a menor prezo e poden tardar desde uns minutos ata unhas horas. Mentres, as tarxetas manteñen a súa foto.</string>
     <string name="cutout_batch_cost">Custo aproximado: %1$s</string>
-    <string name="cutout_batch_quota">Quédanche %1$d de %2$d imaxes con IA este mes.</string>
-    <string name="cutout_batch_over">Non che quedan imaxes con IA dabondo este mes: %1$d de %2$d.</string>
     <string name="cutout_batch_confirm">Recortar</string>
     <plurals name="cutout_batch_sent">
         <item quantity="one">%1$d portada enviada á IA</item>
@@ -37,4 +35,26 @@
     <string name="cutout_rejected">O prato queda cortado polo bordo da foto, así que a tarxeta mantén a foto.</string>
     <string name="cutout_preparing">Preparando o prato</string>
     <string name="cutout_pending">Recorte en camiño</string>
+    <plurals name="cutout_batch_quota">
+        <item quantity="one">Quédache %1$d imaxe con IA este mes (límite %2$d).</item>
+        <item quantity="other">Quédanche %1$d imaxes con IA este mes (límite %2$d).</item>
+    </plurals>
+    <plurals name="cutout_batch_some">
+        <item quantity="one">Este mes só che queda %1$d imaxe con IA (límite %2$d): enviaranse %3$d de %4$d portadas, comezando polas receitas que abriches máis recentemente. O resto mantén a súa foto; podes envialas máis adiante desde Tarxetas de receitas, o mes que vén ou cando se amplíe o límite.</item>
+        <item quantity="other">Este mes só che quedan %1$d imaxes con IA (límite %2$d): enviaranse %3$d de %4$d portadas, comezando polas receitas que abriches máis recentemente. O resto mantén a súa foto; podes envialas máis adiante desde Tarxetas de receitas, o mes que vén ou cando se amplíe o límite.</item>
+    </plurals>
+    <string name="cutout_batch_none">Este mes non che quedan imaxes con IA (límite %1$d). As portadas manteñen a súa foto; poderás recortalas con IA o mes que vén ou cando se amplíe o límite.</string>
+    <string name="cutout_batch_confirm_some">Recortar %1$d</string>
+    <string name="cutout_batch_save_only">Cambiar método</string>
+    <string name="cutout_batch_error">Non se puideron enviar as portadas á IA</string>
+    <plurals name="cutout_left">
+        <item quantity="one">%1$d portada sen recortar</item>
+        <item quantity="other">%1$d portadas sen recortar</item>
+    </plurals>
+    <string name="cutout_left_description">Manteñen a súa foto: non quedaban imaxes con IA ou o lote non se enviou. Recórtaas con IA cando queiras.</string>
+    <string name="cutout_left_action">Recortar con IA</string>
+    <plurals name="cutout_ai_offer">
+        <item quantity="one">Non se puido recortar %1$d foto neste dispositivo. Recortala con IA?</item>
+        <item quantity="other">Non se puideron recortar %1$d fotos neste dispositivo. Recortalas con IA?</item>
+    </plurals>
 </resources>

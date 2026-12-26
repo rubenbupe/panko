@@ -5,6 +5,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -69,10 +71,27 @@ class CutoutTest {
             fun b(k: String) = c[k]!!.jsonPrimitive.boolean
             assertEquals(name, b("device"), Cutout.needsDevice(list, cv, m))
             assertEquals(name, b("aiBatch"), Cutout.needsAi(list, cv, m, batch = true))
+            assertEquals(name, b("aiBatchDevice"), Cutout.needsAi(list, cv, m, batch = true, deviceAvailable = true))
             assertEquals(name, b("aiAuto"), Cutout.needsAi(list, cv, m, deviceAvailable = true))
             assertEquals(name, b("aiAutoNoDevice"), Cutout.needsAi(list, cv, m, deviceAvailable = false))
             assertEquals(name, b("aiAutoOldCover"), Cutout.needsAi(list, cv, m, deviceAvailable = false, coverAt = 1000, methodAt = 2000))
             assertEquals(name, b("aiAutoNewCover"), Cutout.needsAi(list, cv, m, deviceAvailable = false, coverAt = 3000, methodAt = 2000))
+        }
+    }
+
+    @Test
+    fun batchSplit() {
+        for (c in v["batch"]!!.jsonArray.map { it.jsonObject }) {
+            val name = c["name"]!!.jsonPrimitive.content
+            val items = c["items"]!!.jsonArray.map {
+                val o = it.jsonObject
+                val id = o["recipeId"]!!.jsonPrimitive.content
+                Cutout.BatchCandidate(id, o["viewedAt"]!!.jsonPrimitive.long, o["updatedAt"]!!.jsonPrimitive.long, id)
+            }
+            val remaining = (c["remaining"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+            val (send, later) = Cutout.splitBatch(items, remaining)
+            assertEquals(name, c["send"]!!.jsonArray.map { it.jsonPrimitive.content }, send.map { it.item })
+            assertEquals(name, c["later"]!!.jsonArray.map { it.jsonPrimitive.content }, later.map { it.item })
         }
     }
 

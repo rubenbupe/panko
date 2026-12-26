@@ -83,6 +83,9 @@ import com.panko.data.db.RecipeEntity
 import com.panko.data.db.TagEntity
 import com.panko.ui.components.ConfirmDeleteDialog
 import com.panko.ui.components.EmptyState
+import com.panko.ui.components.CutoutAiOfferNotice
+import com.panko.ui.components.CutoutBatchDialog
+import com.panko.ui.components.cutoutAiOfferCount
 import com.panko.ui.components.NameDialog
 import com.panko.ui.components.PankoMenu
 import com.panko.ui.components.RecipeActionsHost
@@ -146,6 +149,7 @@ fun CollectionsScreen(
     var deletingFolder by remember { mutableStateOf<CollectionEntity?>(null) }
     var editingTag by remember { mutableStateOf<TagEntity?>(null) }
     var deletingTag by remember { mutableStateOf<TagEntity?>(null) }
+    var cutoutBatch by remember { mutableStateOf<com.panko.ui.components.CutoutBatchRequest?>(null) }
 
     BackHandler(enabled = selection.active) { selection.end() }
 
@@ -243,6 +247,7 @@ fun CollectionsScreen(
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { LoadingIndicator() }
             return@Scaffold
         }
+        val cutoutOffer = cutoutAiOfferCount()
         // Recipes always as cards on this screen (the List/Grid preference applies to filtered lists).
         val gridMode = true
         LazyVerticalGrid(
@@ -263,6 +268,8 @@ fun CollectionsScreen(
                     )
                 }
             }
+
+            if (cutoutOffer > 0) fullWidth(key = "cutout-ai-offer") { CutoutAiOfferNotice(cutoutOffer, onOpen = { cutoutBatch = it }) }
 
             if (recipes.isNotEmpty()) {
                 // Recently cooked (local history) or, if none, recently viewed: horizontal row of cards.
@@ -376,6 +383,7 @@ fun CollectionsScreen(
             },
         )
     }
+    CutoutBatchDialog(cutoutBatch) { cutoutBatch = null }
 }
 
 private fun LazyGridScope.fullWidth(key: Any? = null, content: @Composable () -> Unit) {

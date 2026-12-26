@@ -2677,6 +2677,208 @@
         }
       }
     },
+    "%lld fotos no se han podido recortar en este dispositivo. ¿Recortarlas con IA?" : {
+      "localizations" : {
+        "ca" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto no s’ha pogut retallar en aquest dispositiu. La vols retallar amb IA?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotos no s’han pogut retallar en aquest dispositiu. Les vols retallar amb IA?"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Foto konnte auf diesem Gerät nicht freigestellt werden. Mit KI freistellen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fotos konnten auf diesem Gerät nicht freigestellt werden. Mit KI freistellen?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo couldn’t be cut out on this device. Cut it out with AI?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos couldn’t be cut out on this device. Cut them out with AI?"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto no se ha podido recortar en este dispositivo. ¿Recortarla con IA?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotos no se han podido recortar en este dispositivo. ¿Recortarlas con IA?"
+                }
+              }
+            }
+          }
+        },
+        "eu" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ezin izan da argazki %lld gailu honetan moztu. IArekin moztu?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ezin izan dira %lld argazki gailu honetan moztu. IArekin moztu?"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo n’a pas pu être détourée sur cet appareil. La détourer par IA ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos n’ont pas pu être détourées sur cet appareil. Les détourer par IA ?"
+                }
+              }
+            }
+          }
+        },
+        "gl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Non se puido recortar %lld foto neste dispositivo. Recortala con IA?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Non se puideron recortar %lld fotos neste dispositivo. Recortalas con IA?"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto non è stata scontornata su questo dispositivo. Scontornarla con l’IA?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto non sono state scontornate su questo dispositivo. Scontornarle con l’IA?"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto kon op dit apparaat niet worden uitgesneden. Met AI uitsnijden?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto’s konden op dit apparaat niet worden uitgesneden. Met AI uitsnijden?"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto não pôde ser recortada neste aparelho. Recortar com IA?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotos não puderam ser recortadas neste aparelho. Recortar com IA?"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foto não pôde ser recortada neste dispositivo. Recortá-la com IA?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotos não puderam ser recortadas neste dispositivo. Recortá-las com IA?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld h" : {
       "comment" : "horas (abreviado)",
       "localizations" : {
@@ -4350,6 +4552,208 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld capas enviadas para a IA"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld portadas sin recortar" : {
+      "localizations" : {
+        "ca" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld portada sense retallar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld portades sense retallar"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Titelfoto nicht freigestellt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Titelfotos nicht freigestellt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cover without a cutout"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld covers without a cutout"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld portada sin recortar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld portadas sin recortar"
+                }
+              }
+            }
+          }
+        },
+        "eu" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moztu gabeko azal %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moztu gabeko %lld azal"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld couverture non détourée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld couvertures non détourées"
+                }
+              }
+            }
+          }
+        },
+        "gl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld portada sen recortar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld portadas sen recortar"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld copertina non scontornata"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld copertine non scontornate"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld omslag niet uitgesneden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld omslagen niet uitgesneden"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capa sem recorte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capas sem recorte"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capa sem recorte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld capas sem recorte"
                 }
               }
             }
@@ -16591,6 +16995,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alterar palavra-passe"
+          }
+        }
+      }
+    },
+    "Cambiar método" : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canvia el mètode"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Methode ändern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change method"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aldatu metodoa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de méthode"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar método"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia metodo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Methode wijzigen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar método"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar método"
           }
         }
       }
@@ -35348,6 +35816,382 @@
         }
       }
     },
+    "Este mes no te quedan imágenes con IA (límite %lld). Las portadas mantienen su foto; podrás recortarlas con IA el mes que viene o cuando se amplíe el límite." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquest mes no et queden imatges amb IA (límit %lld). Les portades mantenen la foto; les podràs retallar amb IA el mes que ve o quan s’ampliï el límit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dir bleiben diesen Monat keine KI-Bilder (Limit %lld). Die Titelfotos bleiben, wie sie sind; du kannst sie nächsten Monat oder nach einer Erhöhung des Limits mit KI freistellen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no AI images left this month (limit %lld). Your covers keep their photo; you can cut them out with AI next month or once the limit is raised."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilabete honetan ez zaizu IA irudirik geratzen (muga: %lld). Azalek argazkia mantentzen dute; hurrengo hilabetean edo muga handitzen denean moztu ahal izango dituzu IArekin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ne vous reste aucune image IA ce mois-ci (limite : %lld). Les couvertures gardent leur photo ; vous pourrez les détourer par IA le mois prochain ou quand la limite sera relevée."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este mes non che quedan imaxes con IA (límite %lld). As portadas manteñen a súa foto; poderás recortalas con IA o mes que vén ou cando se amplíe o límite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo mese non ti restano immagini IA (limite %lld). Le copertine mantengono la foto; potrai scontornarle con l’IA il mese prossimo o quando il limite verrà aumentato."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt deze maand geen AI-afbeeldingen meer (limiet %lld). De omslagen houden hun foto; je kunt ze volgende maand of na een hogere limiet met AI uitsnijden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você não tem mais imagens com IA este mês (limite %lld). As capas mantêm a foto; você poderá recortá-las com IA no mês que vem ou quando o limite aumentar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este mês já não te restam imagens com IA (limite %lld). As capas mantêm a foto; poderás recortá-las com IA no próximo mês ou quando o limite for aumentado."
+          }
+        }
+      }
+    },
+    "Este mes solo te quedan %lld imágenes con IA (límite %lld): se enviarán %lld de %lld portadas, empezando por las recetas que abriste más recientemente. El resto mantiene su foto; puedes enviarlas más adelante desde Tarjetas de recetas, el mes que viene o cuando se amplíe el límite." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (límit %2$lld): s’enviaran %3$lld de %4$lld portades, començant per les receptes que has obert més recentment. La resta mantenen la foto; les pots enviar més endavant des de Targetes de receptes, el mes que ve o quan s’ampliï el límit."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Aquest mes només et queda %arg imatge amb IA"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Aquest mes només et queden %arg imatges amb IA"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (Limit %2$lld): %3$lld von %4$lld Titelfotos werden jetzt gesendet, zuerst die Rezepte, die du zuletzt geöffnet hast. Die übrigen behalten ihr Foto; du kannst sie später unter Rezeptkarten senden, nächsten Monat oder wenn das Limit erhöht wird."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Dir bleibt diesen Monat nur %arg KI-Bild"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Dir bleiben diesen Monat nur %arg KI-Bilder"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limit %2$lld): %3$lld of %4$lld covers will go now, starting with the recipes you opened most recently. The rest keep their photo; you can send them later from Recipe cards, next month or once the limit is raised."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "You only have %arg AI image left this month"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "You only have %arg AI images left this month"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (límite %2$lld): se enviarán %3$lld de %4$lld portadas, empezando por las recetas que abriste más recientemente. El resto mantiene su foto; puedes enviarlas más adelante desde Tarjetas de recetas, el mes que viene o cuando se amplíe el límite."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Este mes solo te queda %arg imagen con IA"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Este mes solo te quedan %arg imágenes con IA"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (muga: %2$lld): %4$lld azaletatik %3$lld bidaliko dira orain, azkenaldian ireki dituzun errezetetatik hasita. Gainerakoek argazkia mantentzen dute; geroago bidal ditzakezu Errezeta-txarteletatik, hurrengo hilabetean edo muga handitzen denean."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Hilabete honetan IA irudi %arg baino ez zaizu geratzen"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Hilabete honetan %arg IA irudi baino ez zaizkizu geratzen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limite : %2$lld) : %3$lld couvertures sur %4$lld partiront maintenant, en commençant par les recettes ouvertes le plus récemment. Les autres gardent leur photo ; vous pourrez les envoyer plus tard depuis Cartes de recettes, le mois prochain ou quand la limite sera relevée."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Il ne vous reste que %arg image IA ce mois-ci"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Il ne vous reste que %arg images IA ce mois-ci"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (límite %2$lld): enviaranse %3$lld de %4$lld portadas, comezando polas receitas que abriches máis recentemente. O resto mantén a súa foto; podes envialas máis adiante desde Tarxetas de receitas, o mes que vén ou cando se amplíe o límite."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Este mes só che queda %arg imaxe con IA"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Este mes só che quedan %arg imaxes con IA"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limite %2$lld): verranno inviate %3$lld copertine su %4$lld, a partire dalle ricette che hai aperto più di recente. Le altre mantengono la foto; potrai inviarle più avanti da Schede delle ricette, il mese prossimo o quando il limite verrà aumentato."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Questo mese ti resta solo %arg immagine IA"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Questo mese ti restano solo %arg immagini IA"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limiet %2$lld): %3$lld van de %4$lld omslagen gaan nu, te beginnen met de recepten die je het laatst hebt geopend. De rest houdt zijn foto; je kunt ze later versturen via Receptkaarten, volgende maand of zodra de limiet omhooggaat."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Je hebt deze maand nog maar %arg AI-afbeelding"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Je hebt deze maand nog maar %arg AI-afbeeldingen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limite %2$lld): %3$lld de %4$lld capas serão enviadas agora, começando pelas receitas que você abriu mais recentemente. As demais mantêm a foto; você pode enviá-las depois em Cartões de receitas, no mês que vem ou quando o limite aumentar."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Você só tem mais %arg imagem com IA este mês"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Você só tem mais %arg imagens com IA este mês"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limite %2$lld): serão enviadas %3$lld de %4$lld capas, a começar pelas receitas que abriste mais recentemente. As restantes mantêm a foto; podes enviá-las mais tarde em Cartões de receitas, no próximo mês ou quando o limite for aumentado."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Este mês só te resta %arg imagem com IA"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Este mês só te restam %arg imagens com IA"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Este paso no menciona ningún ingrediente." : {
       "localizations" : {
         "ca" : {
@@ -48609,6 +49453,70 @@
         }
       }
     },
+    "Mantienen su foto: no quedaban imágenes con IA o el lote no se envió. Recórtalas con IA cuando quieras." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenen la foto: no quedaven imatges amb IA o el lot no es va enviar. Retalla-les amb IA quan vulguis."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie haben ihr Foto behalten: Es waren keine KI-Bilder mehr übrig oder der Stapel wurde nicht gesendet. Stelle sie mit KI frei, wann du willst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They kept their photo: no AI images were left or the batch wasn’t sent. Cut them out with AI whenever you like."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argazkia mantendu dute: ez zen IA irudirik geratzen edo sorta ez zen bidali. Moztu itzazu IArekin nahi duzunean."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles ont gardé leur photo : il ne restait plus d’images IA ou le lot n’a pas été envoyé. Détourez-les par IA quand vous voulez."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manteñen a súa foto: non quedaban imaxes con IA ou o lote non se enviou. Recórtaas con IA cando queiras."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanno mantenuto la foto: non restavano immagini IA o il lotto non è stato inviato. Scontornale con l’IA quando vuoi."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ze hielden hun foto: er waren geen AI-afbeeldingen meer of de batch is niet verstuurd. Snijd ze met AI uit wanneer je wilt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elas mantiveram a foto: não havia mais imagens com IA ou o lote não foi enviado. Recorte-as com IA quando quiser."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantiveram a foto: já não havia imagens com IA ou o lote não foi enviado. Recorta-as com IA quando quiseres."
+          }
+        }
+      }
+    },
     "Marca lo que ya tienes a mano." : {
       "localizations" : {
         "ca" : {
@@ -56076,6 +56984,70 @@
         }
       }
     },
+    "No se pudieron enviar las portadas a la IA" : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No s’han pogut enviar les portades a la IA"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Titelfotos konnten nicht an die KI gesendet werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t send the covers to AI"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ezin izan dira azalak IAra bidali"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’envoyer les couvertures à l’IA"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non se puideron enviar as portadas á IA"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile inviare le copertine all’IA"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan de omslagen niet naar AI sturen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível enviar as capas para a IA"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível enviar as capas para a IA"
+          }
+        }
+      }
+    },
     "No se pudieron leer" : {
       "localizations" : {
         "ca" : {
@@ -57225,70 +58197,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Já não tem importações com IA disponíveis hoje."
-          }
-        }
-      }
-    },
-    "No te quedan suficientes imágenes con IA este mes: %lld de %lld." : {
-      "localizations" : {
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No et queden prou imatges amb IA aquest mes: %lld de %lld."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diesen Monat sind nicht genug KI-Bilder übrig: %lld von %lld."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not enough AI images left this month: %lld of %lld."
-          }
-        },
-        "eu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hilabete honetan ez zaizu IA irudi nahikorik geratzen: %lld / %lld."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il ne vous reste pas assez d’images IA ce mois-ci : %lld sur %lld."
-          }
-        },
-        "gl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non che quedan imaxes con IA dabondo este mes: %lld de %lld."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non ti restano abbastanza immagini IA questo mese: %lld su %lld."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niet genoeg AI-afbeeldingen over deze maand: %lld van %lld."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não há imagens com IA suficientes este mês: %lld de %lld."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não te restam imagens com IA suficientes este mês: %lld de %lld."
           }
         }
       }
@@ -67978,6 +68886,134 @@
         }
       }
     },
+    "Recortar %lld" : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retalla’n %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld freistellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cut out %lld"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moztu %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détourer %lld"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recortar %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scontorna %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld uitsnijden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recortar %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recortar %lld"
+          }
+        }
+      }
+    },
+    "Recortar con IA" : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retalla amb IA"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit KI freistellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cut out with AI"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moztu IArekin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détourer par IA"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recortar con IA"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scontorna con l’IA"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitsnijden met AI"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recortar com IA"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recortar com IA"
+          }
+        }
+      }
+    },
     "Recorte en camino" : {
       "localizations" : {
         "ca" : {
@@ -76838,70 +77874,6 @@
         }
       }
     },
-    "Te quedan %lld de %lld imágenes con IA este mes." : {
-      "localizations" : {
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et queden %lld de %lld imatges amb IA aquest mes."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diesen Monat bleiben %lld von %lld KI-Bildern."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld of %lld AI images left this month."
-          }
-        },
-        "eu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hilabete honetan %lld IA irudietatik %lld geratzen zaizkizu."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il vous reste %lld images IA sur %lld ce mois-ci."
-          }
-        },
-        "gl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quédanche %lld de %lld imaxes con IA este mes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ti restano %lld immagini IA su %lld questo mese."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nog %lld van %lld AI-afbeeldingen deze maand."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restam %lld de %lld imagens com IA este mês."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restam-te %lld de %lld imagens com IA este mês."
-          }
-        }
-      }
-    },
     "Te quedan %lld importaciones con IA hoy." : {
       "localizations" : {
         "ca" : {
@@ -77097,6 +78069,318 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Restam-lhe %lld importações com IA hoje."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Te quedan %lld imágenes con IA este mes (límite %lld)." : {
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (límit %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Et queda %arg imatge amb IA aquest mes"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Et queden %arg imatges amb IA aquest mes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (Limit %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Dir bleibt diesen Monat %arg KI-Bild"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Dir bleiben diesen Monat %arg KI-Bilder"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limit %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "You have %arg AI image left this month"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "You have %arg AI images left this month"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (límite %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Te queda %arg imagen con IA este mes"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Te quedan %arg imágenes con IA este mes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (muga: %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Hilabete honetan IA irudi %arg geratzen zaizu"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Hilabete honetan %arg IA irudi geratzen zaizkizu"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limite : %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Il vous reste %arg image IA ce mois-ci"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Il vous reste %arg images IA ce mois-ci"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (límite %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Quédache %arg imaxe con IA este mes"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Quédanche %arg imaxes con IA este mes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limite %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Ti resta %arg immagine IA questo mese"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Ti restano %arg immagini IA questo mese"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limiet %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Je hebt deze maand nog %arg AI-afbeelding"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Je hebt deze maand nog %arg AI-afbeeldingen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limite %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Você ainda tem %arg imagem com IA este mês"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Você ainda tem %arg imagens com IA este mês"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@remaining@ (limite %2$lld)."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Ainda tens %arg imagem com IA este mês"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "Ainda tens %arg imagens com IA este mês"
+                    }
+                  }
                 }
               }
             }

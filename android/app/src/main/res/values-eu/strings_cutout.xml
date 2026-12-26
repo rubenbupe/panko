@@ -20,8 +20,6 @@
     </plurals>
     <string name="cutout_batch_body">Elkarrekin bidaltzen dira prezio merkeagoan, eta minutu batzuetatik ordu batzuetara bitarte iraun dezakete. Bitartean, txartelek beren argazkia gordetzen dute.</string>
     <string name="cutout_batch_cost">Gutxi gorabeherako kostua: %1$s</string>
-    <string name="cutout_batch_quota">Hilabete honetan %2$d IA irudietatik %1$d geratzen zaizkizu.</string>
-    <string name="cutout_batch_over">Hilabete honetan ez zaizu IA irudi nahikorik geratzen: %1$d / %2$d.</string>
     <string name="cutout_batch_confirm">Moztu</string>
     <plurals name="cutout_batch_sent">
         <item quantity="one">Azal %1$d IAra bidalita</item>
@@ -37,4 +35,26 @@
     <string name="cutout_rejected">Platera argazkiaren ertzak mozten du; beraz, txartelak argazkia gordetzen du.</string>
     <string name="cutout_preparing">Platera prestatzen</string>
     <string name="cutout_pending">Mozketa bidean</string>
+    <plurals name="cutout_batch_quota">
+        <item quantity="one">Hilabete honetan IA irudi %1$d geratzen zaizu (muga: %2$d).</item>
+        <item quantity="other">Hilabete honetan %1$d IA irudi geratzen zaizkizu (muga: %2$d).</item>
+    </plurals>
+    <plurals name="cutout_batch_some">
+        <item quantity="one">Hilabete honetan IA irudi %1$d baino ez zaizu geratzen (muga: %2$d): %4$d azaletatik %3$d bidaliko dira orain, azkenaldian ireki dituzun errezetetatik hasita. Gainerakoek argazkia mantentzen dute; geroago bidal ditzakezu Errezeta-txarteletatik, hurrengo hilabetean edo muga handitzen denean.</item>
+        <item quantity="other">Hilabete honetan %1$d IA irudi baino ez zaizkizu geratzen (muga: %2$d): %4$d azaletatik %3$d bidaliko dira orain, azkenaldian ireki dituzun errezetetatik hasita. Gainerakoek argazkia mantentzen dute; geroago bidal ditzakezu Errezeta-txarteletatik, hurrengo hilabetean edo muga handitzen denean.</item>
+    </plurals>
+    <string name="cutout_batch_none">Hilabete honetan ez zaizu IA irudirik geratzen (muga: %1$d). Azalek argazkia mantentzen dute; hurrengo hilabetean edo muga handitzen denean moztu ahal izango dituzu IArekin.</string>
+    <string name="cutout_batch_confirm_some">Moztu %1$d</string>
+    <string name="cutout_batch_save_only">Aldatu metodoa</string>
+    <string name="cutout_batch_error">Ezin izan dira azalak IAra bidali</string>
+    <plurals name="cutout_left">
+        <item quantity="one">Moztu gabeko azal %1$d</item>
+        <item quantity="other">Moztu gabeko %1$d azal</item>
+    </plurals>
+    <string name="cutout_left_description">Argazkia mantendu dute: ez zen IA irudirik geratzen edo sorta ez zen bidali. Moztu itzazu IArekin nahi duzunean.</string>
+    <string name="cutout_left_action">Moztu IArekin</string>
+    <plurals name="cutout_ai_offer">
+        <item quantity="one">Ezin izan da argazki %1$d gailu honetan moztu. IArekin moztu?</item>
+        <item quantity="other">Ezin izan dira %1$d argazki gailu honetan moztu. IArekin moztu?</item>
+    </plurals>
 </resources>

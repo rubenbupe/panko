@@ -7,11 +7,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,18 +24,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.panko.app.R
 import com.panko.core.Cutout
-import com.panko.cutout.CutoutService
+import com.panko.ui.components.CutoutBatchDialog
+import com.panko.ui.components.CutoutBatchRequest
 import com.panko.ui.components.LocalAppSnackbar
 import com.panko.ui.components.MenuStyle
 import com.panko.ui.components.PankoMenu
 import com.panko.ui.components.rememberAppContainer
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
-import java.util.Currency
 
 /**
  * Settings → Recipe cards → Card photos (docs/ARCHITECTURE.md §4.6): photo or cut-out dish (the account's, or this
@@ -62,8 +62,11 @@ fun CardPhotosRow() {
 
 /**
  * Settings → Recipe cards → Cutout method (docs/ARCHITECTURE.md §4.6), shown with Card photos on Cut-out dish. The AI
- * methods are disabled, with the reason, without an account or when the server doesn't offer them. Switching to one
- * asks first when covers would go to the AI as a batch: how many, the approximate cost and the month's images left.
+ * methods are disabled, with the reason, without an account or when the server doesn't offer them. Switching to AI (or
+ * to device+ai where the device can't cut out, as in the foss flavor) asks first when covers would go to the AI as a
+ * batch ([CutoutBatchDialog]); device+ai on a device that can is saved at once and only offers the covers the on-device
+ * pass rejects. Below the method, the covers an AI method still leaves with their photo are offered again ("N covers
+ * without a cutout").
  */
 @Composable
 fun CutoutMethodRow() {
@@ -71,15 +74,36 @@ fun CutoutMethodRow() {
     val service = container.cutouts
     val prefs by service.cardPrefs.collectAsState()
     val deviceAvailable by service.deviceAvailable.collectAsState()
+    val aiLeft by service.aiLeft.collectAsState()
     container.account.capabilities.collectAsState().value
     val scope = rememberCoroutineScope()
     val snackbar = LocalAppSnackbar.current
-    var ask by remember { mutableStateOf<Pair<Cutout.Method, List<CutoutService.BatchItem>>?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    var request by remember { mutableStateOf<CutoutBatchRequest?>(null) }
     val failed = stringResource(R.string.cutout_failed)
 
     fun save(method: Cutout.Method) = scope.launch {
         runCatching { service.setPrefs(method = method) }.onFailure { snackbar.showSnackbar(it.message ?: failed) }
+    }
+
+    fun choose(method: Cutout.Method) {
+        if (method == prefs.method) return
+        if (!service.batchesOnSwitch(method)) {
+            save(method)
+            return
+        }
+        scope.launch {
+            // The month's images left, fresh: the confirmation never offers more than that.
+            runCatching { container.account.refreshCapabilities() }
+            val items = service.planBatch(method)
+            if (items.isEmpty()) save(method) else request = CutoutBatchRequest(items, method)
+        }
+    }
+
+    /** "Cut out with AI" for the covers the current method left: the same confirmation, without a method change. */
+    fun offerLeft() = scope.launch {
+        runCatching { container.account.refreshCapabilities() }
+        val items = service.planBatch(prefs.method)
+        if (items.isNotEmpty()) request = CutoutBatchRequest(items)
     }
 
     val reason = service.aiReason()
@@ -115,11 +139,7 @@ fun CutoutMethodRow() {
                     if (enabled) {
                         selectableItem(label, selected = m == prefs.method) {
                             open = false
-                            if (m == prefs.method) return@selectableItem
-                            scope.launch {
-                                val items = if (m == Cutout.Method.DEVICE) emptyList() else service.planBatch(m)
-                                if (items.isEmpty()) save(method = m) else ask = m to items
-                            }
+                            choose(m)
                         }
                     } else {
                         item(label, enabled = false) {}
@@ -128,53 +148,22 @@ fun CutoutMethodRow() {
             }
         }
     }
-
-    ask?.let { (method, items) ->
-        val count = items.size
-        val quota = service.quota()
-        val over = quota != null && count > quota.first
-        val price = service.batchPriceUsd()
-        AlertDialog(
-            onDismissRequest = { if (!busy) ask = null },
-            title = { Text(pluralStringResource(R.plurals.cutout_batch_title, count, count)) },
-            text = {
+    if (prefs.method != Cutout.Method.DEVICE && reason == null && aiLeft > 0) {
+        SettingsDivider()
+        ListItem(
+            headlineContent = { Text(pluralStringResource(R.plurals.cutout_left, aiLeft, aiLeft)) },
+            supportingContent = {
                 Column {
-                    Text(stringResource(R.string.cutout_batch_body))
-                    if (price != null) {
-                        val cost = NumberFormat.getCurrencyInstance(com.panko.i18n.AppLocale.locale()).apply {
-                            currency = Currency.getInstance("USD")
-                            maximumFractionDigits = 2
-                        }.format(count * price)
-                        Text(stringResource(R.string.cutout_batch_cost, cost), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
-                    }
-                    if (quota != null) {
-                        Text(
-                            if (over) stringResource(R.string.cutout_batch_over, quota.first, quota.second)
-                            else stringResource(R.string.cutout_batch_quota, quota.first, quota.second),
-                            color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
+                    Text(stringResource(R.string.cutout_left_description))
+                    OutlinedButton(onClick = { offerLeft() }, modifier = Modifier.padding(top = 8.dp)) {
+                        Text(stringResource(R.string.cutout_left_action))
                     }
                 }
             },
-            confirmButton = {
-                TextButton(enabled = !busy && !over, onClick = {
-                    busy = true
-                    scope.launch {
-                        try {
-                            val accepted = service.submitBatch(items)
-                            service.setPrefs(method = method)
-                            snackbar.showSnackbar(com.panko.i18n.AppLocale.plural(R.plurals.cutout_batch_sent, accepted, accepted))
-                        } catch (e: Exception) {
-                            snackbar.showSnackbar(e.message ?: failed)
-                        } finally {
-                            busy = false
-                            ask = null
-                        }
-                    }
-                }) { Text(stringResource(R.string.cutout_batch_confirm)) }
-            },
-            dismissButton = { TextButton(enabled = !busy, onClick = { ask = null }) { Text(stringResource(R.string.common_cancel)) } },
+            leadingContent = { IconTile(Icons.Outlined.PhotoLibrary) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
     }
+
+    CutoutBatchDialog(request) { request = null }
 }

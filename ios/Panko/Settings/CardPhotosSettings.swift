@@ -31,15 +31,15 @@ struct CardPhotosPicker: View {
 }
 
 /// Settings → Recipe cards, with Cut-out dish: how the dish is cut out. The AI methods are disabled, with the reason,
-/// without an account or when the server doesn't offer them. Switching to one asks first when covers would go to the AI
-/// as a batch: how many, the approximate cost and the month's images left.
+/// without an account or when the server doesn't offer them. Switching to AI (or to device+ai where the device can't cut
+/// out) asks first when covers would go to the AI as a batch (`CutoutBatchConfirmation`); device+ai on a device that can
+/// is saved at once and only offers the covers the on-device pass rejects. Below the method, the covers an AI method
+/// still leaves with their photo are offered again ("N covers without a cutout").
 struct CutoutMethodSection: View {
     @Bindable private var account = AccountStore.shared
     private var cutouts: CutoutService { .shared }
-    @State private var ask: (method: Cutout.Method, items: [CutoutService.BatchItem])?
-    @State private var busy = false
+    @State private var request: CutoutBatchRequest?
     @State private var error: String?
-    @State private var sent: Int?
 
     var body: some View {
         Section {
@@ -48,6 +48,20 @@ struct CutoutMethodSection: View {
                     Text(Self.title(m)).tag(m)
                         .disabled(m != .device && account.cutoutAI != .allowed && m != account.cutoutMethod)
                 }
+            }
+            if account.cutoutMethod != .device, account.cutoutAI == .allowed, cutouts.aiLeft > 0 {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(cutouts.aiLeft) portadas sin recortar", comment: "plural")
+                    Text("Mantienen su foto: no quedaban imágenes con IA o el lote no se envió. Recórtalas con IA cuando quieras.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Button("Recortar con IA") { offerLeft() }
+                        .buttonStyle(.bordered)
+                        .tint(.primary)
+                        .buttonBorderShape(.capsule)
+                        .controlSize(.small)
+                        .padding(.top, 4)
+                }
+                .padding(.vertical, 2)
             }
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
@@ -58,19 +72,24 @@ struct CutoutMethodSection: View {
                 if let reason = aiReason { Text(reason) }
             }
         }
-        .alert(batchTitle, isPresented: Binding(get: { ask != nil }, set: { if !$0, !busy { ask = nil } })) {
-            Button("Cancelar", role: .cancel) { ask = nil }
-            Button("Recortar") { confirm() }.disabled(busy || over)
-        } message: {
-            Text(batchMessage)
+        .cutoutBatchConfirmation($request)
+        #if DEBUG
+        .task {
+            // Screenshots and QA: -cutoutChoose <device|device+ai|ai> picks a method, -cutoutOfferLeft taps the
+            // "Cut out with AI" row, as if tapped.
+            if let m = LaunchArgs.value("-cutoutChoose").flatMap(Cutout.Method.init(rawValue:)) {
+                try? await Task.sleep(for: .seconds(4))
+                choose(m)
+            } else if LaunchArgs.has("-cutoutOfferLeft") {
+                try? await Task.sleep(for: .seconds(6))
+                offerLeft()
+            }
         }
+        #endif
         .alert("No se pudo guardar", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(error ?? "")
-        }
-        .alert(sentTitle, isPresented: Binding(get: { sent != nil }, set: { if !$0 { sent = nil } })) {
-            Button("OK", role: .cancel) {}
         }
     }
 
@@ -104,55 +123,21 @@ struct CutoutMethodSection: View {
 
     private func choose(_ method: Cutout.Method) {
         guard method != account.cutoutMethod else { return }
-        let items = method == .device ? [] : cutouts.planBatch(method)
-        if items.isEmpty { save(method: method) } else { ask = (method, items) }
-    }
-
-    private func confirm() {
-        guard let ask else { return }
-        busy = true
+        guard cutouts.batchesOnSwitch(method) else { return save(method: method) }
         Task {
-            do {
-                let accepted = try await cutouts.submitBatch(ask.items)
-                try await account.setCardPrefs(cutoutMethod: ask.method)
-                cutouts.prefsChanged()
-                sent = accepted
-            } catch {
-                self.error = error.localizedDescription
-            }
-            busy = false
-            self.ask = nil
+            // The month's images left, fresh: the confirmation never offers more than that.
+            await account.refreshCapabilities()
+            let items = cutouts.planBatch(method)
+            if items.isEmpty { save(method: method) } else { request = CutoutBatchRequest(items: items, method: method) }
         }
     }
 
-    // MARK: Batch confirmation text
-
-    private var count: Int { ask?.items.count ?? 0 }
-    private var quota: (remaining: Int, limit: Int)? {
-        guard let q = account.cutoutCaps?["quota"], let limit = q["limit"]?.int, let remaining = q["remaining"]?.int else { return nil }
-        return (remaining, limit)
-    }
-    private var over: Bool { quota.map { count > $0.remaining } ?? false }
-
-    private var batchTitle: String {
-        String(localized: "¿Recortar \(count) portadas con IA?", comment: "batch of AI cutouts; plural")
-    }
-
-    private var sentTitle: String {
-        String(localized: "\(sent ?? 0) portadas enviadas a la IA", comment: "batch of AI cutouts sent; plural")
-    }
-
-    private var batchMessage: String {
-        var lines = [String(localized: "Se envían juntas a menor precio y pueden tardar desde unos minutos hasta unas horas. Mientras, las tarjetas mantienen su foto.")]
-        if let price = account.cutoutCaps?["batchPriceUsd"]?.number {
-            let cost = (Double(count) * price).formatted(.currency(code: "USD").precision(.fractionLength(0...2)))
-            lines.append(String(localized: "Coste aproximado: \(cost)"))
+    /// "Cut out with AI" for the covers the current method left: the same confirmation, without a method change.
+    private func offerLeft() {
+        Task {
+            await account.refreshCapabilities()
+            let items = cutouts.planBatch(account.cutoutMethod)
+            if !items.isEmpty { request = CutoutBatchRequest(items: items) }
         }
-        if let quota {
-            lines.append(over
-                ? String(localized: "No te quedan suficientes imágenes con IA este mes: \(quota.remaining) de \(quota.limit).")
-                : String(localized: "Te quedan \(quota.remaining) de \(quota.limit) imágenes con IA este mes."))
-        }
-        return lines.joined(separator: "\n\n")
     }
 }

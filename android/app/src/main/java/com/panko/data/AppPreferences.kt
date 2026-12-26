@@ -112,6 +112,9 @@ class AppPreferences(context: Context) {
     val cardPhotosLocal = string("cards.photos", "full")
     val cutoutMethodLocal = string("cards.cutoutMethod", "device")
     val cutoutMethodAtLocal = Pref("cards.cutoutMethodAt", 0L, { if (contains(it)) getLong(it, 0L) else null }, { k, v -> putLong(k, v) })
+    /** Count of covers the library's "cut them out with AI?" notice showed when it was dismissed (it comes back when the
+     *  count changes). */
+    val cutoutAiOfferDismissed = Pref("cards.cutoutAiOfferDismissed", 0, { if (contains(it)) getInt(it, 0) else null }, { k, v -> putInt(k, v) })
 
     /**
      * Settings → Recipe cards (docs/ARCHITECTURE.md §4.7): this device's copy of the library cards' design, in the same
@@ -339,6 +342,6 @@ class AppPreferences(context: Context) {
         private const val KEY_SORT = "librarySort"
         private const val KEY_SORT_ASC = "librarySortAsc"
         /** Keys that hold the user's data or history, not settings: [resetToDefaults] keeps them. */
-        private val KEEP_ON_RESET = setOf("recentSearches", "lastOfferedClipboardUrl", "offeredFeedHosts", "hiddenPosts")
+        private val KEEP_ON_RESET = setOf("recentSearches", "lastOfferedClipboardUrl", "offeredFeedHosts", "hiddenPosts", "cards.cutoutAiOfferDismissed")
     }
 }

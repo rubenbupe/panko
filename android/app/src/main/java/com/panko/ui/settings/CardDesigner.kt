@@ -155,7 +155,10 @@ fun CardDesignerScreen(onBack: () -> Unit) {
                             .padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
                     ) {
                         if (cutouts) {
-                            SettingsGroup { CutoutMethodRow() }
+                            // its messages show in this screen's snackbar host
+                            androidx.compose.runtime.CompositionLocalProvider(com.panko.ui.components.LocalAppSnackbar provides snackbar) {
+                                SettingsGroup { CutoutMethodRow() }
+                            }
                             SettingsGroup(
                                 stringResource(R.string.settings_cards_design),
                                 footer = stringResource(R.string.settings_cards_description),

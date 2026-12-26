@@ -21,8 +21,6 @@
     </plurals>
     <string name="cutout_batch_body">São enviadas em conjunto a um preço mais baixo e podem demorar de alguns minutos a algumas horas. Entretanto, os cartões mantêm a fotografia.</string>
     <string name="cutout_batch_cost">Custo aproximado: %1$s</string>
-    <string name="cutout_batch_quota">Restam-te %1$d de %2$d imagens com IA este mês.</string>
-    <string name="cutout_batch_over">Não te restam imagens com IA suficientes este mês: %1$d de %2$d.</string>
     <string name="cutout_batch_confirm">Recortar</string>
     <plurals name="cutout_batch_sent">
         <item quantity="one">%1$d capa enviada para a IA</item>
@@ -39,4 +37,30 @@
     <string name="cutout_rejected">O prato fica cortado pela margem da fotografia, por isso o cartão mantém a fotografia.</string>
     <string name="cutout_preparing">A preparar o prato</string>
     <string name="cutout_pending">Recorte a caminho</string>
+    <plurals name="cutout_batch_quota">
+        <item quantity="one">Ainda tens %1$d imagem com IA este mês (limite %2$d).</item>
+        <item quantity="many">Ainda tens %1$d imagens com IA este mês (limite %2$d).</item>
+        <item quantity="other">Ainda tens %1$d imagens com IA este mês (limite %2$d).</item>
+    </plurals>
+    <plurals name="cutout_batch_some">
+        <item quantity="one">Este mês só te resta %1$d imagem com IA (limite %2$d): serão enviadas %3$d de %4$d capas, a começar pelas receitas que abriste mais recentemente. As restantes mantêm a foto; podes enviá-las mais tarde em Cartões de receitas, no próximo mês ou quando o limite for aumentado.</item>
+        <item quantity="many">Este mês só te restam %1$d imagens com IA (limite %2$d): serão enviadas %3$d de %4$d capas, a começar pelas receitas que abriste mais recentemente. As restantes mantêm a foto; podes enviá-las mais tarde em Cartões de receitas, no próximo mês ou quando o limite for aumentado.</item>
+        <item quantity="other">Este mês só te restam %1$d imagens com IA (limite %2$d): serão enviadas %3$d de %4$d capas, a começar pelas receitas que abriste mais recentemente. As restantes mantêm a foto; podes enviá-las mais tarde em Cartões de receitas, no próximo mês ou quando o limite for aumentado.</item>
+    </plurals>
+    <string name="cutout_batch_none">Este mês já não te restam imagens com IA (limite %1$d). As capas mantêm a foto; poderás recortá-las com IA no próximo mês ou quando o limite for aumentado.</string>
+    <string name="cutout_batch_confirm_some">Recortar %1$d</string>
+    <string name="cutout_batch_save_only">Mudar método</string>
+    <string name="cutout_batch_error">Não foi possível enviar as capas para a IA</string>
+    <plurals name="cutout_left">
+        <item quantity="one">%1$d capa sem recorte</item>
+        <item quantity="many">%1$d capas sem recorte</item>
+        <item quantity="other">%1$d capas sem recorte</item>
+    </plurals>
+    <string name="cutout_left_description">Mantiveram a foto: já não havia imagens com IA ou o lote não foi enviado. Recorta-as com IA quando quiseres.</string>
+    <string name="cutout_left_action">Recortar com IA</string>
+    <plurals name="cutout_ai_offer">
+        <item quantity="one">%1$d foto não pôde ser recortada neste dispositivo. Recortá-la com IA?</item>
+        <item quantity="many">%1$d fotos não puderam ser recortadas neste dispositivo. Recortá-las com IA?</item>
+        <item quantity="other">%1$d fotos não puderam ser recortadas neste dispositivo. Recortá-las com IA?</item>
+    </plurals>
 </resources>

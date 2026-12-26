@@ -67,9 +67,11 @@ export function needsDeviceCutout(r: RecipeLike, method: CutoutMethod): boolean 
 }
 
 /**
- * The cover should go to the AI. `batch` = counting covers for the batch offered when switching to an AI method;
- * otherwise the automatic one-by-one request, which in device+ai waits for the device verdict unless this client
- * has no on-device segmentation. With `methodAt` (when the account chose its method) the automatic request only
+ * The cover should go to the AI. `batch` = counting covers for a batch: the one offered when switching to an AI
+ * method, or (device+ai on a client that can cut out, `deviceAvailable: true`) the one offered once the on-device pass
+ * is done, which holds only the covers the device rejected or failed (never one it hasn't tried). Otherwise the
+ * automatic one-by-one request, which in device+ai waits for the device verdict unless this client has no on-device
+ * segmentation. With `methodAt` (when the account chose its method) the automatic request only
  * covers a cover set after it (`coverAt`, the wall time of the `images` field's clock).
  */
 export function needsAiCutout(r: RecipeLike, method: CutoutMethod, opts: { batch?: boolean; deviceAvailable?: boolean; coverAt?: number; methodAt?: number } = {}): boolean {
@@ -80,10 +82,25 @@ export function needsAiCutout(r: RecipeLike, method: CutoutMethod, opts: { batch
   if (list.some((c) => c.method === "ai" || c.status === "discarded")) return false;
   if (method === "ai") return true;
   if (list.some((c) => c.status === "ready")) return false;
-  if (opts.batch) return true;
   const device = list.find((c) => c.method === "device");
+  if (opts.batch) return opts.deviceAvailable === true ? !!device && (device.status === "rejected" || device.status === "failed") : true;
   if (device) return device.status === "rejected" || device.status === "failed";
   return opts.deviceAvailable === false;
+}
+
+/** A cover a batch could send: its recipe's id, when this device last opened it (local, 0 = never) and when the record
+ *  last changed (ms). */
+export type BatchCandidate = { recipeId: string; viewedAt: number; updatedAt: number };
+
+/**
+ * Splits a batch by the month's AI images left (`remaining`, null = no limit): the ones that go now, the rest keep their
+ * photo and can be sent later. Order: most recently viewed on this device first, then most recently changed, then by
+ * recipe id, so the recipes the user looks at get their cutout first and every client picks the same ones.
+ */
+export function splitBatch<T extends BatchCandidate>(items: readonly T[], remaining: number | null): { send: T[]; later: T[] } {
+  const sorted = [...items].sort((a, b) => b.viewedAt - a.viewedAt || b.updatedAt - a.updatedAt || (a.recipeId < b.recipeId ? -1 : a.recipeId > b.recipeId ? 1 : 0));
+  const n = remaining === null ? sorted.length : Math.max(0, Math.min(remaining, sorted.length));
+  return { send: sorted.slice(0, n), later: sorted.slice(n) };
 }
 
 /** Entries waiting for a client to make the AI image transparent. */

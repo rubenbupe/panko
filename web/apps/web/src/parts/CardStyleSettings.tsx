@@ -14,6 +14,7 @@ import {
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
+	Button,
 	SettingRow,
 	Stack,
 	toast,
@@ -21,7 +22,9 @@ import {
 import { formatNumber, t } from "../i18n";
 import { errorMessage } from "../data/api";
 import { useCapabilities } from "../data/session";
+import { splitBatch } from "@panko/core/domain";
 import { aiCutoutState, cutoutPrefsChanged, planBatch, setCardPrefs, submitBatch, useCardPrefs, type BatchItem, type CutoutMethod } from "../data/cutouts";
+import { useStoreVersion } from "../data/store";
 
 /** a change to Card photos or the cutout method: saved (to the account when signed in) and the cutout work restarted */
 async function saveCardPrefs(patch: Parameters<typeof setCardPrefs>[0]) {
@@ -58,17 +61,14 @@ export function CardPhotosRow() {
 /**
  * Settings → Recipe cards, with Cut-out dish: how the dish is cut out. The AI methods are disabled, with the reason,
  * without an account or when the server doesn't offer them. Switching to one asks first when covers would go to the AI
- * as a batch: how many, the approximate cost and the month's images left.
+ * as a batch (CutoutBatchDialog). The method is saved whatever happens to the batch.
  */
 export function CutoutMethodRow() {
 	const prefs = useCardPrefs();
 	useCapabilities();
+	useStoreVersion();
 	const ai = aiCutoutState();
-	const [ask, setAsk] = React.useState<{
-		method: CutoutMethod;
-		items: BatchItem[];
-	} | null>(null);
-	const [busy, setBusy] = React.useState(false);
+	const [ask, setAsk] = React.useState<{ method: CutoutMethod; items: BatchItem[]; change: boolean } | null>(null);
 	const aiReason =
 		ai.reason === "signed_out"
 			? t("settings.cutoutMethod.aiOff.signedOut")
@@ -78,32 +78,16 @@ export function CutoutMethodRow() {
 					? t("settings.cutoutMethod.aiOff.notConfigured")
 					: null;
 
-	const save = saveCardPrefs;
 	const chooseMethod = (method: CutoutMethod) => {
 		if (method === prefs.cutoutMethod) return;
 		const items = method === "device" ? [] : planBatch(method);
-		if (items.length === 0) return void save({ cutoutMethod: method });
-		setAsk({ method, items });
+		if (items.length === 0) return void saveCardPrefs({ cutoutMethod: method });
+		setAsk({ method, items, change: true });
 	};
-	const confirm = async () => {
-		if (!ask) return;
-		setBusy(true);
-		try {
-			const r = await submitBatch(ask.items);
-			await save({ cutoutMethod: ask.method });
-			toast.success(t("settings.cutoutBatch.sent", { count: r.accepted }));
-			setAsk(null);
-		} catch (e) {
-			toast.error(errorMessage(e));
-		} finally {
-			setBusy(false);
-		}
-	};
+	// covers an AI method still leaves with their photo (the month's images ran out, a batch was cancelled): offered
+	// again here, never sent on their own
+	const left = prefs.cutoutMethod !== "device" && ai.allowed ? planBatch(prefs.cutoutMethod) : [];
 
-	const quota = ai.caps?.quota;
-	const price = ai.caps?.batchPriceUsd;
-	const count = ask?.items.length ?? 0;
-	const over = !!quota && quota.remaining !== null && count > quota.remaining;
 	const options: { value: CutoutMethod; label: string; disabled: boolean }[] = [
 		{
 			value: "device",
@@ -148,55 +132,107 @@ export function CutoutMethodRow() {
 					</Select>
 				}
 			/>
-			<AlertDialog open={!!ask} onOpenChange={(open) => !busy && !open && setAsk(null)}>
-				<AlertDialogContent size="sm">
-					<AlertDialogHeader>
-						<AlertDialogTitle>{t("settings.cutoutBatch.title", { count })}</AlertDialogTitle>
-						<AlertDialogDescription asChild>
-							<div className="grid gap-item">
-								<p>{t("settings.cutoutBatch.body")}</p>
-								{price != null && (
-									<p className="font-semibold text-ink">
-										{t("settings.cutoutBatch.cost", {
-											cost: formatNumber(count * price, {
-												style: "currency",
-												currency: "USD",
-												maximumFractionDigits: 2,
-											}),
-										})}
-									</p>
-								)}
-								{quota && quota.limit !== null && quota.remaining !== null && (
-									<p className={over ? "font-semibold text-brand" : undefined}>
-										{over
-											? t("settings.cutoutBatch.over", {
-													remaining: quota.remaining,
-													limit: quota.limit,
-												})
-											: t("settings.cutoutBatch.quota", {
-													remaining: quota.remaining,
-													limit: quota.limit,
-												})}
-									</p>
-								)}
-							</div>
-						</AlertDialogDescription>
-					</AlertDialogHeader>
-					<AlertDialogFooter>
-						<AlertDialogCancel disabled={busy}>{t("common.cancel")}</AlertDialogCancel>
+			{left.length > 0 && !ask && (
+				<SettingRow
+					label={t("settings.cutoutLeft", { count: left.length })}
+					description={t("settings.cutoutLeft.description")}
+					control={
+						<Button variant="outline" size="sm" data-testid="cutout-left-offer" onClick={() => setAsk({ method: prefs.cutoutMethod, items: left, change: false })}>
+							{t("settings.cutoutLeft.action")}
+						</Button>
+					}
+				/>
+			)}
+			{ask && <CutoutBatchDialog items={ask.items} onSave={ask.change ? () => setCardPrefs({ cutoutMethod: ask.method }) : null} onClose={() => setAsk(null)} />}
+		</>
+	);
+}
+
+/**
+ * The batch confirmation (docs/ARCHITECTURE.md §4.6): how many covers, the approximate cost and the month's AI images
+ * left. More covers than images left: only the first `remaining` go (splitBatch: most recently viewed first), the rest
+ * keep their photo and are offered again later; none left: nothing can be sent, the method is still saved. `onSave`
+ * (a method change) runs before the batch, so a batch the server refuses never loses the method.
+ */
+export function CutoutBatchDialog({ items, onSave, onClose }: { items: BatchItem[]; onSave: (() => Promise<void>) | null; onClose: () => void }) {
+	const ai = aiCutoutState();
+	const [busy, setBusy] = React.useState(false);
+	const quota = ai.caps?.quota;
+	const price = ai.caps?.batchPriceUsd;
+	const remaining = quota && quota.limit !== null ? quota.remaining : null;
+	const { send } = splitBatch(items, remaining);
+	const count = items.length;
+	const run = async (sendNow: boolean) => {
+		setBusy(true);
+		try {
+			if (onSave) {
+				await onSave();
+				cutoutPrefsChanged();
+			}
+			if (sendNow && send.length > 0) {
+				const r = await submitBatch(send);
+				toast.success(t("settings.cutoutBatch.sent", { count: r.accepted }));
+			}
+			onClose();
+		} catch (e) {
+			toast.error(errorMessage(e));
+			// the method is kept even when the batch was refused: close only once it's saved
+			if (onSave) onClose();
+		} finally {
+			setBusy(false);
+		}
+	};
+	const cost = (n: number) => formatNumber(n * (price ?? 0), { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+	return (
+		<AlertDialog open onOpenChange={(open) => !busy && !open && onClose()}>
+			<AlertDialogContent size="sm">
+				<AlertDialogHeader>
+					<AlertDialogTitle>{t("settings.cutoutBatch.title", { count })}</AlertDialogTitle>
+					<AlertDialogDescription asChild>
+						<div className="grid gap-item" data-testid="cutout-batch">
+							<p>{t("settings.cutoutBatch.body")}</p>
+							{remaining !== null && quota?.limit != null && (
+								<p className={send.length < count ? "font-semibold text-ink" : undefined}>
+									{remaining === 0
+										? t("settings.cutoutBatch.none", { limit: quota.limit })
+										: send.length < count
+											? t("settings.cutoutBatch.some", { remaining, limit: quota.limit, send: send.length, count })
+											: t("settings.cutoutBatch.quota", { remaining, limit: quota.limit })}
+								</p>
+							)}
+							{price != null && send.length > 0 && <p className="font-semibold text-ink">{t("settings.cutoutBatch.cost", { cost: cost(send.length) })}</p>}
+						</div>
+					</AlertDialogDescription>
+				</AlertDialogHeader>
+				<AlertDialogFooter>
+					<AlertDialogCancel disabled={busy}>{t("common.cancel")}</AlertDialogCancel>
+					{send.length > 0 ? (
 						<AlertDialogAction
-							disabled={busy || over}
+							disabled={busy}
 							data-testid="cutout-batch-confirm"
 							onClick={(e) => {
 								e.preventDefault();
-								void confirm();
+								void run(true);
 							}}
 						>
-							{t("settings.cutoutBatch.confirm")}
+							{send.length < count ? t("settings.cutoutBatch.confirmSome", { count: send.length }) : t("settings.cutoutBatch.confirm")}
 						</AlertDialogAction>
-					</AlertDialogFooter>
-				</AlertDialogContent>
-			</AlertDialog>
-		</>
+					) : (
+						onSave && (
+							<AlertDialogAction
+								disabled={busy}
+								data-testid="cutout-batch-save"
+								onClick={(e) => {
+									e.preventDefault();
+									void run(false);
+								}}
+							>
+								{t("settings.cutoutBatch.saveOnly")}
+							</AlertDialogAction>
+						)
+					)}
+				</AlertDialogFooter>
+			</AlertDialogContent>
+		</AlertDialog>
 	);
 }

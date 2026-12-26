@@ -20,8 +20,6 @@
     </plurals>
     <string name="cutout_batch_body">They’re sent together at a lower price and can take from a few minutes to a few hours. Until then, cards keep their photo.</string>
     <string name="cutout_batch_cost">Approximate cost: %1$s</string>
-    <string name="cutout_batch_quota">%1$d of %2$d AI images left this month.</string>
-    <string name="cutout_batch_over">Not enough AI images left this month: %1$d of %2$d.</string>
     <string name="cutout_batch_confirm">Cut out</string>
     <plurals name="cutout_batch_sent">
         <item quantity="one">%1$d cover sent to AI</item>
@@ -37,4 +35,26 @@
     <string name="cutout_rejected">The dish is cut off by the photo’s edge, so the card keeps the photo.</string>
     <string name="cutout_preparing">Preparing the dish</string>
     <string name="cutout_pending">Cutout on its way</string>
+    <plurals name="cutout_batch_quota">
+        <item quantity="one">You have %1$d AI image left this month (limit %2$d).</item>
+        <item quantity="other">You have %1$d AI images left this month (limit %2$d).</item>
+    </plurals>
+    <plurals name="cutout_batch_some">
+        <item quantity="one">You only have %1$d AI image left this month (limit %2$d): %3$d of %4$d covers will go now, starting with the recipes you opened most recently. The rest keep their photo; you can send them later from Recipe cards, next month or once the limit is raised.</item>
+        <item quantity="other">You only have %1$d AI images left this month (limit %2$d): %3$d of %4$d covers will go now, starting with the recipes you opened most recently. The rest keep their photo; you can send them later from Recipe cards, next month or once the limit is raised.</item>
+    </plurals>
+    <string name="cutout_batch_none">You have no AI images left this month (limit %1$d). Your covers keep their photo; you can cut them out with AI next month or once the limit is raised.</string>
+    <string name="cutout_batch_confirm_some">Cut out %1$d</string>
+    <string name="cutout_batch_save_only">Change method</string>
+    <string name="cutout_batch_error">Couldn’t send the covers to AI</string>
+    <plurals name="cutout_left">
+        <item quantity="one">%1$d cover without a cutout</item>
+        <item quantity="other">%1$d covers without a cutout</item>
+    </plurals>
+    <string name="cutout_left_description">They kept their photo: no AI images were left or the batch wasn’t sent. Cut them out with AI whenever you like.</string>
+    <string name="cutout_left_action">Cut out with AI</string>
+    <plurals name="cutout_ai_offer">
+        <item quantity="one">%1$d photo couldn’t be cut out on this device. Cut it out with AI?</item>
+        <item quantity="other">%1$d photos couldn’t be cut out on this device. Cut them out with AI?</item>
+    </plurals>
 </resources>

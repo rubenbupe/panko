@@ -91,8 +91,9 @@ public enum Cutout {
         return !cutouts(list, source: cover).contains { $0.method == "device" || $0.status == "discarded" || $0.status == "ready" }
     }
 
-    /// The cover should go to the AI. `batch` = counting covers for the batch offered when switching to an AI method;
-    /// otherwise the automatic one-by-one request, which in device+ai waits for the device verdict unless this client
+    /// The cover should go to the AI. `batch` = counting covers for a batch: the one offered when switching to an AI
+    /// method, or (device+ai on a client that can cut out, `deviceAvailable: true`) the one offered once the on-device
+    /// pass is done, which holds only the covers the device rejected or failed (never one it hasn't tried). Otherwise the automatic one-by-one request, which in device+ai waits for the device verdict unless this client
     /// has no on-device segmentation. With `methodAt` (when the account chose its method) the automatic request only
     /// covers a cover set after it (`coverAt`, the wall time of the `images` field's clock).
     public static func needsAI(_ list: [Entry], cover: String?, method: Method, batch: Bool = false,
@@ -103,9 +104,26 @@ public enum Cutout {
         if mine.contains(where: { $0.method == "ai" || $0.status == "discarded" }) { return false }
         if method == .ai { return true }
         if mine.contains(where: { $0.status == "ready" }) { return false }
-        if batch { return true }
-        if let device = mine.first(where: { $0.method == "device" }) { return device.status == "rejected" || device.status == "failed" }
+        let device = mine.first(where: { $0.method == "device" })
+        if batch {
+            guard deviceAvailable == true else { return true }
+            return device.map { $0.status == "rejected" || $0.status == "failed" } ?? false
+        }
+        if let device { return device.status == "rejected" || device.status == "failed" }
         return deviceAvailable == false
+    }
+
+    /// Splits a batch by the month's AI images left (`remaining`, nil = no limit): the ones that go now, the rest keep
+    /// their photo and can be sent later. Order: most recently viewed on this device first, then most recently changed,
+    /// then by recipe id, so the recipes the user looks at get their cutout first and every client picks the same ones.
+    public static func splitBatch<T: CutoutBatchCandidate>(_ items: [T], remaining: Int?) -> (send: [T], later: [T]) {
+        let sorted = items.sorted { a, b in
+            if a.viewedAt != b.viewedAt { return a.viewedAt > b.viewedAt }
+            if a.updatedAt != b.updatedAt { return a.updatedAt > b.updatedAt }
+            return a.recipeId < b.recipeId
+        }
+        let n = remaining.map { max(0, min($0, sorted.count)) } ?? sorted.count
+        return (Array(sorted.prefix(n)), Array(sorted.dropFirst(n)))
     }
 
     /// Entries waiting for a client to make the AI image transparent.
@@ -349,4 +367,12 @@ public enum Cutout {
         let x = max(0, x0 - m), y = max(0, y0 - m)
         return Rect(x: x, y: y, w: min(w, x1 + 1 + m) - x, h: min(h, y1 + 1 + m) - y)
     }
+}
+
+/// A cover a cutout batch could send: its recipe's id, when this device last opened it (ms, 0 = never) and when the
+/// record last changed (ms).
+public protocol CutoutBatchCandidate {
+    var recipeId: String { get }
+    var viewedAt: Int64 { get }
+    var updatedAt: Int64 { get }
 }

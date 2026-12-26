@@ -20,8 +20,6 @@
     </plurals>
     <string name="cutout_batch_body">Sie werden zusammen und günstiger gesendet und können einige Minuten bis einige Stunden dauern. Bis dahin behalten die Karten ihr Foto.</string>
     <string name="cutout_batch_cost">Ungefähre Kosten: %1$s</string>
-    <string name="cutout_batch_quota">Diesen Monat bleiben %1$d von %2$d KI-Bildern.</string>
-    <string name="cutout_batch_over">Diesen Monat sind nicht genug KI-Bilder übrig: %1$d von %2$d.</string>
     <string name="cutout_batch_confirm">Freistellen</string>
     <plurals name="cutout_batch_sent">
         <item quantity="one">%1$d Titelfoto an die KI gesendet</item>
@@ -37,4 +35,26 @@
     <string name="cutout_rejected">Das Gericht wird vom Fotorand abgeschnitten, deshalb behält die Karte das Foto.</string>
     <string name="cutout_preparing">Gericht wird vorbereitet</string>
     <string name="cutout_pending">Freisteller unterwegs</string>
+    <plurals name="cutout_batch_quota">
+        <item quantity="one">Dir bleibt diesen Monat %1$d KI-Bild (Limit %2$d).</item>
+        <item quantity="other">Dir bleiben diesen Monat %1$d KI-Bilder (Limit %2$d).</item>
+    </plurals>
+    <plurals name="cutout_batch_some">
+        <item quantity="one">Dir bleibt diesen Monat nur %1$d KI-Bild (Limit %2$d): %3$d von %4$d Titelfotos werden jetzt gesendet, zuerst die Rezepte, die du zuletzt geöffnet hast. Die übrigen behalten ihr Foto; du kannst sie später unter Rezeptkarten senden, nächsten Monat oder wenn das Limit erhöht wird.</item>
+        <item quantity="other">Dir bleiben diesen Monat nur %1$d KI-Bilder (Limit %2$d): %3$d von %4$d Titelfotos werden jetzt gesendet, zuerst die Rezepte, die du zuletzt geöffnet hast. Die übrigen behalten ihr Foto; du kannst sie später unter Rezeptkarten senden, nächsten Monat oder wenn das Limit erhöht wird.</item>
+    </plurals>
+    <string name="cutout_batch_none">Dir bleiben diesen Monat keine KI-Bilder (Limit %1$d). Die Titelfotos bleiben, wie sie sind; du kannst sie nächsten Monat oder nach einer Erhöhung des Limits mit KI freistellen.</string>
+    <string name="cutout_batch_confirm_some">%1$d freistellen</string>
+    <string name="cutout_batch_save_only">Methode ändern</string>
+    <string name="cutout_batch_error">Die Titelfotos konnten nicht an die KI gesendet werden</string>
+    <plurals name="cutout_left">
+        <item quantity="one">%1$d Titelfoto nicht freigestellt</item>
+        <item quantity="other">%1$d Titelfotos nicht freigestellt</item>
+    </plurals>
+    <string name="cutout_left_description">Sie haben ihr Foto behalten: Es waren keine KI-Bilder mehr übrig oder der Stapel wurde nicht gesendet. Stelle sie mit KI frei, wann du willst.</string>
+    <string name="cutout_left_action">Mit KI freistellen</string>
+    <plurals name="cutout_ai_offer">
+        <item quantity="one">%1$d Foto konnte auf diesem Gerät nicht freigestellt werden. Mit KI freistellen?</item>
+        <item quantity="other">%1$d Fotos konnten auf diesem Gerät nicht freigestellt werden. Mit KI freistellen?</item>
+    </plurals>
 </resources>

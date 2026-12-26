@@ -21,8 +21,6 @@
     </plurals>
     <string name="cutout_batch_body">Elles sont envoyées ensemble à moindre prix et peuvent prendre de quelques minutes à quelques heures. En attendant, les cartes gardent leur photo.</string>
     <string name="cutout_batch_cost">Coût approximatif : %1$s</string>
-    <string name="cutout_batch_quota">Il vous reste %1$d images IA sur %2$d ce mois-ci.</string>
-    <string name="cutout_batch_over">Il ne vous reste pas assez d’images IA ce mois-ci : %1$d sur %2$d.</string>
     <string name="cutout_batch_confirm">Détourer</string>
     <plurals name="cutout_batch_sent">
         <item quantity="one">%1$d couverture envoyée à l’IA</item>
@@ -39,4 +37,30 @@
     <string name="cutout_rejected">Le plat est coupé par le bord de la photo : la carte garde la photo.</string>
     <string name="cutout_preparing">Préparation du plat</string>
     <string name="cutout_pending">Détourage en cours</string>
+    <plurals name="cutout_batch_quota">
+        <item quantity="one">Il vous reste %1$d image IA ce mois-ci (limite : %2$d).</item>
+        <item quantity="many">Il vous reste %1$d images IA ce mois-ci (limite : %2$d).</item>
+        <item quantity="other">Il vous reste %1$d images IA ce mois-ci (limite : %2$d).</item>
+    </plurals>
+    <plurals name="cutout_batch_some">
+        <item quantity="one">Il ne vous reste que %1$d image IA ce mois-ci (limite : %2$d) : %3$d couvertures sur %4$d partiront maintenant, en commençant par les recettes ouvertes le plus récemment. Les autres gardent leur photo ; vous pourrez les envoyer plus tard depuis Cartes de recettes, le mois prochain ou quand la limite sera relevée.</item>
+        <item quantity="many">Il ne vous reste que %1$d images IA ce mois-ci (limite : %2$d) : %3$d couvertures sur %4$d partiront maintenant, en commençant par les recettes ouvertes le plus récemment. Les autres gardent leur photo ; vous pourrez les envoyer plus tard depuis Cartes de recettes, le mois prochain ou quand la limite sera relevée.</item>
+        <item quantity="other">Il ne vous reste que %1$d images IA ce mois-ci (limite : %2$d) : %3$d couvertures sur %4$d partiront maintenant, en commençant par les recettes ouvertes le plus récemment. Les autres gardent leur photo ; vous pourrez les envoyer plus tard depuis Cartes de recettes, le mois prochain ou quand la limite sera relevée.</item>
+    </plurals>
+    <string name="cutout_batch_none">Il ne vous reste aucune image IA ce mois-ci (limite : %1$d). Les couvertures gardent leur photo ; vous pourrez les détourer par IA le mois prochain ou quand la limite sera relevée.</string>
+    <string name="cutout_batch_confirm_some">Détourer %1$d</string>
+    <string name="cutout_batch_save_only">Changer de méthode</string>
+    <string name="cutout_batch_error">Impossible d’envoyer les couvertures à l’IA</string>
+    <plurals name="cutout_left">
+        <item quantity="one">%1$d couverture non détourée</item>
+        <item quantity="many">%1$d couvertures non détourées</item>
+        <item quantity="other">%1$d couvertures non détourées</item>
+    </plurals>
+    <string name="cutout_left_description">Elles ont gardé leur photo : il ne restait plus d’images IA ou le lot n’a pas été envoyé. Détourez-les par IA quand vous voulez.</string>
+    <string name="cutout_left_action">Détourer par IA</string>
+    <plurals name="cutout_ai_offer">
+        <item quantity="one">%1$d photo n’a pas pu être détourée sur cet appareil. La détourer par IA ?</item>
+        <item quantity="many">%1$d photos n’ont pas pu être détourées sur cet appareil. Les détourer par IA ?</item>
+        <item quantity="other">%1$d photos n’ont pas pu être détourées sur cet appareil. Les détourer par IA ?</item>
+    </plurals>
 </resources>

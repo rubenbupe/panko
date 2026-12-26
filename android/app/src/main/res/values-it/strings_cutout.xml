@@ -21,8 +21,6 @@
     </plurals>
     <string name="cutout_batch_body">Vengono inviate insieme a un prezzo più basso e possono richiedere da pochi minuti a qualche ora. Nel frattempo le schede mantengono la foto.</string>
     <string name="cutout_batch_cost">Costo approssimativo: %1$s</string>
-    <string name="cutout_batch_quota">Ti restano %1$d immagini IA su %2$d questo mese.</string>
-    <string name="cutout_batch_over">Non ti restano abbastanza immagini IA questo mese: %1$d su %2$d.</string>
     <string name="cutout_batch_confirm">Scontorna</string>
     <plurals name="cutout_batch_sent">
         <item quantity="one">%1$d copertina inviata all’IA</item>
@@ -39,4 +37,30 @@
     <string name="cutout_rejected">Il piatto è tagliato dal bordo della foto, quindi la scheda mantiene la foto.</string>
     <string name="cutout_preparing">Preparazione del piatto</string>
     <string name="cutout_pending">Scontorno in arrivo</string>
+    <plurals name="cutout_batch_quota">
+        <item quantity="one">Ti resta %1$d immagine IA questo mese (limite %2$d).</item>
+        <item quantity="many">Ti restano %1$d immagini IA questo mese (limite %2$d).</item>
+        <item quantity="other">Ti restano %1$d immagini IA questo mese (limite %2$d).</item>
+    </plurals>
+    <plurals name="cutout_batch_some">
+        <item quantity="one">Questo mese ti resta solo %1$d immagine IA (limite %2$d): verranno inviate %3$d copertine su %4$d, a partire dalle ricette che hai aperto più di recente. Le altre mantengono la foto; potrai inviarle più avanti da Schede delle ricette, il mese prossimo o quando il limite verrà aumentato.</item>
+        <item quantity="many">Questo mese ti restano solo %1$d immagini IA (limite %2$d): verranno inviate %3$d copertine su %4$d, a partire dalle ricette che hai aperto più di recente. Le altre mantengono la foto; potrai inviarle più avanti da Schede delle ricette, il mese prossimo o quando il limite verrà aumentato.</item>
+        <item quantity="other">Questo mese ti restano solo %1$d immagini IA (limite %2$d): verranno inviate %3$d copertine su %4$d, a partire dalle ricette che hai aperto più di recente. Le altre mantengono la foto; potrai inviarle più avanti da Schede delle ricette, il mese prossimo o quando il limite verrà aumentato.</item>
+    </plurals>
+    <string name="cutout_batch_none">Questo mese non ti restano immagini IA (limite %1$d). Le copertine mantengono la foto; potrai scontornarle con l’IA il mese prossimo o quando il limite verrà aumentato.</string>
+    <string name="cutout_batch_confirm_some">Scontorna %1$d</string>
+    <string name="cutout_batch_save_only">Cambia metodo</string>
+    <string name="cutout_batch_error">Impossibile inviare le copertine all’IA</string>
+    <plurals name="cutout_left">
+        <item quantity="one">%1$d copertina non scontornata</item>
+        <item quantity="many">%1$d copertine non scontornate</item>
+        <item quantity="other">%1$d copertine non scontornate</item>
+    </plurals>
+    <string name="cutout_left_description">Hanno mantenuto la foto: non restavano immagini IA o il lotto non è stato inviato. Scontornale con l’IA quando vuoi.</string>
+    <string name="cutout_left_action">Scontorna con l’IA</string>
+    <plurals name="cutout_ai_offer">
+        <item quantity="one">%1$d foto non è stata scontornata su questo dispositivo. Scontornarla con l’IA?</item>
+        <item quantity="many">%1$d foto non sono state scontornate su questo dispositivo. Scontornarle con l’IA?</item>
+        <item quantity="other">%1$d foto non sono state scontornate su questo dispositivo. Scontornarle con l’IA?</item>
+    </plurals>
 </resources>

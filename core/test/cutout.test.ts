@@ -27,6 +27,7 @@ import {
   needsAiCutout,
   needsDeviceCutout,
   putCutout,
+  splitBatch,
 } from "../src/domain/cutout";
 import { referencedBlobs } from "../src/sync/engine";
 import { vector } from "./helpers";
@@ -67,11 +68,21 @@ describe("what a cover needs", () => {
       const r = recipes[c.name];
       expect(needsDeviceCutout(r, c.method)).toBe(c.device);
       expect(needsAiCutout(r, c.method, { batch: true })).toBe(c.aiBatch);
+      // device+ai on a client that cuts out: the batch after the on-device pass, only covers the device rejected
+      expect(needsAiCutout(r, c.method, { batch: true, deviceAvailable: true })).toBe(c.aiBatchDevice);
       expect(needsAiCutout(r, c.method, { deviceAvailable: true })).toBe(c.aiAuto);
       expect(needsAiCutout(r, c.method, { deviceAvailable: false })).toBe(c.aiAutoNoDevice);
       // covers older than the method choice: only by batch (`coverAt`/`methodAt` are wall times in ms)
       expect(needsAiCutout(r, c.method, { deviceAvailable: false, coverAt: 1000, methodAt: 2000 })).toBe(c.aiAutoOldCover);
       expect(needsAiCutout(r, c.method, { deviceAvailable: false, coverAt: 3000, methodAt: 2000 })).toBe(c.aiAutoNewCover);
+    });
+});
+
+describe("batch split by the month's images left", () => {
+  for (const c of v.batch)
+    test(c.name, () => {
+      const r = splitBatch(c.items, c.remaining);
+      expect({ send: r.send.map((x) => x.recipeId), later: r.later.map((x) => x.recipeId) }).toEqual({ send: c.send, later: c.later });
     });
 });
 

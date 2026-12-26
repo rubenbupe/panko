@@ -20,6 +20,7 @@ import {
 	needsAiCutout,
 	putCutout,
 	rawCutouts,
+	type BatchCandidate,
 	type CardPhotos,
 	type CutoutEntry,
 	type CutoutMethod,
@@ -214,14 +215,18 @@ export async function regenerateCutout(recipe: Recipe): Promise<"ready" | "faile
 
 /* ── batch when switching to an AI method ── */
 
-export type BatchItem = { spaceId: string; recipeId: string; source: string };
+export type BatchItem = BatchCandidate & { spaceId: string; source: string };
 
-/** Covers of every space the user can edit that would go to the AI in a batch for `method`. */
+/** Covers of every space the user can edit that would go to the AI in a batch for `method` (the web has no on-device
+ *  segmentation: with device+ai every cover without a cutout counts). Cut it to the month's images left with
+ *  `splitBatch`. */
 export function planBatch(method: CutoutMethod): BatchItem[] {
 	const out: BatchItem[] = [];
 	for (const sp of getSpaces()) {
 		if (!canWrite(sp)) continue;
-		for (const r of list("recipe", { space: sp.id })) if (needsAiCutout(r, method, { batch: true })) out.push({ spaceId: sp.id, recipeId: r.id, source: coverHash(r)! });
+		for (const r of list("recipe", { space: sp.id }))
+			if (needsAiCutout(r, method, { batch: true }))
+				out.push({ spaceId: sp.id, recipeId: r.id, source: coverHash(r)!, viewedAt: (r as { lastViewedAt?: number }).lastViewedAt ?? 0, updatedAt: r.updatedAt });
 	}
 	return out;
 }
@@ -230,7 +235,8 @@ export async function submitBatch(items: BatchItem[]): Promise<{ accepted: numbe
 	let accepted = 0;
 	let skipped = 0;
 	for (let i = 0; i < items.length; i += 500) {
-		const r = await api<{ accepted: number; skipped: number }>("/v1/cutouts/batch", { method: "POST", body: { items: items.slice(i, i + 500) } });
+		const chunk = items.slice(i, i + 500).map(({ spaceId, recipeId, source }) => ({ spaceId, recipeId, source }));
+		const r = await api<{ accepted: number; skipped: number }>("/v1/cutouts/batch", { method: "POST", body: { items: chunk } });
 		accepted += r.accepted;
 		skipped += r.skipped;
 	}

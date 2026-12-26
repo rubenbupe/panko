@@ -415,14 +415,34 @@ one at a time, in the background:
    (also written to the record, so any client can finish it), `{ status: "pending" }` when already requested, or
    `{ status: "failed" }`. A failed AI entry is not retried automatically.
 
-**Switching to an AI method** (`device+ai` or `ai`): the app counts the covers that need AI as a batch
-(`needsAiCutout(…, { batch: true })`; in `device+ai` a client with on-device segmentation runs step 2 first) and asks
-for confirmation with the count, the approximate cost (count × `capabilities.cutout.batchPriceUsd`, shown only when the
-server sends a price) and the month's remaining images. Confirming saves the method and sends `POST /v1/cutouts/batch`
-`{ items: [{ spaceId, recipeId, source }] }` (≤ 500): the server marks them `pending` at once, submits them as Gemini
-Batch jobs (half price; split to stay under the inline size limit) and polls them (`AI_IMAGE_BATCH_POLL_SEC`); results
-arrive as `raw` entries, in minutes to hours. Cancelling keeps the previous method. With nothing to do, the method is
-saved without asking. After that, new covers go one by one (step 3).
+**Switching to an AI method** (`device+ai` or `ai`). The method is always saved (also when the batch below fails or
+nothing can be sent; the error is shown); only Cancel keeps the previous one.
+- `ai`, and `device+ai` on a client without on-device segmentation (web, Android foss): the app counts the covers that
+  need AI as a batch (`needsAiCutout(…, { batch: true })`) and asks for confirmation.
+- `device+ai` on a client that can cut out (iOS/Mac Vision, Android full ML Kit): the method is saved without asking
+  and the on-device pass (step 2) runs first; covers it hasn't tried never go to the AI. When the pass is done and it
+  left covers rejected or failed (`needsAiCutout(…, { batch: true, deviceAvailable: true })`, which also holds the
+  rejected covers from before the method was chosen, so none stays stuck), the app offers them as one batch: a
+  dismissible notice in the library ("N photos couldn't be cut out on this device. Cut them out with AI?", with the
+  approximate cost) and the row below in Settings → Recipe cards. Never sent on its own; dismissed, it comes back when
+  the count changes. Covers the device rejects later (set after the method was chosen) go one by one (step 3).
+
+The confirmation shows the count, the month's AI images left ("You have N AI images left this month (limit L).") and
+the approximate cost (count sent × `capabilities.cutout.batchPriceUsd`, shown only when the server sends a price). The
+client never sends more than the images left (`splitBatch`, core and `shared/vectors/cutouts.json`): with more covers
+than images left it offers to send only that many, chosen most recently viewed on this device first, then most recently
+changed, then by recipe id (the recipes the user looks at come first); the rest keep their photo. With none left there
+is no send button: it explains and the method can still be saved ("Change method"). The server stays strict: a batch
+over the quota is refused whole (429 `quota_exceeded`).
+
+Confirming sends `POST /v1/cutouts/batch` `{ items: [{ spaceId, recipeId, source }] }` (≤ 500): the server marks them
+`pending` at once, submits them as Gemini Batch jobs (half price; split to stay under the inline size limit) and polls
+them (`AI_IMAGE_BATCH_POLL_SEC`); results arrive as `raw` entries, in minutes to hours. With nothing to do, the method
+is saved without asking. After that, new covers go one by one (step 3).
+
+**Covers left for later.** Settings → Recipe cards shows, under the method, "N covers without a cutout" with "Cut out
+with AI" whenever the current method uses AI, AI is allowed and covers are still waiting for a batch (a cut batch, a
+cancelled one, the device's rejects); it opens the same confirmation (no method change).
 
 **Regenerate.** In the recipe detail menu: "Regenerate thumbnail" with a method (device, device
 then AI, AI; the AI ones only when allowed) and "Discard cutout" (writes `discarded` for the cover). While a single AI

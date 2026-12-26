@@ -35,6 +35,7 @@ struct MacRecipeList: View {
     @State private var exportError: String?
     /// Bumped when the cook history changes, so "Recent" re-reads it.
     @State private var historyTick = 0
+    @State private var cutoutBatch: CutoutBatchRequest?
 
     private var folderID: UUID? { if case .folder(let id) = filter { id } else { nil } }
     private var tagID: UUID? { if case .tag(let id) = filter { id } else { nil } }
@@ -93,6 +94,11 @@ struct MacRecipeList: View {
         .safeAreaInset(edge: .bottom) {
             if showsBulkBar { bulkBar(items) }
         }
+        .safeAreaInset(edge: .top) {
+            // The library's AI offer (device+ai), on the whole-library list only.
+            if filter == .all { CutoutAIOfferNotice(request: $cutoutBatch).padding(.horizontal, 12).padding(.top, 6) }
+        }
+        .cutoutBatchConfirmation($cutoutBatch)
         .navigationTitle(title)
         .navigationSplitViewColumnWidth(min: 260, ideal: layout == .grid ? 420 : 300, max: 640)
         .toolbar { toolbar(items) }

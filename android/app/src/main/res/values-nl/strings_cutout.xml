@@ -20,8 +20,6 @@
     </plurals>
     <string name="cutout_batch_body">Ze worden samen en goedkoper verstuurd en kunnen een paar minuten tot een paar uur duren. Tot dan houden de kaarten hun foto.</string>
     <string name="cutout_batch_cost">Geschatte kosten: %1$s</string>
-    <string name="cutout_batch_quota">Nog %1$d van %2$d AI-afbeeldingen deze maand.</string>
-    <string name="cutout_batch_over">Niet genoeg AI-afbeeldingen over deze maand: %1$d van %2$d.</string>
     <string name="cutout_batch_confirm">Uitsnijden</string>
     <plurals name="cutout_batch_sent">
         <item quantity="one">%1$d omslag naar AI gestuurd</item>
@@ -37,4 +35,26 @@
     <string name="cutout_rejected">Het gerecht valt buiten de rand van de foto, dus de kaart houdt de foto.</string>
     <string name="cutout_preparing">Gerecht wordt voorbereid</string>
     <string name="cutout_pending">Uitsnede onderweg</string>
+    <plurals name="cutout_batch_quota">
+        <item quantity="one">Je hebt deze maand nog %1$d AI-afbeelding (limiet %2$d).</item>
+        <item quantity="other">Je hebt deze maand nog %1$d AI-afbeeldingen (limiet %2$d).</item>
+    </plurals>
+    <plurals name="cutout_batch_some">
+        <item quantity="one">Je hebt deze maand nog maar %1$d AI-afbeelding (limiet %2$d): %3$d van de %4$d omslagen gaan nu, te beginnen met de recepten die je het laatst hebt geopend. De rest houdt zijn foto; je kunt ze later versturen via Receptkaarten, volgende maand of zodra de limiet omhooggaat.</item>
+        <item quantity="other">Je hebt deze maand nog maar %1$d AI-afbeeldingen (limiet %2$d): %3$d van de %4$d omslagen gaan nu, te beginnen met de recepten die je het laatst hebt geopend. De rest houdt zijn foto; je kunt ze later versturen via Receptkaarten, volgende maand of zodra de limiet omhooggaat.</item>
+    </plurals>
+    <string name="cutout_batch_none">Je hebt deze maand geen AI-afbeeldingen meer (limiet %1$d). De omslagen houden hun foto; je kunt ze volgende maand of na een hogere limiet met AI uitsnijden.</string>
+    <string name="cutout_batch_confirm_some">%1$d uitsnijden</string>
+    <string name="cutout_batch_save_only">Methode wijzigen</string>
+    <string name="cutout_batch_error">Kan de omslagen niet naar AI sturen</string>
+    <plurals name="cutout_left">
+        <item quantity="one">%1$d omslag niet uitgesneden</item>
+        <item quantity="other">%1$d omslagen niet uitgesneden</item>
+    </plurals>
+    <string name="cutout_left_description">Ze hielden hun foto: er waren geen AI-afbeeldingen meer of de batch is niet verstuurd. Snijd ze met AI uit wanneer je wilt.</string>
+    <string name="cutout_left_action">Uitsnijden met AI</string>
+    <plurals name="cutout_ai_offer">
+        <item quantity="one">%1$d foto kon op dit apparaat niet worden uitgesneden. Met AI uitsnijden?</item>
+        <item quantity="other">%1$d foto’s konden op dit apparaat niet worden uitgesneden. Met AI uitsnijden?</item>
+    </plurals>
 </resources>

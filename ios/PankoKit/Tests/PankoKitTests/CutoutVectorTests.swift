@@ -54,12 +54,27 @@ final class CutoutVectorTests: XCTestCase {
             let m = Cutout.Method(rawValue: c["method"]!.string!)!
             XCTAssertEqual(Cutout.needsDevice(list, cover: cv, method: m), c["device"]!.bool, name)
             XCTAssertEqual(Cutout.needsAI(list, cover: cv, method: m, batch: true), c["aiBatch"]!.bool, name)
+            XCTAssertEqual(Cutout.needsAI(list, cover: cv, method: m, batch: true, deviceAvailable: true), c["aiBatchDevice"]!.bool, name)
             XCTAssertEqual(Cutout.needsAI(list, cover: cv, method: m, deviceAvailable: true), c["aiAuto"]!.bool, name)
             XCTAssertEqual(Cutout.needsAI(list, cover: cv, method: m, deviceAvailable: false), c["aiAutoNoDevice"]!.bool, name)
             XCTAssertEqual(Cutout.needsAI(list, cover: cv, method: m, deviceAvailable: false, coverAt: 1000, methodAt: 2000),
                            c["aiAutoOldCover"]!.bool, name)
             XCTAssertEqual(Cutout.needsAI(list, cover: cv, method: m, deviceAvailable: false, coverAt: 3000, methodAt: 2000),
                            c["aiAutoNewCover"]!.bool, name)
+        }
+    }
+
+    private struct Candidate: CutoutBatchCandidate { let recipeId: String; let viewedAt: Int64; let updatedAt: Int64 }
+
+    func testSplitBatch() throws {
+        for c in try load()["batch"]!.array! {
+            let name = c["name"]!.string!
+            let items = c["items"]!.array!.map {
+                Candidate(recipeId: $0["recipeId"]!.string!, viewedAt: Int64($0["viewedAt"]!.number!), updatedAt: Int64($0["updatedAt"]!.number!))
+            }
+            let split = Cutout.splitBatch(items, remaining: c["remaining"]?.int)
+            XCTAssertEqual(split.send.map(\.recipeId), c["send"]!.array!.map { $0.string! }, name)
+            XCTAssertEqual(split.later.map(\.recipeId), c["later"]!.array!.map { $0.string! }, name)
         }
     }
 

@@ -303,6 +303,7 @@
    "method": "device",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -313,6 +314,7 @@
    "method": "device+ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -323,6 +325,7 @@
    "method": "ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -333,6 +336,7 @@
    "method": "device",
    "device": true,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -343,6 +347,7 @@
    "method": "device+ai",
    "device": true,
    "aiBatch": true,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": true,
    "aiAutoOldCover": false,
@@ -353,6 +358,7 @@
    "method": "ai",
    "device": false,
    "aiBatch": true,
+   "aiBatchDevice": true,
    "aiAuto": true,
    "aiAutoNoDevice": true,
    "aiAutoOldCover": false,
@@ -363,6 +369,7 @@
    "method": "device",
    "device": true,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -373,6 +380,7 @@
    "method": "device+ai",
    "device": true,
    "aiBatch": true,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": true,
    "aiAutoOldCover": false,
@@ -383,6 +391,7 @@
    "method": "ai",
    "device": false,
    "aiBatch": true,
+   "aiBatchDevice": true,
    "aiAuto": true,
    "aiAutoNoDevice": true,
    "aiAutoOldCover": false,
@@ -393,6 +402,7 @@
    "method": "device",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -403,6 +413,7 @@
    "method": "device+ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -413,6 +424,7 @@
    "method": "ai",
    "device": false,
    "aiBatch": true,
+   "aiBatchDevice": true,
    "aiAuto": true,
    "aiAutoNoDevice": true,
    "aiAutoOldCover": false,
@@ -423,6 +435,7 @@
    "method": "device",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -433,6 +446,7 @@
    "method": "device+ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -443,6 +457,7 @@
    "method": "ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -453,6 +468,7 @@
    "method": "device",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -463,6 +479,7 @@
    "method": "device+ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -473,6 +490,7 @@
    "method": "ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -483,6 +501,7 @@
    "method": "device",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -493,6 +512,7 @@
    "method": "device+ai",
    "device": false,
    "aiBatch": true,
+   "aiBatchDevice": true,
    "aiAuto": true,
    "aiAutoNoDevice": true,
    "aiAutoOldCover": false,
@@ -503,6 +523,7 @@
    "method": "ai",
    "device": false,
    "aiBatch": true,
+   "aiBatchDevice": true,
    "aiAuto": true,
    "aiAutoNoDevice": true,
    "aiAutoOldCover": false,
@@ -513,6 +534,7 @@
    "method": "device",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -523,6 +545,7 @@
    "method": "device+ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -533,6 +556,7 @@
    "method": "ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -543,6 +567,7 @@
    "method": "device",
    "device": true,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -553,6 +578,7 @@
    "method": "device+ai",
    "device": true,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -563,6 +589,7 @@
    "method": "ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -573,6 +600,7 @@
    "method": "device",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -583,6 +611,7 @@
    "method": "device+ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -593,6 +622,7 @@
    "method": "ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -603,6 +633,7 @@
    "method": "device",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -613,6 +644,7 @@
    "method": "device+ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
@@ -623,10 +655,170 @@
    "method": "ai",
    "device": false,
    "aiBatch": false,
+   "aiBatchDevice": false,
    "aiAuto": false,
    "aiAutoNoDevice": false,
    "aiAutoOldCover": false,
    "aiAutoNewCover": false
+  }
+ ],
+ "batch": [
+  {
+   "name": "under the limit",
+   "items": [
+    {
+     "recipeId": "b",
+     "viewedAt": 0,
+     "updatedAt": 500
+    },
+    {
+     "recipeId": "a",
+     "viewedAt": 0,
+     "updatedAt": 500
+    },
+    {
+     "recipeId": "c",
+     "viewedAt": 3000,
+     "updatedAt": 100
+    },
+    {
+     "recipeId": "d",
+     "viewedAt": 0,
+     "updatedAt": 900
+    },
+    {
+     "recipeId": "e",
+     "viewedAt": 2000,
+     "updatedAt": 9000
+    }
+   ],
+   "remaining": 10,
+   "send": [
+    "c",
+    "e",
+    "d",
+    "a",
+    "b"
+   ],
+   "later": []
+  },
+  {
+   "name": "over the limit: viewed, then changed, then id",
+   "items": [
+    {
+     "recipeId": "b",
+     "viewedAt": 0,
+     "updatedAt": 500
+    },
+    {
+     "recipeId": "a",
+     "viewedAt": 0,
+     "updatedAt": 500
+    },
+    {
+     "recipeId": "c",
+     "viewedAt": 3000,
+     "updatedAt": 100
+    },
+    {
+     "recipeId": "d",
+     "viewedAt": 0,
+     "updatedAt": 900
+    },
+    {
+     "recipeId": "e",
+     "viewedAt": 2000,
+     "updatedAt": 9000
+    }
+   ],
+   "remaining": 3,
+   "send": [
+    "c",
+    "e",
+    "d"
+   ],
+   "later": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "nothing left",
+   "items": [
+    {
+     "recipeId": "b",
+     "viewedAt": 0,
+     "updatedAt": 500
+    },
+    {
+     "recipeId": "a",
+     "viewedAt": 0,
+     "updatedAt": 500
+    },
+    {
+     "recipeId": "c",
+     "viewedAt": 3000,
+     "updatedAt": 100
+    },
+    {
+     "recipeId": "d",
+     "viewedAt": 0,
+     "updatedAt": 900
+    },
+    {
+     "recipeId": "e",
+     "viewedAt": 2000,
+     "updatedAt": 9000
+    }
+   ],
+   "remaining": 0,
+   "send": [],
+   "later": [
+    "c",
+    "e",
+    "d",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "no limit",
+   "items": [
+    {
+     "recipeId": "b",
+     "viewedAt": 0,
+     "updatedAt": 500
+    },
+    {
+     "recipeId": "a",
+     "viewedAt": 0,
+     "updatedAt": 500
+    },
+    {
+     "recipeId": "c",
+     "viewedAt": 3000,
+     "updatedAt": 100
+    },
+    {
+     "recipeId": "d",
+     "viewedAt": 0,
+     "updatedAt": 900
+    },
+    {
+     "recipeId": "e",
+     "viewedAt": 2000,
+     "updatedAt": 9000
+    }
+   ],
+   "remaining": null,
+   "send": [
+    "c",
+    "e",
+    "d",
+    "a",
+    "b"
+   ],
+   "later": []
   }
  ],
  "put": [

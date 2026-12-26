@@ -21,8 +21,6 @@
     </plurals>
     <string name="cutout_batch_body">S’envien juntes a un preu més baix i poden trigar des d’uns minuts fins a unes hores. Mentrestant, les targetes mantenen la foto.</string>
     <string name="cutout_batch_cost">Cost aproximat: %1$s</string>
-    <string name="cutout_batch_quota">Et queden %1$d de %2$d imatges amb IA aquest mes.</string>
-    <string name="cutout_batch_over">No et queden prou imatges amb IA aquest mes: %1$d de %2$d.</string>
     <string name="cutout_batch_confirm">Retallar</string>
     <plurals name="cutout_batch_sent">
         <item quantity="one">%1$d portada enviada a la IA</item>
@@ -39,4 +37,30 @@
     <string name="cutout_rejected">El plat queda tallat per la vora de la foto, així que la targeta manté la foto.</string>
     <string name="cutout_preparing">Preparant el plat</string>
     <string name="cutout_pending">Retall en camí</string>
+    <plurals name="cutout_batch_quota">
+        <item quantity="one">Et queda %1$d imatge amb IA aquest mes (límit %2$d).</item>
+        <item quantity="many">Et queden %1$d imatges amb IA aquest mes (límit %2$d).</item>
+        <item quantity="other">Et queden %1$d imatges amb IA aquest mes (límit %2$d).</item>
+    </plurals>
+    <plurals name="cutout_batch_some">
+        <item quantity="one">Aquest mes només et queda %1$d imatge amb IA (límit %2$d): s’enviaran %3$d de %4$d portades, començant per les receptes que has obert més recentment. La resta mantenen la foto; les pots enviar més endavant des de Targetes de receptes, el mes que ve o quan s’ampliï el límit.</item>
+        <item quantity="many">Aquest mes només et queden %1$d imatges amb IA (límit %2$d): s’enviaran %3$d de %4$d portades, començant per les receptes que has obert més recentment. La resta mantenen la foto; les pots enviar més endavant des de Targetes de receptes, el mes que ve o quan s’ampliï el límit.</item>
+        <item quantity="other">Aquest mes només et queden %1$d imatges amb IA (límit %2$d): s’enviaran %3$d de %4$d portades, començant per les receptes que has obert més recentment. La resta mantenen la foto; les pots enviar més endavant des de Targetes de receptes, el mes que ve o quan s’ampliï el límit.</item>
+    </plurals>
+    <string name="cutout_batch_none">Aquest mes no et queden imatges amb IA (límit %1$d). Les portades mantenen la foto; les podràs retallar amb IA el mes que ve o quan s’ampliï el límit.</string>
+    <string name="cutout_batch_confirm_some">Retalla’n %1$d</string>
+    <string name="cutout_batch_save_only">Canvia el mètode</string>
+    <string name="cutout_batch_error">No s’han pogut enviar les portades a la IA</string>
+    <plurals name="cutout_left">
+        <item quantity="one">%1$d portada sense retallar</item>
+        <item quantity="many">%1$d portades sense retallar</item>
+        <item quantity="other">%1$d portades sense retallar</item>
+    </plurals>
+    <string name="cutout_left_description">Mantenen la foto: no quedaven imatges amb IA o el lot no es va enviar. Retalla-les amb IA quan vulguis.</string>
+    <string name="cutout_left_action">Retalla amb IA</string>
+    <plurals name="cutout_ai_offer">
+        <item quantity="one">%1$d foto no s’ha pogut retallar en aquest dispositiu. La vols retallar amb IA?</item>
+        <item quantity="many">%1$d fotos no s’han pogut retallar en aquest dispositiu. Les vols retallar amb IA?</item>
+        <item quantity="other">%1$d fotos no s’han pogut retallar en aquest dispositiu. Les vols retallar amb IA?</item>
+    </plurals>
 </resources>

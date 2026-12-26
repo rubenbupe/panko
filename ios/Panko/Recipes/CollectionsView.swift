@@ -101,6 +101,7 @@ private struct LibraryContent: View {
 
     /// Bumped when the cook history changes, so "Recently cooked" re-reads it.
     @State private var historyTick = 0
+    @State private var cutoutBatch: CutoutBatchRequest?
 
     /// Recently cooked (cook mode history) or, if there's none yet, recently viewed.
     private var recent: (title: LocalizedStringKey, systemImage: String, recipes: [Recipe]) {
@@ -113,6 +114,7 @@ private struct LibraryContent: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 26) {
                 CookResumeCard()
+                CutoutAIOfferNotice(request: $cutoutBatch)
                 let latest = recent
                 if !latest.recipes.isEmpty { recentSection(latest) }
                 foldersSection
@@ -124,31 +126,42 @@ private struct LibraryContent: View {
             .padding(.bottom, 32)
         }
         .background(Color.screenBackground)
+        .cutoutBatchConfirmation($cutoutBatch)
         .onReceive(NotificationCenter.default.publisher(for: CookHistory.didChange)) { _ in historyTick += 1 }
     }
 
     // MARK: - Sections
 
+    /// The same cards as the library grid (photo, aura or the chosen design, §4.6/§4.7), in a horizontal row.
     private func recentSection(_ recent: (title: LocalizedStringKey, systemImage: String, recipes: [Recipe])) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: recent.title, systemImage: recent.systemImage)
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 12) {
+                LazyHStack(alignment: .bottom, spacing: 12) {
                     ForEach(recent.recipes) { recipe in
                         NavigationLink(value: recipe) {
                             RecipeCard(recipe: recipe, height: 150)
                                 .frame(width: sizeClass == .regular ? 220 : 180)
                                 .recipeZoomSource(recipe)
                         }
-                        .buttonStyle(.plain)
+                        .libraryCardButtonStyle()
                         .neutralContextMenu { RecipeContextMenuItems(recipe: recipe, sheet: $sheet, deleting: $deleting) } preview: { RecipeMenuPreview(recipe: recipe) }
                     }
                 }
+                .environment(\.cutoutCards, true)
+                // The aura plates rise above their card (designed cards bring their own room, `CardRoom`).
+                .cutoutGridRoom()
+                // Room for the plates' and key cards' shadows, which the scroller would otherwise clip; taken back
+                // outside so the section keeps its spacing.
+                .padding(.vertical, Self.shadowRoom)
                 .padding(.horizontal, 20)
             }
             .padding(.horizontal, -20)
+            .padding(.vertical, -Self.shadowRoom)
         }
     }
+
+    private static let shadowRoom: CGFloat = 10
 
     private var folderColumns: [GridItem] {
         [GridItem(.adaptive(minimum: sizeClass == .regular ? 128 : 100, maximum: 170), spacing: 12, alignment: .top)]

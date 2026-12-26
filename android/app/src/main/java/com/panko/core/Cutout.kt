@@ -124,9 +124,11 @@ object Cutout {
     }
 
     /**
-     * The cover should go to the AI. `batch` = counting covers for the batch offered when switching to an AI method;
-     * otherwise the automatic one-by-one request, which in device+ai waits for the device verdict unless this client
-     * has no on-device segmentation. With `methodAt` (when the account chose its method) the automatic request only
+     * The cover should go to the AI. `batch` = counting covers for a batch: the one offered when switching to an AI
+     * method, or (device+ai on a client that can cut out, `deviceAvailable = true`) the one offered once the on-device
+     * pass is done, which holds only the covers the device rejected or failed (never one it hasn't tried). Otherwise
+     * the automatic one-by-one request, which in device+ai waits for the device verdict unless this client has no
+     * on-device segmentation. With `methodAt` (when the account chose its method) the automatic request only
      * covers a cover set after it (`coverAt`, the wall time of the `images` field's clock).
      */
     fun needsAi(
@@ -139,9 +141,27 @@ object Cutout {
         if (mine.any { it.method == "ai" || it.status == "discarded" }) return false
         if (method == Method.AI) return true
         if (mine.any { it.status == "ready" }) return false
-        if (batch) return true
-        mine.firstOrNull { it.method == "device" }?.let { return it.status == "rejected" || it.status == "failed" }
+        val device = mine.firstOrNull { it.method == "device" }
+        if (batch) return if (deviceAvailable == true) device != null && (device.status == "rejected" || device.status == "failed") else true
+        if (device != null) return device.status == "rejected" || device.status == "failed"
         return deviceAvailable == false
+    }
+
+    /** A cover a batch could send: its recipe's id, when this device last opened it (local, 0 = never) and when the
+     *  record last changed (ms). */
+    data class BatchCandidate<T>(val recipeId: String, val viewedAt: Long, val updatedAt: Long, val item: T)
+
+    /**
+     * Splits a batch by the month's AI images left (`remaining`, null = no limit): the ones that go now, the rest keep
+     * their photo and can be sent later. Order: most recently viewed on this device first, then most recently changed,
+     * then by recipe id, so the recipes the user looks at get their cutout first and every client picks the same ones.
+     */
+    fun <T> splitBatch(items: List<BatchCandidate<T>>, remaining: Int?): Pair<List<BatchCandidate<T>>, List<BatchCandidate<T>>> {
+        val sorted = items.sortedWith(
+            compareByDescending<BatchCandidate<T>> { it.viewedAt }.thenByDescending { it.updatedAt }.thenBy { it.recipeId },
+        )
+        val n = if (remaining == null) sorted.size else remaining.coerceIn(0, sorted.size)
+        return sorted.take(n) to sorted.drop(n)
     }
 
     /** Entries waiting for a client to make the AI image transparent. */

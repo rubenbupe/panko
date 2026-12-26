@@ -81,6 +81,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -486,14 +487,39 @@ fun TagFilterSheet(tags: List<TagEntity>, initial: Set<String>, onDismiss: () ->
     }
 }
 
-/** "Recently viewed" row (small cards). */
+/** Room above and below the recent row's cards for the plates' and key cards' shadows (taken back outside). */
+private val RecentShadowRoom = 10.dp
+
+/**
+ * "Recently cooked" / "Recently viewed" row: the library grid's cards (photo, aura or the chosen design, §4.6/§4.7) in
+ * a horizontal scroller. The aura card gets the grid's [com.panko.ui.components.CutoutOverflow] above it, designed
+ * cards bring their own (`CardRoom`); the scroller clips its cross axis, so the row also pads [RecentShadowRoom] above
+ * and below for the shadows and takes it back from its own height so the section keeps its spacing.
+ */
 @Composable
 fun RecentRow(recent: List<RecipeEntity>, actions: RecipeActionsState, onOpenRecipe: (String) -> Unit) {
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val style = com.panko.ui.components.libraryCardStyle()
+    val photo = style == com.panko.ui.components.LibraryCardStyle.Photo
+    val cutoutRoom = if (style == com.panko.ui.components.LibraryCardStyle.Aura) com.panko.ui.components.CutoutOverflow else 0.dp
+    val shadowRoom = if (photo) 0.dp else RecentShadowRoom
+    LazyRow(
+        modifier = Modifier.layout { m, c ->
+            // Draw the shadow room outside the row's own height (overlapping the spacing around it).
+            val room = shadowRoom.roundToPx()
+            val p = m.measure(c)
+            layout(p.width, (p.height - 2 * room).coerceAtLeast(0)) { p.place(0, -room) }
+        },
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = shadowRoom),
+        horizontalArrangement = Arrangement.spacedBy(if (photo) 8.dp else 12.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
         items(recent, key = { it.id }) { r ->
             var menu by remember { mutableStateOf(false) }
-            Box(Modifier.width(156.dp)) {
-                RecipeOverlayCard(r, onClick = { onOpenRecipe(r.id) }, onLongClick = { menu = true }, sharedOrigin = "recent")
+            Box(Modifier.width(if (photo) 156.dp else 168.dp).padding(top = cutoutRoom)) {
+                com.panko.ui.components.LibraryGridCard(
+                    r, onClick = { onOpenRecipe(r.id) }, onLongClick = { menu = true }, selected = null,
+                    sharedOrigin = "recent", style = style,
+                )
                 RecipeContextMenu(menu, r, actions) { menu = false }
             }
         }

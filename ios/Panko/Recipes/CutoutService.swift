@@ -39,8 +39,8 @@ enum RecipeCutouts {
 }
 
 /// Makes and keeps the cutouts of recipe covers: on-device cutouts (Vision), finishing AI images the server left
-/// as `raw`, one-by-one AI requests for new covers, the batch offered when switching to an AI method, and the
-/// per-recipe actions (regenerate, discard).
+/// as `raw`, one-by-one AI requests for new covers, the batches offered for AI (when switching to an AI method, and the
+/// covers device+ai left once the on-device pass is done), and the per-recipe actions (regenerate, discard).
 @MainActor
 @Observable
 final class CutoutService {
@@ -52,6 +52,9 @@ final class CutoutService {
     private(set) var queued: Set<UUID> = []
     /// Vision foreground masks run here (nil = not tried yet).
     private(set) var deviceAvailable: Bool?
+    /// Covers the current AI method still leaves for a batch (`planBatch`), counted when the background pass ends; 0
+    /// while the on-device pass has covers to try. Offered in the library (device+ai) and in Settings → Recipe cards.
+    private(set) var aiLeft = 0
 
     @ObservationIgnored private var container: ModelContainer?
     @ObservationIgnored private var timer: Task<Void, Never>?
@@ -108,18 +111,21 @@ final class CutoutService {
     // MARK: Background pass
 
     private func pass() async {
-        guard !running, account.cardPhotos == .cutout, context != nil else { return }
+        guard !running else { return }
+        guard account.cardPhotos == .cutout, context != nil else { return setAILeft(0) }
         running = true
         defer {
             running = false
             queued = []
             flush()
+            refreshAILeft()
         }
         let method = account.cutoutMethod
         // 1. On-device cutouts of covers that don't have one.
         if method != .ai, deviceAvailable != false {
             let todo = recipesWithCover().filter { Cutout.needsDevice(RecipeCutouts.entries($0), cover: $0.imageHash, method: method) }
             queued = Set(todo.map(\.id))
+            if !todo.isEmpty { setAILeft(0) }
             for r in todo {
                 guard account.cardPhotos == .cutout else { return }
                 await runDevice(r, inPass: true)
@@ -269,17 +275,50 @@ final class CutoutService {
         return out
     }
 
-    // MARK: Batch when switching to an AI method
+    // MARK: AI batches
 
-    struct BatchItem { let spaceID: String; let recipeID: String; let source: String }
+    struct BatchItem: CutoutBatchCandidate {
+        let spaceID: String
+        let recipeID: String
+        let source: String
+        /// When this device last opened the recipe (ms, 0 = never) and when it last changed: `Cutout.splitBatch` sends
+        /// the most recently viewed first when the month's AI images don't cover them all.
+        let viewedAt: Int64
+        let updatedAt: Int64
+        var recipeId: String { recipeID }
+    }
 
-    /// Covers of every space the user can edit that would go to the AI in a batch for `method`.
+    /// Vision may run here: not known to fail yet (nil = not tried, as on any device with iOS 17).
+    var deviceCapable: Bool { deviceAvailable != false }
+
+    /// Switching to `method` asks for a batch at once: AI always, device+ai only where the device can't cut out (its
+    /// covers otherwise go through the on-device pass first and only the rejects are offered, see `aiLeft`).
+    func batchesOnSwitch(_ method: Cutout.Method) -> Bool {
+        method == .ai || (method == .deviceAI && !deviceCapable)
+    }
+
+    /// Covers of every space the user can edit that would go to the AI in a batch for `method`. With device+ai on a
+    /// device that can cut out, only those the device rejected or failed (never one it hasn't tried). Cut it to the
+    /// month's images left with `Cutout.splitBatch`.
     func planBatch(_ method: Cutout.Method) -> [BatchItem] {
-        recipesWithCover().compactMap { r in
-            guard let space = r.spaceID, let cover = r.imageHash,
-                  Cutout.needsAI(RecipeCutouts.entries(r), cover: cover, method: method, batch: true) else { return nil }
-            return BatchItem(spaceID: space, recipeID: SyncEngine.idString(r.id), source: cover)
+        guard method != .device else { return [] }
+        let capable = deviceCapable
+        return recipesWithCover().compactMap { r in
+            guard let space = r.spaceID, let cover = r.imageHash, !inFlight.contains(r.id),
+                  Cutout.needsAI(RecipeCutouts.entries(r), cover: cover, method: method, batch: true, deviceAvailable: capable) else { return nil }
+            return BatchItem(spaceID: space, recipeID: SyncEngine.idString(r.id), source: cover,
+                             viewedAt: r.lastViewedAt.map(Self.ms) ?? 0, updatedAt: Self.ms(r.updatedAt))
         }
+    }
+
+    private static func ms(_ d: Date) -> Int64 { Int64((d.timeIntervalSince1970 * 1000).rounded()) }
+
+    private func setAILeft(_ n: Int) { if aiLeft != n { aiLeft = n } }
+
+    private func refreshAILeft() {
+        let method = account.cutoutMethod
+        guard account.cardPhotos == .cutout, method != .device, account.isSignedIn, account.cutoutAI == .allowed else { return setAILeft(0) }
+        setAILeft(planBatch(method).count)
     }
 
     func submitBatch(_ items: [BatchItem]) async throws -> Int {
@@ -293,6 +332,7 @@ final class CutoutService {
             accepted += try await api.requestCutoutBatch(chunk)["accepted"]?.int ?? 0
         }
         await SyncEngine.shared.syncAll()
+        kick(after: 0.5)
         return accepted
     }
 
