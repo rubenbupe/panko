@@ -138,9 +138,11 @@ object Cutout {
         if (method == Method.DEVICE || cover == null) return false
         if (!batch && methodAt != null && (coverAt ?: 0L) <= methodAt) return false
         val mine = cutouts(list, cover)
-        if (mine.any { it.method == "ai" || it.status == "discarded" }) return false
+        // a cover that already has a cutout (device or AI) is never sent again, nor one turned off
+        if (mine.any { it.status == "ready" || it.status == "discarded" }) return false
+        // one AI attempt per cover, except a failed one, which a batch (confirmed by the user) tries again
+        mine.firstOrNull { it.method == "ai" }?.let { return batch && it.status == "failed" }
         if (method == Method.AI) return true
-        if (mine.any { it.status == "ready" }) return false
         val device = mine.firstOrNull { it.method == "device" }
         if (batch) return if (deviceAvailable == true) device != null && (device.status == "rejected" || device.status == "failed") else true
         if (device != null) return device.status == "rejected" || device.status == "failed"

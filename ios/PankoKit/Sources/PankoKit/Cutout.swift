@@ -101,9 +101,11 @@ public enum Cutout {
         if method == .device || cover == nil { return false }
         if !batch, let methodAt, (coverAt ?? 0) <= methodAt { return false }
         let mine = cutouts(list, source: cover)
-        if mine.contains(where: { $0.method == "ai" || $0.status == "discarded" }) { return false }
+        // a cover that already has a cutout (device or AI) is never sent again, nor one turned off
+        if mine.contains(where: { $0.status == "ready" || $0.status == "discarded" }) { return false }
+        // one AI attempt per cover, except a failed one, which a batch (confirmed by the user) tries again
+        if let ai = mine.first(where: { $0.method == "ai" }) { return batch && ai.status == "failed" }
         if method == .ai { return true }
-        if mine.contains(where: { $0.status == "ready" }) { return false }
         let device = mine.first(where: { $0.method == "device" })
         if batch {
             guard deviceAvailable == true else { return true }

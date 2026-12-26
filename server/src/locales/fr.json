@@ -155,6 +155,7 @@
     "scope_import": "Importer des recettes via le serveur (vidéos et pages)",
     "image_quota": "Vous avez atteint votre limite mensuelle d’images IA.",
     "cutout_unavailable": "Les détourages par IA ne sont pas disponibles sur ce serveur.",
+    "cutout_provider_failed": "Le service d'IA a refusé la demande (ses crédits sont peut-être épuisés). Réessaie plus tard.",
     "cutout_not_cover": "Cette recette n’a pas cette photo de couverture."
   },
   "mail": {

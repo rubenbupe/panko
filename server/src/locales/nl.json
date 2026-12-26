@@ -155,6 +155,7 @@
     "scope_import": "Recepten importeren via de server (video’s en pagina’s)",
     "image_quota": "Je hebt je maandlimiet voor AI-afbeeldingen bereikt.",
     "cutout_unavailable": "AI-uitsnedes zijn niet beschikbaar op deze server.",
+    "cutout_provider_failed": "De AI-dienst heeft het verzoek geweigerd (misschien is het tegoed op). Probeer het later opnieuw.",
     "cutout_not_cover": "Dit recept heeft die omslagfoto niet."
   },
   "mail": {

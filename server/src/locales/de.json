@@ -155,6 +155,7 @@
     "scope_import": "Rezepte über den Server importieren (Videos und Seiten)",
     "image_quota": "Du hast das Monatslimit für KI-Bilder erreicht.",
     "cutout_unavailable": "KI-Freisteller sind auf diesem Server nicht verfügbar.",
+    "cutout_provider_failed": "Der KI-Dienst hat die Anfrage abgelehnt (vielleicht ist das Guthaben aufgebraucht). Versuche es später noch einmal.",
     "cutout_not_cover": "Dieses Rezept hat dieses Titelfoto nicht."
   },
   "mail": {

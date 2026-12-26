@@ -1,24 +1,22 @@
 /**
  * AI cutouts for cutout cards (AR §4.6). The server sends a recipe's cover photo to the image model (Gemini
- * or OpenAI, chosen with `AI_IMAGE_PROVIDER`; a local fake with `AI_PROVIDER=fake`), finishes the result itself (OpenAI's comes transparent; Gemini's
- * flat light grey background is removed with the shared flood fill), stores the PNG as a blob of the space and writes
- * it into the recipe's `cutouts` as `status: "ready"`, so no device has to be open. One by one (`POST /v1/cutouts`) or
- * many as batch jobs (`POST /v1/cutouts/batch`), polled in the background. Each image counts against a per-account
- * monthly limit. Older `raw` entries (finished by the apps before) are finished here in the background too.
+ * or OpenAI, chosen with `AI_IMAGE_PROVIDER`; a local fake with `AI_PROVIDER=fake`), and stores the result as a blob of the space in the recipe's
+ * `cutouts`. A transparent result (OpenAI's PNG) only needs cropping, done here: `status: "ready"`. An opaque one
+ * (Gemini's dish on flat light grey) is stored as a JPEG with `status: "raw"`, and a client makes it transparent with
+ * its own segmentation (Vision, ML Kit, or the flood fill): the apps know nothing about the model, only whether an
+ * entry still needs cutting. One by one (`POST /v1/cutouts`) or many as batch jobs (`POST /v1/cutouts/batch`), polled
+ * in the background. Each image counts against a per-account monthly limit.
  */
 import { Hono } from "hono";
 import {
   CUTOUT_MAX_SIDE,
-  CUTOUT_MIN_COVERAGE,
   alphaBounds,
   alphaOf,
   cleanEdges,
   coverHash,
   cutoutTint,
-  floodFillBackground,
   judgeMask,
   putCutout,
-  rawCutouts,
   type CutoutEntry,
 } from "@panko/core/domain";
 import { uuidv4 } from "@panko/core/sync";
@@ -45,7 +43,7 @@ export const BATCH_MAX_ITEMS = 500;
 const BATCH_MAX_INLINE_BYTES = 14 * 1024 * 1024;
 /** A pending AI entry older than this is considered lost and may be requested again. */
 const PENDING_STALE_MS = 10 * 60_000;
-/** AI images are finished at this longest side. */
+/** AI images are finished, or stored raw, at this longest side. */
 const FINISH_SIDE = 1024;
 /** Requests at a time when a batch runs as single requests on the server. */
 const QUEUE_CONCURRENCY = 4;
@@ -270,14 +268,14 @@ class QueuedBatches {
   }
 }
 
-// ── Finishing (on the server: no device has to be open) ──
+// ── Finishing a transparent result ──
 
 /**
- * AI image → transparent PNG cropped to the dish (≤ 768 px) and its tint, as the apps do: an image that already has
- * transparency keeps it; otherwise the flat background is removed with the shared flood fill. null only when no dish
- * is left: an AI image whose dish touches the frame is kept (it was paid for).
+ * A transparent AI image → PNG cropped to the dish (≤ 768 px) and its tint, as the apps do. `"opaque"` when the image
+ * has no transparency (the dish on a flat background): a client cuts that one out. null only when no dish is left: an
+ * AI image whose dish touches the frame is kept (it was paid for).
  */
-export async function finishAiImage(img: Img): Promise<{ png: Uint8Array; tint: string } | null> {
+export async function finishAiImage(img: Img): Promise<{ png: Uint8Array; tint: string } | "opaque" | null> {
   const sharp = ((await import("sharp")) as unknown as { default: typeof import("sharp") }).default;
   const { data, info } = await sharp(img.bytes)
     .rotate()
@@ -292,7 +290,7 @@ export async function finishAiImage(img: Img): Promise<{ png: Uint8Array; tint: 
   let clear = 0;
   for (let x = 0; x < w; x++) clear += (px[x * 4 + 3]! < 128 ? 1 : 0) + (px[((h - 1) * w + x) * 4 + 3]! < 128 ? 1 : 0);
   for (let y = 0; y < h; y++) clear += (px[y * w * 4 + 3]! < 128 ? 1 : 0) + (px[(y * w + w - 1) * 4 + 3]! < 128 ? 1 : 0);
-  if (clear < (w + h) * 2 * 0.5 && floodFillBackground(px, w, h) < CUTOUT_MIN_COVERAGE) return null;
+  if (clear < (w + h) * 2 * 0.5) return "opaque";
   if (judgeMask(alphaOf(px, w, h), w, h) === "no_subject") return null;
   cleanEdges(px, w, h);
   const b = alphaBounds(px, w, h);
@@ -356,8 +354,6 @@ export type CutoutRequest = { spaceId: string; recipeId: string; source: string 
 export class CutoutService {
   private readonly models: Partial<Record<ImageModelId, ImageModel>>;
   private polling = false;
-  /** Older `raw` entries are looked for once per start, then finished a few per tick. */
-  private backlog: { spaceId: string; recipeId: string; entry: CutoutEntry }[] | null = null;
 
   /** `model` (tests) stands in for every model. */
   constructor(
@@ -429,10 +425,11 @@ export class CutoutService {
     return { bytes: new Uint8Array(await this.s.blobs.file(hash).arrayBuffer()), mime: info?.mime ?? "image/jpeg" };
   }
 
-  /** Finishes the model's image and stores it as a blob of the space: the `ready` entry, or `failed` when no dish
-   * is left. */
+  /** Stores the model's image as a blob of the space: a transparent one cropped (`ready`, or `failed` when no dish is
+   * left); an opaque one as a JPEG for a client to cut out (`raw`). */
   private async finish(spaceId: string, source: string, img: Img): Promise<CutoutEntry> {
     const done = await finishAiImage(img);
+    if (done === "opaque") return { ...this.entry(source, "raw"), raw: await this.storeRaw(spaceId, img) };
     if (!done) return this.entry(source, "failed");
     const hash = sha256Hex(done.png);
     await this.s.blobs.put(hash, done.png, "image/png");
@@ -440,13 +437,23 @@ export class CutoutService {
     return { source, method: "ai", status: "ready", hash, raw: null, tint: done.tint, at: this.s.now() };
   }
 
+  /** An opaque AI image as a JPEG (≤ 1024 px, on the flat grey) blob of the space; returns its hash. */
+  private async storeRaw(spaceId: string, img: Img): Promise<string> {
+    const sharp = ((await import("sharp")) as unknown as { default: typeof import("sharp") }).default;
+    const bytes = new Uint8Array(await sharp(img.bytes).rotate().flatten({ background: "#e6e6e6" }).resize(FINISH_SIDE, FINISH_SIDE, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 92 }).toBuffer());
+    const hash = sha256Hex(bytes);
+    await this.s.blobs.put(hash, bytes, "image/jpeg");
+    this.s.blobs.link(spaceId, hash, this.s.now());
+    return hash;
+  }
+
   private entry(source: string, status: CutoutEntry["status"]): CutoutEntry {
     return { source, method: "ai", status, hash: null, raw: null, tint: null, at: this.s.now() };
   }
 
-  /** One cover, synchronously (≈ 10–60 s). The result is also written to the recipe for every client. `hash` and
-   * `tint` come with `ready`; `raw` is always null now (older servers returned an image for the app to finish). */
-  async single(u: UserRow, r: CutoutRequest): Promise<{ status: "ready" | "pending" | "failed"; raw: null; hash: string | null; tint: string | null }> {
+  /** One cover, synchronously (≈ 10–60 s). The result is also written to the recipe for every client: `ready` with
+   * `hash` and `tint`, or `raw` with the opaque image for the client to cut out. */
+  async single(u: UserRow, r: CutoutRequest): Promise<{ status: "ready" | "raw" | "pending" | "failed"; raw: string | null; hash: string | null; tint: string | null }> {
     const { model } = this.requireAi(u);
     const values = this.target(u, r);
     const prev = this.aiEntry(values, r.source);
@@ -471,7 +478,7 @@ export class CutoutService {
       return this.entry(r.source, "failed");
     });
     this.writeEntry(u.id, r.spaceId, r.recipeId, e);
-    return { status: e.status === "ready" ? "ready" : "failed", raw: null, hash: e.hash, tint: e.tint };
+    return { status: e.status === "ready" || e.status === "raw" ? e.status : "failed", raw: e.raw, hash: e.hash, tint: e.tint };
   }
 
   /**
@@ -491,7 +498,9 @@ export class CutoutService {
         continue;
       }
       const prev = this.aiEntry(values, r.source);
-      if (prev && (prev.status === "ready" || prev.status === "raw" || (prev.status === "pending" && prev.at > this.s.now() - PENDING_STALE_MS))) {
+      // never replace a cutout the cover already has (a device one included) nor one turned off
+      const has = ((values.cutouts as CutoutEntry[] | undefined) ?? []).some((c) => c.source === r.source && (c.status === "ready" || c.status === "discarded"));
+      if (has || (prev && (prev.status === "raw" || (prev.status === "pending" && prev.at > this.s.now() - PENDING_STALE_MS)))) {
         skipped++;
         continue;
       }
@@ -520,10 +529,19 @@ export class CutoutService {
     }
     if (cur.length) chunks.push(cur);
     const ids: string[] = [];
+    let accepted = 0;
     for (const chunk of chunks) {
       const t = this.s.now();
       const id = uuidv4();
-      const name = await model.submitBatch(chunk.map((c) => ({ key: c.key, src: c.src })));
+      let name: string;
+      try {
+        name = await model.submitBatch(chunk.map((c) => ({ key: c.key, src: c.src })));
+      } catch (e) {
+        // the provider refused it (no credit, outage…): nothing of this chunk was sent or counted
+        this.s.log.warn(`cutout batch refused by the ${modelId} model`, (e as Error).message);
+        if (ids.length) break;
+        throw new HttpError(502, "ai_provider_error", msg("cutout_provider_failed"));
+      }
       const rows: BatchItem[] = chunk.map(({ key, spaceId, recipeId, source }) => ({ key, spaceId, recipeId, source }));
       // a batch run here is checked on every tick; a provider's batch every `batchPollSec`
       const firstPoll = name.startsWith("queue:") ? 0 : Math.min(this.s.config.aiImage.batchPollSec * 1000, this.s.config.aiImage.fakeDelayMs * 2 + 1000);
@@ -533,8 +551,10 @@ export class CutoutService {
       this.s.usage.addMonth(u.id, "ai_image", chunk.length, t);
       for (const c of chunk) this.writeEntry(u.id, c.spaceId, c.recipeId, this.entry(c.source, "pending"));
       ids.push(id);
+      accepted += chunk.length;
     }
-    return { accepted: ok.length, skipped, batches: ids };
+    // chunks the provider refused after the first are left for later (skipped)
+    return { accepted, skipped: skipped + ok.length - accepted, batches: ids };
   }
 
   /** Polls the running batches that are due; applies finished ones. */
@@ -549,38 +569,9 @@ export class CutoutService {
         )
         .all(t);
       for (const b of due) await this.pollOne(b);
-      await this.finishBacklog();
     } finally {
       this.polling = false;
     }
-  }
-
-  /** Finishes `raw` entries left by older versions (the apps used to finish them), a few per tick. */
-  async finishBacklog(perTick = 8): Promise<number> {
-    if (!this.backlog) {
-      this.backlog = [];
-      for (const { id: spaceId } of this.s.db.query<{ id: string }, []>("SELECT id FROM spaces").all())
-        for (const r of this.s.records.list(spaceId, "recipe"))
-          for (const entry of rawCutouts(r.values as never)) this.backlog.push({ spaceId, recipeId: r.id, entry });
-      if (this.backlog.length) this.s.log.info(`finishing ${this.backlog.length} AI cutouts left raw`);
-    }
-    let n = 0;
-    while (this.backlog.length && n < perTick) {
-      const { spaceId, recipeId, entry } = this.backlog.shift()!;
-      // still raw (an app may have finished it meanwhile)?
-      const values = this.s.records.values(spaceId, "recipe", recipeId);
-      const cur = values && !values.deleted ? this.aiEntry(values, entry.source) : undefined;
-      if (cur?.status !== "raw" || cur.raw !== entry.raw || !entry.raw) continue;
-      n++;
-      try {
-        const img = await this.source(spaceId, entry.raw);
-        if (!img) continue;
-        this.writeEntry(null, spaceId, recipeId, await this.finish(spaceId, entry.source, img));
-      } catch (e) {
-        this.s.log.warn(`finishing raw cutout of ${recipeId}`, (e as Error).message);
-      }
-    }
-    return n;
   }
 
   private async pollOne(b: BatchRow): Promise<void> {

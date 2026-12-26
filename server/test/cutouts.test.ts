@@ -75,63 +75,56 @@ describe("capabilities and preferences", () => {
 });
 
 describe("one by one", () => {
-  test("finishes on the server: a transparent PNG of the dish, ready, and counts the image", async () => {
+  test("an opaque result (dish on grey) is stored raw for a client to cut out, and counts the image", async () => {
     const { ana, space, cover } = await setup();
     const r = await srv.req("POST", "/v1/cutouts", { token: ana.token, body: { spaceId: space, recipeId: RID, source: cover } });
     expect(r.status).toBe(200);
-    const { hash, tint } = r.body as { hash: string; tint: string };
-    expect([r.body.status, r.body.raw, /^[0-9a-f]{64}$/.test(hash), /^#[0-9a-f]{6}$/.test(tint)]).toEqual(["ready", null, true, true]);
-    expect(cutouts(space)).toEqual([{ source: cover, method: "ai", status: "ready", hash, raw: null, tint, at: expect.any(Number) }]);
-    expect(srv.services.blobs.isLinked(space, hash)).toBe(true);
-    const img = sharp(new Uint8Array(await srv.services.blobs.file(hash).arrayBuffer()));
-    const meta = await img.metadata();
-    expect(meta).toMatchObject({ format: "png", channels: 4 });
-    expect(Math.max(meta.width!, meta.height!)).toBeLessThanOrEqual(768);
-    // the grey around the round dish is gone: the corner is transparent, the centre opaque
-    const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
-    expect(data[3]).toBe(0);
-    expect(data[(Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) * 4 + 3]).toBe(255);
+    const raw = r.body.raw as string;
+    expect([r.body.status, /^[0-9a-f]{64}$/.test(raw), r.body.hash]).toEqual(["raw", true, null]);
+    expect(cutouts(space)).toEqual([{ source: cover, method: "ai", status: "raw", hash: null, raw, tint: null, at: expect.any(Number) }]);
+    expect(srv.services.blobs.isLinked(space, raw)).toBe(true);
+    const img = sharp(new Uint8Array(await srv.services.blobs.file(raw).arrayBuffer()));
+    expect(await img.metadata()).toMatchObject({ format: "jpeg", width: 1024, height: 1024 });
     expect((await srv.req("GET", "/v1/me/capabilities", { token: ana.token })).body.cutout.quota.used).toBe(1);
-    // the GC keeps the cutout while the record references it
+    // the GC keeps the AI image while the record references it
     srv.services.gcBlobs(Date.now() + 48 * 3_600_000);
-    expect(srv.services.blobs.isLinked(space, hash)).toBe(true);
+    expect(srv.services.blobs.isLinked(space, raw)).toBe(true);
   });
 
-  test("an AI image whose dish touches the frame is kept", async () => {
-    const full = await sharp({ create: { width: 256, height: 256, channels: 3, background: "#e6e6e6" } })
-      .composite([{ input: await sharp({ create: { width: 256, height: 160, channels: 3, background: "#c05020" } }).png().toBuffer(), top: 48, left: 0 }])
+  test("a transparent result (OpenAI's PNG) is cropped on the server: ready", async () => {
+    const dish = new Uint8Array(await sharp({ create: { width: 256, height: 256, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: await sharp({ create: { width: 128, height: 128, channels: 4, background: { r: 200, g: 80, b: 40, alpha: 1 } } }).png().toBuffer(), top: 64, left: 64 }])
       .png()
-      .toBuffer();
-    const done = await finishAiImage({ bytes: new Uint8Array(full), mime: "image/png" });
-    expect(done?.tint).toBe("#c05020");
-    // nothing but background: no dish left
-    const empty = await sharp({ create: { width: 64, height: 64, channels: 3, background: "#e6e6e6" } }).png().toBuffer();
-    expect(await finishAiImage({ bytes: new Uint8Array(empty), mime: "image/png" })).toBeNull();
-  });
-
-  test("an image that comes transparent keeps its alpha (no flood fill)", async () => {
-    // a grey dish on a transparent background: the flood fill would have eaten it
-    const dish = await sharp({ create: { width: 128, height: 128, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-      .composite([{ input: await sharp({ create: { width: 64, height: 64, channels: 4, background: { r: 230, g: 230, b: 230, alpha: 1 } } }).png().toBuffer(), top: 32, left: 32 }])
-      .png()
-      .toBuffer();
-    const done = await finishAiImage({ bytes: new Uint8Array(dish), mime: "image/png" });
-    expect(done?.tint).toBe("#e6e6e6");
-  });
-
-  test("raw entries left by older versions are finished in the background", async () => {
-    const { space, cover } = await setup();
-    const raw = new Uint8Array(await sharp({ create: { width: 128, height: 128, channels: 3, background: "#e6e6e6" } })
-      .composite([{ input: await sharp({ create: { width: 64, height: 64, channels: 3, background: "#2050c0" } }).png().toBuffer(), top: 32, left: 32 }])
-      .jpeg()
       .toBuffer());
-    const rawHash = sha256(raw);
-    await srv.services.blobs.put(rawHash, raw, "image/jpeg");
-    srv.services.blobs.link(space, rawHash);
-    srv.services.records.write(space, "recipe", RID, { cutouts: [{ source: cover, method: "ai", status: "raw", hash: null, raw: rawHash, tint: null, at: 1 }] }, { updatedBy: null });
-    expect(await svc.finishBacklog()).toBe(1);
-    expect(cutouts(space)[0]).toMatchObject({ status: "ready", raw: null, hash: expect.stringMatching(/^[0-9a-f]{64}$/) });
-    expect(await svc.finishBacklog()).toBe(0);
+    srv = makeServer({ PANKO_OPEN_SIGNUP: "true", AI_PROVIDER: "fake", AI_ACCESS_DEFAULT: "allow" }, {
+      modules: (s: any) => [cutoutModule((svc = new CutoutService(s, { generate: async () => ({ bytes: dish, mime: "image/png" }), submitBatch: async () => "x", pollBatch: async () => null })))],
+    });
+    const ana = await srv.register("ana@panko.test");
+    const space = ana.user.personalSpaceId;
+    const bytes = new Uint8Array(await sharp({ create: { width: 8, height: 8, channels: 3, background: "#c05020" } }).jpeg().toBuffer());
+    const cover = sha256(bytes);
+    await srv.services.blobs.put(cover, bytes, "image/jpeg");
+    srv.services.blobs.link(space, cover);
+    srv.services.records.write(space, "recipe", RID, { title: "Ramen", createdAt: 1, images: [{ hash: cover }] }, { updatedBy: ana.user.id });
+    const r = await srv.req("POST", "/v1/cutouts", { token: ana.token, body: { spaceId: space, recipeId: RID, source: cover } });
+    const { hash, tint } = r.body as { hash: string; tint: string };
+    expect([r.body.status, r.body.raw, tint]).toEqual(["ready", null, "#c85028"]);
+    expect(cutouts(space)).toEqual([{ source: cover, method: "ai", status: "ready", hash, raw: null, tint, at: expect.any(Number) }]);
+    const meta = await sharp(new Uint8Array(await srv.services.blobs.file(hash).arrayBuffer())).metadata();
+    expect(meta).toMatchObject({ format: "png", channels: 4 });
+  });
+
+  test("finishing: a transparent dish touching the frame is kept; an opaque image is left to the client", async () => {
+    const edge = await sharp({ create: { width: 256, height: 256, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: await sharp({ create: { width: 256, height: 120, channels: 4, background: { r: 192, g: 80, b: 32, alpha: 1 } } }).png().toBuffer(), top: 68, left: 0 }])
+      .png()
+      .toBuffer();
+    const done = await finishAiImage({ bytes: new Uint8Array(edge), mime: "image/png" });
+    expect(done !== null && done !== "opaque" && done.tint).toBe("#c05020");
+    const grey = await sharp({ create: { width: 64, height: 64, channels: 3, background: "#e6e6e6" } }).png().toBuffer();
+    expect(await finishAiImage({ bytes: new Uint8Array(grey), mime: "image/png" })).toBe("opaque");
+    const empty = await sharp({ create: { width: 64, height: 64, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toBuffer();
+    expect(await finishAiImage({ bytes: new Uint8Array(empty), mime: "image/png" })).toBeNull();
   });
 
   test("the image model is the server's (AI_IMAGE_PROVIDER), with its prices", async () => {
@@ -179,8 +172,8 @@ describe("batch", () => {
     expect((await srv.req("POST", "/v1/cutouts/batch", { token: ana.token, body: { items: [{ spaceId: space, recipeId: RID, source: cover }] } })).body).toMatchObject({ accepted: 0, skipped: 1 });
     srv.services.db.query("UPDATE cutout_batches SET next_poll_at = 0").run();
     await svc.tick();
-    expect(cutouts(space)[0]).toMatchObject({ status: "ready", hash: expect.stringMatching(/^[0-9a-f]{64}$/) });
-    expect(cutouts(space, RID2)[0]).toMatchObject({ status: "ready" });
+    expect(cutouts(space)[0]).toMatchObject({ status: "raw", raw: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(cutouts(space, RID2)[0]).toMatchObject({ status: "raw" });
     expect(srv.services.db.query<{ status: string }, []>("SELECT status FROM cutout_batches").all().map((b) => b.status)).toEqual(["done"]);
     expect((await srv.req("GET", "/v1/me/capabilities", { token: ana.token })).body.cutout.quota.used).toBe(2);
   });
@@ -294,3 +287,45 @@ describe("OpenAI", () => {
     expect(res.get("c")).toEqual({ error: "missing from the batch output" });
   });
 });
+
+describe("provider errors", () => {
+  test("a batch the provider refuses is a 502 with a clear message, and nothing is counted or marked", async () => {
+    srv = makeServer({ PANKO_OPEN_SIGNUP: "true", AI_PROVIDER: "fake", AI_ACCESS_DEFAULT: "allow", AI_IMAGE_FAKE_DELAY_MS: "0" }, {
+      modules: (s: any) => [
+        cutoutModule(
+          (svc = new CutoutService(s, {
+            generate: async () => { throw new Error("402"); },
+            submitBatch: async () => { throw new Error("Gemini 402: credits are depleted"); },
+            pollBatch: async () => null,
+          })),
+        ),
+      ],
+    });
+    const ana = await srv.register("ana@panko.test");
+    const space = ana.user.personalSpaceId;
+    const bytes = new Uint8Array(await sharp({ create: { width: 8, height: 8, channels: 3, background: "#c05020" } }).jpeg().toBuffer());
+    const cover = sha256(bytes);
+    await srv.services.blobs.put(cover, bytes, "image/jpeg");
+    srv.services.blobs.link(space, cover);
+    srv.services.records.write(space, "recipe", RID, { title: "Shakshuka", createdAt: 1, images: [{ hash: cover }] }, { updatedBy: ana.user.id });
+    const r = await srv.req("POST", "/v1/cutouts/batch", { token: ana.token, body: { items: [{ spaceId: space, recipeId: RID, source: cover }] } });
+    expect([r.status, r.body.error.code]).toEqual([502, "ai_provider_error"]);
+    expect(r.body.error.message).not.toContain("402");
+    expect((srv.services.records.values(space, "recipe", RID)?.cutouts ?? []) as unknown[]).toEqual([]);
+    expect((await srv.req("GET", "/v1/me/capabilities", { token: ana.token })).body.cutout.quota.used).toBe(0);
+  });
+});
+
+describe("batch candidates", () => {
+  test("a cover that already has a cutout (from the device) is skipped; one the AI failed on is sent again", async () => {
+    const { ana, space, cover } = await setup();
+    const dev = { source: cover, method: "device", status: "ready", hash: "1".repeat(64), raw: null, tint: "#806040", at: 5 };
+    srv.services.records.write(space, "recipe", RID, { cutouts: [dev] }, { updatedBy: null });
+    srv.services.records.write(space, "recipe", RID2, { cutouts: [{ source: cover, method: "ai", status: "failed", hash: null, raw: null, tint: null, at: 5 }] }, { updatedBy: null });
+    const r = await srv.req("POST", "/v1/cutouts/batch", { token: ana.token, body: { items: [RID, RID2].map((recipeId) => ({ spaceId: space, recipeId, source: cover })) } });
+    expect(r.body).toMatchObject({ accepted: 1, skipped: 1 });
+    expect(cutouts(space)).toEqual([dev]);
+    expect(cutouts(space, RID2)[0]).toMatchObject({ method: "ai", status: "pending" });
+  });
+});
+

@@ -155,6 +155,7 @@
     "scope_import": "Importar receptes amb el servidor (vídeos i pàgines)",
     "image_quota": "Has arribat al límit mensual d’imatges amb IA.",
     "cutout_unavailable": "Els retalls amb IA no estan disponibles en aquest servidor.",
+    "cutout_provider_failed": "El servei d'IA ha rebutjat la petició (potser se li han acabat els crèdits). Torna-ho a provar més tard.",
     "cutout_not_cover": "Aquesta recepta no té aquesta foto de portada."
   },
   "mail": {

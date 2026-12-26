@@ -155,6 +155,7 @@
     "scope_import": "Import recipes with the server (videos and pages)",
     "image_quota": "You've reached your monthly limit of AI images.",
     "cutout_unavailable": "AI cutouts aren't available on this server.",
+    "cutout_provider_failed": "The AI service turned the request down (it may have run out of credit). Try again later.",
     "cutout_not_cover": "This recipe doesn't have that cover photo."
   },
   "mail": {

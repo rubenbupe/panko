@@ -67,7 +67,8 @@ export function needsDeviceCutout(r: RecipeLike, method: CutoutMethod): boolean 
 }
 
 /**
- * The cover should go to the AI. `batch` = counting covers for a batch: the one offered when switching to an AI
+ * The cover should go to the AI. Never a cover with a ready cutout (any method) or a discarded one; a cover the AI
+ * failed on only in a batch. `batch` = counting covers for a batch: the one offered when switching to an AI
  * method, or (device+ai on a client that can cut out, `deviceAvailable: true`) the one offered once the on-device pass
  * is done, which holds only the covers the device rejected or failed (never one it hasn't tried). Otherwise the
  * automatic one-by-one request, which in device+ai waits for the device verdict unless this client has no on-device
@@ -79,9 +80,12 @@ export function needsAiCutout(r: RecipeLike, method: CutoutMethod, opts: { batch
   // One by one only for covers set after the method was chosen; older ones were offered in the batch.
   if (!opts.batch && opts.methodAt !== undefined && (opts.coverAt ?? 0) <= opts.methodAt) return false;
   const list = cutoutsFor(r);
-  if (list.some((c) => c.method === "ai" || c.status === "discarded")) return false;
+  // a cover that already has a cutout (from the device or the AI) is never sent again, nor one turned off
+  if (list.some((c) => c.status === "ready" || c.status === "discarded")) return false;
+  // one AI attempt per cover, except a failed one, which a batch (always confirmed by the user) tries again
+  const ai = list.find((c) => c.method === "ai");
+  if (ai) return opts.batch === true && ai.status === "failed";
   if (method === "ai") return true;
-  if (list.some((c) => c.status === "ready")) return false;
   const device = list.find((c) => c.method === "device");
   if (opts.batch) return opts.deviceAvailable === true ? !!device && (device.status === "rejected" || device.status === "failed") : true;
   if (device) return device.status === "rejected" || device.status === "failed";

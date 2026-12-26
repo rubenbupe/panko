@@ -155,6 +155,7 @@
     "scope_import": "Importar receitas pelo servidor (vídeos e páginas)",
     "image_quota": "Você atingiu o limite mensal de imagens com IA.",
     "cutout_unavailable": "Recortes com IA não estão disponíveis neste servidor.",
+    "cutout_provider_failed": "O serviço de IA recusou o pedido (talvez os créditos tenham acabado). Tente de novo mais tarde.",
     "cutout_not_cover": "Esta receita não tem essa foto de capa."
   },
   "mail": {

@@ -155,6 +155,7 @@
     "scope_import": "Inportatu errezetak zerbitzariarekin (bideoak eta orriak)",
     "image_quota": "Hileko IA irudien mugara iritsi zara.",
     "cutout_unavailable": "IA bidezko mozketak ez daude erabilgarri zerbitzari honetan.",
+    "cutout_provider_failed": "IA zerbitzuak eskaera baztertu du (agian kredituak agortu zaizkio). Saiatu berriro geroago.",
     "cutout_not_cover": "Errezeta honek ez du azaleko argazki hori."
   },
   "mail": {

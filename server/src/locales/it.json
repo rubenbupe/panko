@@ -155,6 +155,7 @@
     "scope_import": "Importare ricette tramite il server (video e pagine)",
     "image_quota": "Hai raggiunto il limite mensile di immagini con IA.",
     "cutout_unavailable": "Gli scontorni con IA non sono disponibili su questo server.",
+    "cutout_provider_failed": "Il servizio di IA ha rifiutato la richiesta (forse ha esaurito il credito). Riprova più tardi.",
     "cutout_not_cover": "Questa ricetta non ha quella foto di copertina."
   },
   "mail": {

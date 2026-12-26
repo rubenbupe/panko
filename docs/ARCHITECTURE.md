@@ -380,7 +380,7 @@ status, hash, raw, tint, at }`, one per source photo (a current or former `image
 cover is cut out; original photos are never changed. `status`: `ready` (`hash` = PNG with alpha, cropped to the dish
 plus a 4 % margin, longest side ≤ 768 px; `tint` = average colour of the pixels with alpha ≥ 200), `rejected` (device
 cutout failed the border rule), `pending` (AI requested), `raw` (AI image in `raw`, opaque on flat grey, waiting to be
-made transparent; written by older servers only, see "Server"), `failed`, `discarded` (the user turned the cutout off for that cover). Writing an entry replaces
+made transparent by a client: an opaque model result, see "Server"), `failed`, `discarded` (the user turned the cutout off for that cover). Writing an entry replaces
 the one with the same source and method, and prunes to the cover's entries plus those of the 2 most recently written
 other sources (undoing a cover change restores its cutout without regenerating). The list is derived data: it is not
 part of recipe history (`REVISION_IGNORED_FIELDS`), it travels in `.panko` files with its PNGs, and its blobs
@@ -395,7 +395,7 @@ card styles never mix in a list.
 **Who makes them.** A client with the setting `cutout` and editor rights works through the recipes of every space,
 one at a time, in the background:
 
-1. `raw` entries (left by older servers; the server finishes them too): download `raw`, make it transparent
+1. `raw` entries (opaque AI results, e.g. Gemini's): download `raw`, make it transparent
    (iOS/Mac: Vision on the AI image; Android `full`: ML Kit subject segmentation; web and Android `foss`:
    `floodFillBackground`) → `ready` (and `raw: null`). Only an image with no dish left (`judgeMask` = `no_subject`)
    is `failed`: an AI image is kept even when the dish touches the frame, as it was paid for. Whichever client sees
@@ -409,12 +409,13 @@ one at a time, in the background:
    is thinned (alpha ≤ lowest 4-neighbour alpha + 96) and the colour of the semi-transparent edge pixels (alpha < 250)
    is replaced, 3 pixels deep, by the average of their solid neighbours. That removes halos of the old background (a
    light ring from the AI's grey, a dark one from a table) and steps along jagged mask edges.
-3. AI one by one (`needsAiCutout`): `ai` → covers with no AI entry; `device+ai` → covers whose device cutout was
+3. AI one by one (`needsAiCutout`; never a cover that already has a `ready` cutout of any method or is
+   `discarded`, and a cover with an AI entry only when it `failed` and in a batch): `ai` → covers with no AI entry; `device+ai` → covers whose device cutout was
    rejected (or with no device entry, on clients without on-device segmentation); only covers newer than
    `cutoutMethodAt`. `POST /v1/cutouts`
    `{ spaceId, recipeId, source }` (role ≥ editor) answers after the model (≈ 30–60 s) with `{ status: "ready", hash, tint }`
-   (also written to the record), `{ status: "pending" }` when already requested, or `{ status: "failed" }` (`raw` is
-   always null; older servers answered `{ status: "raw", raw }` for the app to finish). A failed AI entry is not retried automatically.
+   (a transparent result, already cropped) or `{ status: "raw", raw }` (an opaque one, for the client to cut out; both
+   also written to the record), `{ status: "pending" }` when already requested, or `{ status: "failed" }`. A failed AI entry is not retried automatically.
 
 **Switching to an AI method** (`device+ai` or `ai`). The method is always saved (also when the batch below fails or
 nothing can be sent; the error is shown); only Cancel keeps the previous one.
@@ -439,7 +440,7 @@ over the quota is refused whole (429 `quota_exceeded`).
 Confirming sends `POST /v1/cutouts/batch` `{ items: [{ spaceId, recipeId, source }] }` (≤ 500): the server marks them
 `pending` at once, submits them to the image model as batch jobs (Gemini Batch at half price, split to stay under the
 inline size limit; OpenAI's Batch API with `OPENAI_IMAGE_BATCH`, otherwise single requests run on the server, 4 at a
-time, at the full price) and polls them (`AI_IMAGE_BATCH_POLL_SEC`); results arrive as `ready` entries, in minutes to
+time, at the full price) and polls them (`AI_IMAGE_BATCH_POLL_SEC`); results arrive as `ready` or `raw` entries, in minutes to
 hours. With nothing to do, the method
 is saved without asking. After that, new covers go one by one (step 3).
 
@@ -453,16 +454,17 @@ request of this device is in flight, its card shows the "reveal" placeholder: th
 plate goes, with a soft shadow and an indeterminate accent arc around it; then the plate fades and scales in.
 
 **Server.** Prompt and models in `server/src/cutouts.ts`. The image model is the server's choice (`AI_IMAGE_PROVIDER`: `gemini` |
-`openai`); the apps know nothing about it, only whether an entry still needs finishing (`raw`, from older servers).
+`openai`); the apps know nothing about it, only whether an entry still needs cutting out (`raw`).
 Gemini `GEMINI_MODEL_IMAGE` with `responseModalities: ["IMAGE"]` and a square image
 (`imageConfig.aspectRatio: "1:1"`), the dish on flat `#E6E6E6`; OpenAI `OPENAI_MODEL_IMAGE` on `/v1/images/edits`
 with `background: "transparent"`, PNG, 1024×1024, `OPENAI_IMAGE_QUALITY`, and the same prompt without the backdrop
 sentence (a described backdrop would win over the transparent output). The prompt asks for the main dish only,
 completed where the photo cuts it, zoomed out so it touches no edge (at least a tenth of the image free on each side).
-The server finishes every result itself, so no device has to be open (`finishAiImage`): an image whose border is
-mostly transparent keeps its alpha, otherwise `floodFillBackground` removes the flat background; then `cleanEdges`,
-the crop and the tint as on the devices; `ready` with the PNG blob of the space, or `failed` only when no dish is
-left. `raw` entries written by older versions are finished in the background after a start, a few per tick. Each
+A result whose border is mostly transparent (OpenAI's PNG) is finished on the server (`finishAiImage`: `cleanEdges`,
+the crop and the tint as on the devices): `ready` with the PNG blob of the space, or `failed` only when no dish is
+left. An opaque one (Gemini's) is stored as a JPEG (≤ 1024 px) blob of the space and written as `raw`: the apps cut it
+out with their own segmentation (Vision, ML Kit; the flood fill on web and Android `foss`), which follows the dish
+better than a flood fill on the server. Each
 image counts against `AI_IMAGE_MONTHLY_LIMIT` per account (429 `quota_exceeded`, `details.kind = "ai_image"`); images
 the provider failed to make are refunded. `capabilities.cutout` = `{ ai, reason, priceUsd, batchPriceUsd, quota }` (the configured model's
 prices). `AI_PROVIDER=fake` stands in for either model and returns the photo in a circle on `#E6E6E6`.
