@@ -63,7 +63,9 @@ export function RecipeCardView({
 		const { cut, busy } = recipe;
 		const caption = (cls: string) => (
 			<>
-				<span className="text-clamp-2 text-sm font-bold leading-snug">{recipe.title || t("common.untitled")}</span>
+				<span className="card-title-box text-sm font-bold leading-snug">
+					<span className="text-clamp-2">{recipe.title || t("common.untitled")}</span>
+				</span>
 				<CardMeta servings={design.showServings ? recipe.servings : 0} minutes={design.showTime ? recipe.minutes : 0} cookedAt={design.showCooked ? recipe.cookedAt : undefined} className={cls} />
 			</>
 		);
@@ -89,7 +91,9 @@ export function RecipeCardView({
 					className={className}
 				>
 					{overlay}
-					<span className="design-title text-clamp-2 font-bold leading-snug">{recipe.title || t("common.untitled")}</span>
+					<span className="design-title card-title-box font-bold leading-snug">
+						<span className="text-clamp-2">{recipe.title || t("common.untitled")}</span>
+					</span>
 					<CardMeta
 						servings={design.showServings ? recipe.servings : 0}
 						minutes={design.showTime ? recipe.minutes : 0}

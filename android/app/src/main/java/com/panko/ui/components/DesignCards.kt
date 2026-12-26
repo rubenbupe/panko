@@ -454,15 +454,13 @@ private fun DesignCaption(
         verticalArrangement = Arrangement.spacedBy((widthDp * CardDesign.CAPTION_GAP / 100).dp),
         horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start,
     ) {
-        Text(
+        BottomTitle(
             title.ifBlank { stringResource(R.string.ui_untitled) },
             style = TextStyle(
                 fontSize = (TitleSize * s).sp, lineHeight = (TitleLine * s).sp, fontWeight = FontWeight.Bold,
                 color = hex(colors.title), shadow = shadow, textAlign = if (center) TextAlign.Center else TextAlign.Start,
             ),
-            maxLines = 2,
-            minLines = 2,
-            overflow = TextOverflow.Ellipsis,
+            center = center,
         )
         if (shownServings > 0 || total.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -707,3 +705,15 @@ fun cardSamplePage(dark: Boolean): Color = if (dark) Color(0xFF161415) else Colo
 @Composable
 fun CardCaptionHidden(hidden: Boolean, content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalCardCaptionHidden provides hidden, content = content)
+
+/**
+ * A card title that always takes two lines, so the meta rows line up across a row; a one-line title sits right on
+ * the meta (the spare line goes above it).
+ */
+@Composable
+fun BottomTitle(text: String, style: TextStyle, center: Boolean = false, color: Color = Color.Unspecified) {
+    Box(contentAlignment = if (center) Alignment.BottomCenter else Alignment.BottomStart) {
+        Text(" ", style = style.copy(color = Color.Transparent, shadow = null), minLines = 2, maxLines = 2)
+        Text(text, style = style, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}

@@ -48,12 +48,17 @@ final class CutoutService {
 
     /// Recipes with a single AI request in flight (their cards show the "reveal" placeholder).
     private(set) var inFlight: Set<UUID> = []
+    /// Recipes the background pass is about to cut out on this device (their cards show the same placeholder).
+    private(set) var queued: Set<UUID> = []
     /// Vision foreground masks run here (nil = not tried yet).
     private(set) var deviceAvailable: Bool?
 
     @ObservationIgnored private var container: ModelContainer?
     @ObservationIgnored private var timer: Task<Void, Never>?
     @ObservationIgnored private var running = false
+    /// Changes written by the background pass and not saved yet: it saves every few recipes instead of after each
+    /// one (every save refreshes the library's queries and re-renders its cards).
+    @ObservationIgnored private var unsaved = 0
     @ObservationIgnored private var prefsChangedAt = Date.distantPast
     /// Covers whose AI request failed in this run of the app (quota, network…): not retried automatically.
     @ObservationIgnored private var gaveUp: Set<String> = []
@@ -105,20 +110,29 @@ final class CutoutService {
     private func pass() async {
         guard !running, account.cardPhotos == .cutout, context != nil else { return }
         running = true
-        defer { running = false }
+        defer {
+            running = false
+            queued = []
+            flush()
+        }
         let method = account.cutoutMethod
         // 1. On-device cutouts of covers that don't have one.
         if method != .ai, deviceAvailable != false {
-            for r in recipesWithCover() where Cutout.needsDevice(RecipeCutouts.entries(r), cover: r.imageHash, method: method) {
+            let todo = recipesWithCover().filter { Cutout.needsDevice(RecipeCutouts.entries($0), cover: $0.imageHash, method: method) }
+            queued = Set(todo.map(\.id))
+            for r in todo {
                 guard account.cardPhotos == .cutout else { return }
-                await runDevice(r)
+                await runDevice(r, inPass: true)
+                queued.remove(r.id)
                 if deviceAvailable == false { break }
+                await Task.yield()
             }
+            queued = []
         }
         guard account.isSignedIn else { return }
         // 2. AI images waiting to be made transparent.
         for r in recipesWithCover() {
-            for e in Cutout.rawEntries(RecipeCutouts.entries(r)) where !inFlight.contains(r.id) { await finishRaw(r, e) }
+            for e in Cutout.rawEntries(RecipeCutouts.entries(r)) where !inFlight.contains(r.id) { await finishRaw(r, e, inPass: true) }
         }
         // 3. One by one AI, only once a sync has run since the method changed (a batch's `pending` marks come with it),
         // and only for covers set after the method was chosen (older ones were offered in the batch).
@@ -141,34 +155,44 @@ final class CutoutService {
         }
     }
 
+    /// The card shows the "reveal" placeholder: an AI request in flight, or queued for an on-device cutout.
+    func isBusy(_ id: UUID) -> Bool { inFlight.contains(id) || queued.contains(id) }
+
     // MARK: Device
 
     enum Outcome { case ready, rejected, failed, pending, unavailable }
 
     /// Cuts out the recipe's cover on this device and writes the verdict.
     @discardableResult
-    func runDevice(_ r: Recipe) async -> Outcome {
-        guard let cover = r.imageHash, let data = r.imageData ?? PhotoStore.data(cover) else { return .failed }
-        let result = await Task.detached(priority: .utility) { CutoutImaging.deviceCutout(data) }.value
+    func runDevice(_ r: Recipe, inPass: Bool = false) async -> Outcome {
+        guard let cover = r.imageHash else { return .failed }
+        let inline = r.imageData
+        // Reading the photo, the cutout itself, hashing and writing the PNG: all off the main thread.
+        let result: (CutoutImaging.DeviceResult, String?)? = await Task.detached(priority: .utility) {
+            guard let data = inline ?? PhotoStore.data(cover) else { return nil }
+            let result = CutoutImaging.deviceCutout(data)
+            if case .ready(let png, _) = result { return (result, PhotoStore.save(png)) }
+            return (result, nil)
+        }.value
+        guard let (outcome, savedHash) = result else { return .failed }
         guard r.imageHash == cover, !r.isDeleted else { return .failed }
-        switch result {
+        switch outcome {
         case .unavailable:
             deviceAvailable = false
             return .unavailable
         case .failed:
             RecipeCutouts.put(r, Cutout.Entry(source: cover, method: "device", status: "failed", at: RecipeCutouts.nowMs))
-            save()
+            save(inPass: inPass)
             return .failed
         case .rejected:
             deviceAvailable = true
             RecipeCutouts.put(r, Cutout.Entry(source: cover, method: "device", status: "rejected", at: RecipeCutouts.nowMs))
-            save()
+            save(inPass: inPass)
             return .rejected
-        case .ready(let png, let tint):
+        case .ready(_, let tint):
             deviceAvailable = true
-            let hash = PhotoStore.save(png)
-            RecipeCutouts.put(r, Cutout.Entry(source: cover, method: "device", status: "ready", hash: hash, tint: tint, at: RecipeCutouts.nowMs))
-            save()
+            RecipeCutouts.put(r, Cutout.Entry(source: cover, method: "device", status: "ready", hash: savedHash, tint: tint, at: RecipeCutouts.nowMs))
+            save(inPass: inPass)
             return .ready
         }
     }
@@ -193,22 +217,26 @@ final class CutoutService {
     }
 
     /// Finishes an AI entry (`raw`): writes `ready` or `failed`.
-    private func finishRaw(_ r: Recipe, _ e: Cutout.Entry) async {
+    private func finishRaw(_ r: Recipe, _ e: Cutout.Entry, inPass: Bool = false) async {
         guard let raw = e.raw else { return }
-        var bytes = PhotoStore.data(raw).flatMap { Hashing.sha256($0) == raw ? $0 : nil }
+        var bytes = await Task.detached(priority: .utility) {
+            PhotoStore.data(raw).flatMap { Hashing.sha256($0) == raw ? $0 : nil }
+        }.value
         if bytes == nil, let space = r.spaceID, let api = account.api {
             bytes = try? await api.getBlob(spaceId: space, hash: raw)
         }
         guard let bytes else { return } // not downloadable yet: the next pass tries again
-        let done = await Task.detached(priority: .utility) { CutoutImaging.finishAI(bytes) }.value
+        let done = await Task.detached(priority: .utility) { () -> (hash: String, tint: String?)? in
+            guard let done = CutoutImaging.finishAI(bytes) else { return nil }
+            return (PhotoStore.save(done.png), done.tint)
+        }.value
         guard !r.isDeleted else { return }
         if let done {
-            let hash = PhotoStore.save(done.png)
-            RecipeCutouts.put(r, Cutout.Entry(source: e.source, method: "ai", status: "ready", hash: hash, tint: done.tint, at: RecipeCutouts.nowMs))
+            RecipeCutouts.put(r, Cutout.Entry(source: e.source, method: "ai", status: "ready", hash: done.hash, tint: done.tint, at: RecipeCutouts.nowMs))
         } else {
             RecipeCutouts.put(r, Cutout.Entry(source: e.source, method: "ai", status: "failed", at: RecipeCutouts.nowMs))
         }
-        save()
+        save(inPass: inPass)
     }
 
     // MARK: Per-recipe actions
@@ -268,7 +296,16 @@ final class CutoutService {
         return accepted
     }
 
-    private func save() {
+    /// Saves now, or (during the background pass) every few recipes; the pass flushes the rest when it ends.
+    private func save(inPass: Bool = false) {
+        guard inPass else { return flush() }
+        unsaved += 1
+        if unsaved >= 8 { flush() }
+    }
+
+    private func flush() {
+        unsaved = 0
+        guard context?.hasChanges == true else { return }
         try? context?.save()
     }
 }

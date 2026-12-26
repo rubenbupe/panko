@@ -108,7 +108,8 @@ fun LibraryGridCard(
     }
     val container = rememberAppContainer()
     val inFlight by container.cutouts.inFlight.collectAsState()
-    val busy = recipe.id in inFlight
+    val queued by container.cutouts.queued.collectAsState()
+    val busy = recipe.imageHash != null && (recipe.id in inFlight || recipe.id in queued)
     val state = remember(recipe.cutouts, recipe.imageHash) { Cutout.state(Cutout.parse(recipe.cutouts), recipe.imageHash) }
     val ready = (state as? Cutout.State.Ready)?.entry?.takeIf { !busy && it.hash != null }
     val pending = !busy && selected == null && state is Cutout.State.Pending
@@ -247,13 +248,10 @@ internal fun AuraCard(
             Spacer(Modifier.height(CutoutGap))
             // The photo card's caption: same content and type, in white on the aura.
             PhotoCaption(Modifier.graphicsLayer { alpha = if (captionHidden) 0f else 1f }) {
-                Text(
+                BottomTitle(
                     title.ifBlank { stringResource(R.string.ui_untitled) },
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, shadow = captionShadow()),
                     color = Color.White,
-                    maxLines = 2,
-                    minLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 PanelMeta(servings, minutes)
             }

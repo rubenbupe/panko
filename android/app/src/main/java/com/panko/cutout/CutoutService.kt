@@ -67,6 +67,10 @@ class CutoutService(
     private val _inFlight = MutableStateFlow<Set<String>>(emptySet())
     val inFlight: StateFlow<Set<String>> = _inFlight.asStateFlow()
 
+    /** Recipes the background pass is about to cut out on this device (their cards show the same placeholder). */
+    private val _queued = MutableStateFlow<Set<String>>(emptySet())
+    val queued: StateFlow<Set<String>> = _queued.asStateFlow()
+
     /** On-device segmentation runs here (null = not tried yet; false in the foss flavor). */
     private val _deviceAvailable = MutableStateFlow<Boolean?>(if (segmenter == null) false else null)
     val deviceAvailable: StateFlow<Boolean?> = _deviceAvailable.asStateFlow()
@@ -171,11 +175,17 @@ class CutoutService(
         if (p.cardPhotos != Cutout.CardPhotos.CUTOUT) return@withLock
         // 1. On-device cutouts of covers that don't have one.
         if (p.method != Cutout.Method.AI && _deviceAvailable.value != false) {
-            for (r in writable()) {
-                if (!Cutout.needsDevice(Cutout.parse(r.cutouts), r.imageHash, p.method)) continue
-                if (_prefs.value.cardPhotos != Cutout.CardPhotos.CUTOUT) return@withLock
-                runDevice(r)
-                if (_deviceAvailable.value == false) break
+            val todo = writable().filter { Cutout.needsDevice(Cutout.parse(it.cutouts), it.imageHash, p.method) }
+            _queued.value = todo.mapTo(HashSet()) { it.id }
+            try {
+                for (r in todo) {
+                    if (_prefs.value.cardPhotos != Cutout.CardPhotos.CUTOUT) return@withLock
+                    runDevice(r)
+                    _queued.value = _queued.value - r.id
+                    if (_deviceAvailable.value == false) break
+                }
+            } finally {
+                _queued.value = emptySet()
             }
         }
         if (!account.state.value.signedIn) return@withLock

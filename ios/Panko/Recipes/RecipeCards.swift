@@ -30,7 +30,7 @@ struct RecipeCard: View {
     private var pending: Bool { selected == nil && RecipeCutouts.state(recipe) == .pending }
 
     @ViewBuilder private var auraCard: some View {
-        let busy = recipe.imageHash != nil && CutoutService.shared.inFlight.contains(recipe.id)
+        let busy = recipe.imageHash != nil && CutoutService.shared.isBusy(recipe.id)
         switch RecipeCutouts.state(recipe) {
         case .ready(let entry) where !busy && recipe.imageHash != nil:
             CutoutRecipeCard(recipe: recipe, entry: entry, reveal: false, selected: selected, ring: ring)
@@ -44,7 +44,7 @@ struct RecipeCard: View {
     }
 
     @ViewBuilder private func designedCard(_ design: CardDesign) -> some View {
-        let busy = recipe.imageHash != nil && CutoutService.shared.inFlight.contains(recipe.id)
+        let busy = recipe.imageHash != nil && CutoutService.shared.isBusy(recipe.id)
         switch RecipeCutouts.state(recipe) {
         case .ready(let entry) where !busy && entry.hash != nil && recipe.imageHash != nil:
             DesignedRecipeCard(info: CardInfo(recipe), plate: .blob(entry.hash!), tint: entry.tint, design: design,
@@ -111,10 +111,14 @@ struct RecipeCardCaption: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(info.title)
-                .font(.subheadline.weight(.bold))
-                .lineLimit(2, reservesSpace: reserveTitle)
-                .multilineTextAlignment(.leading)
+            // With `reserveTitle`, a one-line title sits right on the meta row (the spare line goes above it).
+            ZStack(alignment: .bottomLeading) {
+                if reserveTitle { Text(verbatim: "A\nA").lineLimit(2).hidden() }
+                Text(info.title)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+            }
+            .font(.subheadline.weight(.bold))
             if info.servings > 0 || info.minutes > 0 {
                 HStack(spacing: 10) {
                     if info.servings > 0 { Label("\(info.servings)", systemImage: "person.2.fill") }

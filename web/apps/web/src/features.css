@@ -1213,8 +1213,12 @@ svg.search-row-icon {
 	color: var(--color-on-photo, #fff);
 	text-shadow: 0 1px 8px rgb(0 0 0 / 0.25);
 }
-/* two lines kept for every title: titles and meta line up across a row */
-.cutout-caption > :first-child {
+/* two lines kept for every title, so the meta lines up across a row; a one-line title sits right on the meta
+   (the spare line goes above it) */
+.card-title-box {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
 	min-height: 2lh;
 }
 .cutout-reveal {
@@ -1547,8 +1551,7 @@ svg.search-row-icon {
 	justify-content: center;
 }
 .design-title {
-	/* two lines kept for every title, so titles start and the meta sits on the same line across a row */
-	min-height: 2lh;
+	/* two lines kept (.card-title-box): the meta sits on the same line across a row */
 	color: var(--card-title);
 	font-size: calc(0.875rem * var(--card-text-scale, 1));
 }

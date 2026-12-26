@@ -194,12 +194,16 @@ struct DesignedRecipeCard: View {
         let minutes = design.showTime ? info.minutes : 0
         let cooked = design.showCooked ? info.cookedAt : nil
         return VStack(alignment: center ? .center : .leading, spacing: w * CGFloat(CardDesign.captionGap) / 100) {
-            Text(info.title)
-                .font(.system(size: 14 * s, weight: .bold))
-                .foregroundStyle(Color(cardHex: colors.title))
-                // two lines reserved, top-aligned: titles start at the same height and the meta rows line up
-                .lineLimit(2, reservesSpace: true)
-                .multilineTextAlignment(center ? .center : .leading)
+            // Two lines reserved so the meta rows line up; a one-line title sits right on the meta (the spare line
+            // goes above it).
+            ZStack(alignment: center ? .bottom : .bottomLeading) {
+                Text(verbatim: "A\nA").lineLimit(2).hidden()
+                Text(info.title)
+                    .foregroundStyle(Color(cardHex: colors.title))
+                    .lineLimit(2)
+                    .multilineTextAlignment(center ? .center : .leading)
+            }
+            .font(.system(size: 14 * s, weight: .bold))
             if servings > 0 || minutes > 0 {
                 HStack(spacing: 8) {
                     if servings > 0 { Label("\(servings)", systemImage: "person.2.fill") }
