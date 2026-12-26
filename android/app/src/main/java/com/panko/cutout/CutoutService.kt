@@ -229,7 +229,9 @@ class CutoutService(
             val deviceOk = _deviceAvailable.value != false
             if (!Cutout.needsAi(Cutout.parse(r.cutouts), cover, p.method, deviceAvailable = deviceOk, coverAt = coverAt(r.id), methodAt = methodAt)) continue
             try {
-                if (requestAi(r) == Outcome.FAILED) synchronized(gaveUp) { gaveUp += key }
+                // Finished by the server: its entry arrives with the sync, so it isn't requested again meanwhile.
+                val out = requestAi(r)
+                if (out == Outcome.FAILED || out == Outcome.READY) synchronized(gaveUp) { gaveUp += key }
             } catch (e: ApiException) {
                 synchronized(gaveUp) { gaveUp += key }
                 if (e.status == 429 || e.status == 403) aiStopped = true
@@ -296,7 +298,10 @@ class CutoutService(
         return Outcome.READY
     }
 
-    /** Asks the server for one AI cutout of the recipe's cover and finishes it here. */
+    /**
+     * Asks the server for one AI cutout of the recipe's cover. The server finishes it and writes it to the recipe
+     * (`ready`, which arrives with a sync); an older server answers `raw`, which is finished here.
+     */
     suspend fun requestAi(r: RecipeEntity): Outcome {
         val cover = r.imageHash ?: return Outcome.PENDING
         val space = r.spaceId ?: return Outcome.PENDING
@@ -310,6 +315,11 @@ class CutoutService(
             val res = withContext(Dispatchers.IO) { client.post("/v1/cutouts", body) } as? JsonObject ?: return Outcome.FAILED
             val status = res["status"]?.jsonPrimitive?.contentOrNull
             val raw = res["raw"]?.jsonPrimitive?.contentOrNull
+            if (status == "ready") {
+                // Pull it now, with the placeholder still on, so the card turns straight into the cutout.
+                sync.syncAll()
+                return Outcome.READY
+            }
             if (status != "raw" || raw == null) return if (status == "failed") Outcome.FAILED else Outcome.PENDING
             finishRaw(r.id, Cutout.Entry(cover, "ai", "raw", raw = raw, at = System.currentTimeMillis()))
             val after = db.recipeDao().get(r.id) ?: return Outcome.FAILED
@@ -340,7 +350,8 @@ class CutoutService(
     }
 
     /** AI image (dish on flat light grey) → transparent PNG and tint: ML Kit when there is one, else the flood fill.
-     *  null (a failed cutout: the card keeps the photo) when no dish is left or the dish still touches the frame. */
+     *  null (a failed cutout: the card keeps the photo) only when no dish is left: an AI image is kept even when the
+     *  dish touches the frame (it was paid for). */
     private suspend fun finishAi(bytes: ByteArray): Pair<ByteArray, String>? {
         val px = withContext(Dispatchers.Default) { pixels(bytes, 1024) } ?: return null
         val mask = segmenter?.let { s -> runCatching { s.mask(px.bitmap) }.getOrNull() }
@@ -351,7 +362,7 @@ class CutoutService(
             } else if (Cutout.floodFill(px.rgba, px.w, px.h) < Cutout.MIN_COVERAGE) {
                 return@withContext null
             }
-            if (Cutout.judgeMask(Cutout.alpha(px.rgba, px.w, px.h), px.w, px.h) != null) return@withContext null
+            if (Cutout.judgeMask(Cutout.alpha(px.rgba, px.w, px.h), px.w, px.h) == "no_subject") return@withContext null
             Cutout.cleanEdges(px.rgba, px.w, px.h)
             finish(px.rgba, px.w, px.h)
         }

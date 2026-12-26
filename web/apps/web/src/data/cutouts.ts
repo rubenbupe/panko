@@ -130,14 +130,13 @@ async function decode(blob: Blob, maxSide: number): Promise<{ data: ImageData; w
 	return { data: g.getImageData(0, 0, w, h), w, h };
 }
 
-/** AI image → transparent PNG cropped to the dish (≤ 768 px) and its tint; null when no dish is left or it still
- * touches the frame. */
+/** AI image → transparent PNG cropped to the dish (≤ 768 px) and its tint; null only when no dish is left (an AI
+ * image is kept even when the dish touches the frame: it was paid for). */
 export async function finishAiImage(blob: Blob): Promise<{ png: Uint8Array; tint: string } | null> {
 	const { data, w, h } = await decode(blob, 1024);
 	const share = floodFillBackground(data.data, w, h);
 	if (share < CUTOUT_MIN_COVERAGE) return null;
-	// the dish still touches the frame: a failed cutout (the card keeps the photo)
-	if (judgeMask(alphaOf(data.data, w, h), w, h)) return null;
+	if (judgeMask(alphaOf(data.data, w, h), w, h) === "no_subject") return null;
 	cleanEdges(data.data, w, h);
 	const b = alphaBounds(data.data, w, h);
 	if (!b) return null;
@@ -180,17 +179,25 @@ async function finishRaw(recipeId: string, e: CutoutEntry) {
 	await writeEntry(recipeId, { source: e.source, method: "ai", status: "ready", hash, raw: null, tint: done.tint, at: Date.now() });
 }
 
-/** Asks the server for one AI cutout of the recipe's cover and finishes it here. */
+/**
+ * Asks the server for one AI cutout of the recipe's cover. The server finishes it and writes it to the recipe (`ready`,
+ * which arrives with a sync); an older server answers `raw`, which is finished here.
+ */
 export async function requestAiCutout(recipe: Recipe): Promise<"ready" | "failed" | "pending"> {
 	const source = coverHash(recipe);
 	if (!source || !recipe.spaceId || inFlight.has(recipe.id)) return "pending";
 	inFlight.add(recipe.id);
 	emitBusy();
 	try {
-		const res = await api<{ status: "raw" | "pending" | "failed"; raw: string | null }>("/v1/cutouts", {
+		const res = await api<{ status: "ready" | "raw" | "pending" | "failed"; raw: string | null }>("/v1/cutouts", {
 			method: "POST",
 			body: { spaceId: recipe.spaceId, recipeId: recipe.id, source },
 		});
+		if (res.status === "ready") {
+			// pulled now, with the placeholder still on, so the card turns straight into the cutout
+			await syncAll({ only: [recipe.spaceId] }).catch(() => undefined);
+			return "ready";
+		}
 		if (res.status !== "raw" || !res.raw) return res.status === "failed" ? "failed" : "pending";
 		await syncAll({ only: [recipe.spaceId] }).catch(() => undefined);
 		await finishRaw(recipe.id, { source, method: "ai", status: "raw", hash: null, raw: res.raw, tint: null, at: Date.now() });
@@ -280,7 +287,8 @@ async function pass() {
 				if (gaveUp.has(key) || inFlight.has(r.id) || !needsAiCutout(r, prefs.cutoutMethod, { deviceAvailable: false, coverAt: coverAt(r.id), methodAt })) continue;
 				try {
 					const out = await requestAiCutout(r);
-					if (out === "failed") gaveUp.add(key);
+					// finished by the server: its entry arrives with the sync, so it isn't requested again meanwhile
+					if (out === "failed" || out === "ready") gaveUp.add(key);
 				} catch (e) {
 					gaveUp.add(key);
 					if (e instanceof ApiError && (e.status === 429 || e.status === 403)) aiStopped = true;

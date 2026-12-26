@@ -89,7 +89,7 @@ struct RecipeListScreen: View {
                 if items.isEmpty {
                     emptyState
                 } else if layout == .grid {
-                    LazyVGrid(columns: columns, spacing: cutoutRowSpacing(16)) {
+                    LazyVGrid(columns: columns, spacing: 16) {
                         ForEach(items) { recipe in
                             cell(recipe) {
                                 RecipeCard(recipe: recipe, selected: selecting ? selection.contains(recipe.id) : nil)
@@ -98,7 +98,6 @@ struct RecipeListScreen: View {
                         }
                     }
                     .environment(\.cutoutCards, true)
-                    .cutoutGridRoom()
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(items) { recipe in

@@ -380,7 +380,7 @@ status, hash, raw, tint, at }`, one per source photo (a current or former `image
 cover is cut out; original photos are never changed. `status`: `ready` (`hash` = PNG with alpha, cropped to the dish
 plus a 4 % margin, longest side ≤ 768 px; `tint` = average colour of the pixels with alpha ≥ 200), `rejected` (device
 cutout failed the border rule), `pending` (AI requested), `raw` (AI image in `raw`, opaque on flat grey, waiting to be
-made transparent), `failed`, `discarded` (the user turned the cutout off for that cover). Writing an entry replaces
+made transparent; written by older servers only, see "Server"), `failed`, `discarded` (the user turned the cutout off for that cover). Writing an entry replaces
 the one with the same source and method, and prunes to the cover's entries plus those of the 2 most recently written
 other sources (undoing a cover change restores its cutout without regenerating). The list is derived data: it is not
 part of recipe history (`REVISION_IGNORED_FIELDS`), it travels in `.panko` files with its PNGs, and its blobs
@@ -395,10 +395,11 @@ card styles never mix in a list.
 **Who makes them.** A client with the setting `cutout` and editor rights works through the recipes of every space,
 one at a time, in the background:
 
-1. `raw` entries: download `raw`, make it transparent (iOS/Mac: Vision on the AI image; Android `full`: ML Kit
-   subject segmentation; web and Android `foss`: `floodFillBackground`), then judge it with the same border rule as
-   device cutouts (`judgeMask` on its alpha): a dish that still touches the frame is `failed`, and the card keeps the
-   photo. Else `ready` (and `raw: null`). Whichever client sees it first does it.
+1. `raw` entries (left by older servers; the server finishes them too): download `raw`, make it transparent
+   (iOS/Mac: Vision on the AI image; Android `full`: ML Kit subject segmentation; web and Android `foss`:
+   `floodFillBackground`) → `ready` (and `raw: null`). Only an image with no dish left (`judgeMask` = `no_subject`)
+   is `failed`: an AI image is kept even when the dish touches the frame, as it was paid for. Whichever client sees
+   it first does it.
 2. `device` and `device+ai`: covers with no device entry and nothing ready (`needsDeviceCutout`) are segmented on the
    device (iOS/Mac: `VNGenerateForegroundInstanceMaskRequest`; Android `full`: ML Kit). The full-frame mask is judged
    by `judgeMask`: less than 2 % subject → rejected; a run of subject along any image side (within 1 % of the short
@@ -411,9 +412,9 @@ one at a time, in the background:
 3. AI one by one (`needsAiCutout`): `ai` → covers with no AI entry; `device+ai` → covers whose device cutout was
    rejected (or with no device entry, on clients without on-device segmentation); only covers newer than
    `cutoutMethodAt`. `POST /v1/cutouts`
-   `{ spaceId, recipeId, source }` (role ≥ editor) answers after the model (≈ 30 s) with `{ status: "raw", raw }`
-   (also written to the record, so any client can finish it), `{ status: "pending" }` when already requested, or
-   `{ status: "failed" }`. A failed AI entry is not retried automatically.
+   `{ spaceId, recipeId, source }` (role ≥ editor) answers after the model (≈ 30–60 s) with `{ status: "ready", hash, tint }`
+   (also written to the record), `{ status: "pending" }` when already requested, or `{ status: "failed" }` (`raw` is
+   always null; older servers answered `{ status: "raw", raw }` for the app to finish). A failed AI entry is not retried automatically.
 
 **Switching to an AI method** (`device+ai` or `ai`). The method is always saved (also when the batch below fails or
 nothing can be sent; the error is shown); only Cancel keeps the previous one.
@@ -436,8 +437,10 @@ is no send button: it explains and the method can still be saved ("Change method
 over the quota is refused whole (429 `quota_exceeded`).
 
 Confirming sends `POST /v1/cutouts/batch` `{ items: [{ spaceId, recipeId, source }] }` (≤ 500): the server marks them
-`pending` at once, submits them as Gemini Batch jobs (half price; split to stay under the inline size limit) and polls
-them (`AI_IMAGE_BATCH_POLL_SEC`); results arrive as `raw` entries, in minutes to hours. With nothing to do, the method
+`pending` at once, submits them to the image model as batch jobs (Gemini Batch at half price, split to stay under the
+inline size limit; OpenAI's Batch API with `OPENAI_IMAGE_BATCH`, otherwise single requests run on the server, 4 at a
+time, at the full price) and polls them (`AI_IMAGE_BATCH_POLL_SEC`); results arrive as `ready` entries, in minutes to
+hours. With nothing to do, the method
 is saved without asking. After that, new covers go one by one (step 3).
 
 **Covers left for later.** Settings → Recipe cards shows, under the method, "N covers without a cutout" with "Cut out
@@ -449,12 +452,20 @@ then AI, AI; the AI ones only when allowed) and "Discard cutout" (writes `discar
 request of this device is in flight, its card shows the "reveal" placeholder: the original photo in a circle where the
 plate goes, with a soft shadow and an indeterminate accent arc around it; then the plate fades and scales in.
 
-**Server.** Prompt and models in `server/src/cutouts.ts`; Gemini `GEMINI_MODEL_IMAGE` with `responseModalities:
-["IMAGE"]` and a square image (`imageConfig.aspectRatio: "1:1"`); the prompt asks for the main dish only, completed
-where the photo cuts it, zoomed out so it touches no edge (at least a tenth of the image free on each side). The image is stored as a JPEG (≤ 1024 px) blob of the space. Each image counts against
-`AI_IMAGE_MONTHLY_LIMIT` per account (429 `quota_exceeded`, `details.kind = "ai_image"`); failed images are refunded.
-`capabilities.cutout` = `{ ai, reason, priceUsd, batchPriceUsd, quota }`. `AI_PROVIDER=fake` returns the photo in a
-circle on `#E6E6E6`.
+**Server.** Prompt and models in `server/src/cutouts.ts`. The image model is the server's choice (`AI_IMAGE_PROVIDER`: `gemini` |
+`openai`); the apps know nothing about it, only whether an entry still needs finishing (`raw`, from older servers).
+Gemini `GEMINI_MODEL_IMAGE` with `responseModalities: ["IMAGE"]` and a square image
+(`imageConfig.aspectRatio: "1:1"`), the dish on flat `#E6E6E6`; OpenAI `OPENAI_MODEL_IMAGE` on `/v1/images/edits`
+with `background: "transparent"`, PNG, 1024×1024, `OPENAI_IMAGE_QUALITY`, and the same prompt without the backdrop
+sentence (a described backdrop would win over the transparent output). The prompt asks for the main dish only,
+completed where the photo cuts it, zoomed out so it touches no edge (at least a tenth of the image free on each side).
+The server finishes every result itself, so no device has to be open (`finishAiImage`): an image whose border is
+mostly transparent keeps its alpha, otherwise `floodFillBackground` removes the flat background; then `cleanEdges`,
+the crop and the tint as on the devices; `ready` with the PNG blob of the space, or `failed` only when no dish is
+left. `raw` entries written by older versions are finished in the background after a start, a few per tick. Each
+image counts against `AI_IMAGE_MONTHLY_LIMIT` per account (429 `quota_exceeded`, `details.kind = "ai_image"`); images
+the provider failed to make are refunded. `capabilities.cutout` = `{ ai, reason, priceUsd, batchPriceUsd, quota }` (the configured model's
+prices). `AI_PROVIDER=fake` stands in for either model and returns the photo in a circle on `#E6E6E6`.
 
 **Card design ("aura").** The card's background is the cutout itself (the cover photo while a reveal placeholder is
 shown): it covers a square `AURA_OVERSCAN` (30 %) larger than the card on each side (side = longest card side × 1.6,
@@ -963,7 +974,7 @@ Register errors: 403 `signup_closed`, 409 `email_taken`, 410 `invite_*`, 422 `we
 |---|---|---|---|
 | `GET /v1/me` | dev | — | `{ user: User, capabilities: Capabilities }` |
 | `PATCH /v1/me` | dev | `{ name?, locale?, units?, defaultSpaceId?, cardPhotos?, cutoutMethod?, cardDesign? }` | `User` |
-| `POST /v1/cutouts` | dev, role≥editor | `{ spaceId, recipeId, source }` | `{ status: "raw"\|"pending"\|"failed", raw }` (§4.6) |
+| `POST /v1/cutouts` | dev, role≥editor | `{ spaceId, recipeId, source }` | `{ status: "ready"\|"pending"\|"failed", raw: null, hash, tint }` (§4.6) |
 | `POST /v1/cutouts/batch` | dev | `{ items: [{ spaceId, recipeId, source }] }` (≤ 500) | `{ accepted, skipped, batches }` (§4.6) |
 | `DELETE /v1/me` | dev | `{ password }` | 204; 409 `transfer_ownership_required` |
 | `GET /v1/me/capabilities` | dev | — | `Capabilities` (§6.6) |
@@ -2502,6 +2513,9 @@ Server environment variables (defaults in parentheses). Required ones marked wit
 | `AI_IMAGE_ENABLED` (`true`), `GEMINI_MODEL_IMAGE` (`gemini-3.1-flash-image`), `AI_IMAGE_MONTHLY_LIMIT` (`300`) | AI cutouts (§4.6; needs `GEMINI_API_KEY`, or `AI_PROVIDER=fake`). The limit is per user and UTC month; empty = unlimited. |
 | `AI_IMAGE_PRICE_USD` (`0.067`), `AI_IMAGE_BATCH_PRICE_USD` (`0.034`) | Approximate list price of one image of the configured image model, one by one and in a batch; sent in capabilities so the apps can show an estimate. Update them when the model or Google's prices change; empty = unknown (apps show only the count). |
 | `AI_IMAGE_BATCH_POLL_SEC` (`120`), `AI_IMAGE_FAKE_DELAY_MS` (`4000`) | How often running batches are polled; the fake provider's delay. |
+| `AI_IMAGE_PROVIDER` (`gemini`, or `openai` with only `OPENAI_API_KEY`) | The image model of AI cutouts (§4.6): `gemini` (needs `GEMINI_API_KEY`) or `openai` (needs `OPENAI_API_KEY`). |
+| `OPENAI_API_KEY`, `OPENAI_MODEL_IMAGE` (`gpt-image-2.6-flare`), `OPENAI_IMAGE_QUALITY` (`medium`: `low`\|`medium`\|`high`) | OpenAI's image model for AI cutouts (§4.6); it returns a transparent background. |
+| `OPENAI_IMAGE_BATCH` (`false`), `OPENAI_IMAGE_PRICE_USD` (`0.055`), `OPENAI_IMAGE_BATCH_PRICE_USD` (`0.028`) | `true` = batches through OpenAI's Batch API at half price (check the model supports it); `false` = a batch runs as single requests on the server, at the single price. Approximate prices as for Gemini. |
 | `IMPORT_CONCURRENCY` (`2`), `VIDEO_CONCURRENCY` (`1`) | |
 | `IMPORT_CACHE_TTL_DAYS` (`30`) | |
 | `FETCH_TIMEOUT_MS` (`20000`), `FETCH_MAX_BYTES` (`10485760`) | §8.4. |

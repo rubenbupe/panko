@@ -19,7 +19,9 @@ struct RecipeCard: View {
         case .photo:
             photoCard(aspect: nil)
         case .aura:
-            auraCard
+            // The plate rises above the card: the room is part of the card's own frame, so the context menu preview
+            // and the zoom into the recipe page take the whole dish, not just the card.
+            auraCard.padding(.top, CutoutLayout.overflow)
         case .designed(let design):
             // Every card of a designed grid brings the room its dish rises into, photo ones too, so the rows line up.
             CardRoom(rise: design.overflowShare, aspect: design.aspect) { designedCard(design) }
@@ -149,29 +151,12 @@ extension EnvironmentValues {
 }
 
 enum CutoutLayout {
-    /// How far the plate overflows the top of its card; grids leave this much room above each row.
+    /// How far the plate overflows the top of its card; the aura `RecipeCard` includes this much room above it.
     static let overflow: CGFloat = 34
     /// Gap between the plate's box and the title.
     static let gap: CGFloat = 6
     /// Side inset of the plate's box (the same as the title's).
     static let inset: CGFloat = 12
-}
-
-extension View {
-    /// Room above a grid's first row and between rows for the aura plates that overflow their card (designed cards
-    /// bring their own room, `CardRoom`).
-    func cutoutGridRoom() -> some View { modifier(CutoutGridRoom()) }
-}
-
-private struct CutoutGridRoom: ViewModifier {
-    func body(content: Content) -> some View {
-        content.padding(.top, LibraryCardStyle.current == .aura ? CutoutLayout.overflow : 0)
-    }
-}
-
-/// Row spacing of a library grid: `base`, plus the aura card's overflow room.
-@MainActor func cutoutRowSpacing(_ base: CGFloat, enabled: Bool = true) -> CGFloat {
-    enabled && LibraryCardStyle.current == .aura ? base + CutoutLayout.overflow : base
 }
 
 struct CutoutRecipeCard: View {

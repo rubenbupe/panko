@@ -38,7 +38,22 @@ export interface Config {
   geminiModelCheap: string;
   geminiModelStrong: string;
   /** Cutout cards with AI (AR §4.6): image model, on/off, per-account monthly images and approximate prices. */
-  aiImage: { enabled: boolean; model: string; monthlyLimit: number | null; priceUsd: number | null; batchPriceUsd: number | null; batchPollSec: number; fakeDelayMs: number };
+  aiImage: {
+    enabled: boolean;
+    /** Gemini image model and its prices. */
+    model: string;
+    monthlyLimit: number | null;
+    priceUsd: number | null;
+    batchPriceUsd: number | null;
+    batchPollSec: number;
+    fakeDelayMs: number;
+    /** OpenAI image model (used when `OPENAI_API_KEY` is set). `batch` = through OpenAI's Batch API at half price;
+     * off = a batch runs as one-by-one requests on the server at the full price. */
+    openai: { model: string; quality: "low" | "medium" | "high"; batch: boolean; priceUsd: number | null; batchPriceUsd: number | null };
+    /** The image model every AI cutout goes to (`AI_IMAGE_PROVIDER`): gemini | openai. */
+    provider: "gemini" | "openai";
+  };
+  openaiApiKey: string | null;
   sttProvider: "gemini" | "openai-compatible" | "none" | "fake";
   sttModel: string | null;
   sttBaseUrl: string | null;
@@ -133,6 +148,13 @@ export function loadConfig(env: Env = process.env): Config {
   }
   const anthropicApiKey = str(env.ANTHROPIC_API_KEY);
   const geminiApiKey = str(env.GEMINI_API_KEY);
+  const openaiApiKey = str(env.OPENAI_API_KEY);
+  const openaiQuality = str(env.OPENAI_IMAGE_QUALITY) ?? "medium";
+  if (!["low", "medium", "high"].includes(openaiQuality)) throw new Error(`invalid OPENAI_IMAGE_QUALITY: ${openaiQuality}`);
+  const openaiBatch = bool(env.OPENAI_IMAGE_BATCH, false);
+  const openaiPrice = price(env.OPENAI_IMAGE_PRICE_USD, 0.055);
+  const imageProvider = str(env.AI_IMAGE_PROVIDER) ?? (geminiApiKey || !openaiApiKey ? "gemini" : "openai");
+  if (!["gemini", "openai"].includes(imageProvider)) throw new Error(`invalid AI_IMAGE_PROVIDER: ${imageProvider}`);
   const aiProvider = (str(env.AI_PROVIDER) ?? (anthropicApiKey ? "anthropic" : geminiApiKey ? "gemini" : "none")) as Config["aiProvider"];
   if (!["anthropic", "gemini", "fake", "none"].includes(aiProvider)) throw new Error(`invalid AI_PROVIDER: ${aiProvider}`);
   if (aiProvider === "fake" && !isPrivateHostUrl(publicUrl)) {
@@ -213,7 +235,17 @@ export function loadConfig(env: Env = process.env): Config {
       batchPriceUsd: price(env.AI_IMAGE_BATCH_PRICE_USD, 0.034),
       batchPollSec: int(env.AI_IMAGE_BATCH_POLL_SEC, 120),
       fakeDelayMs: int(env.AI_IMAGE_FAKE_DELAY_MS, 4000),
+      openai: {
+        model: str(env.OPENAI_MODEL_IMAGE) ?? "gpt-image-2.6-flare",
+        quality: openaiQuality as Config["aiImage"]["openai"]["quality"],
+        batch: openaiBatch,
+        priceUsd: openaiPrice,
+        // without the Batch API a batch costs what single images cost
+        batchPriceUsd: openaiBatch ? price(env.OPENAI_IMAGE_BATCH_PRICE_USD, 0.028) : openaiPrice,
+      },
+      provider: imageProvider as Config["aiImage"]["provider"],
     },
+    openaiApiKey,
     sttProvider,
     sttModel: str(env.STT_MODEL),
     sttBaseUrl: str(env.STT_BASE_URL),

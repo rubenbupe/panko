@@ -149,8 +149,6 @@ private struct LibraryContent: View {
                     }
                 }
                 .environment(\.cutoutCards, true)
-                // The aura plates rise above their card (designed cards bring their own room, `CardRoom`).
-                .cutoutGridRoom()
                 // Room for the plates' and key cards' shadows, which the scroller would otherwise clip; taken back
                 // outside so the section keeps its spacing.
                 .padding(.vertical, Self.shadowRoom)

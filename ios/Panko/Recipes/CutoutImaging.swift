@@ -79,7 +79,8 @@ enum CutoutImaging {
     }
 
     /// AI image (dish on flat light grey) → transparent PNG and tint. Vision first; the flood fill when it can't run.
-    /// nil (a failed cutout: the card keeps the photo) when no dish is left or the dish still touches the frame.
+    /// nil (a failed cutout: the card keeps the photo) only when no dish is left: an AI image is kept even when the
+    /// dish touches the frame (it was paid for).
     static func finishAI(_ data: Data) -> (png: Data, tint: String)? {
         guard let px = pixels(data, maxSide: 1024) else { return nil }
         var rgba = px.rgba
@@ -88,7 +89,7 @@ enum CutoutImaging {
         } else if Cutout.floodFill(&rgba, w: px.w, h: px.h) < Cutout.minCoverage {
             return nil
         }
-        if Cutout.judgeMask(Cutout.alpha(rgba, w: px.w, h: px.h), w: px.w, h: px.h) != nil { return nil }
+        if Cutout.judgeMask(Cutout.alpha(rgba, w: px.w, h: px.h), w: px.w, h: px.h) == .noSubject { return nil }
         Cutout.cleanEdges(&rgba, w: px.w, h: px.h)
         return finish(Pixels(rgba: rgba, w: px.w, h: px.h))
     }

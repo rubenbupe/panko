@@ -65,7 +65,8 @@ final class CutoutService {
     /// AI images finished at the same time.
     private static let rawConcurrency = 3
     @ObservationIgnored private var prefsChangedAt = Date.distantPast
-    /// Covers whose AI request failed in this run of the app (quota, network…): not retried automatically.
+    /// Covers whose AI request failed in this run of the app (quota, network…), or that the server already finished
+    /// (their entry arrives with the next pull): not requested again automatically.
     @ObservationIgnored private var gaveUp: Set<String> = []
     @ObservationIgnored private var aiStopped = false
 
@@ -167,7 +168,8 @@ final class CutoutService {
                   Cutout.needsAI(RecipeCutouts.entries(r), cover: cover, method: method, deviceAvailable: deviceAvailable != false,
                                  coverAt: RecipeCutouts.coverAt(r), methodAt: methodAt) else { continue }
             do {
-                if try await requestAI(r) == .failed { gaveUp.insert(key) }
+                let out = try await requestAI(r)
+                if out == .failed || out == .ready { gaveUp.insert(key) }
             } catch {
                 gaveUp.insert(key)
                 if let e = error as? PankoAPIError, e.status == 429 || e.status == 403 { aiStopped = true }
@@ -220,7 +222,8 @@ final class CutoutService {
 
     // MARK: AI
 
-    /// Asks the server for one AI cutout of the recipe's cover and finishes it here.
+    /// Asks the server for one AI cutout of the recipe's cover. The server finishes it and writes it to the recipe
+    /// (`ready`, which arrives with a pull); an older server answers `raw`, which is finished here.
     @discardableResult
     func requestAI(_ r: Recipe) async throws -> Outcome {
         guard let cover = r.imageHash, let space = r.spaceID, let api = account.api, !inFlight.contains(r.id) else { return .pending }
@@ -229,6 +232,11 @@ final class CutoutService {
         // The server reads the cover from the space's blobs: make sure it's there.
         if SyncEngine.shared.pendingCount > 0 { await SyncEngine.shared.syncAll() }
         let res = try await api.requestCutout(spaceId: space, recipeId: SyncEngine.idString(r.id), source: cover)
+        if res["status"]?.string == "ready" {
+            // Pull it now, with the placeholder still on, so the card turns straight into the cutout.
+            await SyncEngine.shared.syncAll()
+            return .ready
+        }
         guard res["status"]?.string == "raw", let raw = res["raw"]?.string else {
             return res["status"]?.string == "failed" ? .failed : .pending
         }

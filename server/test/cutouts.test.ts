@@ -1,7 +1,7 @@
 /** AI cutouts (AR §4.6): capabilities, account preferences, one-by-one and batch requests, Gemini parsing, GC. */
 import { afterEach, describe, expect, test } from "bun:test";
 import sharp from "sharp";
-import { CutoutService, GeminiImageModel, cutoutModule } from "../src/cutouts";
+import { CUTOUT_PROMPT_TRANSPARENT, CutoutService, GeminiImageModel, OpenAIImageModel, cutoutModule, finishAiImage } from "../src/cutouts";
 import { makeServer, sha256, type Session, type TestServer } from "./helpers";
 
 let srv: TestServer;
@@ -75,21 +75,76 @@ describe("capabilities and preferences", () => {
 });
 
 describe("one by one", () => {
-  test("writes pending → raw with a grey JPEG blob of the space and counts the image", async () => {
+  test("finishes on the server: a transparent PNG of the dish, ready, and counts the image", async () => {
     const { ana, space, cover } = await setup();
     const r = await srv.req("POST", "/v1/cutouts", { token: ana.token, body: { spaceId: space, recipeId: RID, source: cover } });
     expect(r.status).toBe(200);
-    expect(r.body.status).toBe("raw");
-    expect(cutouts(space)).toEqual([{ source: cover, method: "ai", status: "raw", hash: null, raw: r.body.raw, tint: null, at: expect.any(Number) }]);
-    expect(srv.services.blobs.isLinked(space, r.body.raw)).toBe(true);
-    const img = sharp(new Uint8Array(await srv.services.blobs.file(r.body.raw).arrayBuffer()));
-    expect(await img.metadata()).toMatchObject({ format: "jpeg", width: 1024, height: 1024 });
-    const { data } = await img.raw().toBuffer({ resolveWithObject: true });
-    expect([data[0], data[1], data[2]].every((v) => Math.abs(v! - 230) < 4)).toBe(true);
+    const { hash, tint } = r.body as { hash: string; tint: string };
+    expect([r.body.status, r.body.raw, /^[0-9a-f]{64}$/.test(hash), /^#[0-9a-f]{6}$/.test(tint)]).toEqual(["ready", null, true, true]);
+    expect(cutouts(space)).toEqual([{ source: cover, method: "ai", status: "ready", hash, raw: null, tint, at: expect.any(Number) }]);
+    expect(srv.services.blobs.isLinked(space, hash)).toBe(true);
+    const img = sharp(new Uint8Array(await srv.services.blobs.file(hash).arrayBuffer()));
+    const meta = await img.metadata();
+    expect(meta).toMatchObject({ format: "png", channels: 4 });
+    expect(Math.max(meta.width!, meta.height!)).toBeLessThanOrEqual(768);
+    // the grey around the round dish is gone: the corner is transparent, the centre opaque
+    const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
+    expect(data[3]).toBe(0);
+    expect(data[(Math.floor(info.height / 2) * info.width + Math.floor(info.width / 2)) * 4 + 3]).toBe(255);
     expect((await srv.req("GET", "/v1/me/capabilities", { token: ana.token })).body.cutout.quota.used).toBe(1);
-    // the GC keeps the AI image while the record references it
+    // the GC keeps the cutout while the record references it
     srv.services.gcBlobs(Date.now() + 48 * 3_600_000);
-    expect(srv.services.blobs.isLinked(space, r.body.raw)).toBe(true);
+    expect(srv.services.blobs.isLinked(space, hash)).toBe(true);
+  });
+
+  test("an AI image whose dish touches the frame is kept", async () => {
+    const full = await sharp({ create: { width: 256, height: 256, channels: 3, background: "#e6e6e6" } })
+      .composite([{ input: await sharp({ create: { width: 256, height: 160, channels: 3, background: "#c05020" } }).png().toBuffer(), top: 48, left: 0 }])
+      .png()
+      .toBuffer();
+    const done = await finishAiImage({ bytes: new Uint8Array(full), mime: "image/png" });
+    expect(done?.tint).toBe("#c05020");
+    // nothing but background: no dish left
+    const empty = await sharp({ create: { width: 64, height: 64, channels: 3, background: "#e6e6e6" } }).png().toBuffer();
+    expect(await finishAiImage({ bytes: new Uint8Array(empty), mime: "image/png" })).toBeNull();
+  });
+
+  test("an image that comes transparent keeps its alpha (no flood fill)", async () => {
+    // a grey dish on a transparent background: the flood fill would have eaten it
+    const dish = await sharp({ create: { width: 128, height: 128, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: await sharp({ create: { width: 64, height: 64, channels: 4, background: { r: 230, g: 230, b: 230, alpha: 1 } } }).png().toBuffer(), top: 32, left: 32 }])
+      .png()
+      .toBuffer();
+    const done = await finishAiImage({ bytes: new Uint8Array(dish), mime: "image/png" });
+    expect(done?.tint).toBe("#e6e6e6");
+  });
+
+  test("raw entries left by older versions are finished in the background", async () => {
+    const { space, cover } = await setup();
+    const raw = new Uint8Array(await sharp({ create: { width: 128, height: 128, channels: 3, background: "#e6e6e6" } })
+      .composite([{ input: await sharp({ create: { width: 64, height: 64, channels: 3, background: "#2050c0" } }).png().toBuffer(), top: 32, left: 32 }])
+      .jpeg()
+      .toBuffer());
+    const rawHash = sha256(raw);
+    await srv.services.blobs.put(rawHash, raw, "image/jpeg");
+    srv.services.blobs.link(space, rawHash);
+    srv.services.records.write(space, "recipe", RID, { cutouts: [{ source: cover, method: "ai", status: "raw", hash: null, raw: rawHash, tint: null, at: 1 }] }, { updatedBy: null });
+    expect(await svc.finishBacklog()).toBe(1);
+    expect(cutouts(space)[0]).toMatchObject({ status: "ready", raw: null, hash: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(await svc.finishBacklog()).toBe(0);
+  });
+
+  test("the image model is the server's (AI_IMAGE_PROVIDER), with its prices", async () => {
+    const { ana } = await setup({ AI_IMAGE_PROVIDER: "openai", OPENAI_IMAGE_PRICE_USD: "0.05" });
+    // without OpenAI's Batch API a batch costs what single images cost
+    expect((await srv.req("GET", "/v1/me/capabilities", { token: ana.token })).body.cutout).toMatchObject({ ai: true, priceUsd: 0.05, batchPriceUsd: 0.05 });
+    expect((await srv.req("PATCH", "/v1/me", { token: ana.token, body: { cutoutModel: "openai" } })).status).toBe(400);
+  });
+
+  test("not configured when the chosen provider has no key", async () => {
+    srv = makeServer({ PANKO_OPEN_SIGNUP: "true", AI_PROVIDER: "gemini", GEMINI_API_KEY: "g", AI_IMAGE_PROVIDER: "openai", AI_ACCESS_DEFAULT: "allow" }, modules);
+    const ana = await srv.register("ana@panko.test");
+    expect(ana.capabilities.cutout).toMatchObject({ ai: false, reason: "not_configured" });
   });
 
   test("only the current cover; monthly limit", async () => {
@@ -124,8 +179,8 @@ describe("batch", () => {
     expect((await srv.req("POST", "/v1/cutouts/batch", { token: ana.token, body: { items: [{ spaceId: space, recipeId: RID, source: cover }] } })).body).toMatchObject({ accepted: 0, skipped: 1 });
     srv.services.db.query("UPDATE cutout_batches SET next_poll_at = 0").run();
     await svc.tick();
-    expect(cutouts(space)[0]).toMatchObject({ status: "raw", raw: expect.stringMatching(/^[0-9a-f]{64}$/) });
-    expect(cutouts(space, RID2)[0]).toMatchObject({ status: "raw" });
+    expect(cutouts(space)[0]).toMatchObject({ status: "ready", hash: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(cutouts(space, RID2)[0]).toMatchObject({ status: "ready" });
     expect(srv.services.db.query<{ status: string }, []>("SELECT status FROM cutout_batches").all().map((b) => b.status)).toEqual(["done"]);
     expect((await srv.req("GET", "/v1/me/capabilities", { token: ana.token })).body.cutout.quota.used).toBe(2);
   });
@@ -172,5 +227,70 @@ describe("Gemini", () => {
     const res = (await m.pollBatch("batches/abc", items))!;
     expect((res.get("k1") as any).mime).toBe("image/png");
     expect(res.get("k2")).toEqual({ error: "blocked" });
+  });
+});
+
+describe("OpenAI", () => {
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64").toString("base64");
+  const src = { bytes: new Uint8Array([1, 2, 3]), mime: "image/jpeg" };
+
+  test("an edit asks for a transparent PNG, with the prompt that describes no backdrop", async () => {
+    const calls: { url: string; body: any; auth: string | null }[] = [];
+    const fetchImpl = (async (url: string, init: RequestInit) => {
+      calls.push({ url, body: JSON.parse(String(init.body)), auth: new Headers(init.headers).get("authorization") });
+      return Response.json({ data: [{ b64_json: png }] });
+    }) as unknown as typeof fetch;
+    const img = await new OpenAIImageModel("sk", "gpt-image-x", "medium", false, fetchImpl).generate(src);
+    expect(img.mime).toBe("image/png");
+    expect(calls[0]!.url).toBe("https://api.openai.com/v1/images/edits");
+    expect(calls[0]!.auth).toBe("Bearer sk");
+    expect(calls[0]!.body).toMatchObject({ model: "gpt-image-x", background: "transparent", output_format: "png", size: "1024x1024", quality: "medium", images: [{ image_url: "data:image/jpeg;base64,AQID" }] });
+    expect(calls[0]!.body.prompt).toBe(CUTOUT_PROMPT_TRANSPARENT);
+    expect(CUTOUT_PROMPT_TRANSPARENT).not.toContain("#E6E6E6");
+  });
+
+  test("without the Batch API a batch runs here, one request each", async () => {
+    let n = 0;
+    const fetchImpl = (async () => (++n === 2 ? Response.json({ error: { message: "moderation" } }, { status: 400 }) : Response.json({ data: [{ b64_json: png }] }))) as unknown as typeof fetch;
+    const m = new OpenAIImageModel("sk", "m", "low", false, fetchImpl);
+    const items = [{ key: "a", src }, { key: "b", src }, { key: "c", src }];
+    const name = await m.submitBatch(items);
+    expect(name).toStartWith("queue:");
+    let res = await m.pollBatch(name, items);
+    for (let i = 0; !res && i < 50; i++) await Bun.sleep(5), (res = await m.pollBatch(name, items));
+    expect([...res!.values()].filter((v) => "error" in v)).toEqual([{ error: "OpenAI 400: moderation" }]);
+    expect(res!.size).toBe(3);
+    // gone after a restart: the batch fails as a whole
+    expect(() => new OpenAIImageModel("sk", "m", "low", false, fetchImpl).pollBatch(name, items)).toThrow();
+  });
+
+  test("Batch API: uploads a JSONL file, creates the batch and reads the output and error files", async () => {
+    const seen: string[] = [];
+    let jsonl = "";
+    const fetchImpl = (async (url: string, init: RequestInit = {}) => {
+      seen.push(`${init.method ?? "GET"} ${url.replace("https://api.openai.com/v1/", "")}`);
+      if (url.endsWith("/files")) {
+        jsonl = await ((init.body as FormData).get("file") as Blob).text();
+        return Response.json({ id: "file-in" });
+      }
+      if (url.endsWith("/batches")) return Response.json({ id: "batch_1" });
+      if (url.endsWith("/batches/batch_1")) return Response.json(seen.filter((s) => s.endsWith("batches/batch_1")).length === 1 ? { status: "in_progress" } : { status: "completed", output_file_id: "file-out", error_file_id: "file-err" });
+      if (url.endsWith("/files/file-out/content")) return new Response(JSON.stringify({ custom_id: "a", response: { status_code: 200, body: { data: [{ b64_json: png }] } } }) + "\n");
+      if (url.endsWith("/files/file-err/content")) return new Response(JSON.stringify({ custom_id: "b", response: { status_code: 400, body: { error: { message: "bad image" } } } }) + "\n");
+      return new Response("?", { status: 404 });
+    }) as unknown as typeof fetch;
+    const m = new OpenAIImageModel("sk", "m", "low", true, fetchImpl);
+    const items = [{ key: "a", src }, { key: "b", src }, { key: "c", src }];
+    expect(await m.submitBatch(items)).toBe("openai:batch_1");
+    expect(jsonl.split("\n").map((l) => JSON.parse(l)).map((l) => [l.custom_id, l.url, l.body.background])).toEqual([
+      ["a", "/v1/images/edits", "transparent"],
+      ["b", "/v1/images/edits", "transparent"],
+      ["c", "/v1/images/edits", "transparent"],
+    ]);
+    expect(await m.pollBatch("openai:batch_1", items)).toBeNull();
+    const res = (await m.pollBatch("openai:batch_1", items))!;
+    expect((res.get("a") as any).mime).toBe("image/png");
+    expect(res.get("b")).toEqual({ error: "bad image" });
+    expect(res.get("c")).toEqual({ error: "missing from the batch output" });
   });
 });

@@ -1,22 +1,43 @@
 /**
- * AI cutouts for cutout cards (AR §4.6). The server sends a recipe's cover photo to an image model (Gemini; a local
- * fake with `AI_PROVIDER=fake`), stores the result (the dish on flat light grey, opaque) as a blob of the space and
- * writes it into the recipe's `cutouts` as `status: "raw"`. A client then makes it transparent and writes the
- * finished PNG (`status: "ready"`). One by one (`POST /v1/cutouts`) or many at half price as one Gemini Batch job
- * (`POST /v1/cutouts/batch`), polled in the background. Each image counts against a per-account monthly limit.
+ * AI cutouts for cutout cards (AR §4.6). The server sends a recipe's cover photo to the image model (Gemini
+ * or OpenAI, chosen with `AI_IMAGE_PROVIDER`; a local fake with `AI_PROVIDER=fake`), finishes the result itself (OpenAI's comes transparent; Gemini's
+ * flat light grey background is removed with the shared flood fill), stores the PNG as a blob of the space and writes
+ * it into the recipe's `cutouts` as `status: "ready"`, so no device has to be open. One by one (`POST /v1/cutouts`) or
+ * many as batch jobs (`POST /v1/cutouts/batch`), polled in the background. Each image counts against a per-account
+ * monthly limit. Older `raw` entries (finished by the apps before) are finished here in the background too.
  */
 import { Hono } from "hono";
-import { putCutout, coverHash, type CutoutEntry } from "@panko/core/domain";
+import {
+  CUTOUT_MAX_SIDE,
+  CUTOUT_MIN_COVERAGE,
+  alphaBounds,
+  alphaOf,
+  cleanEdges,
+  coverHash,
+  cutoutTint,
+  floodFillBackground,
+  judgeMask,
+  putCutout,
+  rawCutouts,
+  type CutoutEntry,
+} from "@panko/core/domain";
 import { uuidv4 } from "@panko/core/sync";
 import type { RouteModule } from "./app";
 import type { UserRow } from "./accounts";
 import { body, requireAuth, type AppEnv } from "./http";
 import { msg } from "./i18n";
-import type { Services } from "./services";
+import type { ImageModelId, Services } from "./services";
 import { HttpError, json, parseJson, sha256Hex } from "./util";
 
 export const CUTOUT_PROMPT =
   "Isolate the dish from this food photo for a recipe app. Keep the food exactly as it is: same ingredients, quantities, arrangement, colours, textures and the same plate or bowl. Do not add or remove any food or garnish. If there are several dishes, keep only the main one. If the plate, bowl, pan or the food is cut off by the frame, complete the missing part naturally so the whole dish is visible. Remove everything that is not the dish or its plate (cutlery, cloths, bags, jars, boards, other dishes, table). Zoom out as needed: the whole dish, including the complete rim of its plate or bowl, must fit inside the image, centred, with empty background on all four sides (at least a tenth of the image on each side); nothing may touch or cross the edges of the image. Keep the same camera angle and lighting, on a plain, uniform, flat light grey background (#E6E6E6) with no shadow and no texture.";
+
+/** For models that return transparency: the same, with the background left transparent (a backdrop described in
+ * the prompt would win over the transparent output). */
+export const CUTOUT_PROMPT_TRANSPARENT = CUTOUT_PROMPT.replace(
+  /Keep the same camera angle and lighting, on a plain.*$/,
+  "Keep the same camera angle and lighting. Everything around the dish must be fully transparent, with no shadow.",
+);
 
 /** Most items per batch request; larger requests are split into several batch jobs. */
 export const BATCH_MAX_ITEMS = 500;
@@ -24,12 +45,15 @@ export const BATCH_MAX_ITEMS = 500;
 const BATCH_MAX_INLINE_BYTES = 14 * 1024 * 1024;
 /** A pending AI entry older than this is considered lost and may be requested again. */
 const PENDING_STALE_MS = 10 * 60_000;
-/** Raw AI images are stored as JPEG, longest side ≤ this. */
-const RAW_MAX_SIDE = 1024;
+/** AI images are finished at this longest side. */
+const FINISH_SIDE = 1024;
+/** Requests at a time when a batch runs as single requests on the server. */
+const QUEUE_CONCURRENCY = 4;
 
 type Img = { bytes: Uint8Array; mime: string };
 type BatchItem = { key: string; spaceId: string; recipeId: string; source: string };
 type BatchResult = Map<string, Img | { error: string }>;
+type BatchRow = { id: string; user_id: string; provider_name: string; items: string; created_at: number; model: ImageModelId };
 
 export interface ImageModel {
   generate(src: Img): Promise<Img>;
@@ -119,6 +143,174 @@ export class GeminiImageModel implements ImageModel {
   }
 }
 
+// ── OpenAI (GPT Image: transparent PNG straight from the model) ──
+
+const OPENAI_ROOT = "https://api.openai.com/v1";
+
+type OpenAIImages = { data?: { b64_json?: string }[]; error?: { message?: string } };
+
+function openaiImage(res: OpenAIImages): Img {
+  const b64 = res.data?.[0]?.b64_json;
+  if (!b64) throw new Error(`no image (${res.error?.message ?? "empty"})`);
+  return { bytes: new Uint8Array(Buffer.from(b64, "base64")), mime: "image/png" };
+}
+
+export class OpenAIImageModel implements ImageModel {
+  private readonly queue: QueuedBatches;
+
+  constructor(
+    private readonly key: string,
+    private readonly model: string,
+    private readonly quality: "low" | "medium" | "high",
+    /** Through OpenAI's Batch API (half price); else a batch runs as single requests here. */
+    private readonly useBatchApi: boolean,
+    private readonly fetchImpl: typeof fetch = fetch,
+  ) {
+    this.queue = new QueuedBatches((src) => this.generate(src));
+  }
+
+  private body(src: Img) {
+    return {
+      model: this.model,
+      prompt: CUTOUT_PROMPT_TRANSPARENT,
+      images: [{ image_url: `data:${src.mime};base64,${Buffer.from(src.bytes).toString("base64")}` }],
+      background: "transparent",
+      output_format: "png",
+      size: "1024x1024",
+      quality: this.quality,
+      n: 1,
+    };
+  }
+
+  private async call(path: string, init: RequestInit = {}, raw = false): Promise<any> {
+    const headers: Record<string, string> = { Authorization: `Bearer ${this.key}` };
+    if (typeof init.body === "string") headers["Content-Type"] = "application/json";
+    const res = await this.fetchImpl(`${OPENAI_ROOT}/${path}`, { ...init, headers });
+    if (raw && res.ok) return res.text();
+    const out = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+    if (!res.ok) throw new Error(`OpenAI ${res.status}: ${out.error?.message ?? "error"}`);
+    return out;
+  }
+
+  async generate(src: Img): Promise<Img> {
+    return openaiImage((await this.call("images/edits", { method: "POST", body: JSON.stringify(this.body(src)) })) as OpenAIImages);
+  }
+
+  async submitBatch(items: { key: string; src: Img }[]): Promise<string> {
+    if (!this.useBatchApi) return this.queue.submit(items);
+    const lines = items.map((i) => JSON.stringify({ custom_id: i.key, method: "POST", url: "/v1/images/edits", body: this.body(i.src) })).join("\n");
+    const form = new FormData();
+    form.append("purpose", "batch");
+    form.append("file", new Blob([lines], { type: "application/jsonl" }), `panko-cutouts-${Date.now()}.jsonl`);
+    const file = (await this.call("files", { method: "POST", body: form })) as { id?: string };
+    if (!file.id) throw new Error("OpenAI batch: no file id");
+    const batch = (await this.call("batches", { method: "POST", body: JSON.stringify({ input_file_id: file.id, endpoint: "/v1/images/edits", completion_window: "24h" }) })) as { id?: string };
+    if (!batch.id) throw new Error("OpenAI batch: no batch id");
+    return `openai:${batch.id}`;
+  }
+
+  async pollBatch(name: string, items: { key: string }[]): Promise<BatchResult | null> {
+    if (!name.startsWith("openai:")) return this.queue.poll(name);
+    const b = (await this.call(`batches/${name.slice(7)}`)) as { status?: string; output_file_id?: string | null; error_file_id?: string | null; errors?: { data?: { message?: string }[] } };
+    if (["failed", "expired", "cancelled", "cancelling"].includes(b.status ?? "")) throw new Error(`OpenAI batch ${b.status}: ${b.errors?.data?.[0]?.message ?? ""}`);
+    if (b.status !== "completed") return null;
+    const out: BatchResult = new Map();
+    for (const id of [b.output_file_id, b.error_file_id]) {
+      if (!id) continue;
+      const text = (await this.call(`files/${id}/content`, {}, true)) as string;
+      for (const line of text.split("\n")) {
+        if (!line.trim()) continue;
+        const r = JSON.parse(line) as { custom_id?: string; response?: { status_code?: number; body?: OpenAIImages }; error?: { message?: string } | null };
+        if (!r.custom_id) continue;
+        try {
+          if (r.error || !r.response || (r.response.status_code ?? 500) >= 300) throw new Error(r.error?.message ?? r.response?.body?.error?.message ?? "error");
+          out.set(r.custom_id, openaiImage(r.response.body ?? {}));
+        } catch (e) {
+          out.set(r.custom_id, { error: (e as Error).message });
+        }
+      }
+    }
+    for (const i of items) if (!out.has(i.key)) out.set(i.key, { error: "missing from the batch output" });
+    return out;
+  }
+}
+
+/** A "batch" run here as single requests, a few at a time (models without a usable batch API). In memory: a restart
+ * loses it, and the batch then fails as a whole (its images are refunded). */
+class QueuedBatches {
+  private readonly jobs = new Map<string, { done: boolean; out: BatchResult }>();
+
+  constructor(private readonly generate: (src: Img) => Promise<Img>) {}
+
+  submit(items: { key: string; src: Img }[]): string {
+    const name = `queue:${uuidv4()}`;
+    const job = { done: false, out: new Map() as BatchResult };
+    this.jobs.set(name, job);
+    let next = 0;
+    const worker = async () => {
+      while (next < items.length) {
+        const it = items[next++]!;
+        try {
+          job.out.set(it.key, await this.generate(it.src));
+        } catch (e) {
+          job.out.set(it.key, { error: (e as Error).message });
+        }
+      }
+    };
+    void Promise.all(Array.from({ length: Math.min(QUEUE_CONCURRENCY, items.length) }, worker)).then(() => (job.done = true));
+    return name;
+  }
+
+  poll(name: string): BatchResult | null {
+    const job = this.jobs.get(name);
+    if (!job) throw new Error("the server restarted while the batch was running");
+    if (!job.done) return null;
+    this.jobs.delete(name);
+    return job.out;
+  }
+}
+
+// ── Finishing (on the server: no device has to be open) ──
+
+/**
+ * AI image → transparent PNG cropped to the dish (≤ 768 px) and its tint, as the apps do: an image that already has
+ * transparency keeps it; otherwise the flat background is removed with the shared flood fill. null only when no dish
+ * is left: an AI image whose dish touches the frame is kept (it was paid for).
+ */
+export async function finishAiImage(img: Img): Promise<{ png: Uint8Array; tint: string } | null> {
+  const sharp = ((await import("sharp")) as unknown as { default: typeof import("sharp") }).default;
+  const { data, info } = await sharp(img.bytes)
+    .rotate()
+    .resize(FINISH_SIDE, FINISH_SIDE, { fit: "inside", withoutEnlargement: true })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const w = info.width;
+  const h = info.height;
+  const px = new Uint8ClampedArray(data.buffer, data.byteOffset, data.length);
+  // transparent already when a good part of the border is see-through
+  let clear = 0;
+  for (let x = 0; x < w; x++) clear += (px[x * 4 + 3]! < 128 ? 1 : 0) + (px[((h - 1) * w + x) * 4 + 3]! < 128 ? 1 : 0);
+  for (let y = 0; y < h; y++) clear += (px[y * w * 4 + 3]! < 128 ? 1 : 0) + (px[(y * w + w - 1) * 4 + 3]! < 128 ? 1 : 0);
+  if (clear < (w + h) * 2 * 0.5 && floodFillBackground(px, w, h) < CUTOUT_MIN_COVERAGE) return null;
+  if (judgeMask(alphaOf(px, w, h), w, h) === "no_subject") return null;
+  cleanEdges(px, w, h);
+  const b = alphaBounds(px, w, h);
+  if (!b) return null;
+  const k = Math.min(1, CUTOUT_MAX_SIDE / Math.max(b.w, b.h));
+  const ow = Math.max(1, Math.round(b.w * k));
+  const oh = Math.max(1, Math.round(b.h * k));
+  const out = await sharp(Buffer.from(px.buffer, px.byteOffset, px.length), { raw: { width: w, height: h, channels: 4 } })
+    .extract({ left: b.x, top: b.y, width: b.w, height: b.h })
+    .resize(ow, oh)
+    .raw()
+    .toBuffer();
+  const tint = cutoutTint(out, ow, oh);
+  if (!tint) return null;
+  const png = await sharp(out, { raw: { width: ow, height: oh, channels: 4 } }).png().toBuffer();
+  return { png: new Uint8Array(png), tint };
+}
+
 // ── Fake (development and tests): the photo in a circle on flat grey, after a delay ──
 
 export class FakeImageModel implements ImageModel {
@@ -162,26 +354,42 @@ export class FakeImageModel implements ImageModel {
 export type CutoutRequest = { spaceId: string; recipeId: string; source: string };
 
 export class CutoutService {
-  readonly model: ImageModel | null;
+  private readonly models: Partial<Record<ImageModelId, ImageModel>>;
   private polling = false;
+  /** Older `raw` entries are looked for once per start, then finished a few per tick. */
+  private backlog: { spaceId: string; recipeId: string; entry: CutoutEntry }[] | null = null;
 
+  /** `model` (tests) stands in for every model. */
   constructor(
     private readonly s: Services,
     model?: ImageModel | null,
   ) {
     const cfg = s.config;
-    this.model =
-      model !== undefined
-        ? model
-        : cfg.aiProvider === "fake"
-          ? new FakeImageModel(cfg.aiImage.fakeDelayMs)
-          : cfg.geminiApiKey && cfg.aiImage.enabled
-            ? new GeminiImageModel(cfg.geminiApiKey, cfg.aiImage.model)
-            : null;
+    if (model !== undefined) {
+      this.models = model ? { gemini: model, openai: model } : {};
+    } else if (cfg.aiProvider === "fake") {
+      const fake = new FakeImageModel(cfg.aiImage.fakeDelayMs);
+      this.models = { gemini: fake, openai: fake };
+    } else {
+      const o = cfg.aiImage.openai;
+      this.models = {
+        ...(cfg.geminiApiKey ? { gemini: new GeminiImageModel(cfg.geminiApiKey, cfg.aiImage.model) } : {}),
+        ...(cfg.openaiApiKey ? { openai: new OpenAIImageModel(cfg.openaiApiKey, o.model, o.quality, o.batch) } : {}),
+      };
+    }
   }
 
-  private requireAi(u: UserRow) {
-    if (!this.model || !this.s.aiImage(u).enabled) throw new HttpError(403, "ai_not_allowed", msg("cutout_unavailable"));
+  /** The configured model (null: none). */
+  private current(): { id: ImageModelId; model: ImageModel } | null {
+    const id = this.s.imageModel();
+    const model = id ? this.models[id] : undefined;
+    return id && model ? { id, model } : null;
+  }
+
+  private requireAi(u: UserRow): { id: ImageModelId; model: ImageModel } {
+    const m = this.current();
+    if (!m || !this.s.aiImage(u).enabled) throw new HttpError(403, "ai_not_allowed", msg("cutout_unavailable"));
+    return m;
   }
 
   private requireQuota(u: UserRow, n: number) {
@@ -221,42 +429,49 @@ export class CutoutService {
     return { bytes: new Uint8Array(await this.s.blobs.file(hash).arrayBuffer()), mime: info?.mime ?? "image/jpeg" };
   }
 
-  /** Stores the model's image (JPEG ≤ 1024 px) as a blob of the space; returns its hash. */
-  private async storeRaw(spaceId: string, img: Img): Promise<string> {
-    const sharp = ((await import("sharp")) as unknown as { default: typeof import("sharp") }).default;
-    const bytes = new Uint8Array(await sharp(img.bytes).rotate().flatten({ background: "#e6e6e6" }).resize(RAW_MAX_SIDE, RAW_MAX_SIDE, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 92 }).toBuffer());
-    const hash = sha256Hex(bytes);
-    await this.s.blobs.put(hash, bytes, "image/jpeg");
+  /** Finishes the model's image and stores it as a blob of the space: the `ready` entry, or `failed` when no dish
+   * is left. */
+  private async finish(spaceId: string, source: string, img: Img): Promise<CutoutEntry> {
+    const done = await finishAiImage(img);
+    if (!done) return this.entry(source, "failed");
+    const hash = sha256Hex(done.png);
+    await this.s.blobs.put(hash, done.png, "image/png");
     this.s.blobs.link(spaceId, hash, this.s.now());
-    return hash;
+    return { source, method: "ai", status: "ready", hash, raw: null, tint: done.tint, at: this.s.now() };
   }
 
-  private entry(source: string, status: CutoutEntry["status"], raw: string | null = null): CutoutEntry {
-    return { source, method: "ai", status, hash: null, raw, tint: null, at: this.s.now() };
+  private entry(source: string, status: CutoutEntry["status"]): CutoutEntry {
+    return { source, method: "ai", status, hash: null, raw: null, tint: null, at: this.s.now() };
   }
 
-  /** One cover, synchronously (≈ 10–40 s with Gemini). The result is also written to the recipe for every client. */
-  async single(u: UserRow, r: CutoutRequest): Promise<{ status: "raw" | "pending" | "failed"; raw: string | null }> {
-    this.requireAi(u);
+  /** One cover, synchronously (≈ 10–60 s). The result is also written to the recipe for every client. `hash` and
+   * `tint` come with `ready`; `raw` is always null now (older servers returned an image for the app to finish). */
+  async single(u: UserRow, r: CutoutRequest): Promise<{ status: "ready" | "pending" | "failed"; raw: null; hash: string | null; tint: string | null }> {
+    const { model } = this.requireAi(u);
     const values = this.target(u, r);
     const prev = this.aiEntry(values, r.source);
-    if (prev?.status === "pending" && prev.at > this.s.now() - PENDING_STALE_MS) return { status: "pending", raw: null };
+    if (prev?.status === "pending" && prev.at > this.s.now() - PENDING_STALE_MS) return { status: "pending", raw: null, hash: null, tint: null };
     this.requireQuota(u, 1);
     this.s.limiter.hit(`cutout:${u.id}`, 30, 60_000);
     const src = (await this.source(r.spaceId, r.source))!;
     this.s.usage.addMonth(u.id, "ai_image", 1, this.s.now());
     this.writeEntry(u.id, r.spaceId, r.recipeId, this.entry(r.source, "pending"));
+    let img: Img;
     try {
-      const img = await this.model!.generate(src);
-      const raw = await this.storeRaw(r.spaceId, img);
-      this.writeEntry(u.id, r.spaceId, r.recipeId, this.entry(r.source, "raw", raw));
-      return { status: "raw", raw };
+      img = await model.generate(src);
     } catch (e) {
       this.s.log.warn(`AI cutout failed for ${r.recipeId}`, (e as Error).message);
       this.s.usage.addMonth(u.id, "ai_image", -1, this.s.now());
       this.writeEntry(u.id, r.spaceId, r.recipeId, this.entry(r.source, "failed"));
-      return { status: "failed", raw: null };
+      return { status: "failed", raw: null, hash: null, tint: null };
     }
+    // the image was made (and paid for): it counts even if no dish is left in it
+    const e = await this.finish(r.spaceId, r.source, img).catch((err) => {
+      this.s.log.warn(`AI cutout finishing failed for ${r.recipeId}`, (err as Error).message);
+      return this.entry(r.source, "failed");
+    });
+    this.writeEntry(u.id, r.spaceId, r.recipeId, e);
+    return { status: e.status === "ready" ? "ready" : "failed", raw: null, hash: e.hash, tint: e.tint };
   }
 
   /**
@@ -264,7 +479,7 @@ export class CutoutService {
    * the cover, are skipped. Every accepted item is marked `pending` in its recipe right away.
    */
   async batch(u: UserRow, items: CutoutRequest[]): Promise<{ accepted: number; skipped: number; batches: string[] }> {
-    this.requireAi(u);
+    const { id: modelId, model } = this.requireAi(u);
     const ok: (BatchItem & { src: Img })[] = [];
     let skipped = 0;
     for (const r of items) {
@@ -308,11 +523,13 @@ export class CutoutService {
     for (const chunk of chunks) {
       const t = this.s.now();
       const id = uuidv4();
-      const name = await this.model!.submitBatch(chunk.map((c) => ({ key: c.key, src: c.src })));
+      const name = await model.submitBatch(chunk.map((c) => ({ key: c.key, src: c.src })));
       const rows: BatchItem[] = chunk.map(({ key, spaceId, recipeId, source }) => ({ key, spaceId, recipeId, source }));
+      // a batch run here is checked on every tick; a provider's batch every `batchPollSec`
+      const firstPoll = name.startsWith("queue:") ? 0 : Math.min(this.s.config.aiImage.batchPollSec * 1000, this.s.config.aiImage.fakeDelayMs * 2 + 1000);
       this.s.db
-        .query("INSERT INTO cutout_batches (id, user_id, provider_name, status, items, error, created_at, updated_at, next_poll_at) VALUES (?1, ?2, ?3, 'running', ?4, NULL, ?5, ?5, ?6)")
-        .run(id, u.id, name, json(rows), t, t + Math.min(this.s.config.aiImage.batchPollSec * 1000, this.s.config.aiImage.fakeDelayMs * 2 + 1000));
+        .query("INSERT INTO cutout_batches (id, user_id, provider_name, status, items, error, created_at, updated_at, next_poll_at, model) VALUES (?1, ?2, ?3, 'running', ?4, NULL, ?5, ?5, ?6, ?7)")
+        .run(id, u.id, name, json(rows), t, t + firstPoll, modelId);
       this.s.usage.addMonth(u.id, "ai_image", chunk.length, t);
       for (const c of chunk) this.writeEntry(u.id, c.spaceId, c.recipeId, this.entry(c.source, "pending"));
       ids.push(id);
@@ -322,29 +539,60 @@ export class CutoutService {
 
   /** Polls the running batches that are due; applies finished ones. */
   async tick(): Promise<void> {
-    if (this.polling || !this.model) return;
+    if (this.polling) return;
     this.polling = true;
     try {
       const t = this.s.now();
       const due = this.s.db
-        .query<{ id: string; user_id: string; provider_name: string; items: string; created_at: number }, [number]>(
-          "SELECT id, user_id, provider_name, items, created_at FROM cutout_batches WHERE status = 'running' AND next_poll_at <= ?1 ORDER BY next_poll_at LIMIT 20",
+        .query<BatchRow, [number]>(
+          "SELECT id, user_id, provider_name, items, created_at, model FROM cutout_batches WHERE status = 'running' AND next_poll_at <= ?1 ORDER BY next_poll_at LIMIT 20",
         )
         .all(t);
       for (const b of due) await this.pollOne(b);
+      await this.finishBacklog();
     } finally {
       this.polling = false;
     }
   }
 
-  private async pollOne(b: { id: string; user_id: string; provider_name: string; items: string; created_at: number }): Promise<void> {
+  /** Finishes `raw` entries left by older versions (the apps used to finish them), a few per tick. */
+  async finishBacklog(perTick = 8): Promise<number> {
+    if (!this.backlog) {
+      this.backlog = [];
+      for (const { id: spaceId } of this.s.db.query<{ id: string }, []>("SELECT id FROM spaces").all())
+        for (const r of this.s.records.list(spaceId, "recipe"))
+          for (const entry of rawCutouts(r.values as never)) this.backlog.push({ spaceId, recipeId: r.id, entry });
+      if (this.backlog.length) this.s.log.info(`finishing ${this.backlog.length} AI cutouts left raw`);
+    }
+    let n = 0;
+    while (this.backlog.length && n < perTick) {
+      const { spaceId, recipeId, entry } = this.backlog.shift()!;
+      // still raw (an app may have finished it meanwhile)?
+      const values = this.s.records.values(spaceId, "recipe", recipeId);
+      const cur = values && !values.deleted ? this.aiEntry(values, entry.source) : undefined;
+      if (cur?.status !== "raw" || cur.raw !== entry.raw || !entry.raw) continue;
+      n++;
+      try {
+        const img = await this.source(spaceId, entry.raw);
+        if (!img) continue;
+        this.writeEntry(null, spaceId, recipeId, await this.finish(spaceId, entry.source, img));
+      } catch (e) {
+        this.s.log.warn(`finishing raw cutout of ${recipeId}`, (e as Error).message);
+      }
+    }
+    return n;
+  }
+
+  private async pollOne(b: BatchRow): Promise<void> {
     const items = parseJson<BatchItem[]>(b.items, []);
     const t = this.s.now();
     const finish = (status: "done" | "failed", error: string | null) =>
       this.s.db.query("UPDATE cutout_batches SET status = ?1, error = ?2, updated_at = ?3 WHERE id = ?4").run(status, error, this.s.now(), b.id);
     let res: BatchResult | null;
     try {
-      res = await this.model!.pollBatch(
+      const model = this.models[b.model];
+      if (!model) throw new Error(`the ${b.model} image model is no longer configured`);
+      res = await model.pollBatch(
         b.provider_name,
         items.map((i) => ({ key: i.key, src: () => this.source(i.spaceId, i.source) })),
         b.created_at,
@@ -365,8 +613,8 @@ export class CutoutService {
       const out = res.get(i.key);
       try {
         if (!out || "error" in out) throw new Error(out && "error" in out ? out.error : "missing");
-        const raw = await this.storeRaw(i.spaceId, out);
-        this.writeEntry(b.user_id, i.spaceId, i.recipeId, this.entry(i.source, "raw", raw));
+        // made (and paid for): counts even if no dish is left in it
+        this.writeEntry(b.user_id, i.spaceId, i.recipeId, await this.finish(i.spaceId, i.source, out).catch(() => this.entry(i.source, "failed")));
       } catch (e) {
         failed++;
         this.s.log.warn(`cutout batch ${b.id} item ${i.recipeId}`, (e as Error).message);

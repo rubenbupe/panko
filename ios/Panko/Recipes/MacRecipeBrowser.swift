@@ -152,7 +152,7 @@ struct MacRecipeList: View {
 
     private func grid(_ items: [Recipe]) -> some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 260), spacing: 14, alignment: .top)], spacing: cutoutRowSpacing(14)) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 260), spacing: 14, alignment: .top)], spacing: 14) {
                 ForEach(items) { recipe in
                     Button { click(recipe.id) } label: {
                         RecipeCard(recipe: recipe, height: 170, selected: showsBulkBar ? selected.contains(recipe.id) : nil,
@@ -164,7 +164,6 @@ struct MacRecipeList: View {
                 }
             }
             .environment(\.cutoutCards, true)
-            .cutoutGridRoom()
             .padding(16)
         }
         .background(Color.screenBackground)

@@ -35,6 +35,8 @@ export interface Services {
   aiLimit(user: UserRow): number | null;
   /** AI cutouts available to the user (AR §4.6). */
   aiImage(user: UserRow): { enabled: boolean; reason: Capabilities["cutout"]["reason"] };
+  /** The image model AI cutouts go to (`AI_IMAGE_PROVIDER`), null when it isn't configured (AR §4.6). */
+  imageModel(): ImageModelId | null;
   videoLimit(user: UserRow): number | null;
   /** Hooks added by other modules (import, MCP, feeds). */
   hooks: { onClose: (() => void)[]; tools: { videoTools: boolean } };
@@ -67,6 +69,7 @@ export interface Capabilities {
   };
   push: { apns: boolean; fcm: boolean; webPush: boolean; vapidPublicKey: string | null };
 }
+export type ImageModelId = "gemini" | "openai";
 type Quota = { limit: number | null; used: number; remaining: number | null; resetAt: number };
 
 export function createServices(config: Config, opts: { db?: Database; mailer?: Mailer; log?: Logger; now?: () => number; apnsTransport?: ApnsTransport } = {}): Services {
@@ -92,9 +95,19 @@ export function createServices(config: Config, opts: { db?: Database; mailer?: M
     if (config.requireEmailVerification && u.email_verified_at === null) return { enabled: false, reason: "disabled_by_default" as const };
     return { enabled: true, reason: null };
   };
+  const imageModel = (): ImageModelId | null => {
+    const id = config.aiImage.provider;
+    if (!config.aiImage.enabled) return null;
+    // the fake provider stands in for either
+    if (config.aiProvider === "fake") return id;
+    return (id === "openai" ? config.openaiApiKey : config.geminiApiKey) ? id : null;
+  };
+  const imagePrices = (id: ImageModelId) =>
+    id === "openai"
+      ? { priceUsd: config.aiImage.openai.priceUsd, batchPriceUsd: config.aiImage.openai.batchPriceUsd }
+      : { priceUsd: config.aiImage.priceUsd, batchPriceUsd: config.aiImage.batchPriceUsd };
   const aiImage = (u: UserRow) => {
-    const configured = config.aiImage.enabled && ((!!config.geminiApiKey && config.aiProvider !== "fake") || config.aiProvider === "fake");
-    if (!configured) return { enabled: false, reason: "not_configured" as const };
+    if (!imageModel()) return { enabled: false, reason: "not_configured" as const };
     return aiEnabled(u).enabled ? { enabled: true, reason: null } : { enabled: false, reason: "ai_disabled" as const };
   };
   const aiLimit = (u: UserRow) => (u.ai_daily_limit_set ? u.ai_daily_limit : config.quotaAiDaily);
@@ -117,6 +130,7 @@ export function createServices(config: Config, opts: { db?: Database; mailer?: M
     aiEnabled,
     aiLimit,
     aiImage,
+    imageModel,
     videoLimit,
     hooks: { onClose: [], tools: { videoTools: false } },
     capabilities(u) {
@@ -149,8 +163,7 @@ export function createServices(config: Config, opts: { db?: Database; mailer?: M
           return {
             ai: img.enabled,
             reason: img.reason,
-            priceUsd: config.aiImage.priceUsd,
-            batchPriceUsd: config.aiImage.batchPriceUsd,
+            ...imagePrices(config.aiImage.provider),
             quota: usage.monthlyQuota(config.aiImage.monthlyLimit, usage.usedMonth(u.id, "ai_image", t), t),
           };
         })(),
