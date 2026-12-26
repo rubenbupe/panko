@@ -63,13 +63,17 @@ private final class IslandWordmarkController: UIViewController {
         view.backgroundColor = .clear
         wordmark.isAccessibilityElement = false
         wordmark.contentMode = .scaleAspectFit
+        // Hidden and sized to nothing until it's placed: before the first layout the image view has the image's own
+        // (large) size, and opening the app from a widget showed it huge for an instant.
+        wordmark.isHidden = true
+        wordmark.frame = .zero
         view.addSubview(wordmark)
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         let bounds = view.bounds
-        guard UIDevice.current.userInterfaceIdiom == .phone, bounds.height > bounds.width,
+        guard UIDevice.current.userInterfaceIdiom == .phone, bounds.width > 0, bounds.height > bounds.width,
               let y = Self.cutoutCenterY(topInset: view.safeAreaInsets.top) else {
             wordmark.isHidden = true
             return

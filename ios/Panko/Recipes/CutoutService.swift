@@ -62,6 +62,8 @@ final class CutoutService {
     /// Changes written by the background pass and not saved yet: it saves every few recipes instead of after each
     /// one (every save refreshes the library's queries and re-renders its cards).
     @ObservationIgnored private var unsaved = 0
+    /// AI images finished at the same time.
+    private static let rawConcurrency = 3
     @ObservationIgnored private var prefsChangedAt = Date.distantPast
     /// Covers whose AI request failed in this run of the app (quota, network…): not retried automatically.
     @ObservationIgnored private var gaveUp: Set<String> = []
@@ -137,8 +139,21 @@ final class CutoutService {
         }
         guard account.isSignedIn else { return }
         // 2. AI images waiting to be made transparent.
-        for r in recipesWithCover() {
-            for e in Cutout.rawEntries(RecipeCutouts.entries(r)) where !inFlight.contains(r.id) { await finishRaw(r, e, inPass: true) }
+        // A few at a time: each one is mostly waiting (the download, then Vision off the main thread).
+        var raws: [(Recipe, Cutout.Entry)] = []
+        for r in recipesWithCover() where !inFlight.contains(r.id) {
+            for e in Cutout.rawEntries(RecipeCutouts.entries(r)) { raws.append((r, e)) }
+        }
+        var next = 0
+        await withTaskGroup(of: Void.self) { group in
+            func addNext() {
+                guard next < raws.count else { return }
+                let (r, e) = raws[next]
+                next += 1
+                group.addTask { await self.finishRaw(r, e, inPass: true) }
+            }
+            for _ in 0..<Self.rawConcurrency { addNext() }
+            while await group.next() != nil { addNext() }
         }
         // 3. One by one AI, only once a sync has run since the method changed (a batch's `pending` marks come with it),
         // and only for covers set after the method was chosen (older ones were offered in the batch).

@@ -24,6 +24,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -206,7 +209,12 @@ class CutoutService(
         }
         if (!account.state.value.signedIn) return
         // 2. AI images waiting to be made transparent.
-        for (r in writable()) for (e in Cutout.rawEntries(Cutout.parse(r.cutouts))) if (r.id !in _inFlight.value) finishRaw(r.id, e)
+        // A few at a time: each one is mostly waiting (the download, then the segmentation off the main thread).
+        // One task per recipe (its entries in turn), so two writes never race on the same recipe.
+        val raws = writable().filter { it.id !in _inFlight.value }
+            .map { r -> r.id to Cutout.rawEntries(Cutout.parse(r.cutouts)) }.filter { it.second.isNotEmpty() }
+        val permits = Semaphore(RAW_CONCURRENCY)
+        coroutineScope { for ((id, list) in raws) launch { permits.withPermit { for (e in list) finishRaw(id, e) } } }
         // 3. One by one AI, only once a sync has run since the method changed (a batch's `pending` marks come with it),
         // and only for covers set after the method was chosen (older ones were offered in the batch).
         val synced = sync.status.value.lastSyncAt > prefsChangedAt
@@ -520,6 +528,8 @@ class CutoutService(
     }
 
     companion object {
+        /** AI images finished at the same time. */
+        private const val RAW_CONCURRENCY = 3
         private const val TAG = "PankoCutout"
     }
 }
