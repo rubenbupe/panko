@@ -58,6 +58,9 @@ final class ImageCache: @unchecked Sendable {
 
     func cached(key: String, maxPixel: CGFloat) -> UIImage? { cache.object(forKey: Self.cacheKey(key, maxPixel)) }
 
+    /// Caches an image made elsewhere (e.g. a cutout card's blurred aura).
+    func put(_ image: UIImage, key: String, maxPixel: CGFloat) { cache.setObject(image, forKey: Self.cacheKey(key, maxPixel)) }
+
     /// Decodes and downsamples off the main thread (opening the app with a screen full of photos used to decode
     /// them all on the main thread at once), then caches.
     func load(key: String, maxPixel: CGFloat, data: Data) async -> UIImage? {

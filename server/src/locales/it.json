@@ -152,7 +152,10 @@
     "scope_plan:write": "Aggiungere al piano dei pasti",
     "scope_shopping:read": "Vedere la lista della spesa",
     "scope_shopping:write": "Aggiungere alla lista della spesa",
-    "scope_import": "Importare ricette tramite il server (video e pagine)"
+    "scope_import": "Importare ricette tramite il server (video e pagine)",
+    "image_quota": "Hai raggiunto il limite mensile di immagini con IA.",
+    "cutout_unavailable": "Gli scontorni con IA non sono disponibili su questo server.",
+    "cutout_not_cover": "Questa ricetta non ha quella foto di copertina."
   },
   "mail": {
     "verifySubject": "Conferma la tua email su Panko",

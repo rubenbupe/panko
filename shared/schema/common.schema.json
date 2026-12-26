@@ -213,6 +213,24 @@
         { "properties": { "url": { "type": "string" } }, "required": ["url"] }
       ]
     },
+    "cutout": {
+      "description": "Cut-out version of a recipe cover photo (the dish on a transparent background), used by the cutout card style. One entry per source photo and method; see docs/ARCHITECTURE.md §4.6.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "method", "status", "hash", "raw", "tint", "at"],
+      "properties": {
+        "source": { "description": "Hash of the photo this cutout was made from (a former or current images[0].hash).", "$ref": "#/$defs/sha256" },
+        "method": { "description": "device = on-device segmentation; ai = server image model, made transparent by a client.", "enum": ["device", "ai"] },
+        "status": {
+          "description": "ready = `hash` is the cutout; rejected = the device cutout failed the border rule or found no subject; pending = AI requested; raw = AI image in `raw`, waiting for a client to make it transparent; failed = AI or finishing failed; discarded = the user turned the cutout off for this source.",
+          "enum": ["ready", "rejected", "pending", "raw", "failed", "discarded"]
+        },
+        "hash": { "description": "PNG with alpha (status ready).", "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+        "raw": { "description": "Opaque AI image on a flat light grey background (status raw).", "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+        "tint": { "description": "Average colour of the opaque pixels, #rrggbb (status ready).", "type": ["string", "null"], "pattern": "^#[0-9a-f]{6}$" },
+        "at": { "description": "When this entry was last written.", "$ref": "#/$defs/epochMs" }
+      }
+    },
     "storedImageRef": {
       "allOf": [
         { "$ref": "#/$defs/imageRef" },

@@ -104,6 +104,37 @@ class AppPreferences(context: Context) {
     private val accentPref = string(KEY_ACCENT, DEFAULT_ACCENT)
     /** Key of [com.panko.ui.theme.AccentPalette]. */
     val accent: StateFlow<String> = accentPref.flow
+    /**
+     * Card photos and cutout method on this device (docs/ARCHITECTURE.md §4.6): shown signed out or with
+     * [cardsDeviceOnly]; signed in and synced the account's win. [cutoutMethodAtLocal]: when this device's method was
+     * chosen (ms), for the AI worker while it keeps its own settings.
+     */
+    val cardPhotosLocal = string("cards.photos", "full")
+    val cutoutMethodLocal = string("cards.cutoutMethod", "device")
+    val cutoutMethodAtLocal = Pref("cards.cutoutMethodAt", 0L, { if (contains(it)) getLong(it, 0L) else null }, { k, v -> putLong(k, v) })
+
+    /**
+     * Settings → Recipe cards (docs/ARCHITECTURE.md §4.7): this device's copy of the library cards' design, in the same
+     * JSON as the web and iOS. It mirrors what's shown (the account's design when synced); [CardDesignStore] decides.
+     */
+    val cardDesign = Pref(
+        com.panko.core.StoredCardDesign.STORAGE_KEY, com.panko.core.StoredCardDesign.DEFAULT,
+        { getString(it, null)?.let(com.panko.core.StoredCardDesign::read) },
+        { k, v -> putString(k, v.json()) },
+    )
+
+    /** A design was ever stored on this device (a fresh one leaves the account's alone). */
+    fun hasCardDesign(): Boolean = prefs.contains(com.panko.core.StoredCardDesign.STORAGE_KEY)
+
+    /** A design change the account hasn't taken yet (sent before the account's copy is adopted again). */
+    val cardDesignUnsent = bool("panko-card-design-unsent", false)
+
+    /**
+     * "Use these settings only on this device" (Settings → Recipe cards): Card photos, the cutout method and the design
+     * stay on this device; the account's are neither read nor written.
+     */
+    val cardsDeviceOnly = bool("panko-card-design-device-only", false)
+
     fun setAccent(key: String) = accentPref.set(key)
 
     /**

@@ -21,6 +21,7 @@ struct MacSettingsView: View {
                     row(.sync, "Sincronización", "arrow.triangle.2.circlepath", .blue)
                     row(.language, "Idioma", "globe", .teal)
                     row(.accent, "Color de la app", "paintpalette.fill", accent.color)
+                    row(.cards, "Tarjetas de recetas", "rectangle.grid.2x2.fill", .orange)
                 }
                 Section {
                     row(.data, "Importar / Exportar", "arrow.up.arrow.down", .orange)
@@ -72,6 +73,7 @@ struct MacSettingsView: View {
         case .data: DataSettingsView()
         case .feeds: FeedsList().navigationTitle("Feeds de Descubrir")
         case .about: AboutView()
+        case .cards: CardDesignerView()
         }
     }
 }

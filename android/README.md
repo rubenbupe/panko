@@ -18,9 +18,10 @@ One `distribution` dimension with two flavors. Shared code lives in `src/main`; 
 | | `full` | `foss` |
 |---|---|---|
 | Who ships it | the APK on GitHub releases | F-Droid ([`docs/FDROID.md`](../docs/FDROID.md)) and anyone who wants a free-software-only build |
-| Dependencies | adds Google ML Kit text recognition (Play services) and MediaPipe Tasks (prebuilt native code), plus CameraX | free software only (AndroidX, Kotlin, Coil…); no Play services, ML Kit or MediaPipe |
+| Dependencies | adds Google ML Kit text recognition and subject segmentation (Play services) and MediaPipe Tasks (prebuilt native code), plus CameraX | free software only (AndroidX, Kotlin, Coil…); no Play services, ML Kit or MediaPipe |
 | Text from photos and scanned PDFs | on the device (ML Kit), then the server's AI if the local text has no recipe | only the user's Panko server (`POST /v1/imports`, `kind: image` / `file`): needs a signed-in account whose server has AI import; otherwise the images go to the draft as photos with a notice |
 | PDFs with a text layer (Android 15+) | read on the device | read on the device |
+| Cut-out dish cards | cut out on the device (ML Kit subject segmentation, model downloaded by Play services) or by the server's AI | no on-device cutout: shows cutouts made on other devices and AI ones (made transparent with the shared flood fill) |
 | Camera hands-free in cook mode | yes (front camera, MediaPipe) | hidden; no camera permission |
 | ABIs | `arm64-v8a` (`-PpankoAbis=…` to add) | all |
 

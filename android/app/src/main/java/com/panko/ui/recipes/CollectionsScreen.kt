@@ -324,7 +324,7 @@ fun CollectionsScreen(
                         stringResource(R.string.library_all_count, visible.size),
                     )
                 }
-                recipeResults(visible, gridMode, selection, actions, onOpenRecipe, subtitle = { recipeSubtitle(it, tagNames) })
+                recipeResults(visible, gridMode, selection, actions, onOpenRecipe, subtitle = { recipeSubtitle(it, tagNames) }, cutoutCards = true)
             }
         }
     }

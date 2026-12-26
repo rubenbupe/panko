@@ -11,7 +11,7 @@ import androidx.room3.ColumnTypeConverters
         RecipeEntity::class, CollectionEntity::class, MealPlanEntryEntity::class, ShoppingItemEntity::class,
         TagEntity::class, FeedEntity::class, SyncRecordEntity::class, SpaceEntity::class, ActiveSpaceEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 @ColumnTypeConverters(Converters::class)
@@ -31,5 +31,5 @@ abstract class PankoDatabase : RoomDatabase() {
 
 private fun buildPankoDatabase(context: Context): PankoDatabase =
     Room.databaseBuilder(context.applicationContext, PankoDatabase::class.java, "panko.db")
-        .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4)
+        .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5)
         .build()

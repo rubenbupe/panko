@@ -1,0 +1,324 @@
+import Foundation
+import SwiftData
+import SwiftUI
+import PankoKit
+
+/// A recipe's `cutouts` field (docs/ARCHITECTURE.md §4.6), read from `Recipe.cutoutsData`. Writing it is an ordinary
+/// local edit: the sync stamps the changed field.
+enum RecipeCutouts {
+    nonisolated static func entries(_ r: Recipe) -> [Cutout.Entry] {
+        r.cutoutsData.isEmpty ? [] : Cutout.entries(JSONValue.parse(r.cutoutsData))
+    }
+
+    nonisolated static func readyHashes(_ r: Recipe) -> [String] {
+        r.cutoutsData.isEmpty ? [] : entries(r).filter { $0.status == "ready" }.compactMap(\.hash)
+    }
+
+    static func state(_ r: Recipe) -> Cutout.State {
+        r.cutoutsData.isEmpty ? .none : Cutout.state(entries(r), cover: r.imageHash)
+    }
+
+    static func write(_ r: Recipe, _ list: [Cutout.Entry]) {
+        let canon = list.isEmpty && r.cutoutsData.isEmpty ? "" : Cutout.json(list).canon
+        guard r.cutoutsData != canon else { return }
+        r.cutoutsData = canon
+        r.updatedAt = Date()
+    }
+
+    static func put(_ r: Recipe, _ entry: Cutout.Entry) {
+        write(r, Cutout.put(entries(r), entry, cover: r.imageHash))
+    }
+
+    /// Wall time (ms) of the last write of the recipe's photos, from the field's clock.
+    static func coverAt(_ r: Recipe) -> Int64 {
+        guard let hlc = JSONValue.parse(r.fieldClocks)?["images"]?.string, hlc.count >= 13 else { return 0 }
+        return Int64(hlc.prefix(13)) ?? 0
+    }
+
+    static var nowMs: Int64 { Int64((Date().timeIntervalSince1970 * 1000).rounded()) }
+}
+
+/// Makes and keeps the cutouts of recipe covers: on-device cutouts (Vision), finishing AI images the server left
+/// as `raw`, one-by-one AI requests for new covers, the batch offered when switching to an AI method, and the
+/// per-recipe actions (regenerate, discard).
+@MainActor
+@Observable
+final class CutoutService {
+    static let shared = CutoutService()
+
+    /// Recipes with a single AI request in flight (their cards show the "reveal" placeholder).
+    private(set) var inFlight: Set<UUID> = []
+    /// Vision foreground masks run here (nil = not tried yet).
+    private(set) var deviceAvailable: Bool?
+
+    @ObservationIgnored private var container: ModelContainer?
+    @ObservationIgnored private var timer: Task<Void, Never>?
+    @ObservationIgnored private var running = false
+    @ObservationIgnored private var prefsChangedAt = Date.distantPast
+    /// Covers whose AI request failed in this run of the app (quota, network…): not retried automatically.
+    @ObservationIgnored private var gaveUp: Set<String> = []
+    @ObservationIgnored private var aiStopped = false
+
+    private var account: AccountStore { .shared }
+
+    func attach(_ container: ModelContainer) {
+        self.container = container
+        NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.kick() }
+        }
+        kick(after: 5)
+    }
+
+    /// Runs a pass a few seconds from now (debounced).
+    func kick(after seconds: Double = 3) {
+        timer?.cancel()
+        timer = Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else { return }
+            await pass()
+        }
+    }
+
+    /// After a change of the setting (here or on another device): re-arms the AI requests.
+    func prefsChanged() {
+        prefsChangedAt = Date()
+        aiStopped = false
+        gaveUp.removeAll()
+        kick()
+    }
+
+    private var context: ModelContext? { container?.mainContext }
+
+    private func canWrite(_ r: Recipe) -> Bool {
+        guard let space = r.spaceID else { return true }
+        return account.spaces.first { $0.id == space }?.canWrite ?? false
+    }
+
+    private func recipesWithCover() -> [Recipe] {
+        guard let context else { return [] }
+        let all = (try? context.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { !$0.trashed && !$0.offSpace && $0.imageHash != nil }))) ?? []
+        return all.filter(canWrite)
+    }
+
+    // MARK: Background pass
+
+    private func pass() async {
+        guard !running, account.cardPhotos == .cutout, context != nil else { return }
+        running = true
+        defer { running = false }
+        let method = account.cutoutMethod
+        // 1. On-device cutouts of covers that don't have one.
+        if method != .ai, deviceAvailable != false {
+            for r in recipesWithCover() where Cutout.needsDevice(RecipeCutouts.entries(r), cover: r.imageHash, method: method) {
+                guard account.cardPhotos == .cutout else { return }
+                await runDevice(r)
+                if deviceAvailable == false { break }
+            }
+        }
+        guard account.isSignedIn else { return }
+        // 2. AI images waiting to be made transparent.
+        for r in recipesWithCover() {
+            for e in Cutout.rawEntries(RecipeCutouts.entries(r)) where !inFlight.contains(r.id) { await finishRaw(r, e) }
+        }
+        // 3. One by one AI, only once a sync has run since the method changed (a batch's `pending` marks come with it),
+        // and only for covers set after the method was chosen (older ones were offered in the batch).
+        let synced = (SyncEngine.shared.lastSyncAt ?? .distantPast) > prefsChangedAt
+        guard method != .device, !aiStopped, synced, account.cutoutAI == .allowed else { return }
+        let methodAt = account.cutoutMethodAt ?? Int64.max
+        for r in recipesWithCover() where r.spaceID != nil {
+            guard let cover = r.imageHash else { continue }
+            let key = "\(r.id):\(cover)"
+            guard !gaveUp.contains(key), !inFlight.contains(r.id),
+                  Cutout.needsAI(RecipeCutouts.entries(r), cover: cover, method: method, deviceAvailable: deviceAvailable != false,
+                                 coverAt: RecipeCutouts.coverAt(r), methodAt: methodAt) else { continue }
+            do {
+                if try await requestAI(r) == .failed { gaveUp.insert(key) }
+            } catch {
+                gaveUp.insert(key)
+                if let e = error as? PankoAPIError, e.status == 429 || e.status == 403 { aiStopped = true }
+                return
+            }
+        }
+    }
+
+    // MARK: Device
+
+    enum Outcome { case ready, rejected, failed, pending, unavailable }
+
+    /// Cuts out the recipe's cover on this device and writes the verdict.
+    @discardableResult
+    func runDevice(_ r: Recipe) async -> Outcome {
+        guard let cover = r.imageHash, let data = r.imageData ?? PhotoStore.data(cover) else { return .failed }
+        let result = await Task.detached(priority: .utility) { CutoutImaging.deviceCutout(data) }.value
+        guard r.imageHash == cover, !r.isDeleted else { return .failed }
+        switch result {
+        case .unavailable:
+            deviceAvailable = false
+            return .unavailable
+        case .failed:
+            RecipeCutouts.put(r, Cutout.Entry(source: cover, method: "device", status: "failed", at: RecipeCutouts.nowMs))
+            save()
+            return .failed
+        case .rejected:
+            deviceAvailable = true
+            RecipeCutouts.put(r, Cutout.Entry(source: cover, method: "device", status: "rejected", at: RecipeCutouts.nowMs))
+            save()
+            return .rejected
+        case .ready(let png, let tint):
+            deviceAvailable = true
+            let hash = PhotoStore.save(png)
+            RecipeCutouts.put(r, Cutout.Entry(source: cover, method: "device", status: "ready", hash: hash, tint: tint, at: RecipeCutouts.nowMs))
+            save()
+            return .ready
+        }
+    }
+
+    // MARK: AI
+
+    /// Asks the server for one AI cutout of the recipe's cover and finishes it here.
+    @discardableResult
+    func requestAI(_ r: Recipe) async throws -> Outcome {
+        guard let cover = r.imageHash, let space = r.spaceID, let api = account.api, !inFlight.contains(r.id) else { return .pending }
+        inFlight.insert(r.id)
+        defer { inFlight.remove(r.id) }
+        // The server reads the cover from the space's blobs: make sure it's there.
+        if SyncEngine.shared.pendingCount > 0 { await SyncEngine.shared.syncAll() }
+        let res = try await api.requestCutout(spaceId: space, recipeId: SyncEngine.idString(r.id), source: cover)
+        guard res["status"]?.string == "raw", let raw = res["raw"]?.string else {
+            return res["status"]?.string == "failed" ? .failed : .pending
+        }
+        await finishRaw(r, Cutout.Entry(source: cover, method: "ai", status: "raw", raw: raw, at: RecipeCutouts.nowMs))
+        if case .ready = RecipeCutouts.state(r) { return .ready }
+        return .failed
+    }
+
+    /// Finishes an AI entry (`raw`): writes `ready` or `failed`.
+    private func finishRaw(_ r: Recipe, _ e: Cutout.Entry) async {
+        guard let raw = e.raw else { return }
+        var bytes = PhotoStore.data(raw).flatMap { Hashing.sha256($0) == raw ? $0 : nil }
+        if bytes == nil, let space = r.spaceID, let api = account.api {
+            bytes = try? await api.getBlob(spaceId: space, hash: raw)
+        }
+        guard let bytes else { return } // not downloadable yet: the next pass tries again
+        let done = await Task.detached(priority: .utility) { CutoutImaging.finishAI(bytes) }.value
+        guard !r.isDeleted else { return }
+        if let done {
+            let hash = PhotoStore.save(done.png)
+            RecipeCutouts.put(r, Cutout.Entry(source: e.source, method: "ai", status: "ready", hash: hash, tint: done.tint, at: RecipeCutouts.nowMs))
+        } else {
+            RecipeCutouts.put(r, Cutout.Entry(source: e.source, method: "ai", status: "failed", at: RecipeCutouts.nowMs))
+        }
+        save()
+    }
+
+    // MARK: Per-recipe actions
+
+    /// "Regenerate thumbnail" with a method: device+ai falls back to AI when the device rejects the cover.
+    func regenerate(_ r: Recipe, method: Cutout.Method) async -> Outcome {
+        switch method {
+        case .device:
+            return await runDevice(r)
+        case .deviceAI:
+            let out = await runDevice(r)
+            if out == .ready || account.cutoutAI != .allowed { return out }
+            return (try? await requestAI(r)) ?? .failed
+        case .ai:
+            return (try? await requestAI(r)) ?? .failed
+        }
+    }
+
+    /// "Discard cutout": the cover goes back to the photo card and isn't cut out again automatically.
+    func discard(_ r: Recipe) {
+        guard let cover = r.imageHash else { return }
+        RecipeCutouts.write(r, Cutout.discard(RecipeCutouts.entries(r), source: cover, cover: cover, now: RecipeCutouts.nowMs))
+        save()
+    }
+
+    /// Methods offered by "Regenerate thumbnail" (AI only when allowed; device only where Vision runs).
+    var regenerateMethods: [Cutout.Method] {
+        var out: [Cutout.Method] = deviceAvailable == false ? [] : [.device]
+        if account.cutoutAI == .allowed { out += deviceAvailable == false ? [.ai] : [.deviceAI, .ai] }
+        return out
+    }
+
+    // MARK: Batch when switching to an AI method
+
+    struct BatchItem { let spaceID: String; let recipeID: String; let source: String }
+
+    /// Covers of every space the user can edit that would go to the AI in a batch for `method`.
+    func planBatch(_ method: Cutout.Method) -> [BatchItem] {
+        recipesWithCover().compactMap { r in
+            guard let space = r.spaceID, let cover = r.imageHash,
+                  Cutout.needsAI(RecipeCutouts.entries(r), cover: cover, method: method, batch: true) else { return nil }
+            return BatchItem(spaceID: space, recipeID: SyncEngine.idString(r.id), source: cover)
+        }
+    }
+
+    func submitBatch(_ items: [BatchItem]) async throws -> Int {
+        guard let api = account.api else { return 0 }
+        if SyncEngine.shared.pendingCount > 0 { await SyncEngine.shared.syncAll() }
+        var accepted = 0
+        for start in stride(from: 0, to: items.count, by: 500) {
+            let chunk = items[start..<min(items.count, start + 500)].map {
+                JSONValue.object(["spaceId": .string($0.spaceID), "recipeId": .string($0.recipeID), "source": .string($0.source)])
+            }
+            accepted += try await api.requestCutoutBatch(chunk)["accepted"]?.int ?? 0
+        }
+        await SyncEngine.shared.syncAll()
+        return accepted
+    }
+
+    private func save() {
+        try? context?.save()
+    }
+}
+
+/// Recipe menu items for its cover's cutout: "Regenerate thumbnail ▸ method" and "Discard cutout". Only in cutout
+/// card mode and with a cover.
+struct CutoutMenuItems: View {
+    let recipe: Recipe
+    /// Shows a short message (the screen's toast).
+    var flash: (String) -> Void = { _ in }
+
+    var body: some View {
+        let service = CutoutService.shared
+        if AccountStore.shared.cardPhotos == .cutout, recipe.imageHash != nil {
+            Section {
+                let methods = service.regenerateMethods
+                if !methods.isEmpty {
+                    Menu {
+                        ForEach(methods, id: \.self) { m in
+                            Button(Self.title(m)) { run(m) }
+                        }
+                    } label: {
+                        Label("Regenerar miniatura", systemImage: "wand.and.stars")
+                    }
+                    .disabled(service.inFlight.contains(recipe.id))
+                }
+                if RecipeCutouts.state(recipe) != .off {
+                    Button { service.discard(recipe) } label: { Label("Descartar recorte", systemImage: "photo.badge.minus") }
+                }
+            }
+        }
+    }
+
+    static func title(_ m: Cutout.Method) -> LocalizedStringKey {
+        switch m {
+        case .device: "En este dispositivo"
+        case .deviceAI: "Dispositivo y luego IA"
+        case .ai: "Con IA"
+        }
+    }
+
+    private func run(_ m: Cutout.Method) {
+        let r = recipe
+        Task {
+            let out = await CutoutService.shared.regenerate(r, method: m)
+            switch out {
+            case .rejected: flash(String(localized: "El plato queda cortado por el borde de la foto, así que la tarjeta mantiene la foto."))
+            case .failed, .unavailable: flash(String(localized: "No se ha podido recortar el plato."))
+            default: break
+            }
+        }
+    }
+}

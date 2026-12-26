@@ -165,5 +165,12 @@
 	"recipe.transfer.move": "Mover",
 	"recipe.transfer.copy": "Copiar",
 	"recipe.transfer.moved": "{count, plural, one {Moveuse # receita a «{space}»} other {Movéronse # receitas a «{space}»}}",
-	"recipe.transfer.copied": "{count, plural, one {Copiouse # receita a «{space}»} other {Copiáronse # receitas a «{space}»}}"
+	"recipe.transfer.copied": "{count, plural, one {Copiouse # receita a «{space}»} other {Copiáronse # receitas a «{space}»}}",
+	"recipe.cutout.menu": "Rexenerar miniatura",
+	"recipe.cutout.device": "Neste dispositivo",
+	"recipe.cutout.deviceAi": "Dispositivo e logo IA",
+	"recipe.cutout.ai": "Con IA",
+	"recipe.cutout.discard": "Descartar recorte",
+	"recipe.cutout.failed": "Non se puido recortar o prato.",
+	"recipe.cutout.rejected": "O prato queda cortado polo bordo da foto, así que a tarxeta mantén a foto."
 }

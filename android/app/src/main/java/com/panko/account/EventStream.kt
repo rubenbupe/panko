@@ -117,6 +117,8 @@ class EventStream(private val account: AccountService, private val scope: Corout
             }
             "spaces" -> { runCatching { account.refreshSpaces() }; sync.requestSync(300) }
             "capabilities" -> runCatching { account.refreshCapabilities() }
+            // The account's settings changed on another device (card style, cutout method…).
+            "me" -> runCatching { account.refreshMe() }
             "import" -> {
                 val id = json["jobId"]?.jsonPrimitive?.contentOrNull ?: return
                 _imports.tryEmit(

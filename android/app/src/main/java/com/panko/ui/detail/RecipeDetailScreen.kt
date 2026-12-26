@@ -451,6 +451,7 @@ fun RecipeDetailScreen(
                 val textSizeLabel = stringResource(R.string.cook_text_size)
                 val resetSizeLabel = stringResource(R.string.cook_reset_size)
                 val keepOnLabel = stringResource(R.string.settings_keep_screen_on)
+                val cutoutItems = com.panko.ui.components.rememberCutoutMenu(recipe, snackbar)
                 PankoMenu(menuOpen, { menuOpen = false }) {
                     val close = { menuOpen = false }
                     group {
@@ -467,6 +468,7 @@ fun RecipeDetailScreen(
                         if (showRevisions) item(historyLabel, Icons.Outlined.History) { close(); onHistory?.invoke() }
                         item(foldersTagsLabel, Icons.Outlined.Sell) { close(); actions.editFoldersTags(recipe) }
                     }
+                    cutoutItems?.let { items -> group { items(this, close) } }
                     group {
                         item(tabularLabel, Icons.Outlined.TableChart) { close(); showTabular = true }
                         item(activityLabel, Icons.Outlined.BarChart) { close(); showHistory = true }

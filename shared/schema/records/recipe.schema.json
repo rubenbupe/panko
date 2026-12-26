@@ -201,6 +201,15 @@
       "uniqueItems": true,
       "maxItems": 100,
       "default": []
+    },
+    "cutouts": {
+      "description": "Cut-out covers, per source photo (docs/ARCHITECTURE.md §4.6). Derived data: clients and the server rewrite the whole list.",
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/cutout"
+      },
+      "maxItems": 12,
+      "default": []
     }
   }
 }

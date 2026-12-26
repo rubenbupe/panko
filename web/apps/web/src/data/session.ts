@@ -18,6 +18,10 @@ export type Session = {
 	isAdmin: boolean;
 	emailVerified: boolean;
 	units: "metric" | "imperial";
+	cardPhotos?: "full" | "cutout";
+	cutoutMethod?: "device" | "device+ai" | "ai";
+	cutoutMethodAt?: number;
+	cardDesign?: Record<string, unknown> | null;
 	locale: string;
 	personalSpaceId: string;
 	defaultSpaceId: string;
@@ -78,6 +82,10 @@ function sessionFromUser(u: User, deviceId: string | null): Session {
 		isAdmin: u.isAdmin,
 		emailVerified: u.emailVerified,
 		units: u.units,
+		cardPhotos: u.cardPhotos,
+		cutoutMethod: u.cutoutMethod,
+		cutoutMethodAt: u.cutoutMethodAt,
+		cardDesign: u.cardDesign,
 		locale: u.locale,
 		personalSpaceId: u.personalSpaceId,
 		defaultSpaceId: u.defaultSpaceId,

@@ -60,6 +60,22 @@ export type Uuid = string;
  * Lowercase UUID (v4 for records created by clients, v5 for deterministic ids, v7 for server entities).
  */
 export type Uuid1 = string;
+/**
+ * Hash of the photo this cutout was made from (a former or current images[0].hash).
+ */
+export type Sha2561 = string;
+/**
+ * Lowercase hex SHA-256 of a blob's content.
+ */
+export type Sha2562 = string;
+/**
+ * Lowercase hex SHA-256 of a blob's content.
+ */
+export type Sha2563 = string;
+/**
+ * When this entry was last written.
+ */
+export type EpochMs1 = number;
 
 /**
  * Recipe in a space's library. Content = Panko Recipe JSON (without tags by name or image urls) + library fields. Each top-level property is an independent LWW field with its own HLC (lists are a single field). The `default` values are used when an old record lacks a field added later.
@@ -119,6 +135,12 @@ export interface RecipeRecord {
    * @maxItems 100
    */
   tagIds: Uuid1[];
+  /**
+   * Cut-out covers, per source photo (docs/ARCHITECTURE.md §4.6). Derived data: clients and the server rewrite the whole list.
+   *
+   * @maxItems 12
+   */
+  cutouts?: Cutout[];
 }
 /**
  * Where the recipe comes from.
@@ -237,4 +259,31 @@ export interface Video {
   url: string;
   platform?: VideoPlatform1;
   durationSec?: number | null;
+}
+/**
+ * Cut-out version of a recipe cover photo (the dish on a transparent background), used by the cutout card style. One entry per source photo and method; see docs/ARCHITECTURE.md §4.6.
+ */
+export interface Cutout {
+  source: Sha2561;
+  /**
+   * device = on-device segmentation; ai = server image model, made transparent by a client.
+   */
+  method: "device" | "ai";
+  /**
+   * ready = `hash` is the cutout; rejected = the device cutout failed the border rule or found no subject; pending = AI requested; raw = AI image in `raw`, waiting for a client to make it transparent; failed = AI or finishing failed; discarded = the user turned the cutout off for this source.
+   */
+  status: "ready" | "rejected" | "pending" | "raw" | "failed" | "discarded";
+  /**
+   * PNG with alpha (status ready).
+   */
+  hash: Sha2562 | null;
+  /**
+   * Opaque AI image on a flat light grey background (status raw).
+   */
+  raw: Sha2563 | null;
+  /**
+   * Average colour of the opaque pixels, #rrggbb (status ready).
+   */
+  tint: string | null;
+  at: EpochMs1;
 }

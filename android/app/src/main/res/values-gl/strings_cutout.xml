@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cut-out dish cards (docs/ARCHITECTURE.md §4.6). values/ = Spanish; values-en/ = English. -->
+<resources>
+    <string name="settings_card_photos">Fotos das tarxetas</string>
+    <string name="settings_card_photos_description">Como se ven as receitas na grella do receitario.</string>
+    <string name="settings_card_photos_full">Foto</string>
+    <string name="settings_card_photos_cutout">Prato recortado</string>
+    <string name="settings_cutout_method">Como recortar</string>
+    <string name="settings_cutout_method_description">Como se separa o prato da foto de portada.</string>
+    <string name="settings_cutout_method_device">No dispositivo</string>
+    <string name="settings_cutout_method_device_ai">Dispositivo e logo IA</string>
+    <string name="settings_cutout_method_ai">IA</string>
+    <string name="settings_cutout_method_no_device">Este dispositivo non pode recortar fotos por si só: mostra os recortes feitos nos teus outros dispositivos e os da IA.</string>
+    <string name="settings_cutout_ai_signed_out">Os recortes con IA precisan unha conta.</string>
+    <string name="settings_cutout_ai_not_configured">Este servidor non ofrece recortes con IA.</string>
+    <string name="settings_cutout_ai_disabled">A IA non está activada na túa conta.</string>
+    <plurals name="cutout_batch_title">
+        <item quantity="one">Recortar %1$d portada con IA?</item>
+        <item quantity="other">Recortar %1$d portadas con IA?</item>
+    </plurals>
+    <string name="cutout_batch_body">Envíanse xuntas a menor prezo e poden tardar desde uns minutos ata unhas horas. Mentres, as tarxetas manteñen a súa foto.</string>
+    <string name="cutout_batch_cost">Custo aproximado: %1$s</string>
+    <string name="cutout_batch_quota">Quédanche %1$d de %2$d imaxes con IA este mes.</string>
+    <string name="cutout_batch_over">Non che quedan imaxes con IA dabondo este mes: %1$d de %2$d.</string>
+    <string name="cutout_batch_confirm">Recortar</string>
+    <plurals name="cutout_batch_sent">
+        <item quantity="one">%1$d portada enviada á IA</item>
+        <item quantity="other">%1$d portadas enviadas á IA</item>
+    </plurals>
+    <string name="cutout_batch_checking">Revisando portadas…</string>
+    <string name="cutout_regenerate">Rexenerar miniatura</string>
+    <string name="cutout_method_device">Neste dispositivo</string>
+    <string name="cutout_method_device_ai">Dispositivo e logo IA</string>
+    <string name="cutout_method_ai">Con IA</string>
+    <string name="cutout_discard">Descartar recorte</string>
+    <string name="cutout_failed">Non se puido recortar o prato.</string>
+    <string name="cutout_rejected">O prato queda cortado polo bordo da foto, así que a tarxeta mantén a foto.</string>
+    <string name="cutout_preparing">Preparando o prato</string>
+    <string name="cutout_pending">Recorte en camiño</string>
+</resources>

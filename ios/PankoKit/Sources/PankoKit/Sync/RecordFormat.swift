@@ -323,6 +323,8 @@ public enum RecordFormat {
             out["isFavorite"] = .bool(d["isFavorite"]?.bool == true)
             out["collectionIds"] = uuidList(d["collectionIds"])
             out["tagIds"] = uuidList(d["tagIds"])
+            // Only once the recipe has had a cutout: older records without the field don't read as edited.
+            if d["cutouts"] != nil { out["cutouts"] = Cutout.json(Cutout.entries(d["cutouts"])) }
         case .mealPlanEntry:
             let kind = d["kind"]?.string == "note" ? "note" : "recipe"
             let meal = d["meal"]?.string
@@ -405,6 +407,7 @@ public enum RecordFormat {
             d["isFavorite"] = v["isFavorite"] ?? false
             d["collectionIds"] = v["collectionIds"] ?? []
             d["tagIds"] = v["tagIds"] ?? []
+            if let c = v["cutouts"] { d["cutouts"] = c }
         case .mealPlanEntry:
             for k in ["day", "kind", "recipeId", "title", "servings", "sortIndex"] { d[k] = v[k] ?? .null }
             d["meal"] = v["meal"]?.string.map(JSONValue.string) ?? ""

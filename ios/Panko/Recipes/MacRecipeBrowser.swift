@@ -146,21 +146,19 @@ struct MacRecipeList: View {
 
     private func grid(_ items: [Recipe]) -> some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 260), spacing: 14, alignment: .top)], spacing: 14) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 260), spacing: 14, alignment: .top)], spacing: cutoutRowSpacing(14)) {
                 ForEach(items) { recipe in
                     Button { click(recipe.id) } label: {
-                        RecipeCard(recipe: recipe, height: 170, selected: showsBulkBar ? selected.contains(recipe.id) : nil)
-                            .overlay {
-                                if !showsBulkBar, selected.contains(recipe.id) {
-                                    RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.accentColor, lineWidth: 3)
-                                }
-                            }
+                        RecipeCard(recipe: recipe, height: 170, selected: showsBulkBar ? selected.contains(recipe.id) : nil,
+                                   ring: !showsBulkBar && selected.contains(recipe.id))
                     }
-                    .buttonStyle(.plain)
+                    .libraryCardButtonStyle()
                     .accessibilityAddTraits(selected.contains(recipe.id) ? .isSelected : [])
                     .contextMenu { RecipeContextMenuItems(recipe: recipe, sheet: $sheet, deleting: $deleting) }
                 }
             }
+            .environment(\.cutoutCards, true)
+            .cutoutGridRoom()
             .padding(16)
         }
         .background(Color.screenBackground)

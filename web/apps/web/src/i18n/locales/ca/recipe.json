@@ -165,5 +165,12 @@
 	"recipe.transfer.move": "Mou",
 	"recipe.transfer.copy": "Copia",
 	"recipe.transfer.moved": "{count, plural, one {S’ha mogut # recepta a «{space}»} other {S’han mogut # receptes a «{space}»}}",
-	"recipe.transfer.copied": "{count, plural, one {S’ha copiat # recepta a «{space}»} other {S’han copiat # receptes a «{space}»}}"
+	"recipe.transfer.copied": "{count, plural, one {S’ha copiat # recepta a «{space}»} other {S’han copiat # receptes a «{space}»}}",
+	"recipe.cutout.menu": "Regenera la miniatura",
+	"recipe.cutout.device": "En aquest dispositiu",
+	"recipe.cutout.deviceAi": "Dispositiu i després IA",
+	"recipe.cutout.ai": "Amb IA",
+	"recipe.cutout.discard": "Descarta el retall",
+	"recipe.cutout.failed": "No s’ha pogut retallar el plat.",
+	"recipe.cutout.rejected": "El plat queda tallat per la vora de la foto, així que la targeta manté la foto."
 }

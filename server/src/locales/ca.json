@@ -152,7 +152,10 @@
     "scope_plan:write": "Afegir al pla d’àpats",
     "scope_shopping:read": "Veure la llista de la compra",
     "scope_shopping:write": "Afegir a la llista de la compra",
-    "scope_import": "Importar receptes amb el servidor (vídeos i pàgines)"
+    "scope_import": "Importar receptes amb el servidor (vídeos i pàgines)",
+    "image_quota": "Has arribat al límit mensual d’imatges amb IA.",
+    "cutout_unavailable": "Els retalls amb IA no estan disponibles en aquest servidor.",
+    "cutout_not_cover": "Aquesta recepta no té aquesta foto de portada."
   },
   "mail": {
     "verifySubject": "Confirma el teu correu a Panko",

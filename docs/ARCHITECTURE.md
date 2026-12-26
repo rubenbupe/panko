@@ -357,6 +357,224 @@ vectors `shared/vectors/meal-sections.json` and `ids.json`.
 
 ---
 
+### 4.6 Cutout cards
+
+Library cards can show the cover's dish cut out of its photo, on a card whose background is the dish itself, blurred
+("aura": the plate overflows the card's top edge). Shared rules: `core/src/domain/cutout.ts` (Swift `PankoKit/Cutout.swift`, Kotlin
+`com.panko.core.Cutout`), vectors `shared/vectors/cutouts.json`.
+
+**Settings (per account).** `users.card_photos` (`full` default | `cutout`) and `users.cutout_method` (`device` |
+`device+ai` | `ai`), in `User` as `cardPhotos` / `cutoutMethod`, changed with `PATCH /v1/me`; the server then sends
+the SSE `me` event and the user's other devices refresh `GET /v1/me`. Both live in Settings → Recipe cards (§4.7),
+the one place for how cards look; a device with "Use these settings only on this device" on keeps its own copy instead
+(§4.7). Changing the method also stamps
+`users.cutout_method_at` (ms; `User.cutoutMethodAt`): covers whose `images` clock is older than it were already offered
+in the switch's batch, so step 3 below only requests newer covers one by one. Without an account they are a local
+setting.
+The AI methods are offered only with a session and `capabilities.cutout.ai`; otherwise they are disabled with a
+one-line reason. Web and the Android `foss` build have no on-device segmentation: there, `device` cutouts only come
+from other devices, and AI images are made transparent with the flood fill below.
+
+**Record.** `recipe.cutouts` (schema `common.schema.json#/$defs/cutout`, at most 12): entries `{ source, method,
+status, hash, raw, tint, at }`, one per source photo (a current or former `images[0].hash`) and method. Only the
+cover is cut out; original photos are never changed. `status`: `ready` (`hash` = PNG with alpha, cropped to the dish
+plus a 4 % margin, longest side ≤ 768 px; `tint` = average colour of the pixels with alpha ≥ 200), `rejected` (device
+cutout failed the border rule), `pending` (AI requested), `raw` (AI image in `raw`, opaque on flat grey, waiting to be
+made transparent), `failed`, `discarded` (the user turned the cutout off for that cover). Writing an entry replaces
+the one with the same source and method, and prunes to the cover's entries plus those of the 2 most recently written
+other sources (undoing a cover change restores its cutout without regenerating). The list is derived data: it is not
+part of recipe history (`REVISION_IGNORED_FIELDS`), it travels in `.panko` files with its PNGs, and its blobs
+(`hash`, `raw`) count as references for upload, export and the orphan sweep. Clients write the field only once a
+recipe has had a cutout (older records without it must not read as a local edit).
+
+**What a card shows** (`coverCutout`): the newest `ready` entry of the cover (any method) → the dish; anything else
+(no cover, `discarded`, `pending`/`raw` with a small sparkle badge, `rejected`, `failed`, none yet) → no dish. With the
+setting `full` every card is the photo card. With `cutout` every card has the chosen design (§4.7), cutout or not:
+card styles never mix in a list.
+
+**Who makes them.** A client with the setting `cutout` and editor rights works through the recipes of every space,
+one at a time, in the background:
+
+1. `raw` entries: download `raw`, make it transparent (iOS/Mac: Vision on the AI image; Android `full`: ML Kit
+   subject segmentation; web and Android `foss`: `floodFillBackground`), then judge it with the same border rule as
+   device cutouts (`judgeMask` on its alpha): a dish that still touches the frame is `failed`, and the card keeps the
+   photo. Else `ready` (and `raw: null`). Whichever client sees it first does it.
+2. `device` and `device+ai`: covers with no device entry and nothing ready (`needsDeviceCutout`) are segmented on the
+   device (iOS/Mac: `VNGenerateForegroundInstanceMaskRequest`; Android `full`: ML Kit). The full-frame mask is judged
+   by `judgeMask`: less than 2 % subject → rejected; a run of subject along any image side (within 1 % of the short
+   side) of 15 % of that side or more → rejected (dish cut off by the frame). Accepted → `ready`.
+
+   Every accepted cutout (device or AI) goes through `cleanEdges` before it is cropped: the outermost ring of the mask
+   is thinned (alpha ≤ lowest 4-neighbour alpha + 96) and the colour of the semi-transparent edge pixels (alpha < 250)
+   is replaced, 3 pixels deep, by the average of their solid neighbours. That removes halos of the old background (a
+   light ring from the AI's grey, a dark one from a table) and steps along jagged mask edges.
+3. AI one by one (`needsAiCutout`): `ai` → covers with no AI entry; `device+ai` → covers whose device cutout was
+   rejected (or with no device entry, on clients without on-device segmentation); only covers newer than
+   `cutoutMethodAt`. `POST /v1/cutouts`
+   `{ spaceId, recipeId, source }` (role ≥ editor) answers after the model (≈ 30 s) with `{ status: "raw", raw }`
+   (also written to the record, so any client can finish it), `{ status: "pending" }` when already requested, or
+   `{ status: "failed" }`. A failed AI entry is not retried automatically.
+
+**Switching to an AI method** (`device+ai` or `ai`): the app counts the covers that need AI as a batch
+(`needsAiCutout(…, { batch: true })`; in `device+ai` a client with on-device segmentation runs step 2 first) and asks
+for confirmation with the count, the approximate cost (count × `capabilities.cutout.batchPriceUsd`, shown only when the
+server sends a price) and the month's remaining images. Confirming saves the method and sends `POST /v1/cutouts/batch`
+`{ items: [{ spaceId, recipeId, source }] }` (≤ 500): the server marks them `pending` at once, submits them as Gemini
+Batch jobs (half price; split to stay under the inline size limit) and polls them (`AI_IMAGE_BATCH_POLL_SEC`); results
+arrive as `raw` entries, in minutes to hours. Cancelling keeps the previous method. With nothing to do, the method is
+saved without asking. After that, new covers go one by one (step 3).
+
+**Regenerate.** In the recipe detail menu: "Regenerate thumbnail" with a method (device, device
+then AI, AI; the AI ones only when allowed) and "Discard cutout" (writes `discarded` for the cover). While a single AI
+request of this device is in flight, its card shows the "reveal" placeholder: the original photo in a circle where the
+plate goes, with a soft shadow and an indeterminate accent arc around it; then the plate fades and scales in.
+
+**Server.** Prompt and models in `server/src/cutouts.ts`; Gemini `GEMINI_MODEL_IMAGE` with `responseModalities:
+["IMAGE"]` and a square image (`imageConfig.aspectRatio: "1:1"`); the prompt asks for the main dish only, completed
+where the photo cuts it, zoomed out so it touches no edge (at least a tenth of the image free on each side). The image is stored as a JPEG (≤ 1024 px) blob of the space. Each image counts against
+`AI_IMAGE_MONTHLY_LIMIT` per account (429 `quota_exceeded`, `details.kind = "ai_image"`); failed images are refunded.
+`capabilities.cutout` = `{ ai, reason, priceUsd, batchPriceUsd, quota }`. `AI_PROVIDER=fake` returns the photo in a
+circle on `#E6E6E6`.
+
+**Card design ("aura").** The card's background is the cutout itself (the cover photo while a reveal placeholder is
+shown): it covers a square `AURA_OVERSCAN` (30 %) larger than the card on each side (side = longest card side × 1.6,
+centred), Gaussian-blurred with σ = `AURA_BLUR` (0.08) × that side (≈ 24 px on a 190 pt card), saturated × 1.5 and
+darkened × 0.85 (`auraMatrix()`, the CSS `saturate() brightness()` matrix), clipped to the card's rounded rectangle.
+Under it, and while it loads, the card shows `auraBase(tint)`: the stored tint, 60 % into black. It is the same in light
+and dark mode (the aura carries the colour). Native clients compute the blurred aura once per image, off the main thread,
+as a 96 px square (iOS: Core Image; Android: three box blurs on premultiplied colour), cache it and scale it up: nothing
+is blurred while scrolling. The web uses a CSS `filter` on a static layer, which the browser rasterises once. The
+plate's box is inset 12 pt from each side (like the title) and always starts 34 pt above the card, so the plate sticks
+out of its top; it is square, at most as tall as the room down to 6 pt above the title. The plate is aspect-fit, centred
+and sits on the bottom of that box, just above the title (round and deep dishes stick out by the full 34 pt; wide,
+flat ones such as trays and pans less, or not at all), with a drop shadow (y 8, blur 8, black 35 %; Android draws a
+blurred silhouette computed once per cutout). Cutout cards are square, and so are photo cards in a cutout grid, so mixed
+grids stay aligned. The caption is the photo card's own (same title and meta, type, white text with its subtle shadow,
+12 pt from the sides and 11 pt from the bottom). Grids leave 34 pt of extra room above each row.
+
+### 4.7 Recipe card customiser
+
+Settings → Recipe cards lets each device choose how the library's cards look. Every style is one configuration
+(`CardDesign`) of one card; presets are named configurations. Reference implementation: web
+`state/cardDesign.ts` (model, presets, ranges, `designOverflow`), `state/cardPalette.ts` (colours),
+`parts/DesignCard.tsx` (card and geometry), `parts/CardDesigner.tsx` (screen), `features.css` (`.design-*`). iOS/Mac:
+`PankoKit/CardDesign.swift` (model, palette, geometry) and `Recipes/CardDesign*.swift`; Android:
+`com.panko.core.CardDesign` and `ui/components/DesignCards.kt`, `ui/settings/CardDesigner.kt`.
+
+**Storage.** Synced with the account by default: `users.card_design` (JSON text, ≤ 8 KB, NULL until a device uploads
+one), `User.cardDesign` (object or null; absent on older servers), saved with `PATCH /v1/me` `{ cardDesign }` (`preset`
+required, optional `design`), which sends the `me` event like Card photos. Every device also keeps a local copy (web
+`localStorage["panko-card-design"]`, iOS `UserDefaults`, Android `AppPreferences`) that always mirrors what it shows,
+so signing out or an older server keeps the last design. Same JSON everywhere: `{"preset":"<id>"}` for a preset,
+`{"preset":"custom","design":{…}}` otherwise; missing or broken → `aura`; the former `original` preset (and a custom
+design of kind photo) reads as `aura` (photo cards are now Card photos → Photo). Unknown or invalid fields take the base
+value; numbers are clamped to their range. Changing a control turns the design into `custom` unless the result equals a
+preset exactly. A control on the aura card turns it into a designed card.
+- *Migration.* When the account has no design yet (`cardDesign: null`) and this device has a stored one, the device
+  uploads it; a device with nothing stored leaves the account alone. A change that couldn't be uploaded (offline) is
+  sent before the account's copy is adopted again.
+- *"Use these settings only on this device"* (a switch shown when signed in, in both Card photos modes, off by
+  default; local flag, web `localStorage["panko-card-design-device-only"]`): it covers everything on the Recipe cards
+  screen, Card photos, the cutout method and the design. Turning it on copies what the device shows into its local
+  copy (nothing visibly changes); while on, the device shows and edits only that copy and neither reads nor uploads the
+  account's `cardPhotos`, `cutoutMethod` or `cardDesign` (the AI worker uses the local method and the local time it was
+  chosen). Off again, it adopts the account's values (and uploads its design if the account has none).
+- Card photos (`full` | `cutout`) and the cutout method are kept as §4.6 says (account), apart from the device-only
+  switch above; the design never changes them.
+
+**Fields** (base value; range): `kind` photo | aura | designed (designed); `framing` centred | closeup | side
+(centred); `size` 92 (70…150, % of the card's width); `offsetX`, `offsetY` 0 (−40…40 %); `rotation` 0 (−45…45°);
+`popOut` true; `overflow` 10 (0…30 %); `background` solid | gradient | aura (solid); `colorSource` auto | fixed (auto);
+`palette` pastel | natural | vivid | neutral (pastel); `fixedColor` #f3e6d3; `pattern` none | tablecloth | stripes |
+dots | grid (none); `patternScale` 14 (6…30 %); `patternOpacity` 0.2 (0…1); `patternFade` 76 (30…100 % of the
+height); `scheme` system | light | dark (system); `outline` false; `outlineWidth` 2 (0.5…5 %); `outlineColor` #ffffff;
+`shadow` none | soft | hard (soft); `shadowStrength` 0.6 (0…1); `align` start | center (start); `textScale` 1
+(0.85…1.3); `textColor` auto | light | dark (auto); `showServings`, `showTime`, `showCooked` true; `aspect` 1
+(0.6…1.4, width/height); `corners` none | small | medium | large (large); `border` false; `cardStyle` flat | key
+(flat).
+
+**Presets** (base plus, in this order): `aura` (default) kind aura, background aura, overflow 14 — the §4.6 card ·
+`pastel` size 88, overflow 8 · `pastelKeys` the same with cardStyle key · `closeup` framing closeup, size 121, rotation −14, overflow 14,
+scheme dark · `sticker` size 86, rotation −3, overflow 8, palette vivid, outline (2.2), shadow hard 0.5, scheme light
+· `tablecloth` gradient + tablecloth pattern (scale 14, opacity 0.2, fade 76, pastel), size 97, overflow 9, align
+center · `stickerTablecloth` the same pattern, size 92, rotation −2, overflow 10, outline 2, align center ·
+`closeupTablecloth` the same pattern, framing closeup, size 121, rotation −14, overflow 14.
+
+**Colours** (`cardPalette(tint, palette)`, OKLCH; tint = the cutout's stored tint, else #b08060; a near-grey tint
+(C < 0.02) uses hue 70, C 0.02): light = pastel L .93 C clamp(c·.9, .045, .085) | natural L .88 C clamp(c·.8, .03,
+.09) | vivid L .86 C clamp(c·1.2, .08, .14) | neutral L .95 C .008; ink = L .38 C clamp(c·1.4, .07, .14), darkened in
+steps of L .02 until contrast ≥ 4.5 on light and cream; checks L .66 C clamp(c·1.8, .1, .16); vivid L .64 C clamp(c·1.6,
+.12, .2); deep L .33 C clamp(c·1.5, .07, .13) (dark cards keep the dish's hue, not a brown). A card without a ready
+cutout has no tint: it uses `titleTint(title)` = OKLCH L .6 C .08 with hue = (Σ over the title's UTF-16 code units of
+code × (index + 1)) mod 360, the same on every platform. Out-of-gamut colours lower C until they fit sRGB. Cream #fffcf4, night
+#211f20. `designColors`: base light = fixed colour, or vivid (palette vivid), or light. Light scheme: solid → base;
+gradient → base at 0 % to cream at 78 %. Dark scheme: top = fixed mixed 40 % with night, or ink (gradient) / deep
+(solid); gradient → top to night at 79 %. Checks = fixed with L .62, or checks. Text: aura background or textColor
+light → white; dark → ink readable on the bottom colour; auto → dark scheme: title = fixed mixed 35 % with white, or
+light; meta white; light scheme: white or the readable ink, whichever contrasts more with the bottom colour. Text gets
+a soft shadow when it is white or the scheme is dark. Pattern opacity × 1.6 in dark. Patterns use the checks colour
+with period `patternScale` % of the width: tablecloth = vertical and horizontal stripes half a period wide,
+multiplied where they cross (gingham); stripes = vertical ones; dots = a disc of 22 % of the period per cell; grid =
+0.5 % lines. The pattern fades out with a vertical mask: opaque down to `fade − 40 %`, transparent at `fade`.
+
+**Geometry** (in % of the card's width; H = 100 / aspect). Inset I = 4. `top` = −overflow when `popOut`, else I.
+Corners: none 0, small 12 pt, medium 20 pt, large the app's large card radius. Caption: title (2 lines max and always
+2 lines tall, so titles and meta line up across a row; bold, 14 pt × textScale), meta (12 pt × textScale), 7 % side padding, 6.5 % bottom, 1 % gap; centred text when align center.
+- *Centred*: the plate's room runs from `top` to 1.5 % above the caption. Its height = room × (aspect a > 1 ? 1/√a :
+  1) × min(1, size / 97), its width at most min(size, 100 − I); centred on the room's middle, moved by the offsets,
+  rotated about its centre. Square and wide dishes get the same visual weight and line up.
+- *Close-up / side*: room = H − caption − 1.5, where caption is measured as if the title took two lines (so every card
+  in a row gets the same plate). maxW = 100 − 2I (close-up) or 62 (side). w = min(size, maxW), then shrunk so the
+  rotated box (w·cos + (w/a)·sin by w·sin + (w/a)·cos) fits maxW and (room − top). The box is right-aligned at
+  100 − I; close-up rests on the room's bottom, side is centred in the room (clamped between `top` and the room's
+  bottom). Then offsets and rotation.
+- The dish is never clipped by the card, at the sides or at the top; the background and pattern are clipped to the
+  card's shape. Outline (sticker): the silhouette dilated by `outlineWidth`/size of the plate's width in
+  `outlineColor`, computed once per cutout. Shadow soft: y 2.6 %, blur 3.2 %, black (0.1 + 0.35·strength); hard:
+  offset (1.4 %, 1.8 %), no blur, black (0.15 + 0.35·strength).
+
+**No cutout** (with Card photos on cut-out dish). The card keeps the whole design (size, background in the title's
+tint, text, key style, room above) and puts a rounded square where the dish would sit: the same box and position as a
+square dish (aspect 1) with the design's shadow, unscaled: the same size, the same centre (the card's horizontal
+centre, the plates' vertical centre) and the same rise above the card as the dishes; corner radius 0.8 × the card's,
+a hairline (black 8 %) inside. In it, the cover photo (aspect-fill) or,
+without a photo, the app's no-photo art (its gradient and the title's big initial). A pending cutout adds the sparkle
+badge in the card's top-right corner; a single AI request in flight adds the reveal arc around the square. The aura
+design does the same: the photo (or art) as a rounded square on the bottom of the plate's box, over its aura.
+
+**Key style** (`cardStyle: key`). The card is one of the app's raised buttons, card-sized: the same parts, press and
+timing as the accent (primary) button, in the card's own colour instead of the accent — key = the card's solid colour
+(light: the light base; dark: the top colour), ink = the palette's ink (fixed colour: L .36). Light: rim = ink 28 %
+into key (1 px outside), foot = ink 20 % into key (2 px band inside the bottom edge), pressed band = ink 18 %; lip =
+white 75 % 1 px + white 35 % 2 px soft inside the top; shadow in the key's colour (y 1 blur 2 at 40 %, y 8 blur 16
+spread −6 at 65 %). Dark: rim = key 72 % with black, foot and band = key 70 % with black, lip white 15 % / 7 %, the dark
+drop shadow (black 30 % y 1 blur 2, black 40 % y 3 blur 8 spread −4), no coloured glow. Hover (pointer devices):
+brightness 1.03 / saturation 1.08 and a deeper shadow. Pressed: the card moves 1 px down, the foot band flips to the top
+(inset 2 px) and the shadow shrinks; press 0.04 s, release 0.18 s ease-out, like the buttons. A key card never scales
+or lifts (the list's generic hover lift and press scale are off for it). All of it is inside the card or a shadow, so
+lists need no extra room.
+
+**Room above cards.** A designed design rises `designOverflow` above the card: (overflow + max(0, offsetY)) % of the
+width when `popOut`, else max(0, offsetY − I) %; aura rises 14 % (§4.6's 34 pt on a ~240 pt card); photo 0. Every
+list or grid that shows library cards (grid, folders, tags, the customiser's preview) leaves that room above each card,
+photo-fallback cards included, so rows line up and no plate is cut by the row above, the header or a scroll container.
+
+**Screen.** Settings → Recipe cards is the one place for how cards look. At the top, "Card photos": Photo | Cut-out
+dish (§4.6, account). Then a preview docked at the top while the controls scroll, on its own light or dark page (a
+light/dark switch inside it), with the three sample dishes bundled with each app, cut out (roast chicken tint #7b592a,
+4 servings, 75 min; shakshuka #6d4324, 2, 30 min, cooked 3 days ago; ramen #a8926b, 2, 40 min; CC0 photos and their
+cutouts, the same files as web `public/card-samples/`; never the user's recipes; two on phones). With Photo the preview shows photo
+cards and nothing else follows. With Cut-out dish: the cutout method (§4.6, with its batch confirmation), "Design" with
+the presets as small cards (the ramen sample in each) and
+Restore when not default; then the sections Dish (framing, size, dish leaves the card, outline, shadow), Background
+(background, colour source, palette or fixed colours, pattern) and Text and card (card style Flat | Key, alignment);
+"More options" adds position X/Y, rotation, overflow (only when the dish leaves the card), outline width/colour, shadow
+strength, pattern scale/intensity/fade, scheme, text size/colour, show servings/time/cooked, aspect, corners and
+border. Last, in both Card photos modes: signed in, the "Use these settings only on this device" switch, and a
+footnote: signed in and synced, "card photos, the cutout method and the design follow your account on all your devices;
+signed out, they're saved on this device"; device-only, "these settings are saved on this device only; your other
+devices keep following your account".
+
 ## 5. Sync
 
 ### 5.1 Model
@@ -724,7 +942,9 @@ Register errors: 403 `signup_closed`, 409 `email_taken`, 410 `invite_*`, 422 `we
 | Method and route | Auth | Request | Response |
 |---|---|---|---|
 | `GET /v1/me` | dev | — | `{ user: User, capabilities: Capabilities }` |
-| `PATCH /v1/me` | dev | `{ name?, locale?, units?, defaultSpaceId? }` | `User` |
+| `PATCH /v1/me` | dev | `{ name?, locale?, units?, defaultSpaceId?, cardPhotos?, cutoutMethod?, cardDesign? }` | `User` |
+| `POST /v1/cutouts` | dev, role≥editor | `{ spaceId, recipeId, source }` | `{ status: "raw"\|"pending"\|"failed", raw }` (§4.6) |
+| `POST /v1/cutouts/batch` | dev | `{ items: [{ spaceId, recipeId, source }] }` (≤ 500) | `{ accepted, skipped, batches }` (§4.6) |
 | `DELETE /v1/me` | dev | `{ password }` | 204; 409 `transfer_ownership_required` |
 | `GET /v1/me/capabilities` | dev | — | `Capabilities` (§6.6) |
 | `GET /v1/me/devices` | dev | — | `{ items: [Device] }` |
@@ -1018,6 +1238,7 @@ data: {"spaceId":"0193…","seq":132,"epoch":"0193…"}
 | `space` | `{ spaceId, seq, epoch }` (coalesced: at most 1 per space every 500 ms) | if `seq > cursor`: `syncSpace` (300 ms debounce) |
 | `spaces` | `{}` | refresh `GET /v1/spaces` (join/leave/role/rename/delete) |
 | `capabilities` | `{}` | refresh `GET /v1/me/capabilities` |
+| `me` | `{}` | refresh `GET /v1/me` (account settings such as the card style changed, §4.6) |
 | `import` | `{ jobId, status, stage, progress }` | update the job UI; on `done/failed` fetch `GET /v1/imports/{id}` |
 | `revoked` | `{}` | §5.10 (the server closes the stream) |
 
@@ -2258,6 +2479,9 @@ Server environment variables (defaults in parentheses). Required ones marked wit
 | `AI_PRICES_JSON` | Optional: `{"<model>": {"in": 0.10, "out": 0.50}}` in $/million, for `costUsd`. |
 | `AI_ACCESS_DEFAULT` (`deny`) | AI access for non-admins with `aiAccess=default` (§6.6). |
 | `IMPORT_QUOTA_AI_DAILY` (`50`), `IMPORT_QUOTA_VIDEO_DAILY` (`15`) | Per user and UTC day; empty = unlimited. |
+| `AI_IMAGE_ENABLED` (`true`), `GEMINI_MODEL_IMAGE` (`gemini-3.1-flash-image`), `AI_IMAGE_MONTHLY_LIMIT` (`300`) | AI cutouts (§4.6; needs `GEMINI_API_KEY`, or `AI_PROVIDER=fake`). The limit is per user and UTC month; empty = unlimited. |
+| `AI_IMAGE_PRICE_USD` (`0.067`), `AI_IMAGE_BATCH_PRICE_USD` (`0.034`) | Approximate list price of one image of the configured image model, one by one and in a batch; sent in capabilities so the apps can show an estimate. Update them when the model or Google's prices change; empty = unknown (apps show only the count). |
+| `AI_IMAGE_BATCH_POLL_SEC` (`120`), `AI_IMAGE_FAKE_DELAY_MS` (`4000`) | How often running batches are polled; the fake provider's delay. |
 | `IMPORT_CONCURRENCY` (`2`), `VIDEO_CONCURRENCY` (`1`) | |
 | `IMPORT_CACHE_TTL_DAYS` (`30`) | |
 | `FETCH_TIMEOUT_MS` (`20000`), `FETCH_MAX_BYTES` (`10485760`) | §8.4. |

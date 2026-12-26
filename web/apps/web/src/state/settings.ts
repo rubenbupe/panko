@@ -58,6 +58,11 @@ export type Settings = {
 	clipboard: boolean;
 	detectFeeds: boolean;
 	serverUrl: string;
+	/** library cards: the photo, or the dish cut out (docs/ARCHITECTURE.md §4.6). Signed in, the account's value wins */
+	cardPhotos: "full" | "cutout";
+	cutoutMethod: "device" | "device+ai" | "ai";
+	/** when this device's own method was last changed (only used with "Use these settings only on this device") */
+	cutoutMethodAt: number;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -84,6 +89,9 @@ export const DEFAULT_SETTINGS: Settings = {
 	clipboard: true,
 	detectFeeds: true,
 	serverUrl: "",
+	cardPhotos: "full",
+	cutoutMethod: "device",
+	cutoutMethodAt: 0,
 };
 
 const KEY = "panko-settings";
@@ -155,7 +163,11 @@ const subscribe = (fn: () => void) => {
 
 /** the settings and a setter, re-rendering when any of them changes */
 export function useSettings(): [Settings, (patch: Partial<Settings>) => void] {
-	const s = React.useSyncExternalStore(subscribe, () => current, () => DEFAULT_SETTINGS);
+	const s = React.useSyncExternalStore(
+		subscribe,
+		() => current,
+		() => DEFAULT_SETTINGS,
+	);
 	return [s, setSettings];
 }
 

@@ -62,6 +62,10 @@ class AppContainer(context: Context) {
     val aiImport by lazy { com.panko.account.AiImportService(account, imageStore, preferences) }
     val account by lazy { com.panko.account.AccountService(context.applicationContext, database, accountStore, syncEngine, appScope) }
     /** Server edit history of recipes (read-only; restores go through [syncEngine]). */
+    /** Cutout cards (docs/ARCHITECTURE.md §4.6). */
+    val cutouts by lazy { com.panko.cutout.CutoutService(database, imageStore, account, syncEngine, preferences, appScope) }
+    /** The library cards' design, synced with the account (docs/ARCHITECTURE.md §4.7). */
+    val cardDesigns by lazy { com.panko.data.CardDesignStore(preferences, account, appScope) }
     val revisions by lazy { com.panko.account.RecipeRevisions(account) }
     val transfer by lazy { com.panko.data.RecipeTransfer(database, imageStore, recipes, syncEngine, account) }
     val cookNotifier by lazy {
@@ -113,6 +117,8 @@ class PankoApp : Application(), SingletonImageLoader.Factory {
         container.appScope.launch {
             container.cookNotifier.start()
             container.syncEngine.start()
+            container.cutouts.start()
+            container.cardDesigns.start()
             container.mediaImport.recognizer = container.aiImport.recognizer
             com.panko.sync.SyncJobService.schedule(this@PankoApp)
             // Meal sections: loaded before the widgets draw (labels and order of the plan).

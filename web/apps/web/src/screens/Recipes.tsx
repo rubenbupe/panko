@@ -1,8 +1,6 @@
 import * as React from "react";
 import {
 	IconArrowsShuffle,
-	IconChefHat,
-	IconClock,
 	IconDots,
 	IconPencil,
 	IconTrash,
@@ -10,7 +8,6 @@ import {
 	IconList,
 	IconListCheck,
 	IconToolsKitchen2,
-	IconUsers,
 	IconX,
 } from "@tabler/icons-react";
 import {
@@ -57,7 +54,10 @@ import { useResume } from "../state/cook";
 import { FolderGrid, ResumeCard, TagFilter } from "../parts/LibraryExtras";
 import { go, href } from "../router";
 import { useApp } from "../shell/AppShell";
-import { RecipePhotoCard, RecipeThumb, relativeDay } from "../parts/common";
+import { RecipeThumb } from "../parts/common";
+import { RecipeCardView, useLibraryCards } from "../parts/DesignCard";
+import { useCardPrefs, useCutoutBusy } from "../data/cutouts";
+import { coverCutout } from "@panko/core/domain";
 import { TagIcon } from "../parts/tags";
 import { LoadMore } from "../parts/LoadMore";
 import { AddRecipeMenu } from "../parts/AddRecipeMenu";
@@ -103,6 +103,7 @@ export function Recipes({ folder, tag }: { folder?: string; tag?: string }) {
 	const mobile = useIsMobile();
 	const recipes = useRecords("recipe");
 	const session = useSession();
+	const cards = useLibraryCards();
 	const cookLog = useRecords("cookLog");
 	const folders = useCollections();
 	const tags = useTags();
@@ -268,7 +269,7 @@ export function Recipes({ folder, tag }: { folder?: string; tag?: string }) {
 						{isAll && resume && <ResumeCard resume={resume} recipes={recipes} />}
 						{isAll && recent.length > 0 && (
 							<Section title={t("library.recent")}>
-								<div className="grid grid-cols-2 gap-group md:grid-cols-4">
+								<div className={cn("grid grid-cols-2 gap-group md:grid-cols-4", cards.gridClass)} style={cards.gridStyle}>
 									{recent.map(({ recipe, cookedAt }, i) => (
 										<RecipeCard key={recipe.id} recipe={recipe} cookedAt={cookedAt} menu={menu} slot="recent" index={i} />
 									))}
@@ -330,7 +331,7 @@ export function Recipes({ folder, tag }: { folder?: string; tag?: string }) {
 									)}
 								</Empty>
 							) : view === "grid" ? (
-								<div className="grid grid-cols-2 gap-group sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]">
+								<div className={cn("grid grid-cols-2 gap-group sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]", cards.gridClass)} style={cards.gridStyle}>
 									{visible.map((r, i) => (
 										<RecipeCard key={r.id} recipe={r} sel={sel} menu={menu} slot="all" index={i} />
 									))}
@@ -413,6 +414,10 @@ function RecipeCard({
 	const on = !!sel?.selected.has(recipe.id);
 	const hero = heroStyle(recipe.id, slot);
 	const rise = riseIn(index, !!hero);
+	const prefs = useCardPrefs();
+	const cards = useLibraryCards();
+	const busy = useCutoutBusy(recipe.id);
+	const cut = prefs.cardPhotos === "cutout" && coverHash(recipe) ? coverCutout(recipe) : null;
 	return (
 		<ActionContextMenu actions={() => menu(recipe)} disabled={sel?.selecting}>
 			<a
@@ -422,35 +427,15 @@ function RecipeCard({
 				data-testid="recipe-card"
 				{...selectProps(recipe, sel, slot)}
 			>
-				<RecipePhotoCard hash={coverHash(recipe)} title={recipe.title} style={hero} className={cn(on && "ring-3 ring-accent ring-offset-2 ring-offset-surface")}>
-					{sel?.selecting && <SelectionMark selected={on} className="absolute top-2.5 right-2.5 shadow-card" />}
-					<span className="photo-caption">
-						<span className="text-clamp-2 text-sm font-bold leading-snug">{recipe.title || t("common.untitled")}</span>
-						{(servings > 0 || minutes > 0) && (
-							<span className="flex items-center gap-2 text-xs font-semibold opacity-90">
-								{servings > 0 && (
-									<span className="flex items-center gap-1">
-										<IconUsers className="size-3.5" aria-hidden="true" />
-										<span aria-hidden="true">{servings}</span>
-										<span className="sr-only">{t("library.recipe.servingsShort", { count: servings })}</span>
-									</span>
-								)}
-								{minutes > 0 && (
-									<span className="flex items-center gap-1 truncate">
-										<IconClock className="size-3.5 shrink-0" aria-hidden="true" />
-										{minutesLabel(minutes)}
-									</span>
-								)}
-							</span>
-						)}
-						{cookedAt && (
-							<span className="flex items-center gap-1 truncate text-xs font-semibold opacity-90">
-								<IconChefHat className="size-3.5 shrink-0" aria-hidden="true" />
-								{t("library.recipe.cooked", { when: relativeDay(cookedAt) })}
-							</span>
-						)}
-					</span>
-				</RecipePhotoCard>
+				<RecipeCardView
+					recipe={{ title: recipe.title, cover: coverHash(recipe), cut, busy, servings, minutes, cookedAt }}
+					design={cards.design}
+					dark={cards.dark}
+					style={hero}
+					selecting={sel?.selecting}
+					className={cn(on && "ring-3 ring-accent ring-offset-2 ring-offset-surface")}
+					overlay={sel?.selecting && <SelectionMark selected={on} className="absolute top-2.5 right-2.5 z-10 shadow-card" />}
+				/>
 			</a>
 		</ActionContextMenu>
 	);

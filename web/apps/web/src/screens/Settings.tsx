@@ -1,6 +1,7 @@
 import * as React from "react";
 import {
 	IconAdjustments,
+	IconLayoutGrid,
 	IconBell,
 	IconArrowDown,
 	IconArrowUp,
@@ -57,6 +58,7 @@ import { SyncDetails } from "../shell/AccountWidgets";
 import { AppImportDialog } from "../shell/ImportDialog";
 import { ScreenBar } from "../parts/ScreenBar";
 import { MealSectionsEditor } from "../parts/MealSectionsEditor";
+import { CardDesigner } from "../parts/CardDesigner";
 import {
 	dayTapOptions,
 	handsFreeOptions,
@@ -74,6 +76,7 @@ import { PankoMark } from "../parts/PankoLogo";
 
 const GROUPS: { id: string; label: MessageKey; icon: typeof IconAdjustments }[] = [
 	{ id: "general", label: "settings.group.general", icon: IconAdjustments },
+	{ id: "cards", label: "settings.group.cards", icon: IconLayoutGrid },
 	{ id: "ingredients", label: "settings.group.ingredients", icon: IconListDetails },
 	{ id: "plan", label: "settings.group.plan", icon: IconCalendarWeek },
 	{ id: "cooking", label: "settings.group.cook", icon: IconChefHat },
@@ -319,6 +322,10 @@ export function SettingsScreen({ section }: { section?: string }) {
 								htmlFor="set-highlights"
 								control={<Switch id="set-highlights" checked={s.smartHighlights} onCheckedChange={(v) => set({ smartHighlights: v })} />}
 							/>
+						</SettingsGroup>
+
+						<SettingsGroup id="settings-cards" title={t("settings.group.cards")} description={t("settings.cards.description")} icon={<IconLayoutGrid />}>
+							<CardDesigner />
 						</SettingsGroup>
 
 						<SettingsGroup

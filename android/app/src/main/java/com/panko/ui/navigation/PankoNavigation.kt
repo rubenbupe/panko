@@ -145,6 +145,7 @@ object Routes {
     const val SETTINGS_TABS = "settings/tabs"
     const val SETTINGS_MEAL_SECTIONS = "settings/meal-sections"
     const val SETTINGS_ICON = "settings/icon"
+    const val SETTINGS_CARDS = "settings/cards"
 
     const val COOK = "cook?ids={ids}&factor={factor}"
     const val EDITOR = "editor?id={id}&draft={draft}"
@@ -537,6 +538,7 @@ private fun PankoNavHost(
         navigation(startDestination = Routes.SETTINGS, route = Routes.G_SETTINGS) {
             composable(Routes.SETTINGS) { SettingsScreen(onOpen = { navController.navigate(it) }, onBack = { navController.popBackStack() }) }
             composable(Routes.SETTINGS_GENERAL) { GeneralSettingsScreen(onBack = { navController.popBackStack() }, onOpenMealSections = { navController.navigate(Routes.SETTINGS_MEAL_SECTIONS) }) }
+            composable(Routes.SETTINGS_CARDS) { com.panko.ui.settings.CardDesignerScreen(onBack = { navController.popBackStack() }) }
             composable(Routes.SETTINGS_ACCOUNT) {
                 com.panko.ui.settings.AccountScreen(onBack = { navController.popBackStack() }, onOpen = { navController.navigate(it) })
             }

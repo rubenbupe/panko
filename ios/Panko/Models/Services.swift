@@ -108,7 +108,7 @@ enum RecordCoding {
             "stepsText": r.stepsText, "notes": r.notes, "nutrition": r.nutrition, "rating": r.rating,
             "isFavorite": r.isFavorite, "collectionIds": r.collectionIDs.map(id), "tagIds": r.tagIDs.map(id),
             "extraImageHashes": r.extraImageHashes, "createdAt": ms(r.createdAt),
-        ]
+        ].merging(r.cutoutsData.isEmpty ? [:] : ["cutouts": (JSONValue.parse(r.cutoutsData) ?? .array([])).any]) { a, _ in a }
     }
 
     /// Runs `body` only if the remote record carries `key` (even if `null`). A missing field (record from
@@ -137,6 +137,12 @@ enum RecordCoding {
         field(d, "collectionIds") { r.collectionIDs = uuids($0) }
         field(d, "tagIds") { r.tagIDs = uuids($0) }
         field(d, "extraImageHashes") { r.extraImageHashes = strings($0) }
+        field(d, "cutouts") {
+            let v = JSONValue(any: $0)
+            // "" = the record has no `cutouts` field (older records); "[]" = it has one, now empty.
+            let canon = v.array == nil ? "" : v.canon
+            if r.cutoutsData != canon { r.cutoutsData = canon }
+        }
         field(d, "createdAt") { r.createdAt = date($0) }
     }
 
@@ -327,9 +333,10 @@ enum BackupService {
         return PankoArchive.pack(document: document.data, photos: photos, date: exportedAt)
     }
 
-    /// Photo hashes a recipe references: `images[].hash` and the steps' `imageHash`.
+    /// Photo hashes a recipe references: `images[].hash`, the steps' `imageHash` and its cutouts (`cutouts[].hash`/`raw`).
     static func photoHashes(_ recipe: [String: JSONValue]) -> [String] {
         var out = (recipe["images"]?.array ?? []).compactMap { $0["hash"]?.string?.lowercased() }
+        out += Cutout.blobs(recipe["cutouts"]).map { $0.lowercased() }
         for section in recipe["steps"]?.array ?? [] {
             for step in section["items"]?.array ?? [] {
                 if let h = step["imageHash"]?.string?.lowercased() { out.append(h) }

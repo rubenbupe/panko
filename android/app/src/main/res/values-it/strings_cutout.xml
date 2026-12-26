@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cut-out dish cards (docs/ARCHITECTURE.md §4.6). values/ = Spanish; values-en/ = English. -->
+<resources>
+    <string name="settings_card_photos">Foto delle schede</string>
+    <string name="settings_card_photos_description">Come appaiono le ricette nella griglia del ricettario.</string>
+    <string name="settings_card_photos_full">Foto</string>
+    <string name="settings_card_photos_cutout">Piatto scontornato</string>
+    <string name="settings_cutout_method">Metodo di scontorno</string>
+    <string name="settings_cutout_method_description">Come il piatto viene separato dalla foto di copertina.</string>
+    <string name="settings_cutout_method_device">Sul dispositivo</string>
+    <string name="settings_cutout_method_device_ai">Dispositivo, poi IA</string>
+    <string name="settings_cutout_method_ai">IA</string>
+    <string name="settings_cutout_method_no_device">Questo dispositivo non può scontornare le foto da solo: mostra gli scontorni fatti sugli altri tuoi dispositivi e quelli dell’IA.</string>
+    <string name="settings_cutout_ai_signed_out">Gli scontorni con IA richiedono un account.</string>
+    <string name="settings_cutout_ai_not_configured">Questo server non offre scontorni con IA.</string>
+    <string name="settings_cutout_ai_disabled">L’IA non è attiva per il tuo account.</string>
+    <plurals name="cutout_batch_title">
+        <item quantity="one">Scontornare %1$d copertina con l’IA?</item>
+        <item quantity="many">Scontornare %1$d copertine con l’IA?</item>
+        <item quantity="other">Scontornare %1$d copertine con l’IA?</item>
+    </plurals>
+    <string name="cutout_batch_body">Vengono inviate insieme a un prezzo più basso e possono richiedere da pochi minuti a qualche ora. Nel frattempo le schede mantengono la foto.</string>
+    <string name="cutout_batch_cost">Costo approssimativo: %1$s</string>
+    <string name="cutout_batch_quota">Ti restano %1$d immagini IA su %2$d questo mese.</string>
+    <string name="cutout_batch_over">Non ti restano abbastanza immagini IA questo mese: %1$d su %2$d.</string>
+    <string name="cutout_batch_confirm">Scontorna</string>
+    <plurals name="cutout_batch_sent">
+        <item quantity="one">%1$d copertina inviata all’IA</item>
+        <item quantity="many">%1$d copertine inviate all’IA</item>
+        <item quantity="other">%1$d copertine inviate all’IA</item>
+    </plurals>
+    <string name="cutout_batch_checking">Controllo delle copertine…</string>
+    <string name="cutout_regenerate">Rigenera miniatura</string>
+    <string name="cutout_method_device">Su questo dispositivo</string>
+    <string name="cutout_method_device_ai">Dispositivo, poi IA</string>
+    <string name="cutout_method_ai">Con l’IA</string>
+    <string name="cutout_discard">Elimina lo scontorno</string>
+    <string name="cutout_failed">Impossibile scontornare il piatto.</string>
+    <string name="cutout_rejected">Il piatto è tagliato dal bordo della foto, quindi la scheda mantiene la foto.</string>
+    <string name="cutout_preparing">Preparazione del piatto</string>
+    <string name="cutout_pending">Scontorno in arrivo</string>
+</resources>

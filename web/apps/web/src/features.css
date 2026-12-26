@@ -1118,3 +1118,580 @@ svg.search-row-icon {
 		animation-duration: 0.01s;
 	}
 }
+
+/* ── Cutout cards (docs/ARCHITECTURE.md §4.6): "aura", the plate overflowing the top edge ── */
+.cutout-grid {
+	/* room above each row for the plates that overflow their card */
+	--cutout-overflow: 2.125rem;
+	padding-top: var(--cutout-overflow);
+	row-gap: calc(var(--space-group, 1rem) + var(--cutout-overflow));
+}
+/* the tiles' content-visibility clips them: leave room for the plate above the card and its shadow
+   (a plain length: Chrome drops a calc() with a custom property here) */
+.cutout-grid > .recipe-tile {
+	overflow-clip-margin: 2.75rem;
+}
+.cutout-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	/* square: the plate's square box fits just above the caption */
+	aspect-ratio: 1;
+	border-radius: var(--radius-3xl);
+	corner-shape: var(--corner);
+}
+/* photo cards in a cutout grid are square too, so rows line up */
+.cutout-grid .photo-card {
+	height: auto;
+	aspect-ratio: 1;
+}
+/* the background: the cutout itself, covering the card with 30 % overscan, blurred, saturated and darkened, over the
+   darkened tint (shown while it loads); the same in light and dark mode. A static layer: the browser rasterises the
+   blur once. */
+.cutout-aura {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	corner-shape: inherit;
+	background: var(--cutout-base, #4d3a26);
+}
+.cutout-aura > span {
+	position: absolute;
+	inset: -30%;
+	background-size: cover;
+	background-position: center;
+	filter: blur(24px) saturate(1.5) brightness(0.85);
+}
+.cutout-plate {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: 1 1 0;
+	min-height: 0;
+	/* from 2.125rem above the card down to just above the title, inset like the title */
+	margin: calc(-1 * var(--cutout-overflow, 2.125rem)) 0.75rem 0.375rem;
+	pointer-events: none;
+}
+/* a square box inset like the title, on the bottom of the room from 2.125rem above the card down to the title */
+.cutout-plate > img {
+	position: absolute;
+	inset: auto 0 0;
+	width: 100%;
+	aspect-ratio: 1;
+	max-height: 100%;
+	object-fit: contain;
+	/* on the bottom of the box, just above the title, whatever the dish's shape */
+	object-position: 50% 100%;
+	filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.35));
+}
+/* no cutout: the photo (or the placeholder art) as a rounded square on the bottom of the plate's box */
+.cutout-tile {
+	position: absolute;
+	left: 50%;
+	bottom: 0;
+	height: min(100%, 9rem);
+	aspect-ratio: 1;
+	max-width: 100%;
+	translate: -50% 0;
+	overflow: hidden;
+	border-radius: 22%;
+	corner-shape: var(--corner);
+	box-shadow: 0 8px 16px rgb(0 0 0 / 0.3);
+}
+.cutout-tile > img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+/* the photo card's caption (same content, type, padding and shadow), without its dark gradient */
+.cutout-caption {
+	position: relative;
+	display: grid;
+	gap: 0.25rem;
+	padding: 0 0.75rem 0.6875rem;
+	color: var(--color-on-photo, #fff);
+	text-shadow: 0 1px 8px rgb(0 0 0 / 0.25);
+}
+/* two lines kept for every title: titles and meta line up across a row */
+.cutout-caption > :first-child {
+	min-height: 2lh;
+}
+.cutout-reveal {
+	position: relative;
+	display: grid;
+	place-items: center;
+	/* as tall as the plate (9rem), square */
+	width: min(9rem, 100%);
+	aspect-ratio: 1;
+}
+.cutout-reveal-photo {
+	width: 76%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	object-fit: cover;
+	box-shadow: 0 8px 16px rgb(0 0 0 / 0.2);
+}
+.cutout-reveal-arc {
+	position: absolute;
+	inset: 2%;
+	animation: cutout-spin 1.33s linear infinite;
+}
+.cutout-reveal-arc circle {
+	fill: none;
+	stroke: rgb(255 255 255 / 0.25);
+	stroke-width: 3;
+}
+.cutout-reveal-arc .arc {
+	stroke: var(--color-accent);
+	stroke-dasharray: 289;
+	stroke-dashoffset: 200;
+	stroke-linecap: round;
+}
+@keyframes cutout-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+.cutout-arrive {
+	animation: cutout-arrive 520ms var(--ease-spring, ease-out) both;
+}
+@keyframes cutout-arrive {
+	from {
+		opacity: 0;
+		transform: scale(0.9) translateY(6px);
+	}
+	70% {
+		opacity: 1;
+		transform: scale(1.02);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+.cutout-pending {
+	position: absolute;
+	top: 0.5rem;
+	right: 0.5rem;
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 999px;
+	background: rgb(255 255 255 / 0.92);
+	color: var(--color-accent-ink);
+	box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+}
+.cutout-pending svg {
+	width: 1rem;
+	height: 1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+	.cutout-reveal-arc,
+	.cutout-arrive {
+		animation: none;
+	}
+}
+
+/* ── Card customiser (web trial; state/cardDesign.ts, parts/DesignCard.tsx): one card, many configurations.
+   Sizes are in cqw (a share of the card's width), so every card scales alike. ── */
+/* a designed list: each card brings the room its dish rises into (.design-rise, in the card's own width), so no list
+   has to guess it; the tiles' content-visibility clip only needs room for shadows and outlines at the sides */
+.design-grid > .recipe-tile {
+	overflow-clip-margin: 1.5rem;
+}
+.design-frame {
+	display: block;
+	container-type: inline-size;
+}
+.design-rise {
+	display: block;
+}
+.design-grid .photo-card {
+	aspect-ratio: var(--design-aspect, 1);
+}
+.design-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	aspect-ratio: var(--card-aspect, 1);
+	container-type: inline-size;
+	border-radius: var(--card-radius, var(--radius-3xl));
+	corner-shape: var(--corner);
+	color: var(--card-title);
+}
+.design-bg {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	corner-shape: inherit;
+}
+.design-bg {
+	background: var(--card-bg, var(--card-base));
+}
+.design-card[data-border] > .design-bg {
+	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+.design-card[data-border][data-dark] > .design-bg {
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+/* key cards: the app's accent buttons (packages/ui tokens.css --relief-accent-*, components.css .btn-primary): the same
+   parts, press and timing, card-sized and in the card's own colour (--card-key, its deep tone --card-key-ink,
+   --card-key-rgb) instead of the accent. The rim, foot and band are gentler shares of the ink than the amber button's
+   (on a pastel the button's shares read muddy), so they carry the same visual weight. Outside the card, the rim and the
+   shadow; inside it, over the background and the pattern (the design-bg's top layer), the lit lip and the foot band.
+   Hover brightens the face and deepens the shadow; pressed, the band flips to the top and the card sinks 1px. The insets
+   live inside the card, so the lists need no extra room. */
+.design-card[data-key] {
+	--key-rim: color-mix(in oklab, var(--card-key-ink) 28%, var(--card-key));
+	--key-foot: color-mix(in oklab, var(--card-key-ink) calc(20% * var(--depth)), var(--card-key));
+	--key-band: color-mix(in oklab, var(--card-key-ink) calc(18% * var(--depth)), var(--card-key));
+	--key-lip:
+		inset 0 1px 0 rgb(255 255 255 / calc(0.75 * var(--depth) * var(--highlight))),
+		inset 0 2px 1px -1px rgb(255 255 255 / calc(0.35 * var(--depth) * var(--highlight)));
+	--key-shadow:
+		0 1px 2px rgb(var(--card-key-rgb) / calc(0.4 * var(--depth) * var(--glow-strength))),
+		0 8px 16px -6px rgb(var(--card-key-rgb) / calc(0.65 * var(--depth) * var(--glow-strength)));
+	--key-shadow-hover:
+		0 2px 4px rgb(var(--card-key-rgb) / calc(0.42 * var(--depth) * var(--glow-strength))),
+		0 12px 22px -8px rgb(var(--card-key-rgb) / calc(0.7 * var(--depth) * var(--glow-strength)));
+	--key-shadow-pressed: 0 1px 2px rgb(var(--card-key-rgb) / calc(0.2 * var(--depth) * var(--glow-strength)));
+	box-shadow:
+		0 0 0 1px var(--key-rim),
+		var(--key-shadow);
+	transition: var(--relief-ease);
+	transition-property: box-shadow, transform;
+}
+/* a key card is a button: the tile's own lift (styles.css .lift: up on hover, smaller when pressed) gives way to the
+   button's press below, so the card never changes size */
+.recipe-tile.lift:has(.design-card[data-key]),
+.recipe-tile.lift:has(.design-card[data-key]):hover,
+.recipe-tile.lift:has(.design-card[data-key]):active {
+	transform: none;
+	transition: none;
+}
+/* dark (the card's own scheme, also on a light page): the dark buttons' relief (packages/ui dark.css): the colour mixed
+   with black for the rim, foot and band, the faint lip of the dark --highlight (0.2), and the dark drop shadow instead
+   of a coloured glow */
+.design-card[data-key][data-dark] {
+	--key-rim: color-mix(in oklab, var(--card-key) 72%, black);
+	--key-foot: color-mix(in oklab, var(--card-key) calc(100% - 30% * var(--depth)), black);
+	--key-band: color-mix(in oklab, var(--card-key) calc(100% - 30% * var(--depth)), black);
+	--key-lip:
+		inset 0 1px 0 rgb(255 255 255 / calc(0.15 * var(--depth))),
+		inset 0 2px 1px -1px rgb(255 255 255 / calc(0.07 * var(--depth)));
+	--key-shadow:
+		0 1px 2px rgb(0 0 0 / calc(0.3 * var(--depth))),
+		0 3px 8px -4px rgb(0 0 0 / calc(0.4 * var(--depth)));
+	--key-shadow-hover:
+		0 1px 2px rgb(0 0 0 / calc(0.45 * var(--depth))),
+		0 6px 14px -5px rgb(0 0 0 / calc(0.55 * var(--depth)));
+	--key-shadow-pressed: 0 1px 2px rgb(0 0 0 / calc(0.3 * var(--depth)));
+}
+.design-card[data-key] > .design-bg {
+	transition: filter var(--relief-ease);
+}
+.design-card[data-key] > .design-bg::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	corner-shape: inherit;
+	pointer-events: none;
+	box-shadow:
+		var(--key-lip),
+		inset 0 -2px 0 var(--key-foot);
+}
+@media (hover: hover) {
+	.recipe-tile:hover .design-card[data-key] {
+		box-shadow:
+			0 0 0 1px var(--key-rim),
+			var(--key-shadow-hover);
+	}
+	.recipe-tile:hover .design-card[data-key] > .design-bg {
+		filter: brightness(1.03) saturate(1.08);
+	}
+}
+.recipe-tile:active .design-card[data-key] {
+	transform: translateY(1px);
+	transition-duration: var(--relief-press-ease);
+	box-shadow:
+		0 0 0 1px var(--key-rim),
+		var(--key-shadow-pressed);
+}
+.recipe-tile:active .design-card[data-key] > .design-bg::after {
+	box-shadow: inset 0 2px 0 var(--key-band);
+}
+.design-aura {
+	position: absolute;
+	inset: -30%;
+	background-size: cover;
+	background-position: center;
+	filter: blur(24px) saturate(1.5) brightness(0.85);
+}
+/* the pattern in the dish's checks colour, fading out towards the title */
+.design-pattern {
+	--s: var(--card-pattern-size, 14cqw);
+	--c: var(--card-checks);
+	position: absolute;
+	inset: 0;
+	opacity: var(--card-pattern-opacity, 0.2);
+	mask-image: linear-gradient(to bottom, #000 0%, #000 max(0%, calc(var(--card-pattern-fade, 76%) - 40%)), transparent var(--card-pattern-fade, 76%));
+}
+/* gingham: two perpendicular stripe sets, half a period wide, multiplied where they cross */
+.design-pattern[data-pattern="tablecloth"] {
+	background-image:
+		repeating-linear-gradient(90deg, var(--c) 0 calc(var(--s) / 2), transparent calc(var(--s) / 2) var(--s)),
+		repeating-linear-gradient(0deg, var(--c) 0 calc(var(--s) / 2), transparent calc(var(--s) / 2) var(--s));
+	background-blend-mode: multiply;
+}
+.design-pattern[data-pattern="stripes"] {
+	background-image: repeating-linear-gradient(90deg, var(--c) 0 calc(var(--s) / 2), transparent calc(var(--s) / 2) var(--s));
+}
+.design-pattern[data-pattern="dots"] {
+	background-image: radial-gradient(circle, var(--c) 0 22%, transparent 24%);
+	background-size: var(--s) var(--s);
+}
+.design-pattern[data-pattern="grid"] {
+	background-image:
+		linear-gradient(90deg, var(--c) 0 0.5cqw, transparent 0.5cqw),
+		linear-gradient(0deg, var(--c) 0 0.5cqw, transparent 0.5cqw);
+	background-size: var(--s) var(--s);
+}
+/* centred: the plate rests on the title and may rise above the card (the grid leaves room for it) */
+.design-room {
+	position: relative;
+	flex: 1 1 0;
+	min-height: 0;
+	margin-bottom: 1.5cqw;
+	pointer-events: none;
+}
+.design-room > .design-plate {
+	position: absolute;
+	left: 50%;
+	width: auto;
+	object-fit: contain;
+	object-position: 50% 50%;
+	transform-origin: 50% 50%;
+}
+/* no ready cutout: the photo (or the placeholder art) as a rounded square where the dish would sit, the dish's box and
+   shadow (the plate's filter); a cutout on its way keeps the reveal arc around it */
+.design-tile {
+	display: block;
+	aspect-ratio: 1;
+	/* exactly a square dish's box (the plates' footprint): the same size, centre and overflow above the card */
+}
+.design-room > .design-tile {
+	width: auto;
+}
+.design-tile-face {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	/* the card's own corner, a step smaller, and a hairline so it sits in the card rather than on it */
+	border-radius: calc(var(--card-radius, var(--radius-3xl)) * 0.8);
+	corner-shape: var(--corner);
+	background: rgb(0 0 0 / 0.06);
+}
+.design-tile-face::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	corner-shape: inherit;
+	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+	pointer-events: none;
+}
+.design-tile-face > img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.design-tile-reveal {
+	position: absolute;
+	inset: -8%;
+}
+.design-tile-reveal > .cutout-reveal-arc {
+	inset: 0;
+}
+/* close-up and side: the dish placed in the card's coordinates, never clipped */
+.design-layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.design-layer > .design-plate {
+	position: absolute;
+	max-width: none;
+}
+.design-card[data-framing="closeup"] > .design-caption,
+.design-card[data-framing="side"] > .design-caption {
+	margin-top: auto;
+}
+.design-caption {
+	position: relative;
+	display: grid;
+	gap: 1cqw;
+	padding: 0 7cqw 6.5cqw;
+	color: var(--card-meta);
+	text-shadow: var(--card-text-shadow, none);
+}
+.design-card[data-align="center"] > .design-caption {
+	justify-items: center;
+	text-align: center;
+}
+.design-card[data-align="center"] > .design-caption > span {
+	justify-content: center;
+}
+.design-title {
+	/* two lines kept for every title, so titles start and the meta sits on the same line across a row */
+	min-height: 2lh;
+	color: var(--card-title);
+	font-size: calc(0.875rem * var(--card-text-scale, 1));
+}
+.design-meta {
+	font-size: calc(0.75rem * var(--card-text-scale, 1));
+}
+.design-meta svg {
+	width: calc(0.875rem * var(--card-text-scale, 1));
+	height: calc(0.875rem * var(--card-text-scale, 1));
+}
+.recipe-tile:focus-visible > .design-card {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 3px;
+}
+/* the customiser's preview: its own light or dark page behind the cards */
+/* the customiser's preview: docked at the top of the scroll while the controls below change it; the light/dark
+   switch sits in the room the plates overflow into */
+.design-preview-dock {
+	position: sticky;
+	/* under the page bar, like the design system's sticky parts */
+	top: var(--app-page-top, 0px);
+	z-index: 3;
+	padding: var(--space-card-sm);
+	background: var(--color-paper);
+	/* its background covers the group card's edge (an inset shadow), so it draws the card's side lines itself, and the
+	   row divider under it, also when pinned with the controls scrolling beneath */
+	box-shadow:
+		inset 1px 0 0 var(--color-line),
+		inset -1px 0 0 var(--color-line),
+		0 1px 0 var(--color-line);
+}
+/* first in the card (no note above): the card's rounded top and its top line too */
+.design-preview-dock:first-child {
+	border-radius: calc(1.25rem * var(--radius-scale)) calc(1.25rem * var(--radius-scale)) 0 0;
+	corner-shape: var(--corner);
+	box-shadow:
+		inset 1px 1px 0 var(--color-line),
+		inset -1px 0 0 var(--color-line),
+		0 1px 0 var(--color-line);
+}
+/* with Photo, the preview is the group card's last row: it closes the card's bottom corners too */
+.design-preview-dock:last-child {
+	border-bottom-left-radius: calc(1.25rem * var(--radius-scale));
+	border-bottom-right-radius: calc(1.25rem * var(--radius-scale));
+	corner-shape: var(--corner);
+	box-shadow:
+		inset 1px 0 0 var(--color-line),
+		inset -1px 0 0 var(--color-line),
+		inset 0 -1px 0 var(--color-line);
+}
+.design-preview-dock:first-child:last-child {
+	box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.design-preview {
+	position: relative;
+	border-radius: var(--radius-2xl);
+	padding: 3rem 1rem 1rem;
+	background: #f7f3ee;
+	transition: background-color 200ms;
+}
+.design-preview[data-dark] {
+	background: #161415;
+}
+.design-preview-mode {
+	position: absolute;
+	top: 0.5rem;
+	right: 0.5rem;
+	z-index: 1;
+}
+/* the designs: each one a small card of that design, its name under it; only the chosen one stands out */
+.preset-tile {
+	display: grid;
+	justify-items: center;
+	gap: 0.375rem;
+	min-width: 0;
+	border-radius: var(--radius-xl);
+	cursor: pointer;
+}
+.preset-tile:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+.preset-thumb {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	aspect-ratio: 1 / 1.3;
+	overflow: hidden;
+	width: 100%;
+	padding: 0.375rem 0.5rem 0.5rem;
+	border-radius: var(--radius-xl);
+	background: #f7f3ee;
+	box-shadow: inset 0 0 0 1px var(--color-line);
+	pointer-events: none;
+	transition: box-shadow 150ms;
+}
+.preset-thumb[data-dark] {
+	background: #161415;
+}
+/* the card at a quarter of its size, its text hidden (unreadable at that size) */
+.preset-thumb > span {
+	zoom: 0.5;
+	padding-top: 0;
+}
+.preset-thumb :is(.design-caption, .cutout-caption, .photo-caption) {
+	visibility: hidden;
+}
+.preset-tile:hover .preset-thumb {
+	box-shadow: inset 0 0 0 1px var(--color-line-strong, var(--color-line)), var(--shadow-card);
+}
+.preset-tile[aria-checked="true"] .preset-thumb {
+	box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+.preset-name {
+	max-width: 100%;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.25;
+	text-align: center;
+	color: var(--color-muted);
+}
+.preset-tile[aria-checked="true"] .preset-name {
+	color: var(--color-accent-ink);
+}
+/* a block of rows inside the customiser's card */
+.design-section {
+	padding: 1.25rem var(--space-card-sm) 0.25rem;
+	border-top: 1px solid var(--color-line);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--color-muted);
+}
+/* the scope note at the end of the designs: they're saved on this device */
+.design-footnote {
+	padding: 0 var(--space-card-sm) var(--space-card-sm);
+	font-size: 0.75rem;
+	color: var(--color-muted);
+}
+.design-more {
+	display: flex;
+	justify-content: center;
+	padding: var(--space-item);
+	border-top: 1px solid var(--color-line);
+}

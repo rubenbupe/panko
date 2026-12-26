@@ -165,5 +165,12 @@
 	"recipe.transfer.move": "Sposta",
 	"recipe.transfer.copy": "Copia",
 	"recipe.transfer.moved": "{count, plural, one {# ricetta spostata in «{space}»} other {# ricette spostate in «{space}»}}",
-	"recipe.transfer.copied": "{count, plural, one {# ricetta copiata in «{space}»} other {# ricette copiate in «{space}»}}"
+	"recipe.transfer.copied": "{count, plural, one {# ricetta copiata in «{space}»} other {# ricette copiate in «{space}»}}",
+	"recipe.cutout.menu": "Rigenera miniatura",
+	"recipe.cutout.device": "Su questo dispositivo",
+	"recipe.cutout.deviceAi": "Dispositivo, poi IA",
+	"recipe.cutout.ai": "Con l’IA",
+	"recipe.cutout.discard": "Elimina lo scontorno",
+	"recipe.cutout.failed": "Impossibile scontornare il piatto.",
+	"recipe.cutout.rejected": "Il piatto è tagliato dal bordo della foto, quindi la scheda mantiene la foto."
 }

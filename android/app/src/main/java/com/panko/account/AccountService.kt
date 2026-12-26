@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -59,6 +60,17 @@ data class Capabilities(val json: JsonObject?, val fetchedAt: Long, val signedIn
         val q = ai?.get("quota")?.jsonObject?.get(kind) as? JsonObject ?: return null
         val remaining = q["remaining"]?.jsonPrimitive?.longOrNull ?: return null
         return if (remaining <= 5) remaining to q["resetAt"]?.jsonPrimitive?.longOrNull else null
+    }
+
+    /** AI cutouts (docs/ARCHITECTURE.md §4.6): `cutout` object of the capabilities, or null (older server). */
+    val cutout: JsonObject? get() = if (signedIn) json?.get("cutout") as? JsonObject else null
+
+    /** Why AI cutouts aren't available: null = allowed; "signed_out", "not_configured" or "ai_disabled". */
+    val cutoutAiReason: String? get() {
+        if (!signedIn) return "signed_out"
+        val c = cutout ?: return "not_configured"
+        if (c["ai"]?.jsonPrimitive?.booleanOrNull == true) return null
+        return if (c["reason"]?.jsonPrimitive?.contentOrNull == "ai_disabled") "ai_disabled" else "not_configured"
     }
 
     val mcpUrl: String? get() = json?.get("mcp")?.jsonObject?.takeIf { it["enabled"]?.jsonPrimitive?.booleanOrNull == true }
@@ -310,6 +322,27 @@ class AccountService(
             units?.let { put("units", it) }
         }
         val user = guard { io { ApiJson.decodeFromJsonElement(ApiUser.serializer(), requireClient().patch("/v1/me", body)!!) } } ?: return
+        store.userJson = ApiJson.encodeToString(ApiUser.serializer(), user)
+        _state.value = _state.value.copy(user = user)
+    }
+
+    /** `PATCH /v1/me` with the card style and/or cutout method (docs/ARCHITECTURE.md §4.6). Throws on failure. */
+    suspend fun updateCardPrefs(cardPhotos: String?, cutoutMethod: String?) {
+        if (!_state.value.signedIn) return
+        val body = buildJsonObject {
+            cardPhotos?.let { put("cardPhotos", it) }
+            cutoutMethod?.let { put("cutoutMethod", it) }
+        }
+        val user = io { ApiJson.decodeFromJsonElement(ApiUser.serializer(), requireClient().patch("/v1/me", body)!!) }
+        store.userJson = ApiJson.encodeToString(ApiUser.serializer(), user)
+        _state.value = _state.value.copy(user = user)
+    }
+
+    /** `PATCH /v1/me { cardDesign }` (docs/ARCHITECTURE.md §4.7); the answer replaces the user. Throws on failure. */
+    suspend fun uploadCardDesign(value: JsonObject) {
+        if (!_state.value.signedIn) throw IllegalStateException("signed out")
+        val body = buildJsonObject { put("cardDesign", value) }
+        val user = io { ApiJson.decodeFromJsonElement(ApiUser.serializer(), requireClient().patch("/v1/me", body)!!) }
         store.userJson = ApiJson.encodeToString(ApiUser.serializer(), user)
         _state.value = _state.value.copy(user = user)
     }

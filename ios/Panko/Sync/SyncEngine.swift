@@ -715,6 +715,7 @@ final class SyncEngine {
             lastSyncAt = Date()
             defaults.set(lastSyncAt, forKey: "sync2.lastAt")
         }
+        CutoutService.shared.kick()
         if rerun {
             rerun = false
             scheduleSync(delay: 0.3)
@@ -1168,6 +1169,18 @@ final class SyncEngine {
                     NSLog("[Sync] Could not upload photo \(hash): \(error.localizedDescription)")
                 }
             }
+            // Cutout PNGs (≤ 768 px, far under the limits): uploaded as they are, never downscaled.
+            for hash in RecipeCutouts.readyHashes(r) where !uploaded.contains("\(space)|\(hash)") {
+                guard let data = localBytes(hash, recipe: nil) else { continue }
+                do {
+                    if try await !api.hasBlob(spaceId: space, hash: hash) {
+                        try await api.putBlob(spaceId: space, hash: hash, data: data, contentType: "image/png")
+                    }
+                    uploaded.insert("\(space)|\(hash)")
+                } catch {
+                    NSLog("[Sync] Could not upload cutout \(hash): \(error.localizedDescription)")
+                }
+            }
             if let photoIssue {
                 let issue = "\(Self.photoIssuePrefix): \(photoIssue)"
                 if r.syncIssue != issue { r.syncIssue = issue; changed = true }
@@ -1293,7 +1306,10 @@ final class SyncEngine {
                 // In short pieces (`StoreScan`): one fetch of the whole space held the shared store.
                 var hashes = Set<String>()
                 try? StoreScan.forEach(Recipe.self, container: container, predicate: #Predicate { !$0.trashed && $0.spaceID == space }) {
-                    for recipe in $0 where !recipe.trashed && recipe.spaceID == space { hashes.formUnion(recipe.extraImageHashes) }
+                    for recipe in $0 where !recipe.trashed && recipe.spaceID == space {
+                        hashes.formUnion(recipe.extraImageHashes)
+                        hashes.formUnion(RecipeCutouts.readyHashes(recipe))
+                    }
                 }
                 return hashes
             }
@@ -1379,7 +1395,8 @@ final class SyncEngine {
     func importRecord<T: SyncRecord>(_ r: T, values: [String: JSONValue]) {
         var v = RecordFormat.wireValues(T.kind, data: [:], updatedAt: rawNowMs(), deleted: false)
         for k in T.kind.serverFields { v.removeValue(forKey: k) }
-        let known = Set(v.keys).union(T.kind.serverFields)
+        // `cutouts` is only written once a recipe has one, so it isn't among the defaults.
+        let known = Set(v.keys).union(T.kind.serverFields).union(T.kind == .recipe ? ["cutouts"] : [])
         for (k, value) in values where known.contains(k) { v[k] = value }
         v["deleted"] = .bool(false)
         let t = clock.now(nowMs())

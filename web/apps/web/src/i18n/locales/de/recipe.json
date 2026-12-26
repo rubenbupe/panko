@@ -165,5 +165,12 @@
   "recipe.transfer.move": "Verschieben",
   "recipe.transfer.copy": "Kopieren",
   "recipe.transfer.moved": "{count, plural, one {# Rezept nach „{space}“ verschoben} other {# Rezepte nach „{space}“ verschoben}}",
-  "recipe.transfer.copied": "{count, plural, one {# Rezept nach „{space}“ kopiert} other {# Rezepte nach „{space}“ kopiert}}"
+  "recipe.transfer.copied": "{count, plural, one {# Rezept nach „{space}“ kopiert} other {# Rezepte nach „{space}“ kopiert}}",
+  "recipe.cutout.menu": "Vorschaubild neu erzeugen",
+  "recipe.cutout.device": "Auf diesem Gerät",
+  "recipe.cutout.deviceAi": "Gerät, dann KI",
+  "recipe.cutout.ai": "Mit KI",
+  "recipe.cutout.discard": "Freisteller verwerfen",
+  "recipe.cutout.failed": "Das Gericht konnte nicht freigestellt werden.",
+  "recipe.cutout.rejected": "Das Gericht wird vom Fotorand abgeschnitten, deshalb behält die Karte das Foto."
 }

@@ -51,6 +51,8 @@ final class Recipe: Syncable {
     var tagIDs: [UUID] = []
     /// Additional photos (sha256); the bytes live in `PhotoStore`.
     var extraImageHashes: [String] = []
+    /// Record field `cutouts` (docs/ARCHITECTURE.md §4.6) as canonical JSON; "" = none. See `RecipeCutouts`.
+    var cutoutsData: String = ""
     /// Local only: not synced and doesn't mark the recipe as modified.
     var lastViewedAt: Date?
     var createdAt: Date = Date()

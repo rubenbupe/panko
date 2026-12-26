@@ -289,7 +289,7 @@ fun RecipeListScreen(
                     )
                 }
             }
-            recipeResults(visible, gridMode, selection, actions, onOpenRecipe, subtitle = { recipeSubtitle(it, tagNames) })
+            recipeResults(visible, gridMode, selection, actions, onOpenRecipe, subtitle = { recipeSubtitle(it, tagNames) }, cutoutCards = true)
         }
     }
 

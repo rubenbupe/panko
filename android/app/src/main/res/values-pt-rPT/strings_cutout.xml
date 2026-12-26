@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cut-out dish cards (docs/ARCHITECTURE.md §4.6). values/ = Spanish; values-en/ = English. -->
+<resources>
+    <string name="settings_card_photos">Fotografias dos cartões</string>
+    <string name="settings_card_photos_description">Como as receitas aparecem na grelha do livro de receitas.</string>
+    <string name="settings_card_photos_full">Fotografia</string>
+    <string name="settings_card_photos_cutout">Prato recortado</string>
+    <string name="settings_cutout_method">Como recortar</string>
+    <string name="settings_cutout_method_description">Como o prato é separado da fotografia de capa.</string>
+    <string name="settings_cutout_method_device">No dispositivo</string>
+    <string name="settings_cutout_method_device_ai">Dispositivo, depois IA</string>
+    <string name="settings_cutout_method_ai">IA</string>
+    <string name="settings_cutout_method_no_device">Este dispositivo não consegue recortar fotografias sozinho: mostra os recortes feitos nos teus outros dispositivos e os da IA.</string>
+    <string name="settings_cutout_ai_signed_out">Os recortes com IA precisam de uma conta.</string>
+    <string name="settings_cutout_ai_not_configured">Este servidor não oferece recortes com IA.</string>
+    <string name="settings_cutout_ai_disabled">A IA não está ativada na tua conta.</string>
+    <plurals name="cutout_batch_title">
+        <item quantity="one">Recortar %1$d capa com IA?</item>
+        <item quantity="many">Recortar %1$d capas com IA?</item>
+        <item quantity="other">Recortar %1$d capas com IA?</item>
+    </plurals>
+    <string name="cutout_batch_body">São enviadas em conjunto a um preço mais baixo e podem demorar de alguns minutos a algumas horas. Entretanto, os cartões mantêm a fotografia.</string>
+    <string name="cutout_batch_cost">Custo aproximado: %1$s</string>
+    <string name="cutout_batch_quota">Restam-te %1$d de %2$d imagens com IA este mês.</string>
+    <string name="cutout_batch_over">Não te restam imagens com IA suficientes este mês: %1$d de %2$d.</string>
+    <string name="cutout_batch_confirm">Recortar</string>
+    <plurals name="cutout_batch_sent">
+        <item quantity="one">%1$d capa enviada para a IA</item>
+        <item quantity="many">%1$d capas enviadas para a IA</item>
+        <item quantity="other">%1$d capas enviadas para a IA</item>
+    </plurals>
+    <string name="cutout_batch_checking">A verificar capas…</string>
+    <string name="cutout_regenerate">Gerar miniatura de novo</string>
+    <string name="cutout_method_device">Neste dispositivo</string>
+    <string name="cutout_method_device_ai">Dispositivo, depois IA</string>
+    <string name="cutout_method_ai">Com IA</string>
+    <string name="cutout_discard">Descartar recorte</string>
+    <string name="cutout_failed">Não foi possível recortar o prato.</string>
+    <string name="cutout_rejected">O prato fica cortado pela margem da fotografia, por isso o cartão mantém a fotografia.</string>
+    <string name="cutout_preparing">A preparar o prato</string>
+    <string name="cutout_pending">Recorte a caminho</string>
+</resources>

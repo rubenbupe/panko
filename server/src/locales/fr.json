@@ -152,7 +152,10 @@
     "scope_plan:write": "Ajouter au planning des repas",
     "scope_shopping:read": "Voir la liste de courses",
     "scope_shopping:write": "Ajouter à la liste de courses",
-    "scope_import": "Importer des recettes via le serveur (vidéos et pages)"
+    "scope_import": "Importer des recettes via le serveur (vidéos et pages)",
+    "image_quota": "Vous avez atteint votre limite mensuelle d’images IA.",
+    "cutout_unavailable": "Les détourages par IA ne sont pas disponibles sur ce serveur.",
+    "cutout_not_cover": "Cette recette n’a pas cette photo de couverture."
   },
   "mail": {
     "verifySubject": "Confirmez votre adresse e-mail sur Panko",

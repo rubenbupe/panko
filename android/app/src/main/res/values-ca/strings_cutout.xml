@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cut-out dish cards (docs/ARCHITECTURE.md §4.6). values/ = Spanish; values-en/ = English. -->
+<resources>
+    <string name="settings_card_photos">Fotos de les targetes</string>
+    <string name="settings_card_photos_description">Com es veuen les receptes a la graella del receptari.</string>
+    <string name="settings_card_photos_full">Foto</string>
+    <string name="settings_card_photos_cutout">Plat retallat</string>
+    <string name="settings_cutout_method">Com retallar</string>
+    <string name="settings_cutout_method_description">Com se separa el plat de la foto de portada.</string>
+    <string name="settings_cutout_method_device">Al dispositiu</string>
+    <string name="settings_cutout_method_device_ai">Dispositiu i després IA</string>
+    <string name="settings_cutout_method_ai">IA</string>
+    <string name="settings_cutout_method_no_device">Aquest dispositiu no pot retallar fotos tot sol: mostra els retalls fets als teus altres dispositius i els d’IA.</string>
+    <string name="settings_cutout_ai_signed_out">Els retalls amb IA necessiten un compte.</string>
+    <string name="settings_cutout_ai_not_configured">Aquest servidor no ofereix retalls amb IA.</string>
+    <string name="settings_cutout_ai_disabled">La IA no està activada al teu compte.</string>
+    <plurals name="cutout_batch_title">
+        <item quantity="one">Vols retallar %1$d portada amb IA?</item>
+        <item quantity="many">Vols retallar %1$d portades amb IA?</item>
+        <item quantity="other">Vols retallar %1$d portades amb IA?</item>
+    </plurals>
+    <string name="cutout_batch_body">S’envien juntes a un preu més baix i poden trigar des d’uns minuts fins a unes hores. Mentrestant, les targetes mantenen la foto.</string>
+    <string name="cutout_batch_cost">Cost aproximat: %1$s</string>
+    <string name="cutout_batch_quota">Et queden %1$d de %2$d imatges amb IA aquest mes.</string>
+    <string name="cutout_batch_over">No et queden prou imatges amb IA aquest mes: %1$d de %2$d.</string>
+    <string name="cutout_batch_confirm">Retallar</string>
+    <plurals name="cutout_batch_sent">
+        <item quantity="one">%1$d portada enviada a la IA</item>
+        <item quantity="many">%1$d portades enviades a la IA</item>
+        <item quantity="other">%1$d portades enviades a la IA</item>
+    </plurals>
+    <string name="cutout_batch_checking">Revisant portades…</string>
+    <string name="cutout_regenerate">Regenera la miniatura</string>
+    <string name="cutout_method_device">En aquest dispositiu</string>
+    <string name="cutout_method_device_ai">Dispositiu i després IA</string>
+    <string name="cutout_method_ai">Amb IA</string>
+    <string name="cutout_discard">Descarta el retall</string>
+    <string name="cutout_failed">No s’ha pogut retallar el plat.</string>
+    <string name="cutout_rejected">El plat queda tallat per la vora de la foto, així que la targeta manté la foto.</string>
+    <string name="cutout_preparing">Preparant el plat</string>
+    <string name="cutout_pending">Retall en camí</string>
+</resources>

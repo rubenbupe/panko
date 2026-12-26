@@ -165,5 +165,12 @@
 	"recipe.transfer.move": "Move",
 	"recipe.transfer.copy": "Copy",
 	"recipe.transfer.moved": "{count, plural, one {Moved # recipe to “{space}”} other {Moved # recipes to “{space}”}}",
-	"recipe.transfer.copied": "{count, plural, one {Copied # recipe to “{space}”} other {Copied # recipes to “{space}”}}"
+	"recipe.transfer.copied": "{count, plural, one {Copied # recipe to “{space}”} other {Copied # recipes to “{space}”}}",
+	"recipe.cutout.menu": "Regenerate thumbnail",
+	"recipe.cutout.device": "On this device",
+	"recipe.cutout.deviceAi": "Device, then AI",
+	"recipe.cutout.ai": "With AI",
+	"recipe.cutout.discard": "Discard cutout",
+	"recipe.cutout.failed": "Couldn’t cut out the dish.",
+	"recipe.cutout.rejected": "The dish is cut off by the photo’s edge, so the card keeps the photo."
 }

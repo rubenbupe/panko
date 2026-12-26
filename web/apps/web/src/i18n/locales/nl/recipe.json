@@ -165,5 +165,12 @@
 	"recipe.transfer.move": "Verplaatsen",
 	"recipe.transfer.copy": "Kopiëren",
 	"recipe.transfer.moved": "{count, plural, one {# recept verplaatst naar “{space}”} other {# recepten verplaatst naar “{space}”}}",
-	"recipe.transfer.copied": "{count, plural, one {# recept gekopieerd naar “{space}”} other {# recepten gekopieerd naar “{space}”}}"
+	"recipe.transfer.copied": "{count, plural, one {# recept gekopieerd naar “{space}”} other {# recepten gekopieerd naar “{space}”}}",
+	"recipe.cutout.menu": "Miniatuur opnieuw maken",
+	"recipe.cutout.device": "Op dit apparaat",
+	"recipe.cutout.deviceAi": "Apparaat, dan AI",
+	"recipe.cutout.ai": "Met AI",
+	"recipe.cutout.discard": "Uitsnede weggooien",
+	"recipe.cutout.failed": "Het gerecht kon niet worden uitgesneden.",
+	"recipe.cutout.rejected": "Het gerecht valt buiten de rand van de foto, dus de kaart houdt de foto."
 }

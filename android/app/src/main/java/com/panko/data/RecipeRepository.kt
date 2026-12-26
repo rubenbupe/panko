@@ -172,10 +172,13 @@ class RecipeRepository(private val db: PankoDatabase, private val images: ImageS
         }
         withContext(Dispatchers.IO) {
             // Any space: a copy in another space (moved or copied there) may share the photo.
-            val stillUsed = recipes.getAllSpaces().flatMap { it.extraImageHashes }.toSet()
+            val alive = recipes.getAllSpaces()
+            val stillUsed = alive.flatMap { it.extraImageHashes + com.panko.core.Cutout.blobs(com.panko.core.Cutout.parse(it.cutouts)) }.toSet()
             removed.forEach { r ->
                 images.delete(r.id)
-                r.extraImageHashes.filter { it !in stillUsed }.forEach(images::deleteBlob)
+                // Additional photos and the cover's cutouts go with the recipe.
+                (r.extraImageHashes + com.panko.core.Cutout.blobs(com.panko.core.Cutout.parse(r.cutouts)))
+                    .filter { it !in stillUsed }.forEach(images::deleteBlob)
             }
         }
     }

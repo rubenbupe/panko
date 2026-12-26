@@ -130,5 +130,7 @@
 	"library.pwa.updateHint": "Werk bij om de nieuwste versie van Panko te gebruiken.",
 	"library.pwa.updateAction": "Bijwerken",
 	"library.db.blocked": "De database wordt geblokkeerd door een ander tabblad",
-	"library.db.aborted": "Transactie afgebroken"
+	"library.db.aborted": "Transactie afgebroken",
+	"library.cutout.preparing": "Gerecht wordt voorbereid",
+	"library.cutout.pending": "Uitsnede onderweg"
 }

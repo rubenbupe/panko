@@ -152,7 +152,10 @@
     "scope_plan:write": "Zum Essensplan hinzufügen",
     "scope_shopping:read": "Die Einkaufsliste ansehen",
     "scope_shopping:write": "Zur Einkaufsliste hinzufügen",
-    "scope_import": "Rezepte über den Server importieren (Videos und Seiten)"
+    "scope_import": "Rezepte über den Server importieren (Videos und Seiten)",
+    "image_quota": "Du hast das Monatslimit für KI-Bilder erreicht.",
+    "cutout_unavailable": "KI-Freisteller sind auf diesem Server nicht verfügbar.",
+    "cutout_not_cover": "Dieses Rezept hat dieses Titelfoto nicht."
   },
   "mail": {
     "verifySubject": "Bestätige deine E-Mail-Adresse bei Panko",

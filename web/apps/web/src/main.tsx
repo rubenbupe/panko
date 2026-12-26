@@ -9,6 +9,8 @@ import { boot } from "./data/store";
 import { loadSession } from "./data/session";
 import { electLeader } from "./data/tabs";
 import { installSync } from "./data/sync";
+import { installCutouts } from "./data/cutouts";
+import { installCardDesignSync } from "./data/cardDesignSync";
 import { registerServiceWorker } from "./pwa";
 import { adoptPathLinks, adoptShareTarget } from "./router";
 import { getLang, loadLanguage, setShippedLanguages, subscribeLang, t } from "./i18n";
@@ -61,6 +63,8 @@ function render(node: () => React.ReactNode) {
 Promise.all([loadLanguage(), boot(), loadSession()])
 	.then(() => {
 		installSync();
+		installCutouts();
+		installCardDesignSync();
 		electLeader();
 		render(() => <App />);
 	})

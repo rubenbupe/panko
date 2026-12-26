@@ -89,6 +89,13 @@ export type User = {
 	name: string;
 	locale: string;
 	units: "metric" | "imperial";
+	/** card style and cutout method (docs/ARCHITECTURE.md §4.6); older servers don't send them */
+	cardPhotos?: "full" | "cutout";
+	cutoutMethod?: "device" | "device+ai" | "ai";
+	/** when the method last changed (ms): older covers go to the AI only by batch */
+	cutoutMethodAt?: number;
+	/** the card design (§4.7): null when the account has none yet; absent from older servers */
+	cardDesign?: Record<string, unknown> | null;
 	emailVerified: boolean;
 	isAdmin: boolean;
 	personalSpaceId: string;
@@ -119,6 +126,8 @@ export type Capabilities = {
 	import: { structuredUrl: boolean };
 	ai: { enabled: boolean; reason: string | null; kinds: Record<AiKind, boolean>; quota?: { ai?: Quota; video?: Quota } };
 	mcp?: { enabled: boolean; url: string | null };
+	/** AI cutouts (docs/ARCHITECTURE.md §4.6); older servers don't send it */
+	cutout?: { ai: boolean; reason: "not_configured" | "ai_disabled" | null; priceUsd: number | null; batchPriceUsd: number | null; quota: Quota };
 	push?: unknown;
 };
 export type SessionPayload = { device: Device; user: User; spaces: Space[]; capabilities: Capabilities };

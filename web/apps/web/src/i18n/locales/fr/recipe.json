@@ -165,5 +165,12 @@
 	"recipe.transfer.move": "Déplacer",
 	"recipe.transfer.copy": "Copier",
 	"recipe.transfer.moved": "{count, plural, one {# recette déplacée vers « {space} »} other {# recettes déplacées vers « {space} »}}",
-	"recipe.transfer.copied": "{count, plural, one {# recette copiée vers « {space} »} other {# recettes copiées vers « {space} »}}"
+	"recipe.transfer.copied": "{count, plural, one {# recette copiée vers « {space} »} other {# recettes copiées vers « {space} »}}",
+	"recipe.cutout.menu": "Régénérer la miniature",
+	"recipe.cutout.device": "Sur cet appareil",
+	"recipe.cutout.deviceAi": "Appareil, puis IA",
+	"recipe.cutout.ai": "Avec l’IA",
+	"recipe.cutout.discard": "Supprimer le détourage",
+	"recipe.cutout.failed": "Impossible de détourer le plat.",
+	"recipe.cutout.rejected": "Le plat est coupé par le bord de la photo : la carte garde la photo."
 }

@@ -43,6 +43,8 @@ data class RecipeEntity(
     val lastViewedAt: Long? = null,
     /** The record's space (null = local only). Assigned by sync (SyncEngine). */
     val spaceId: String? = null,
+    /** Record field `cutouts` (cutout cards, docs/ARCHITECTURE.md §4.6) as JSON; "" = none. See [com.panko.core.Cutout]. */
+    @ColumnInfo(defaultValue = "''") val cutouts: String = "",
 )
 
 /** Extension (not a property) so Room doesn't treat it as a column. */

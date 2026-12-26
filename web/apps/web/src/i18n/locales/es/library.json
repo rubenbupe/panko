@@ -130,5 +130,7 @@
 	"library.pwa.updateHint": "Actualiza para usar la última versión de Panko.",
 	"library.pwa.updateAction": "Actualizar",
 	"library.db.blocked": "La base de datos está bloqueada por otra pestaña",
-	"library.db.aborted": "Transacción abortada"
+	"library.db.aborted": "Transacción abortada",
+	"library.cutout.preparing": "Preparando el plato",
+	"library.cutout.pending": "Recorte en camino"
 }

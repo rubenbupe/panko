@@ -38,8 +38,9 @@ struct RecipeDetailView: View {
     @State private var toast: String?
     @State private var width: CGFloat = 0
     @State private var titleVisibleInBar = false
-    /// Global frame of the cover, where the photo viewer flies out from and back to.
-    @State private var heroFrame: CGRect = .zero
+    /// Global frame of the cover, where the photo viewer flies out from and back to. Kept in a plain box (not
+    /// observed): it changes on every scroll frame, and storing it as state re-rendered the whole page while scrolling.
+    @State private var heroFrame = FrameBox()
     /// Mac: window showing this recipe (menu bar commands act on the key window only).
     @State private var hostWindow: UIWindow?
 
@@ -177,7 +178,7 @@ struct RecipeDetailView: View {
         }
         .fullScreenCover(item: Binding(get: { photoIndex.map(PhotoIndex.init) }, set: { photoIndex = $0?.value })) { p in
             // Presented and dismissed without the system animation: the viewer flies the photo itself.
-            PhotoViewer(recipe: recipe, index: p.value, sourceFrame: heroFrame,
+            PhotoViewer(recipe: recipe, index: p.value, sourceFrame: heroFrame.value,
                         onPage: { page in withoutAnimation { heroPage = page } },
                         onClose: { withoutAnimation { photoIndex = nil } })
                 .presentationBackground(.clear)
@@ -229,7 +230,7 @@ struct RecipeDetailView: View {
                 .allowsHitTesting(false)
         }
         .clipped()
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { heroFrame = $0 }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { heroFrame.value = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Fotos de la receta")
     }
@@ -753,6 +754,7 @@ struct RecipeDetailView: View {
             }
             Button { sheet = .organize([recipe]) } label: { Label("Carpetas y etiquetas", systemImage: "tag") }
         }
+        CutoutMenuItems(recipe: recipe, flash: flash)
         Section("Ver") {
             displayMenu
             Button { showTable = true } label: { Label("Vista tabular", systemImage: "tablecells") }
@@ -834,6 +836,11 @@ private func withoutAnimation(_ body: () -> Void) {
     withTransaction(t, body)
 }
 
+/// Mutable holder SwiftUI doesn't observe: writing to it never invalidates the view.
+private final class FrameBox {
+    var value: CGRect = .zero
+}
+
 private struct PhotoIndex: Identifiable {
     let value: Int
     var id: Int { value }
@@ -867,23 +874,25 @@ struct HeroDisc: View {
 /// Dismiss the recipe page by pulling down from the very top (iOS 18+): on release with enough stretch, it goes back.
 private struct PullDownToDismiss: ViewModifier {
     let onDismiss: () -> Void
-    @State private var overscroll: CGFloat = 0
+    /// Only whether the pull is past the threshold: a Bool changes twice per pull, so the modifier doesn't
+    /// re-render on every scroll frame.
+    @State private var pastThreshold = false
     @State private var fired = false
     private let threshold: CGFloat = 110
 
     func body(content: Content) -> some View {
         if #available(iOS 18, *) {
             content
-                .onScrollGeometryChange(for: CGFloat.self) { geo in
-                    -(geo.contentOffset.y + geo.contentInsets.top)
-                } action: { _, value in overscroll = value }
+                .onScrollGeometryChange(for: Bool.self) { geo in
+                    -(geo.contentOffset.y + geo.contentInsets.top) > threshold
+                } action: { _, value in pastThreshold = value }
                 .onScrollPhaseChange { old, new in
-                    if old == .interacting, new != .interacting, overscroll > threshold, !fired {
+                    if old == .interacting, new != .interacting, pastThreshold, !fired {
                         fired = true
                         onDismiss()
                     }
                 }
-                .sensoryFeedback(.impact(weight: .light), trigger: overscroll > threshold)
+                .sensoryFeedback(.impact(weight: .light), trigger: pastThreshold)
         } else {
             content
         }

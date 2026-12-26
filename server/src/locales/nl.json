@@ -152,7 +152,10 @@
     "scope_plan:write": "Toevoegen aan de maaltijdplanning",
     "scope_shopping:read": "De boodschappenlijst bekijken",
     "scope_shopping:write": "Toevoegen aan de boodschappenlijst",
-    "scope_import": "Recepten importeren via de server (video’s en pagina’s)"
+    "scope_import": "Recepten importeren via de server (video’s en pagina’s)",
+    "image_quota": "Je hebt je maandlimiet voor AI-afbeeldingen bereikt.",
+    "cutout_unavailable": "AI-uitsnedes zijn niet beschikbaar op deze server.",
+    "cutout_not_cover": "Dit recept heeft die omslagfoto niet."
   },
   "mail": {
     "verifySubject": "Bevestig je e-mailadres bij Panko",

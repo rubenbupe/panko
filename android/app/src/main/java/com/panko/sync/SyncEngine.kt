@@ -889,6 +889,8 @@ class SyncEngine(
                 ((item as? JsonObject)?.get("imageHash") as? JsonPrimitive)?.contentOrNull?.let(out::add)
             }
         }
+        // Cutout PNGs (≤ 768 px, under the photo limits); `raw` AI images live on the server already.
+        out += com.panko.core.Cutout.blobs(com.panko.core.Cutout.entries(f["cutouts"]?.v))
         return out.toList()
     }
 
@@ -982,7 +984,8 @@ class SyncEngine(
             if (ImageStore.sha256(bytes) == h) images.write(r.id, bytes)
         }
         for (r in recipes) {
-            for (h in r.extraImageHashes) {
+            val cutouts = com.panko.core.Cutout.parse(r.cutouts).filter { it.status == "ready" }.mapNotNull { it.hash }
+            for (h in r.extraImageHashes + cutouts) {
                 if (images.blobExists(h)) continue
                 val bytes = runCatching { api.getBytes("/v1/spaces/${r.spaceId}/blobs/$h") }.getOrNull() ?: continue
                 if (ImageStore.sha256(bytes) == h) images.write(h, bytes)

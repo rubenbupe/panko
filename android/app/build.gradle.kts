@@ -178,6 +178,8 @@ dependencies {
     // native code otherwise); Play downloads it at install (src/full/AndroidManifest.xml meta-data) and it then works
     // offline.
     "fullImplementation"(libs.mlkit.text.recognition)
+    // On-device cutout cards (src/full/…/MlKitCutout.kt): subject segmentation, model downloaded by Play services.
+    "fullImplementation"(libs.mlkit.subject.segmentation)
     // Camera hands-free in cook mode (src/full/…/MediaPipeHandsFree.kt): CameraX frames → MediaPipe hand / face
     // landmarkers.
     "fullImplementation"(libs.mediapipe.tasks.vision)

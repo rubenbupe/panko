@@ -104,8 +104,24 @@ fun SettingsScaffold(
  * Optional header in primary (labelLarge) and explanatory footer.
  */
 @Composable
-fun SettingsGroup(title: String? = null, footer: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    if (title != null) {
+fun SettingsGroup(
+    title: String? = null,
+    footer: String? = null,
+    /** A small action at the end of the header (e.g. Restore). */
+    action: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (title != null && action != null) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f),
+            )
+            action()
+        }
+    } else if (title != null) {
         Text(
             title,
             style = MaterialTheme.typography.labelLarge,

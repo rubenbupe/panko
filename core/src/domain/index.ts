@@ -9,3 +9,4 @@ export * from "./text-recipe";
 export * from "./lexicon";
 export * from "./plan";
 export * from "./meal-sections";
+export * from "./cutout";

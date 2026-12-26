@@ -3,7 +3,16 @@ package com.panko.account
 import com.panko.app.BuildConfig
 import com.panko.app.R
 import com.panko.i18n.AppLocale
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonEncoder
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -205,7 +214,50 @@ data class ApiUser(
     val personalSpaceId: String? = null,
     val defaultSpaceId: String? = null,
     val createdAt: Long = 0,
+    /** Card style and cutout method (docs/ARCHITECTURE.md §4.6); older servers don't send them. */
+    val cardPhotos: String? = null,
+    val cutoutMethod: String? = null,
+    /** When the method last changed (ms; 0 = never). */
+    val cutoutMethodAt: Long = 0,
+    /** The library cards' design (docs/ARCHITECTURE.md §4.7): none yet (`null`), or absent on older servers. */
+    val cardDesign: AccountCardDesign = AccountCardDesign.Absent,
 )
+
+/** `User.cardDesign`: absent (a server without the field), none yet (`null`), or the stored design. */
+@Serializable(with = AccountCardDesignSerializer::class)
+sealed interface AccountCardDesign {
+    data object Absent : AccountCardDesign
+    data object None : AccountCardDesign
+    data class Value(val json: JsonObject) : AccountCardDesign
+}
+
+/**
+ * Tells `null` from a missing field (a nullable descriptor, so `coerceInputValues` hands the `null` over instead of
+ * the default). Kept in the stored user as the value, `null`, or `false` for absent.
+ */
+object AccountCardDesignSerializer : KSerializer<AccountCardDesign> {
+    override val descriptor: SerialDescriptor = JsonElement.serializer().nullable.descriptor
+
+    override fun deserialize(decoder: Decoder): AccountCardDesign {
+        val e = (decoder as? JsonDecoder)?.decodeJsonElement() ?: return AccountCardDesign.Absent
+        return when (e) {
+            is JsonObject -> AccountCardDesign.Value(e)
+            JsonNull -> AccountCardDesign.None
+            else -> AccountCardDesign.Absent
+        }
+    }
+
+    override fun serialize(encoder: Encoder, value: AccountCardDesign) {
+        val out = encoder as? JsonEncoder ?: return
+        out.encodeJsonElement(
+            when (value) {
+                AccountCardDesign.Absent -> JsonPrimitive(false)
+                AccountCardDesign.None -> JsonNull
+                is AccountCardDesign.Value -> value.json
+            },
+        )
+    }
+}
 
 @Serializable
 data class ApiSpace(

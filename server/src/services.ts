@@ -33,6 +33,8 @@ export interface Services {
   capabilities(user: UserRow): Capabilities;
   aiEnabled(user: UserRow): { enabled: boolean; reason: Capabilities["ai"]["reason"] };
   aiLimit(user: UserRow): number | null;
+  /** AI cutouts available to the user (AR §4.6). */
+  aiImage(user: UserRow): { enabled: boolean; reason: Capabilities["cutout"]["reason"] };
   videoLimit(user: UserRow): number | null;
   /** Hooks added by other modules (import, MCP, feeds). */
   hooks: { onClose: (() => void)[]; tools: { videoTools: boolean } };
@@ -53,6 +55,16 @@ export interface Capabilities {
     quota: { ai: Quota; video: Quota };
   };
   mcp: { enabled: boolean; url: string | null };
+  /** Cutout cards with AI (AR §4.6). */
+  cutout: {
+    ai: boolean;
+    reason: "not_configured" | "ai_disabled" | null;
+    /** Approximate USD per image (one by one / in a batch); null = unknown (clients show only the count). */
+    priceUsd: number | null;
+    batchPriceUsd: number | null;
+    /** Images per calendar month (UTC). */
+    quota: Quota;
+  };
   push: { apns: boolean; fcm: boolean; webPush: boolean; vapidPublicKey: string | null };
 }
 type Quota = { limit: number | null; used: number; remaining: number | null; resetAt: number };
@@ -80,6 +92,11 @@ export function createServices(config: Config, opts: { db?: Database; mailer?: M
     if (config.requireEmailVerification && u.email_verified_at === null) return { enabled: false, reason: "disabled_by_default" as const };
     return { enabled: true, reason: null };
   };
+  const aiImage = (u: UserRow) => {
+    const configured = config.aiImage.enabled && ((!!config.geminiApiKey && config.aiProvider !== "fake") || config.aiProvider === "fake");
+    if (!configured) return { enabled: false, reason: "not_configured" as const };
+    return aiEnabled(u).enabled ? { enabled: true, reason: null } : { enabled: false, reason: "ai_disabled" as const };
+  };
   const aiLimit = (u: UserRow) => (u.ai_daily_limit_set ? u.ai_daily_limit : config.quotaAiDaily);
   const videoLimit = (u: UserRow) => (u.video_daily_limit_set ? u.video_daily_limit : config.quotaVideoDaily);
 
@@ -99,6 +116,7 @@ export function createServices(config: Config, opts: { db?: Database; mailer?: M
     now: opts.now ?? Date.now,
     aiEnabled,
     aiLimit,
+    aiImage,
     videoLimit,
     hooks: { onClose: [], tools: { videoTools: false } },
     capabilities(u) {
@@ -126,6 +144,16 @@ export function createServices(config: Config, opts: { db?: Database; mailer?: M
           },
         },
         mcp: { enabled: mcpOn, url: mcpOn ? `${config.publicUrl}/mcp` : null },
+        cutout: (() => {
+          const img = aiImage(u);
+          return {
+            ai: img.enabled,
+            reason: img.reason,
+            priceUsd: config.aiImage.priceUsd,
+            batchPriceUsd: config.aiImage.batchPriceUsd,
+            quota: usage.monthlyQuota(config.aiImage.monthlyLimit, usage.usedMonth(u.id, "ai_image", t), t),
+          };
+        })(),
         push: { apns: push.apnsAvailable, fcm: false, webPush: !!config.webPush, vapidPublicKey: config.webPush?.publicKey ?? null },
       };
     },
@@ -157,7 +185,7 @@ export function createServices(config: Config, opts: { db?: Database; mailer?: M
         for (const r of rows) {
           const values = parseJson<Record<string, unknown>>(r.fields, {});
           const fields: FieldMap = {};
-          for (const k of ["images", "steps"]) if (k in values) fields[k] = { v: values[k] as never, t: "" };
+          for (const k of ["images", "steps", "cutouts"]) if (k in values) fields[k] = { v: values[k] as never, t: "" };
           for (const h of referencedBlobs({ type: r.type, fields })) refs.add(h);
         }
         // Recent import drafts (e.g. `save: false` not yet saved): their photos are kept during the grace period.

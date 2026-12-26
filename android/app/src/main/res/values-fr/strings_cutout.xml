@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cut-out dish cards (docs/ARCHITECTURE.md §4.6). values/ = Spanish; values-en/ = English. -->
+<resources>
+    <string name="settings_card_photos">Photos des cartes</string>
+    <string name="settings_card_photos_description">L’apparence des recettes dans la grille de la bibliothèque.</string>
+    <string name="settings_card_photos_full">Photo</string>
+    <string name="settings_card_photos_cutout">Plat détouré</string>
+    <string name="settings_cutout_method">Méthode de détourage</string>
+    <string name="settings_cutout_method_description">Comment le plat est détouré de la photo de couverture.</string>
+    <string name="settings_cutout_method_device">Sur l’appareil</string>
+    <string name="settings_cutout_method_device_ai">Appareil, puis IA</string>
+    <string name="settings_cutout_method_ai">IA</string>
+    <string name="settings_cutout_method_no_device">Cet appareil ne peut pas détourer seul les photos : il affiche les détourages faits sur vos autres appareils et ceux de l’IA.</string>
+    <string name="settings_cutout_ai_signed_out">Les détourages par IA nécessitent un compte.</string>
+    <string name="settings_cutout_ai_not_configured">Ce serveur ne propose pas de détourage par IA.</string>
+    <string name="settings_cutout_ai_disabled">L’IA n’est pas activée pour votre compte.</string>
+    <plurals name="cutout_batch_title">
+        <item quantity="one">Détourer %1$d couverture par IA ?</item>
+        <item quantity="many">Détourer %1$d couvertures par IA ?</item>
+        <item quantity="other">Détourer %1$d couvertures par IA ?</item>
+    </plurals>
+    <string name="cutout_batch_body">Elles sont envoyées ensemble à moindre prix et peuvent prendre de quelques minutes à quelques heures. En attendant, les cartes gardent leur photo.</string>
+    <string name="cutout_batch_cost">Coût approximatif : %1$s</string>
+    <string name="cutout_batch_quota">Il vous reste %1$d images IA sur %2$d ce mois-ci.</string>
+    <string name="cutout_batch_over">Il ne vous reste pas assez d’images IA ce mois-ci : %1$d sur %2$d.</string>
+    <string name="cutout_batch_confirm">Détourer</string>
+    <plurals name="cutout_batch_sent">
+        <item quantity="one">%1$d couverture envoyée à l’IA</item>
+        <item quantity="many">%1$d couvertures envoyées à l’IA</item>
+        <item quantity="other">%1$d couvertures envoyées à l’IA</item>
+    </plurals>
+    <string name="cutout_batch_checking">Vérification des couvertures…</string>
+    <string name="cutout_regenerate">Régénérer la miniature</string>
+    <string name="cutout_method_device">Sur cet appareil</string>
+    <string name="cutout_method_device_ai">Appareil, puis IA</string>
+    <string name="cutout_method_ai">Avec l’IA</string>
+    <string name="cutout_discard">Supprimer le détourage</string>
+    <string name="cutout_failed">Impossible de détourer le plat.</string>
+    <string name="cutout_rejected">Le plat est coupé par le bord de la photo : la carte garde la photo.</string>
+    <string name="cutout_preparing">Préparation du plat</string>
+    <string name="cutout_pending">Détourage en cours</string>
+</resources>

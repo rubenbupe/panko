@@ -89,7 +89,7 @@ struct RecipeListScreen: View {
                 if items.isEmpty {
                     emptyState
                 } else if layout == .grid {
-                    LazyVGrid(columns: columns, spacing: 16) {
+                    LazyVGrid(columns: columns, spacing: cutoutRowSpacing(16)) {
                         ForEach(items) { recipe in
                             cell(recipe) {
                                 RecipeCard(recipe: recipe, selected: selecting ? selection.contains(recipe.id) : nil)
@@ -97,6 +97,8 @@ struct RecipeListScreen: View {
                             }
                         }
                     }
+                    .environment(\.cutoutCards, true)
+                    .cutoutGridRoom()
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(items) { recipe in
@@ -177,11 +179,11 @@ struct RecipeListScreen: View {
     private func cell<Content: View>(_ recipe: Recipe, @ViewBuilder content: () -> Content) -> some View {
         if selecting {
             Button { toggle(recipe) } label: { content() }
-                .buttonStyle(.plain)
+                .cellButtonStyle(grid: layout == .grid)
                 .accessibilityAddTraits(selection.contains(recipe.id) ? .isSelected : [])
         } else {
             NavigationLink(value: recipe) { content() }
-                .buttonStyle(.plain)
+                .cellButtonStyle(grid: layout == .grid)
                 .neutralContextMenu { RecipeContextMenuItems(recipe: recipe, sheet: $sheet, deleting: $deleting) } preview: { RecipeMenuPreview(recipe: recipe) }
         }
     }
@@ -426,5 +428,12 @@ struct TagFilterSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+private extension View {
+    /// Grid cells press like their cards (a key card: the button's own press, `libraryCardButtonStyle`); rows are plain.
+    @MainActor @ViewBuilder func cellButtonStyle(grid: Bool) -> some View {
+        if grid { libraryCardButtonStyle() } else { buttonStyle(.plain) }
     }
 }

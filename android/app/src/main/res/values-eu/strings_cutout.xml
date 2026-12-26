@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cut-out dish cards (docs/ARCHITECTURE.md §4.6). values/ = Spanish; values-en/ = English. -->
+<resources>
+    <string name="settings_card_photos">Txartelen argazkiak</string>
+    <string name="settings_card_photos_description">Nola ikusten diren errezetak errezeta-liburuko saretan.</string>
+    <string name="settings_card_photos_full">Argazkia</string>
+    <string name="settings_card_photos_cutout">Plater moztua</string>
+    <string name="settings_cutout_method">Nola moztu</string>
+    <string name="settings_cutout_method_description">Nola bereizten den platera azaleko argazkitik.</string>
+    <string name="settings_cutout_method_device">Gailuan</string>
+    <string name="settings_cutout_method_device_ai">Gailua, gero IA</string>
+    <string name="settings_cutout_method_ai">IA</string>
+    <string name="settings_cutout_method_no_device">Gailu honek ezin ditu argazkiak berak moztu: zure beste gailuetan egindako mozketak eta IArenak erakusten ditu.</string>
+    <string name="settings_cutout_ai_signed_out">IA bidezko mozketek kontu bat behar dute.</string>
+    <string name="settings_cutout_ai_not_configured">Zerbitzari honek ez du IA bidezko mozketarik eskaintzen.</string>
+    <string name="settings_cutout_ai_disabled">IA ez dago gaituta zure kontuan.</string>
+    <plurals name="cutout_batch_title">
+        <item quantity="one">Azal %1$d IArekin moztu?</item>
+        <item quantity="other">%1$d azal IArekin moztu?</item>
+    </plurals>
+    <string name="cutout_batch_body">Elkarrekin bidaltzen dira prezio merkeagoan, eta minutu batzuetatik ordu batzuetara bitarte iraun dezakete. Bitartean, txartelek beren argazkia gordetzen dute.</string>
+    <string name="cutout_batch_cost">Gutxi gorabeherako kostua: %1$s</string>
+    <string name="cutout_batch_quota">Hilabete honetan %2$d IA irudietatik %1$d geratzen zaizkizu.</string>
+    <string name="cutout_batch_over">Hilabete honetan ez zaizu IA irudi nahikorik geratzen: %1$d / %2$d.</string>
+    <string name="cutout_batch_confirm">Moztu</string>
+    <plurals name="cutout_batch_sent">
+        <item quantity="one">Azal %1$d IAra bidalita</item>
+        <item quantity="other">%1$d azal IAra bidalita</item>
+    </plurals>
+    <string name="cutout_batch_checking">Azalak egiaztatzen…</string>
+    <string name="cutout_regenerate">Birsortu miniatura</string>
+    <string name="cutout_method_device">Gailu honetan</string>
+    <string name="cutout_method_device_ai">Gailua, gero IA</string>
+    <string name="cutout_method_ai">IArekin</string>
+    <string name="cutout_discard">Baztertu mozketa</string>
+    <string name="cutout_failed">Ezin izan da platera moztu.</string>
+    <string name="cutout_rejected">Platera argazkiaren ertzak mozten du; beraz, txartelak argazkia gordetzen du.</string>
+    <string name="cutout_preparing">Platera prestatzen</string>
+    <string name="cutout_pending">Mozketa bidean</string>
+</resources>

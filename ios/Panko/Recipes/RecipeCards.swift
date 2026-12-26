@@ -1,4 +1,6 @@
 import SwiftUI
+import CoreImage
+import PankoKit
 
 // MARK: - Recipe card (tall photo that blurs progressively towards the bottom, with title and details over it)
 
@@ -6,18 +8,84 @@ struct RecipeCard: View {
     let recipe: Recipe
     var height: CGFloat = 190
     var selected: Bool?
+    /// A selection ring without the selection mark (the Mac browser's selected card).
+    var ring = false
+    /// Set by the library grids: cutout cards when the account chose them (docs/ARCHITECTURE.md §4.6), in the design
+    /// chosen in Settings → Recipe cards (§4.7).
+    @Environment(\.cutoutCards) private var cutoutCards
 
+    var body: some View {
+        switch cutoutCards ? LibraryCardStyle.current : .photo {
+        case .photo:
+            photoCard(aspect: nil)
+        case .aura:
+            auraCard
+        case .designed(let design):
+            // Every card of a designed grid brings the room its dish rises into, photo ones too, so the rows line up.
+            CardRoom(rise: design.overflowShare, aspect: design.aspect) { designedCard(design) }
+        }
+    }
+
+    /// Selecting hides the pending badge (the selection mark takes the corner).
+    private var pending: Bool { selected == nil && RecipeCutouts.state(recipe) == .pending }
+
+    @ViewBuilder private var auraCard: some View {
+        let busy = recipe.imageHash != nil && CutoutService.shared.inFlight.contains(recipe.id)
+        switch RecipeCutouts.state(recipe) {
+        case .ready(let entry) where !busy && recipe.imageHash != nil:
+            CutoutRecipeCard(recipe: recipe, entry: entry, reveal: false, selected: selected, ring: ring)
+        case _ where busy:
+            CutoutRecipeCard(recipe: recipe, entry: nil, reveal: true, selected: selected, ring: ring)
+        default:
+            // No cutout: the photo (or the no-photo art) as a rounded square over its aura; styles never mix.
+            CutoutRecipeCard(info: CardInfo(recipe), plate: nil, tint: nil, tile: recipe, pending: pending,
+                             selected: selected, ring: ring)
+        }
+    }
+
+    @ViewBuilder private func designedCard(_ design: CardDesign) -> some View {
+        let busy = recipe.imageHash != nil && CutoutService.shared.inFlight.contains(recipe.id)
+        switch RecipeCutouts.state(recipe) {
+        case .ready(let entry) where !busy && entry.hash != nil && recipe.imageHash != nil:
+            DesignedRecipeCard(info: CardInfo(recipe), plate: .blob(entry.hash!), tint: entry.tint, design: design,
+                               selected: selected, ring: ring)
+        default:
+            // No ready cutout: the whole design, in the title's tint, with the photo (or the no-photo art) as a
+            // rounded square where the dish would sit; the reveal arc around it while an AI request is in flight.
+            DesignedRecipeCard(info: CardInfo(recipe), plate: nil, tint: CardPalette.titleTint(recipe.title), design: design,
+                               tile: CardTile(recipe: recipe, reveal: busy), pending: !busy && pending,
+                               selected: selected, ring: ring)
+        }
+    }
+
+    private func photoCard(aspect: Double?) -> some View {
+        PhotoRecipeCard(info: CardInfo(recipe), height: height, aspect: aspect, selected: selected, ring: ring) {
+            RecipeImage(recipe: recipe, cornerRadius: 0, maxPixel: 700, artworkShift: RecipeArtwork.captionShift)
+        }
+    }
+}
+
+/// The photo card: the photo fills it and blurs towards the bottom under the caption. `height` tall, or of `aspect`
+/// (width / height) in a cutout grid.
+struct PhotoRecipeCard<Photo: View>: View {
+    let info: CardInfo
+    var height: CGFloat = 190
+    var aspect: Double?
+    var selected: Bool?
+    var ring = false
+    @ViewBuilder var photo: Photo
+
+    @Environment(\.cardCaptionHidden) private var captionHidden
     private let radius: CGFloat = 22
 
     var body: some View {
         Color.clear
-            .frame(height: height)
+            .cardSize(height: height, aspect: aspect)
             .frame(maxWidth: .infinity)
             .background {
-                RecipeImage(recipe: recipe, cornerRadius: 0, maxPixel: 700, artworkShift: RecipeArtwork.captionShift)
-                    .progressiveBlur(cardHeight: height)
+                photo.progressiveBlur(cardHeight: height)
             }
-            .overlay(alignment: .bottomLeading) { caption }
+            .overlay(alignment: .bottomLeading) { RecipeCardCaption(info: info).opacity(captionHidden ? 0 : 1) }
             .overlay(alignment: .topTrailing) {
                 if let selected {
                     SelectionMark(selected: selected).padding(10)
@@ -26,24 +94,31 @@ struct RecipeCard: View {
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
             .macHover(cornerRadius: radius)
             .overlay {
-                if selected == true {
+                if selected == true || ring {
                     RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(.tint, lineWidth: 3)
                 }
             }
             .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
             .accessibilityElement(children: .combine)
     }
+}
 
-    private var caption: some View {
+/// The photo card's caption (title, servings and time), shared by the cutout card so both show the same.
+struct RecipeCardCaption: View {
+    let info: CardInfo
+    /// Two lines kept for the title (the cutout cards: titles and meta rows line up across a row).
+    var reserveTitle = false
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(recipe.title)
+            Text(info.title)
                 .font(.subheadline.weight(.bold))
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: reserveTitle)
                 .multilineTextAlignment(.leading)
-            if recipe.servings > 0 || recipe.totalMinutes > 0 {
+            if info.servings > 0 || info.minutes > 0 {
                 HStack(spacing: 10) {
-                    if recipe.servings > 0 { Label("\(recipe.servings)", systemImage: "person.2.fill") }
-                    if recipe.totalMinutes > 0 { Label(Format.minutes(recipe.totalMinutes), systemImage: "clock") }
+                    if info.servings > 0 { Label("\(info.servings)", systemImage: "person.2.fill") }
+                    if info.minutes > 0 { Label(Format.minutes(info.minutes), systemImage: "clock") }
                 }
                 .labelStyle(PillLabelStyle())
                 .font(.caption.weight(.semibold))
@@ -52,6 +127,312 @@ struct RecipeCard: View {
             }
         }
         .photoCaption()
+    }
+}
+
+extension View {
+    /// A library card's size: `height` tall, or of `aspect` (width / height) in a cutout grid.
+    @ViewBuilder func cardSize(height: CGFloat, aspect: Double?) -> some View {
+        if let aspect { aspectRatio(aspect, contentMode: .fit) } else { frame(height: height) }
+    }
+}
+
+// MARK: - Cutout card ("aura": the dish cut out, overflowing the top of a card whose background is the dish blurred)
+
+extension EnvironmentValues {
+    /// The grid shows cutout cards when the account chose them (only the library grids set it).
+    @Entry var cutoutCards = false
+}
+
+enum CutoutLayout {
+    /// How far the plate overflows the top of its card; grids leave this much room above each row.
+    static let overflow: CGFloat = 34
+    /// Gap between the plate's box and the title.
+    static let gap: CGFloat = 6
+    /// Side inset of the plate's box (the same as the title's).
+    static let inset: CGFloat = 12
+}
+
+extension View {
+    /// Room above a grid's first row and between rows for the aura plates that overflow their card (designed cards
+    /// bring their own room, `CardRoom`).
+    func cutoutGridRoom() -> some View { modifier(CutoutGridRoom()) }
+}
+
+private struct CutoutGridRoom: ViewModifier {
+    func body(content: Content) -> some View {
+        content.padding(.top, LibraryCardStyle.current == .aura ? CutoutLayout.overflow : 0)
+    }
+}
+
+/// Row spacing of a library grid: `base`, plus the aura card's overflow room.
+@MainActor func cutoutRowSpacing(_ base: CGFloat, enabled: Bool = true) -> CGFloat {
+    enabled && LibraryCardStyle.current == .aura ? base + CutoutLayout.overflow : base
+}
+
+struct CutoutRecipeCard: View {
+    let info: CardInfo
+    /// The cutout (nil while revealing).
+    let plate: CardImageRef?
+    let tint: String?
+    /// An AI cutout of this device is on its way: the sharp photo in a circle with an indeterminate arc.
+    let reveal: Recipe?
+    /// No cutout: this recipe's photo (or its no-photo art) as a rounded square on the bottom of the plate's box.
+    var tile: Recipe?
+    /// The cutout is on its way: the sparkle badge in the top-right corner.
+    var pending = false
+    var selected: Bool?
+    var ring = false
+
+    @Environment(\.cardCaptionHidden) private var captionHidden
+    private let radius: CGFloat = 22
+
+    init(recipe: Recipe, entry: Cutout.Entry?, reveal: Bool, selected: Bool? = nil, ring: Bool = false) {
+        self.init(info: CardInfo(recipe), plate: entry?.hash.map(CardImageRef.blob), tint: entry?.tint,
+                  reveal: reveal ? recipe : nil, selected: selected, ring: ring)
+    }
+
+    init(info: CardInfo, plate: CardImageRef?, tint: String?, reveal: Recipe? = nil, tile: Recipe? = nil, pending: Bool = false,
+         selected: Bool? = nil, ring: Bool = false) {
+        self.info = info
+        self.plate = plate
+        self.tint = tint
+        self.reveal = reveal
+        self.tile = tile
+        self.pending = pending
+        self.selected = selected
+        self.ring = ring
+    }
+
+    /// Under the aura and while it loads: the cutout's tint, darkened (`Cutout.auraBase`); a warm brown without one.
+    private var base: Color {
+        let hex = tint.map(Cutout.auraBase) ?? "#4d3a26"
+        return Color(UIColor(hex: UInt32(hex.dropFirst(), radix: 16) ?? 0x4d3a26))
+    }
+
+    /// The cover photo while revealing, the cutout otherwise.
+    private var auraRef: CardImageRef? {
+        if let reveal { return reveal.imageHash.map(CardImageRef.blob) }
+        if let tile { return tile.imageHash.map(CardImageRef.blob) }
+        return plate
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CutoutLayout.gap) {
+            // A square box inset like the title, at most as tall as the room from `overflow` above the card down to
+            // the title; the plate sits on its bottom, so round dishes stick out of the card's top.
+            GeometryReader { geo in
+                let side = max(0, geo.size.width - 2 * CutoutLayout.inset)
+                let box = min(side, geo.size.height + CutoutLayout.overflow)
+                plateView
+                    .frame(width: side, height: box)
+                    .position(x: geo.size.width / 2, y: geo.size.height - box / 2)
+            }
+            .allowsHitTesting(false)
+            RecipeCardCaption(info: info, reserveTitle: true).opacity(captionHidden ? 0 : 1)
+        }
+        // Square: the plate's square box fits just above the caption.
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: .infinity)
+        .background {
+            ZStack {
+                base
+                if let auraRef { CutoutAura(ref: auraRef) }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        }
+        .overlay(alignment: .topTrailing) {
+            if let selected {
+                SelectionMark(selected: selected).padding(10)
+            } else if pending {
+                CutoutPendingBadge().padding(8)
+            }
+        }
+        .macHover(cornerRadius: radius)
+        .overlay {
+            if selected == true || ring {
+                RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(.tint, lineWidth: 3)
+            }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var plateView: some View {
+        if let reveal {
+            CutoutReveal(recipe: reveal)
+        } else if let tile {
+            // A square on the bottom of the box (at most 144 pt), rounded 22 %, with a soft shadow.
+            GeometryReader { geo in
+                let side = min(geo.size.width, geo.size.height, 144)
+                RecipeImage(recipe: tile, cornerRadius: side * 0.22, maxPixel: 500)
+                    .frame(width: side, height: side)
+                    .shadow(color: .black.opacity(0.3), radius: 8, y: 8)
+                    .position(x: geo.size.width / 2, y: geo.size.height - side / 2)
+            }
+        } else if let plate {
+            // On the bottom of its box, just above the title, whatever its shape.
+            CutoutImage(ref: plate)
+                .shadow(color: .black.opacity(0.35), radius: 4, y: 8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        }
+    }
+}
+
+/// A cutout card's background: the image (cutout, or the cover photo while revealing) covering a square
+/// `Cutout.auraOverscan` larger than the card on each side, blurred, saturated and darkened (docs/ARCHITECTURE.md §4.6).
+/// The blurred image is computed once per hash, off the main thread, and cached: nothing is blurred while scrolling.
+struct CutoutAura: View {
+    let ref: CardImageRef
+    @State private var image: UIImage?
+
+    init(ref: CardImageRef) { self.ref = ref }
+    init(hash: String) { self.ref = .blob(hash) }
+
+    var body: some View {
+        GeometryReader { geo in
+            let side = max(geo.size.width, geo.size.height) * (1 + 2 * Cutout.auraOverscan)
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .interpolation(.medium)
+                    .frame(width: side, height: side)
+                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    .transition(.opacity)
+            }
+        }
+        .task(id: ref) { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: .pankoPhotosChanged)) { _ in
+            if image == nil { Task { await load() } }
+        }
+    }
+
+    private static let side: CGFloat = 96
+
+    private func load() async {
+        let key = "aura-\(ref.key)"
+        if let cached = ImageCache.shared.cached(key: key, maxPixel: Self.side) { image = cached; return }
+        let r = ref
+        guard let made = await Task.detached(priority: .utility, operation: { r.data().flatMap(Self.render) }).value
+        else { return }
+        ImageCache.shared.put(made, key: key, maxPixel: Self.side)
+        withAnimation(.easeOut(duration: 0.25)) { image = made }
+    }
+
+    nonisolated private static let context = CIContext(options: [
+        .workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB)!, .outputColorSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
+    ])
+
+    /// The image filling a `side` square (aspect fill), blurred (σ = `auraBlur` × side) and run through `auraMatrix`.
+    nonisolated static func render(_ data: Data) -> UIImage? {
+        guard let cg = ImageCache.downsample(data, maxPixel: side * 2)?.cgImage,
+              let ctx = CGContext(data: nil, width: Int(side), height: Int(side), bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        let w = CGFloat(cg.width), h = CGFloat(cg.height), scale = side / min(w, h)
+        ctx.interpolationQuality = .high
+        ctx.draw(cg, in: CGRect(x: (side - w * scale) / 2, y: (side - h * scale) / 2, width: w * scale, height: h * scale))
+        guard let square = ctx.makeImage() else { return nil }
+        let m = Cutout.auraMatrix().map { CGFloat($0) }
+        let out = CIImage(cgImage: square)
+            .clampedToExtent()
+            .applyingGaussianBlur(sigma: Cutout.auraBlur * Double(side))
+            .applyingFilter("CIColorMatrix", parameters: [
+                "inputRVector": CIVector(x: m[0], y: m[1], z: m[2], w: m[3]),
+                "inputGVector": CIVector(x: m[5], y: m[6], z: m[7], w: m[8]),
+                "inputBVector": CIVector(x: m[10], y: m[11], z: m[12], w: m[13]),
+                "inputAVector": CIVector(x: m[15], y: m[16], z: m[17], w: m[18]),
+                "inputBiasVector": CIVector(x: m[4], y: m[9], z: m[14], w: m[19]),
+            ])
+            .cropped(to: CGRect(x: 0, y: 0, width: side, height: side))
+        return context.createCGImage(out, from: out.extent).map { UIImage(cgImage: $0) }
+    }
+}
+
+/// A stored cutout PNG, fitted, decoded off the main thread.
+struct CutoutImage: View {
+    let ref: CardImageRef
+    @State private var image: UIImage?
+    /// Fades and scales in when it arrives after loading (not when it was already cached).
+    @State private var shown = true
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFit()
+                    .opacity(shown ? 1 : 0)
+                    .scaleEffect(shown ? 1 : 0.9)
+            } else {
+                Color.clear
+            }
+        }
+        .task(id: ref) { await load() }
+        .onReceive(NotificationCenter.default.publisher(for: .pankoPhotosChanged)) { _ in
+            if image == nil { Task { await load() } }
+        }
+    }
+
+    private func load() async {
+        let key = "cutout-\(ref.key)"
+        if let cached = ImageCache.shared.cached(key: key, maxPixel: 600) { image = cached; return }
+        shown = false
+        let r = ref
+        guard let data = await Task.detached(priority: .userInitiated, operation: { r.data() }).value else { return }
+        let loaded = await ImageCache.shared.load(key: key, maxPixel: 600, data: data)
+        withAnimation(.spring(duration: 0.5)) { image = loaded; shown = true }
+    }
+}
+
+/// Placeholder while a single AI cutout is on its way ("3 · Revelado"): the photo, sharp, in a circle where the plate
+/// goes, with a shadow and an indeterminate accent arc around it.
+struct CutoutReveal: View {
+    let recipe: Recipe
+
+    var body: some View {
+        ZStack {
+            RecipeImage(recipe: recipe, cornerRadius: 0, maxPixel: 400)
+                .clipShape(Circle())
+                .scaleEffect(0.76)
+                .shadow(color: .black.opacity(0.2), radius: 8, y: 8)
+            CutoutRevealArc()
+        }
+        .aspectRatio(1, contentMode: .fit)
+    }
+}
+
+/// The reveal's indeterminate accent arc on a faint ring (around the reveal's circle, or a designed card's tile).
+struct CutoutRevealArc: View {
+    @State private var spin = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(Color.white.opacity(0.25), lineWidth: 3).padding(3)
+            Circle()
+                .trim(from: 0, to: 0.31)
+                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .padding(3)
+                .rotationEffect(.degrees(spin ? 360 : 0))
+                .animation(reduceMotion ? nil : .linear(duration: 1.33).repeatForever(autoreverses: false), value: spin)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .onAppear { spin = true }
+        .accessibilityElement()
+        .accessibilityLabel(Text("Preparando el plato"))
+    }
+}
+
+/// Small badge on a photo card whose cutout is on its way (a batch, or waiting to be finished).
+struct CutoutPendingBadge: View {
+    var body: some View {
+        Image(systemName: "sparkles")
+            .font(.caption.weight(.bold))
+            .foregroundStyle(Color.accentColor)
+            .frame(width: 28, height: 28)
+            .background(.white.opacity(0.92), in: Circle())
+            .shadow(color: .black.opacity(0.12), radius: 3, y: 2)
+            .accessibilityLabel(Text("Recorte en camino"))
     }
 }
 

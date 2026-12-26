@@ -165,5 +165,12 @@
 	"recipe.transfer.move": "Mover",
 	"recipe.transfer.copy": "Copiar",
 	"recipe.transfer.moved": "{count, plural, one {# receita movida para «{space}»} other {# receitas movidas para «{space}»}}",
-	"recipe.transfer.copied": "{count, plural, one {# receita copiada para «{space}»} other {# receitas copiadas para «{space}»}}"
+	"recipe.transfer.copied": "{count, plural, one {# receita copiada para «{space}»} other {# receitas copiadas para «{space}»}}",
+	"recipe.cutout.menu": "Gerar miniatura de novo",
+	"recipe.cutout.device": "Neste dispositivo",
+	"recipe.cutout.deviceAi": "Dispositivo, depois IA",
+	"recipe.cutout.ai": "Com IA",
+	"recipe.cutout.discard": "Descartar recorte",
+	"recipe.cutout.failed": "Não foi possível recortar o prato.",
+	"recipe.cutout.rejected": "O prato fica cortado pela margem da fotografia, por isso o cartão mantém a fotografia."
 }

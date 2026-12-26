@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 import PankoKit
 
 enum SettingsPage: String, Hashable, CaseIterable {
-    case account, general, notifications, sync, language, accent, appIcon, data, feeds, about
+    case account, general, notifications, sync, language, accent, appIcon, data, feeds, about, cards
 }
 
 /// Settings in the style of the iOS Settings app: rows with colored icons and subpages.
@@ -36,6 +36,7 @@ struct SettingsView: View {
                     // languages and opens that setting.
                     row(.language, "Idioma", "globe", .teal, value: Lexicons.languageName(PankoLanguage.uiLanguage))
                     row(.accent, "Color de la app", "paintpalette.fill", accent.color, value: accent.title)
+                    row(.cards, "Tarjetas de recetas", "rectangle.grid.2x2.fill", .orange)
                     // Alternate app icons don't exist on Mac.
                     if !ProcessInfo.isMac {
                         row(.appIcon, "Icono de la app", "app.fill", .pink,
@@ -66,6 +67,7 @@ struct SettingsView: View {
                 case .data: DataSettingsView()
                 case .feeds: FeedsList().navigationTitle("Feeds de Descubrir").navigationBarTitleDisplayMode(.inline)
                 case .about: AboutView()
+                case .cards: CardDesignerView()
                 }
             }
             .toolbar {

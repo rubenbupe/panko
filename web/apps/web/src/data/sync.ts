@@ -39,6 +39,7 @@ import {
 } from "./session";
 import { isLeader, onLeader } from "./tabs";
 import { labelRestores } from "./revisions";
+import { cutoutPrefsChanged } from "./cutouts";
 
 const RECORD_STORES = [...RECORD_TYPES] as StoreName[];
 const wallOf = (h: string) => Number(h.slice(0, 13));
@@ -199,6 +200,8 @@ statusChannel?.addEventListener("message", (e: MessageEvent) => {
 	if (msg.kind === "hello" && isLeader()) statusChannel?.postMessage({ kind: "status", status });
 	if (msg.kind === "import" && msg.event) importListeners.forEach((fn) => fn(msg.event!));
 });
+
+export const getSyncStatus = (): SyncStatus => status;
 
 export function useSyncStatus(): SyncStatus {
 	return React.useSyncExternalStore(
@@ -429,6 +432,13 @@ function openEvents() {
 		scheduleSync(300);
 	});
 	src.addEventListener("capabilities", () => void refreshCapabilities().catch(() => undefined));
+	// account settings changed on another device (the card style, §4.6): the user again, then the records
+	src.addEventListener("me", () => {
+		cutoutPrefsChanged();
+		void refreshMe()
+			.catch(() => undefined)
+			.then(() => scheduleSync(300));
+	});
 	src.addEventListener("import", (e) => {
 		const d = JSON.parse((e as MessageEvent).data) as ImportEvent;
 		importListeners.forEach((fn) => fn(d));

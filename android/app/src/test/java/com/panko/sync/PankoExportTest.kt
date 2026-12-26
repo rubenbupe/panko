@@ -150,7 +150,8 @@ class PankoExportTest {
             val steps = o["steps"]!!.jsonArray.flatMap { s ->
                 s.jsonObject["items"]!!.jsonArray.mapNotNull { (it.jsonObject["imageHash"] as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
             }
-            assertEquals((images + steps).distinct(), PankoExport.referencedBlobs(RecordTypes.RECIPE, o))
+            val cutouts = com.panko.core.Cutout.blobs(com.panko.core.Cutout.entries(o["cutouts"]))
+            assertEquals((images + steps + cutouts).distinct(), PankoExport.referencedBlobs(RecordTypes.RECIPE, o))
         }
     }
 

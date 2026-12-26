@@ -86,6 +86,11 @@ final class RealtimeClient {
             }
         case "capabilities":
             Task { await AccountStore.shared.refreshCapabilities() }
+        case "me":
+            Task {
+                await AccountStore.shared.refreshMe()
+                CutoutService.shared.prefsChanged()
+            }
         case "import":
             for l in importListeners.values { l(event.data) }
         case "revoked":

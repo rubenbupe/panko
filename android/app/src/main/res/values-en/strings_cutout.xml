@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cut-out dish cards (docs/ARCHITECTURE.md §4.6). values/ = Spanish; values-en/ = English. -->
+<resources>
+    <string name="settings_card_photos">Card photos</string>
+    <string name="settings_card_photos_description">How recipes look in the library grid.</string>
+    <string name="settings_card_photos_full">Photo</string>
+    <string name="settings_card_photos_cutout">Cut-out dish</string>
+    <string name="settings_cutout_method">Cutout method</string>
+    <string name="settings_cutout_method_description">How the dish is cut out of the cover photo.</string>
+    <string name="settings_cutout_method_device">On device</string>
+    <string name="settings_cutout_method_device_ai">Device, then AI</string>
+    <string name="settings_cutout_method_ai">AI</string>
+    <string name="settings_cutout_method_no_device">This device can’t cut out photos on its own: it shows the cutouts made on your other devices, and AI ones.</string>
+    <string name="settings_cutout_ai_signed_out">AI cutouts need an account.</string>
+    <string name="settings_cutout_ai_not_configured">This server doesn’t offer AI cutouts.</string>
+    <string name="settings_cutout_ai_disabled">AI isn’t enabled for your account.</string>
+    <plurals name="cutout_batch_title">
+        <item quantity="one">Cut out %1$d cover with AI?</item>
+        <item quantity="other">Cut out %1$d covers with AI?</item>
+    </plurals>
+    <string name="cutout_batch_body">They’re sent together at a lower price and can take from a few minutes to a few hours. Until then, cards keep their photo.</string>
+    <string name="cutout_batch_cost">Approximate cost: %1$s</string>
+    <string name="cutout_batch_quota">%1$d of %2$d AI images left this month.</string>
+    <string name="cutout_batch_over">Not enough AI images left this month: %1$d of %2$d.</string>
+    <string name="cutout_batch_confirm">Cut out</string>
+    <plurals name="cutout_batch_sent">
+        <item quantity="one">%1$d cover sent to AI</item>
+        <item quantity="other">%1$d covers sent to AI</item>
+    </plurals>
+    <string name="cutout_batch_checking">Checking covers…</string>
+    <string name="cutout_regenerate">Regenerate thumbnail</string>
+    <string name="cutout_method_device">On this device</string>
+    <string name="cutout_method_device_ai">Device, then AI</string>
+    <string name="cutout_method_ai">With AI</string>
+    <string name="cutout_discard">Discard cutout</string>
+    <string name="cutout_failed">Couldn’t cut out the dish.</string>
+    <string name="cutout_rejected">The dish is cut off by the photo’s edge, so the card keeps the photo.</string>
+    <string name="cutout_preparing">Preparing the dish</string>
+    <string name="cutout_pending">Cutout on its way</string>
+</resources>

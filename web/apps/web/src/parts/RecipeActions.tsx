@@ -19,12 +19,14 @@ import {
 	IconLink,
 	IconShoppingCartPlus,
 	IconTrash,
+	IconSparkles,
+	IconPhotoOff,
 } from "@tabler/icons-react";
 import { toast, type MenuActionList } from "@panko/ui/react";
 import { isSectionLine, minutesLabel, parseMinutes, sectionTitle } from "../core";
 import { get, remove, restore, write } from "../data/store";
 import { getSession, getSpaces, isOnlineSession } from "../data/session";
-import { ingredientLines, nutritionToText, servingsOf, sourceHost, stepLines, type Recipe } from "../data/recipes";
+import { coverHash, ingredientLines, nutritionToText, servingsOf, sourceHost, stepLines, type Recipe } from "../data/recipes";
 import { download, exportBackup } from "../data/backup";
 import { addLinesToShopping } from "../data/shopping";
 import { go, href } from "../router";
@@ -35,6 +37,26 @@ import { ShoppingPickDialog, type ShoppingPick } from "./ShoppingPickDialog";
 import { TransferDialog, type TransferRequest } from "./TransferDialog";
 import { transferTargets } from "../data/transfer";
 import { COPIED_FIELDS } from "../data/transferPlan";
+import { coverCutout } from "@panko/core/domain";
+import { aiCutoutState, discardRecipeCutout, getCardPrefs, regenerateCutout } from "../data/cutouts";
+import { errorMessage } from "../data/api";
+
+/** "Regenerate thumbnail" and "Discard cutout" (docs/ARCHITECTURE.md §4.6): with cutout cards, for a recipe with a cover
+ *  the user can edit. The web has no on-device segmentation, so it only offers the AI. */
+function cutoutActions(recipe: Recipe): MenuActionList {
+	if (getCardPrefs().cardPhotos !== "cutout" || !coverHash(recipe)) return [];
+	if (recipe.spaceId && getSpaces().find((s) => s.id === recipe.spaceId)?.role === "viewer") return [];
+	const ai = aiCutoutState();
+	const regen = () =>
+		void regenerateCutout(recipe)
+			.then((r) => r === "failed" && toast.error(t("recipe.cutout.failed")))
+			.catch((e: unknown) => toast.error(errorMessage(e)));
+	return [
+		{ type: "separator" },
+		{ type: "sub", label: t("recipe.cutout.menu"), icon: <IconSparkles />, actions: [{ label: t("recipe.cutout.ai"), icon: <IconSparkles />, disabled: !ai.allowed, onSelect: regen }] },
+		coverCutout(recipe).state !== "off" && { label: t("recipe.cutout.discard"), icon: <IconPhotoOff />, onSelect: () => void discardRecipeCutout(recipe) },
+	];
+}
 
 export type RecipeActionOptions = {
 	/** also offer Open, Open in new tab and Cook (a card or a row; the recipe's own page has them already) */
@@ -84,6 +106,7 @@ export function useRecipeActions() {
 			canTransfer(recipe) && { label: t("recipe.copyTo"), icon: <IconFolderShare />, onSelect: () => setTransfer({ mode: "copy", recipes: [recipe], leave: false }) },
 			{ label: t("recipe.addToPlan"), icon: <IconCalendarPlus />, onSelect: () => setPlan({ open: true, recipe: { id: recipe.id, title: recipe.title, servings } }) },
 			{ label: t("recipe.addToShopping"), icon: <IconShoppingCartPlus />, onSelect: () => setShopping([{ key: recipe.id, recipe, factor: opts.factor ?? 1 }]) },
+			...cutoutActions(recipe),
 			{ type: "separator" },
 			// the ways to share it, in one submenu as in the apps (the page's menu and a card's context menu alike)
 			{

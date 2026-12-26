@@ -14,6 +14,10 @@ export interface UserRow {
   email_verified_at: number | null;
   locale: string;
   units: "metric" | "imperial";
+  card_photos: "full" | "cutout";
+  cutout_method: "device" | "device+ai" | "ai";
+  cutout_method_at: number;
+  card_design: string | null;
   is_admin: number;
   ai_access: "default" | "allow" | "deny";
   ai_daily_limit: number | null;
@@ -191,6 +195,10 @@ export class Accounts {
       name: u.name,
       locale: u.locale,
       units: u.units,
+      cardPhotos: u.card_photos ?? "full",
+      cutoutMethod: u.cutout_method ?? "device",
+      cutoutMethodAt: u.cutout_method_at ?? 0,
+      cardDesign: parseCardDesign(u.card_design),
       emailVerified: u.email_verified_at !== null,
       isAdmin: this.isAdmin(u),
       personalSpaceId: u.personal_space_id,
@@ -379,4 +387,15 @@ export interface InviteRow {
   created_by: string;
   created_at: number;
   revoked_at: number | null;
+}
+
+/** the account's card design (AR §4.7), or null when none was uploaded (or the stored text isn't an object) */
+function parseCardDesign(text: string | null | undefined): Record<string, unknown> | null {
+  if (!text) return null;
+  try {
+    const v = JSON.parse(text);
+    return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+  } catch {
+    return null;
+  }
 }

@@ -81,8 +81,9 @@ is lost. That covers structured ingredients and steps, language, author, video a
 
 - **Name**: the lowercase SHA-256 of the bytes, plus an extension from the content (`jpg`, `png`, `webp`, `heic`,
   `gif`, or `bin` if unknown).
-- **Which photos**: every photo referenced by an exported recipe that the writer has. A missing photo is not an
-  error; it arrives later through sync.
+- **Which photos**: every photo referenced by an exported recipe that the writer has: `images[].hash`, the steps'
+  `imageHash` and the cutout PNGs of `cutouts[]` (`hash` and `raw`). A missing photo is not an error; it arrives
+  later through sync.
 
 ### Selection and single recipe exports
 

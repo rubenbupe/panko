@@ -151,6 +151,14 @@ public struct PankoAPI: Sendable {
     public func me() async throws -> JSONValue { try await send("GET", "/v1/me") }
     public func capabilities() async throws -> JSONValue { try await send("GET", "/v1/me/capabilities") }
     public func updateMe(_ patch: JSONValue) async throws -> JSONValue { try await send("PATCH", "/v1/me", json: patch) }
+    /// One AI cutout of a recipe's cover (docs/ARCHITECTURE.md §4.6): `{status: raw|pending|failed, raw}`.
+    public func requestCutout(spaceId: String, recipeId: String, source: String) async throws -> JSONValue {
+        try await send("POST", "/v1/cutouts", json: ["spaceId": .string(spaceId), "recipeId": .string(recipeId), "source": .string(source)])
+    }
+    /// Many covers as one batch job: `{accepted, skipped}`.
+    public func requestCutoutBatch(_ items: [JSONValue]) async throws -> JSONValue {
+        try await send("POST", "/v1/cutouts/batch", json: ["items": .array(items)])
+    }
     public func connections() async throws -> [JSONValue] { try await send("GET", "/v1/me/connections")["items"]?.array ?? [] }
     public func revokeConnection(_ id: String) async throws { try await send("DELETE", "/v1/me/connections/\(id)") }
     public func devices() async throws -> [JSONValue] { try await send("GET", "/v1/me/devices")["items"]?.array ?? [] }

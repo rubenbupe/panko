@@ -9,9 +9,12 @@ export function PersonAvatar({ name, size = "sm", label = true }: { name: string
 	return <Doodle seed={name} label={label ? name : undefined} className={{ xs: "size-5", sm: "size-6", md: "size-9" }[size]} />;
 }
 
-/** the blob's URL, or null when there is none or the browser can't decode it (a broken photo shows the placeholder) */
-function useImageUrl(hash: string | null | undefined, size: PhotoSize = "thumb"): { src: string; fail: () => void } | null {
-	const url = useBlobUrl(hash, size);
+/** the blob's URL, or null when there is none or the browser can't decode it (a broken photo shows the placeholder);
+ *  an app path ("/…", e.g. the card customiser's bundled samples) is used as it is */
+export function useImageUrl(hash: string | null | undefined, size: PhotoSize = "thumb"): { src: string; fail: () => void } | null {
+	const path = hash?.startsWith("/") ? hash : null;
+	const blob = useBlobUrl(path ? null : hash, size);
+	const url = path ?? blob;
 	const [broken, setBroken] = React.useState<string | null>(null);
 	if (!url || broken === url) return null;
 	return { src: url, fail: () => setBroken(url) };

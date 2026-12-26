@@ -16,7 +16,8 @@ export const schemas = {
       "import",
       "ai",
       "mcp",
-      "push"
+      "push",
+      "cutout"
     ],
     "properties": {
       "version": {
@@ -140,6 +141,55 @@ export const schemas = {
           }
         }
       },
+      "cutout": {
+        "description": "Cutout cards with AI (docs/ARCHITECTURE.md §4.6). Clients offer the AI cutout methods only with a session and `ai` true; otherwise they show them disabled with a one-line reason.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ai",
+          "reason",
+          "priceUsd",
+          "batchPriceUsd",
+          "quota"
+        ],
+        "properties": {
+          "ai": {
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "Why AI cutouts are off (null when `ai`).",
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "not_configured",
+              "ai_disabled",
+              null
+            ]
+          },
+          "priceUsd": {
+            "description": "Approximate list price in USD of one image made one by one (AI_IMAGE_PRICE_USD); null = unknown, clients show only the count.",
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "batchPriceUsd": {
+            "description": "Approximate price of one image in a batch (AI_IMAGE_BATCH_PRICE_USD); null = unknown.",
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "quota": {
+            "description": "Images per UTC calendar month (`resetAt` = start of the next month).",
+            "$ref": "#/$defs/quota"
+          }
+        }
+      },
       "push": {
         "type": "object",
         "additionalProperties": false,
@@ -199,7 +249,7 @@ export const schemas = {
             "minimum": 0
           },
           "resetAt": {
-            "description": "Start of the next UTC day.",
+            "description": "Start of the next UTC day (next UTC month for `cutout.quota`).",
             "$ref": "common.schema.json#/$defs/epochMs"
           }
         }
@@ -818,6 +868,78 @@ export const schemas = {
             ]
           }
         ]
+      },
+      "cutout": {
+        "description": "Cut-out version of a recipe cover photo (the dish on a transparent background), used by the cutout card style. One entry per source photo and method; see docs/ARCHITECTURE.md §4.6.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "method",
+          "status",
+          "hash",
+          "raw",
+          "tint",
+          "at"
+        ],
+        "properties": {
+          "source": {
+            "description": "Hash of the photo this cutout was made from (a former or current images[0].hash).",
+            "$ref": "#/$defs/sha256"
+          },
+          "method": {
+            "description": "device = on-device segmentation; ai = server image model, made transparent by a client.",
+            "enum": [
+              "device",
+              "ai"
+            ]
+          },
+          "status": {
+            "description": "ready = `hash` is the cutout; rejected = the device cutout failed the border rule or found no subject; pending = AI requested; raw = AI image in `raw`, waiting for a client to make it transparent; failed = AI or finishing failed; discarded = the user turned the cutout off for this source.",
+            "enum": [
+              "ready",
+              "rejected",
+              "pending",
+              "raw",
+              "failed",
+              "discarded"
+            ]
+          },
+          "hash": {
+            "description": "PNG with alpha (status ready).",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/sha256"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raw": {
+            "description": "Opaque AI image on a flat light grey background (status raw).",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/sha256"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tint": {
+            "description": "Average colour of the opaque pixels, #rrggbb (status ready).",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-f]{6}$"
+          },
+          "at": {
+            "description": "When this entry was last written.",
+            "$ref": "#/$defs/epochMs"
+          }
+        }
       },
       "storedImageRef": {
         "allOf": [
@@ -3859,6 +3981,15 @@ export const schemas = {
         },
         "uniqueItems": true,
         "maxItems": 100,
+        "default": []
+      },
+      "cutouts": {
+        "description": "Cut-out covers, per source photo (docs/ARCHITECTURE.md §4.6). Derived data: clients and the server rewrite the whole list.",
+        "type": "array",
+        "items": {
+          "$ref": "../common.schema.json#/$defs/cutout"
+        },
+        "maxItems": 12,
         "default": []
       }
     }

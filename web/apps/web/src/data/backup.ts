@@ -16,6 +16,7 @@ import { fullBlob, putBlob } from "./blobs";
 import { getActiveSpace, list, raw, write, type Change } from "./store";
 import { sha256Hex } from "../core";
 import { PANKO_EXPORT_TYPES, buildPankoExport, imageType, isPankoExport, readPankoExport, readPankoFile, writePankoArchive, type PankoExportType } from "@panko/core/importers";
+import { cutoutBlobs } from "@panko/core/domain";
 import { t as i18n } from "../i18n";
 
 
@@ -37,6 +38,7 @@ export async function exportBackup(spaceName: string, only?: string[]): Promise<
 	for (const r of chosen) {
 		for (const i of r.images ?? []) hashes.add(i.hash);
 		for (const s of r.steps ?? []) for (const st of s.items) if (st.imageHash) hashes.add(st.imageHash);
+		for (const h of cutoutBlobs((r as { cutouts?: unknown }).cutouts)) hashes.add(h);
 	}
 	const photos = new Map<string, Uint8Array>();
 	for (const h of hashes) {

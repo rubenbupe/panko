@@ -81,4 +81,9 @@ object Migrations {
     val MIGRATION_3_4 = Migration(3, 4) { db ->
         db.execSQL("ALTER TABLE `shopping_items` ADD COLUMN `recipes` TEXT")
     }
+
+    /** DB version 4 → 5: the recipe's `cutouts` (cutout cards, docs/ARCHITECTURE.md §4.6) as JSON; "" = none. */
+    val MIGRATION_4_5 = Migration(4, 5) { db ->
+        db.execSQL("ALTER TABLE `recipes` ADD COLUMN `cutouts` TEXT NOT NULL DEFAULT ''")
+    }
 }

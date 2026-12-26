@@ -198,6 +198,13 @@ transcription); `ANTHROPIC_API_KEY` can do the extraction instead, with Gemini s
 transcription. Calls are billed to your key; daily per-person quotas: `IMPORT_QUOTA_AI_DAILY` (50) and
 `IMPORT_QUOTA_VIDEO_DAILY` (15). The server never downloads videos: the apps capture and upload what's needed.
 
+With `GEMINI_API_KEY`, cutout cards can also use AI (`docs/ARCHITECTURE.md` §4.6): the cover photo goes to
+`GEMINI_MODEL_IMAGE` (`gemini-3.1-flash-image`), one by one or as a Gemini Batch job at about half the price, limited by
+`AI_IMAGE_MONTHLY_LIMIT` (300 images per person and month). `AI_IMAGE_PRICE_USD` (0.067) and
+`AI_IMAGE_BATCH_PRICE_USD` (0.034) are the approximate list prices of the configured model that the apps show before a
+batch; update them when the model or Google's prices change. `AI_IMAGE_ENABLED=false` turns it off. With
+`AI_PROVIDER=fake` (development) the "AI" image is the photo in a circle on grey, after `AI_IMAGE_FAKE_DELAY_MS` (4000).
+
 ### iOS push
 
 Paid-team iOS builds (`ios/README.md`) register for silent push: a few seconds after a space changes the server sends

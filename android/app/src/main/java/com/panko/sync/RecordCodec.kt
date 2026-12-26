@@ -47,7 +47,7 @@ object RecordTypes {
         RECIPE to listOf(
             "deleted", "createdAt", "title", "summary", "language", "source", "author", "yield", "prepTime", "cookTime",
             "totalTime", "ingredients", "steps", "notes", "nutrition", "images", "video", "categories", "cuisines", "rating",
-            "isFavorite", "collectionIds", "tagIds",
+            "isFavorite", "collectionIds", "tagIds", "cutouts",
         ),
         COLLECTION to listOf("deleted", "createdAt", "name", "sortIndex"),
         TAG to listOf("deleted", "createdAt", "name", "color"),
@@ -147,7 +147,12 @@ object RecordCodec {
             "isFavorite" to JsonPrimitive(e.isFavorite),
             "collectionIds" to uuidList(e.collectionIds),
             "tagIds" to uuidList(e.tagIds),
-        )
+        ).let { values ->
+            // Written once the recipe has a cutout (or the record already carries the field): older records without
+            // it don't read as a local edit.
+            if (e.cutouts.isEmpty() && prev?.containsKey("cutouts") != true) values
+            else values + ("cutouts" to com.panko.core.Cutout.json(com.panko.core.Cutout.parse(e.cutouts)))
+        }
     }
 
     private fun minutes(m: Int): JsonElement = if (m > 0) JsonPrimitive(Durations.formatMinutes(m)) else JsonNull
@@ -280,6 +285,7 @@ object RecordCodec {
                     isFavorite = v["isFavorite"].bool() ?: false,
                     collectionIds = v["collectionIds"].arr().orEmpty().mapNotNull { it.string() },
                     tagIds = v["tagIds"].arr().orEmpty().mapNotNull { it.string() },
+                    cutouts = com.panko.core.Cutout.encode(com.panko.core.Cutout.entries(v["cutouts"])),
                     createdAt = createdAt, updatedAt = updatedAt, deleted = deleted, spaceId = spaceId,
                 )
             }

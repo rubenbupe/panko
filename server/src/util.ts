@@ -63,6 +63,16 @@ export function nextUtcDay(t: number): number {
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
 }
 
+export function nextUtcMonth(t: number): number {
+  const d = new Date(t);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+}
+
+/** Key of the UTC month (`YYYY-MM`), stored in `usage_counters.day` for monthly counters. */
+export function utcMonth(t: number): string {
+  return new Date(t).toISOString().slice(0, 7);
+}
+
 export function utcDay(t: number): string {
   return new Date(t).toISOString().slice(0, 10);
 }

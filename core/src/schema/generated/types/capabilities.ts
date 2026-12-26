@@ -5,13 +5,17 @@
  */
 export type EpochMs = number;
 /**
- * Start of the next UTC day.
+ * Start of the next UTC day (next UTC month for `cutout.quota`).
  */
 export type EpochMs1 = number;
 /**
- * Start of the next UTC day.
+ * Start of the next UTC day (next UTC month for `cutout.quota`).
  */
 export type EpochMs2 = number;
+/**
+ * Start of the next UTC day (next UTC month for `cutout.quota`).
+ */
+export type EpochMs3 = number;
 
 /**
  * Response of GET /v1/me/capabilities (and the `capabilities` field of GET /v1/me and of login). Clients cache it and HIDE every AI import option if `ai.enabled` is false, if there is no session or if the cache has expired. See docs/ARCHITECTURE.md §6.6.
@@ -66,6 +70,25 @@ export interface Capabilities {
      */
     url: string | null;
   };
+  /**
+   * Cutout cards with AI (docs/ARCHITECTURE.md §4.6). Clients offer the AI cutout methods only with a session and `ai` true; otherwise they show them disabled with a one-line reason.
+   */
+  cutout: {
+    ai: boolean;
+    /**
+     * Why AI cutouts are off (null when `ai`).
+     */
+    reason: "not_configured" | "ai_disabled" | null;
+    /**
+     * Approximate list price in USD of one image made one by one (AI_IMAGE_PRICE_USD); null = unknown, clients show only the count.
+     */
+    priceUsd: number | null;
+    /**
+     * Approximate price of one image in a batch (AI_IMAGE_BATCH_PRICE_USD); null = unknown.
+     */
+    batchPriceUsd: number | null;
+    quota: Quota2;
+  };
   push: {
     apns: boolean;
     fcm: boolean;
@@ -90,4 +113,16 @@ export interface Quota1 {
   used: number;
   remaining: number | null;
   resetAt: EpochMs2;
+}
+/**
+ * Images per UTC calendar month (`resetAt` = start of the next month).
+ */
+export interface Quota2 {
+  /**
+   * null = unlimited.
+   */
+  limit: number | null;
+  used: number;
+  remaining: number | null;
+  resetAt: EpochMs3;
 }

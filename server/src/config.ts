@@ -37,6 +37,8 @@ export interface Config {
   geminiApiKey: string | null;
   geminiModelCheap: string;
   geminiModelStrong: string;
+  /** Cutout cards with AI (AR §4.6): image model, on/off, per-account monthly images and approximate prices. */
+  aiImage: { enabled: boolean; model: string; monthlyLimit: number | null; priceUsd: number | null; batchPriceUsd: number | null; batchPollSec: number; fakeDelayMs: number };
   sttProvider: "gemini" | "openai-compatible" | "none" | "fake";
   sttModel: string | null;
   sttBaseUrl: string | null;
@@ -96,6 +98,12 @@ const int = (v: string | undefined, d: number) => {
 };
 const intOrNull = (v: string | undefined, d: number | null) => (v === undefined ? d : v.trim() === "" ? null : int(v, d ?? 0));
 const str = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
+/** A price in USD; empty = unknown (null: clients show only the count). */
+const price = (v: string | undefined, d: number) => {
+  if (v === undefined) return d;
+  const n = Number(v);
+  return v.trim() === "" || !Number.isFinite(n) || n < 0 ? null : n;
+};
 
 export function isPrivateHostUrl(url: string): boolean {
   try {
@@ -197,6 +205,15 @@ export function loadConfig(env: Env = process.env): Config {
     geminiApiKey,
     geminiModelCheap: str(env.GEMINI_MODEL_CHEAP) ?? "gemini-flash-lite-latest",
     geminiModelStrong: str(env.GEMINI_MODEL_STRONG) ?? "gemini-flash-latest",
+    aiImage: {
+      enabled: bool(env.AI_IMAGE_ENABLED, true),
+      model: str(env.GEMINI_MODEL_IMAGE) ?? "gemini-3.1-flash-image",
+      monthlyLimit: intOrNull(env.AI_IMAGE_MONTHLY_LIMIT, 300),
+      priceUsd: price(env.AI_IMAGE_PRICE_USD, 0.067),
+      batchPriceUsd: price(env.AI_IMAGE_BATCH_PRICE_USD, 0.034),
+      batchPollSec: int(env.AI_IMAGE_BATCH_POLL_SEC, 120),
+      fakeDelayMs: int(env.AI_IMAGE_FAKE_DELAY_MS, 4000),
+    },
     sttProvider,
     sttModel: str(env.STT_MODEL),
     sttBaseUrl: str(env.STT_BASE_URL),

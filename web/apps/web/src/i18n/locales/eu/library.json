@@ -130,5 +130,7 @@
   "library.pwa.updateHint": "Eguneratu Pankoren azken bertsioa erabiltzeko.",
   "library.pwa.updateAction": "Eguneratu",
   "library.db.blocked": "Beste fitxa batek datu-basea blokeatu du",
-  "library.db.aborted": "Transakzioa bertan behera geratu da"
+  "library.db.aborted": "Transakzioa bertan behera geratu da",
+  "library.cutout.preparing": "Platera prestatzen",
+  "library.cutout.pending": "Mozketa bidean"
 }

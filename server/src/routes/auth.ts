@@ -7,6 +7,7 @@ import { templates } from "../mail";
 import { acceptLanguageTag, LANGS, msg, resolveLang, t, userLang } from "../i18n";
 import { HttpError, now } from "../util";
 import { PANKO_EXPORT_TYPES, buildPankoExport, pankoArchiveName, writePankoArchive, type PankoExportType } from "@panko/core/importers";
+import { cutoutBlobs } from "@panko/core/domain";
 
 const deviceSchema = {
   type: "object",
@@ -204,7 +205,7 @@ export function authRoutes() {
   r.patch("/me", requireAuth, async (c) => {
     const s = c.get("services");
     const u = c.get("auth").user;
-    const b = await body<{ name?: string; locale?: string; units?: "metric" | "imperial"; defaultSpaceId?: string }>(c, {
+    const b = await body<{ name?: string; locale?: string; units?: "metric" | "imperial"; defaultSpaceId?: string; cardPhotos?: "full" | "cutout"; cutoutMethod?: "device" | "device+ai" | "ai"; cardDesign?: { preset: string; design?: Record<string, unknown> } }>(c, {
       type: "object",
       additionalProperties: false,
       properties: {
@@ -212,12 +213,36 @@ export function authRoutes() {
         locale: { type: "string", minLength: 2, maxLength: 35 },
         units: { enum: ["metric", "imperial"] },
         defaultSpaceId: { type: "string" },
+        cardPhotos: { enum: ["full", "cutout"] },
+        cutoutMethod: { enum: ["device", "device+ai", "ai"] },
+        // the card design (AR §4.7): stored as the apps send it; each app reads what it knows and falls back to its default
+        cardDesign: {
+          type: "object",
+          additionalProperties: false,
+          required: ["preset"],
+          properties: { preset: { type: "string", minLength: 1, maxLength: 40 }, design: { type: "object" } },
+        },
       },
     });
+    const design = b.cardDesign !== undefined ? JSON.stringify(b.cardDesign) : null;
+    if (design && design.length > 8192) throw new HttpError(400, "invalid_request", "cardDesign is too large");
     if (b.defaultSpaceId !== undefined) s.accounts.requireRole(b.defaultSpaceId.toLowerCase(), u.id, "viewer");
     s.db
       .query("UPDATE users SET name = COALESCE(?1, name), locale = COALESCE(?2, locale), default_space_id = COALESCE(?3, default_space_id), units = COALESCE(?5, units) WHERE id = ?4")
       .run(b.name ?? null, b.locale ?? null, b.defaultSpaceId?.toLowerCase() ?? null, u.id, b.units ?? null);
+    if (b.cardPhotos !== undefined || b.cutoutMethod !== undefined) {
+      // Card style (AR §4.6): synced per account; the user's other devices refresh `GET /v1/me` on the `me` event.
+      // `cutout_method_at` marks a real change of method: covers set before it go to the AI only by batch.
+      const methodAt = b.cutoutMethod !== undefined && b.cutoutMethod !== u.cutout_method ? Date.now() : null;
+      s.db
+        .query("UPDATE users SET card_photos = COALESCE(?1, card_photos), cutout_method = COALESCE(?2, cutout_method), cutout_method_at = COALESCE(?4, cutout_method_at) WHERE id = ?3")
+        .run(b.cardPhotos ?? null, b.cutoutMethod ?? null, u.id, methodAt);
+      s.events.send(u.id, "me", {});
+    }
+    if (design) {
+      s.db.query("UPDATE users SET card_design = ?1 WHERE id = ?2").run(design, u.id);
+      s.events.send(u.id, "me", {});
+    }
     if (b.name) {
       // Rename the personal space only while it still has its default name (in any language).
       const newName = t(userLang(b.locale ?? u.locale), "personal_space_name", { name: b.name }).slice(0, 100);
@@ -339,6 +364,7 @@ export function authRoutes() {
     for (const r of doc.records.recipe) {
       for (const i of (r.images as { hash?: string }[] | undefined) ?? []) if (i.hash) hashes.add(i.hash);
       for (const sec of (r.steps as { items: { imageHash?: string | null }[] }[] | undefined) ?? []) for (const st of sec.items) if (st.imageHash) hashes.add(st.imageHash);
+      for (const h of cutoutBlobs(r.cutouts)) hashes.add(h);
     }
     const photos = new Map<string, Uint8Array>();
     for (const h of hashes) if (s.blobs.exists(h)) photos.set(h, new Uint8Array(await s.blobs.file(h).arrayBuffer()));

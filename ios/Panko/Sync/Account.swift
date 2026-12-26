@@ -101,7 +101,10 @@ final class AccountStore {
         didSet { defaults.set(serverURL, forKey: "account.server") }
     }
     private(set) var token: String?
-    private(set) var user: JSONValue = .null
+    private(set) var user: JSONValue = .null {
+        // the card design follows the account's copy (docs/ARCHITECTURE.md §4.7)
+        didSet { if ready { CardDesignStore.shared.accountChanged() } }
+    }
     private(set) var spaces: [SpaceInfo] = []
     private(set) var capabilities: JSONValue = .null
     private(set) var capabilitiesFetchedAt: Date?
@@ -398,6 +401,91 @@ final class AccountStore {
         guard isSignedIn, let api, let u = try? await api.updateMe(["units": .string(units)]) else { return }
         apply(user: u)
     }
+
+    // MARK: Card photos (docs/ARCHITECTURE.md §4.6): per account when signed in, else this device's
+
+    /// "Use these settings only on this device" (Settings → Recipe cards): Card photos, the cutout method and the card
+    /// design stay on this device; the account's are neither read nor written.
+    var cardsDeviceOnly: Bool = UserDefaults.standard.string(forKey: CardDesignStore.deviceOnlyKey) == "1" {
+        didSet { if cardsDeviceOnly { defaults.set("1", forKey: CardDesignStore.deviceOnlyKey) } else { defaults.removeObject(forKey: CardDesignStore.deviceOnlyKey) } }
+    }
+    /// Signed in and following the account's card settings.
+    var cardsFollowAccount: Bool { isSignedIn && !cardsDeviceOnly }
+
+    var cardPhotos: Cutout.CardPhotos {
+        if cardsFollowAccount, let v = user["cardPhotos"]?.string.flatMap(Cutout.CardPhotos.init(rawValue:)) { return v }
+        return localCardPhotos
+    }
+    var cutoutMethod: Cutout.Method {
+        if cardsFollowAccount, let v = user["cutoutMethod"]?.string.flatMap(Cutout.Method.init(rawValue:)) { return v }
+        return localCutoutMethod
+    }
+    /// When the account last changed its method (ms; 0 = never): automatic AI requests only cover newer covers.
+    /// With "only on this device", this device's own stamp (set when the method changes here, copied from the
+    /// account's when the switch is turned on).
+    var cutoutMethodAt: Int64? {
+        guard isSignedIn else { return nil }
+        return cardsDeviceOnly ? localCutoutMethodAt : Int64(user["cutoutMethodAt"]?.number ?? 0)
+    }
+    var localCutoutMethodAt: Int64 = Int64(UserDefaults.standard.integer(forKey: "cards.cutoutMethodAt")) {
+        didSet { defaults.set(Int(localCutoutMethodAt), forKey: "cards.cutoutMethodAt") }
+    }
+    var localCardPhotos: Cutout.CardPhotos = Cutout.CardPhotos(rawValue: UserDefaults.standard.string(forKey: "cards.photos") ?? "") ?? .full {
+        didSet { defaults.set(localCardPhotos.rawValue, forKey: "cards.photos") }
+    }
+    var localCutoutMethod: Cutout.Method = Cutout.Method(rawValue: UserDefaults.standard.string(forKey: "cards.cutoutMethod") ?? "") ?? .device {
+        didSet { defaults.set(localCutoutMethod.rawValue, forKey: "cards.cutoutMethod") }
+    }
+
+    /// Saves the setting: this device's copy always, the account's when signed in.
+    func setCardPrefs(cardPhotos: Cutout.CardPhotos? = nil, cutoutMethod: Cutout.Method? = nil) async throws {
+        if let cardPhotos { localCardPhotos = cardPhotos }
+        if let cutoutMethod, cutoutMethod != localCutoutMethod {
+            localCutoutMethod = cutoutMethod
+            localCutoutMethodAt = Int64(Date().timeIntervalSince1970 * 1000)
+        }
+        guard cardsFollowAccount, let api else { return }
+        var patch: [String: JSONValue] = [:]
+        if let cardPhotos { patch["cardPhotos"] = .string(cardPhotos.rawValue) }
+        if let cutoutMethod { patch["cutoutMethod"] = .string(cutoutMethod.rawValue) }
+        if case .object(var u) = user {
+            // Shown at once; the server's answer replaces it.
+            for (k, v) in patch { u[k] = v }
+            user = .object(u)
+        }
+        apply(user: try await api.updateMe(.object(patch)))
+    }
+
+    /// The device-only switch. On: the values shown now become this device's own copy, so nothing changes on screen.
+    /// Off: the account's are adopted (the design is uploaded if the account has none yet).
+    func setCardsDeviceOnly(_ on: Bool) {
+        guard on != cardsDeviceOnly else { return }
+        if on {
+            let photos = cardPhotos, method = cutoutMethod, at = cutoutMethodAt ?? 0
+            localCardPhotos = photos
+            localCutoutMethod = method
+            localCutoutMethodAt = at
+        }
+        cardsDeviceOnly = on
+        CardDesignStore.shared.deviceOnlyChanged()
+        CutoutService.shared.prefsChanged()
+    }
+
+    /// `PATCH /v1/me { cardDesign }` (§4.7); the answer replaces the user.
+    func uploadCardDesign(_ value: JSONValue) async throws {
+        guard cardsFollowAccount, let api else { throw CancellationError() }
+        apply(user: try await api.updateMe(.object(["cardDesign": value])))
+    }
+
+    /// AI cutouts: the server's capability (`cutout`), and why not.
+    enum CutoutAI: Equatable { case allowed, signedOut, notConfigured, aiDisabled }
+    var cutoutAI: CutoutAI {
+        guard isSignedIn else { return .signedOut }
+        guard let c = capabilities["cutout"], c.object != nil else { return .notConfigured }
+        if c["ai"]?.bool == true { return .allowed }
+        return c["reason"]?.string == "ai_disabled" ? .aiDisabled : .notConfigured
+    }
+    var cutoutCaps: JSONValue? { capabilities["cutout"].flatMap { $0.object == nil ? nil : $0 } }
 
     /// Units recipes are converted to when importing (`metric` or `imperial`).
     var units: String { user["units"]?.string ?? "metric" }

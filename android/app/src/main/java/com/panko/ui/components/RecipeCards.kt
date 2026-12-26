@@ -251,7 +251,7 @@ fun captionShadow(): Shadow = with(LocalDensity.current) {
 
 /** Servings and time inside the card's panel: small white icons + text (nothing when both are empty). */
 @Composable
-private fun PanelMeta(servings: Int, totalMinutes: Int) {
+internal fun PanelMeta(servings: Int, totalMinutes: Int) {
     val total = TextUtils.formatMinutes(totalMinutes)
     if (servings <= 0 && total.isEmpty()) return
     val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, shadow = captionShadow())

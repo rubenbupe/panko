@@ -37,6 +37,7 @@ struct PankoApp: App {
             SampleData.seedIfEmpty(container.mainContext)
         }
         Self.trace("attach") { SyncEngine.shared.attach(container) }
+        CutoutService.shared.attach(container)
         Self.trace("cleanup") { OneTimeCleanup.run(container.mainContext) }
         #if DEBUG
         // -loginEmail <email> -loginPassword <password> [-serverURL <url>]: signs in on launch (tests).
@@ -45,6 +46,21 @@ struct PankoApp: App {
             Task { @MainActor in
                 do { try await AccountStore.shared.login(email: email, password: password) } catch {
                     NSLog("[Account] Test login failed: \(error.localizedDescription)")
+                }
+            }
+        }
+        // -cutoutDeviceTest: runs the on-device cutout on every cover and logs the verdicts (writes nothing).
+        if LaunchArgs.has("-cutoutDeviceTest") {
+            let recipes = (try? container.mainContext.fetch(FetchDescriptor<Recipe>())) ?? []
+            let covers = recipes.compactMap { r in r.imageData.map { (r.title, $0) } }
+            Task.detached {
+                for (title, data) in covers {
+                    switch CutoutImaging.deviceCutout(data) {
+                    case .ready(let png, let tint): NSLog("[CutoutTest] \(title): ready \(png.count) bytes \(tint)")
+                    case .rejected(let v): NSLog("[CutoutTest] \(title): rejected \(v.rawValue)")
+                    case .unavailable: NSLog("[CutoutTest] \(title): unavailable")
+                    case .failed: NSLog("[CutoutTest] \(title): failed")
+                    }
                 }
             }
         }

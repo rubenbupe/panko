@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cut-out dish cards (docs/ARCHITECTURE.md §4.6). values/ = Spanish; values-en/ = English. -->
+<resources>
+    <string name="settings_card_photos">Kaartfoto’s</string>
+    <string name="settings_card_photos_description">Hoe recepten eruitzien in het raster van je verzameling.</string>
+    <string name="settings_card_photos_full">Foto</string>
+    <string name="settings_card_photos_cutout">Uitgesneden gerecht</string>
+    <string name="settings_cutout_method">Uitsnijmethode</string>
+    <string name="settings_cutout_method_description">Hoe het gerecht uit de omslagfoto wordt gehaald.</string>
+    <string name="settings_cutout_method_device">Op het apparaat</string>
+    <string name="settings_cutout_method_device_ai">Apparaat, dan AI</string>
+    <string name="settings_cutout_method_ai">AI</string>
+    <string name="settings_cutout_method_no_device">Dit apparaat kan zelf geen foto’s uitsnijden: het toont uitsnedes van je andere apparaten en die van AI.</string>
+    <string name="settings_cutout_ai_signed_out">AI-uitsnedes hebben een account nodig.</string>
+    <string name="settings_cutout_ai_not_configured">Deze server biedt geen AI-uitsnedes.</string>
+    <string name="settings_cutout_ai_disabled">AI staat niet aan voor je account.</string>
+    <plurals name="cutout_batch_title">
+        <item quantity="one">%1$d omslag uitsnijden met AI?</item>
+        <item quantity="other">%1$d omslagen uitsnijden met AI?</item>
+    </plurals>
+    <string name="cutout_batch_body">Ze worden samen en goedkoper verstuurd en kunnen een paar minuten tot een paar uur duren. Tot dan houden de kaarten hun foto.</string>
+    <string name="cutout_batch_cost">Geschatte kosten: %1$s</string>
+    <string name="cutout_batch_quota">Nog %1$d van %2$d AI-afbeeldingen deze maand.</string>
+    <string name="cutout_batch_over">Niet genoeg AI-afbeeldingen over deze maand: %1$d van %2$d.</string>
+    <string name="cutout_batch_confirm">Uitsnijden</string>
+    <plurals name="cutout_batch_sent">
+        <item quantity="one">%1$d omslag naar AI gestuurd</item>
+        <item quantity="other">%1$d omslagen naar AI gestuurd</item>
+    </plurals>
+    <string name="cutout_batch_checking">Omslagen controleren…</string>
+    <string name="cutout_regenerate">Miniatuur opnieuw maken</string>
+    <string name="cutout_method_device">Op dit apparaat</string>
+    <string name="cutout_method_device_ai">Apparaat, dan AI</string>
+    <string name="cutout_method_ai">Met AI</string>
+    <string name="cutout_discard">Uitsnede weggooien</string>
+    <string name="cutout_failed">Het gerecht kon niet worden uitgesneden.</string>
+    <string name="cutout_rejected">Het gerecht valt buiten de rand van de foto, dus de kaart houdt de foto.</string>
+    <string name="cutout_preparing">Gerecht wordt voorbereid</string>
+    <string name="cutout_pending">Uitsnede onderweg</string>
+</resources>

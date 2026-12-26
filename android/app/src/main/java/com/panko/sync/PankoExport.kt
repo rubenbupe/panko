@@ -194,7 +194,7 @@ object PankoExport {
         }
     }
 
-    /** Photo hashes a record references: recipe `images[].hash` and step `imageHash`. */
+    /** Photo hashes a record references: recipe `images[].hash`, step `imageHash` and its cutouts (`cutouts[].hash`/`raw`). */
     fun referencedBlobs(type: String, values: Values): List<String> {
         if (type != RecordTypes.RECIPE) return emptyList()
         val out = LinkedHashSet<String>()
@@ -202,6 +202,7 @@ object PankoExport {
         values["steps"].arr()?.forEach { s ->
             s.obj()?.get("items").arr()?.forEach { item -> item.obj()?.get("imageHash").string()?.lowercase()?.let(out::add) }
         }
+        com.panko.core.Cutout.blobs(com.panko.core.Cutout.entries(values["cutouts"])).forEach { out += it.lowercase() }
         return out.filter { SHA_RE.matches(it) }
     }
 }

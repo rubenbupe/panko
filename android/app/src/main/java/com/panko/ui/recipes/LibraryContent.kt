@@ -85,6 +85,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.collectAsState
 import com.panko.app.R
 import com.panko.data.AppPreferences
 import com.panko.data.LibraryLayout
@@ -269,6 +270,8 @@ fun LazyGridScope.recipeResults(
     actions: RecipeActionsState,
     onOpenRecipe: (String) -> Unit,
     subtitle: (RecipeEntity) -> String? = { null },
+    /** The library grid: cutout cards when the account chose them (docs/ARCHITECTURE.md §4.6). */
+    cutoutCards: Boolean = false,
 ) {
     itemsIndexed(
         recipes,
@@ -280,9 +283,14 @@ fun LazyGridScope.recipeResults(
         val sel = if (selection.active) r.id in selection.ids else null
         val click: () -> Unit = { if (selection.active) selection.toggle(r.id) else onOpenRecipe(r.id) }
         val longClick: () -> Unit = { if (selection.active) selection.toggle(r.id) else menu = true }
-        Box(Modifier.animateItem()) {
+        // Cutout cards (docs/ARCHITECTURE.md §4.6, §4.7): the aura card's fixed room above each card for the plate
+        // that overflows it; designed cards bring their own (designOverflow × the card's width).
+        val style = if (gridMode && cutoutCards) com.panko.ui.components.libraryCardStyle() else com.panko.ui.components.LibraryCardStyle.Photo
+        val cutoutRoom = if (style == com.panko.ui.components.LibraryCardStyle.Aura) com.panko.ui.components.CutoutOverflow else 0.dp
+        Box(Modifier.animateItem().padding(top = cutoutRoom)) {
             if (gridMode) {
-                RecipeOverlayCard(r, onClick = click, onLongClick = longClick, selected = sel, sharedOrigin = "results")
+                if (cutoutCards) com.panko.ui.components.LibraryGridCard(r, click, longClick, sel, sharedOrigin = "results", style = style)
+                else RecipeOverlayCard(r, onClick = click, onLongClick = longClick, selected = sel, sharedOrigin = "results")
             } else {
                 RecipeListRow(
                     r, onClick = click, onLongClick = longClick, selected = sel, sharedOrigin = "results",

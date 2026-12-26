@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cut-out dish cards (docs/ARCHITECTURE.md §4.6). values/ = Spanish; values-en/ = English. -->
+<resources>
+    <string name="settings_card_photos">Kartenfotos</string>
+    <string name="settings_card_photos_description">Wie Rezepte im Raster der Sammlung aussehen.</string>
+    <string name="settings_card_photos_full">Foto</string>
+    <string name="settings_card_photos_cutout">Freigestelltes Gericht</string>
+    <string name="settings_cutout_method">Freistellen mit</string>
+    <string name="settings_cutout_method_description">Wie das Gericht aus dem Titelfoto gelöst wird.</string>
+    <string name="settings_cutout_method_device">Auf dem Gerät</string>
+    <string name="settings_cutout_method_device_ai">Gerät, dann KI</string>
+    <string name="settings_cutout_method_ai">KI</string>
+    <string name="settings_cutout_method_no_device">Dieses Gerät kann Fotos nicht selbst freistellen: Es zeigt die Freisteller deiner anderen Geräte und die der KI.</string>
+    <string name="settings_cutout_ai_signed_out">KI-Freisteller brauchen ein Konto.</string>
+    <string name="settings_cutout_ai_not_configured">Dieser Server bietet keine KI-Freisteller an.</string>
+    <string name="settings_cutout_ai_disabled">KI ist für dein Konto nicht aktiviert.</string>
+    <plurals name="cutout_batch_title">
+        <item quantity="one">%1$d Titelfoto mit KI freistellen?</item>
+        <item quantity="other">%1$d Titelfotos mit KI freistellen?</item>
+    </plurals>
+    <string name="cutout_batch_body">Sie werden zusammen und günstiger gesendet und können einige Minuten bis einige Stunden dauern. Bis dahin behalten die Karten ihr Foto.</string>
+    <string name="cutout_batch_cost">Ungefähre Kosten: %1$s</string>
+    <string name="cutout_batch_quota">Diesen Monat bleiben %1$d von %2$d KI-Bildern.</string>
+    <string name="cutout_batch_over">Diesen Monat sind nicht genug KI-Bilder übrig: %1$d von %2$d.</string>
+    <string name="cutout_batch_confirm">Freistellen</string>
+    <plurals name="cutout_batch_sent">
+        <item quantity="one">%1$d Titelfoto an die KI gesendet</item>
+        <item quantity="other">%1$d Titelfotos an die KI gesendet</item>
+    </plurals>
+    <string name="cutout_batch_checking">Titelfotos werden geprüft …</string>
+    <string name="cutout_regenerate">Vorschaubild neu erzeugen</string>
+    <string name="cutout_method_device">Auf diesem Gerät</string>
+    <string name="cutout_method_device_ai">Gerät, dann KI</string>
+    <string name="cutout_method_ai">Mit KI</string>
+    <string name="cutout_discard">Freisteller verwerfen</string>
+    <string name="cutout_failed">Das Gericht konnte nicht freigestellt werden.</string>
+    <string name="cutout_rejected">Das Gericht wird vom Fotorand abgeschnitten, deshalb behält die Karte das Foto.</string>
+    <string name="cutout_preparing">Gericht wird vorbereitet</string>
+    <string name="cutout_pending">Freisteller unterwegs</string>
+</resources>

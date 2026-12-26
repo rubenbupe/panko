@@ -152,7 +152,10 @@
     "scope_plan:write": "Gehitu otordu-planera",
     "scope_shopping:read": "Ikusi erosketa-zerrenda",
     "scope_shopping:write": "Gehitu erosketa-zerrendara",
-    "scope_import": "Inportatu errezetak zerbitzariarekin (bideoak eta orriak)"
+    "scope_import": "Inportatu errezetak zerbitzariarekin (bideoak eta orriak)",
+    "image_quota": "Hileko IA irudien mugara iritsi zara.",
+    "cutout_unavailable": "IA bidezko mozketak ez daude erabilgarri zerbitzari honetan.",
+    "cutout_not_cover": "Errezeta honek ez du azaleko argazki hori."
   },
   "mail": {
     "verifySubject": "Berretsi zure helbide elektronikoa Pankon",

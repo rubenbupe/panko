@@ -23,7 +23,7 @@ export const REVISIONED_TYPES: ReadonlySet<string> = new Set<RecordType>(["recip
  * reconstructed `fields`. `deleted` is handled as the `deleted` / `restored` lifecycle markers.
  */
 export const REVISION_IGNORED_FIELDS: Readonly<Record<string, readonly string[]>> = {
-  recipe: ["createdAt", "isFavorite"],
+  recipe: ["createdAt", "isFavorite", "cutouts"],
 };
 
 /** Pseudo field names in `changed` for lifecycle events. */

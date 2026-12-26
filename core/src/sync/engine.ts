@@ -6,6 +6,7 @@ import type { RecordType } from "../schema/records";
 import { Hlc, isHlc, parseHlc } from "./hlc";
 import { mergeRecord, type FieldMap, type FieldValue } from "./merge";
 import type { RecordMeta, Rejection, SyncRequestBody, SyncResponseBody } from "./server-rules";
+import { cutoutBlobs } from "../domain/cutout";
 
 export const SYNC_MAX_SKEW_MS = 300_000;
 const MAX_ROUNDS = 50;
@@ -88,7 +89,7 @@ export interface SyncEngineOptions {
   onForbidden?: (spaceId: string) => void;
 }
 
-/** Blob hashes referenced by a record (`images[].hash`, `steps[].items[].imageHash`). */
+/** Blob hashes referenced by a record (`images[].hash`, `steps[].items[].imageHash`, `cutouts[].hash`/`raw`). */
 export function referencedBlobs(rec: { type: string; fields: FieldMap }): string[] {
   const out = new Set<string>();
   const images = rec.fields.images?.v;
@@ -98,6 +99,7 @@ export function referencedBlobs(rec: { type: string; fields: FieldMap }): string
     for (const s of steps)
       for (const it of ((s as { items?: unknown[] })?.items ?? []) as { imageHash?: unknown }[])
         if (typeof it?.imageHash === "string") out.add(it.imageHash);
+  for (const h of cutoutBlobs(rec.fields.cutouts?.v)) out.add(h);
   return [...out];
 }
 

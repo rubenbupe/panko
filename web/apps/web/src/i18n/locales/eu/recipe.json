@@ -165,5 +165,12 @@
   "recipe.transfer.move": "Eraman",
   "recipe.transfer.copy": "Kopiatu",
   "recipe.transfer.moved": "{count, plural, one {Errezeta # «{space}» gunera eraman da} other {# errezeta «{space}» gunera eraman dira}}",
-  "recipe.transfer.copied": "{count, plural, one {Errezeta # «{space}» gunera kopiatu da} other {# errezeta «{space}» gunera kopiatu dira}}"
+  "recipe.transfer.copied": "{count, plural, one {Errezeta # «{space}» gunera kopiatu da} other {# errezeta «{space}» gunera kopiatu dira}}",
+  "recipe.cutout.menu": "Birsortu miniatura",
+  "recipe.cutout.device": "Gailu honetan",
+  "recipe.cutout.deviceAi": "Gailua, gero IA",
+  "recipe.cutout.ai": "IArekin",
+  "recipe.cutout.discard": "Baztertu mozketa",
+  "recipe.cutout.failed": "Ezin izan da platera moztu.",
+  "recipe.cutout.rejected": "Platera argazkiaren ertzak mozten du; beraz, txartelak argazkia gordetzen du."
 }

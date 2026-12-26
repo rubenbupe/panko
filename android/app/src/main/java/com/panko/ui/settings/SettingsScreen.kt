@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.MoveToInbox
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -140,6 +141,15 @@ fun SettingsScreen(onOpen: (String) -> Unit, onBack: (() -> Unit)? = null) {
                 stringResource(R.string.settings_tabs), Icons.Outlined.Tab,
                 value = com.panko.core.TabLayout.visible(tabLayout).joinToString(" · ") { tabLabel(it) },
             ) { onOpen(Routes.SETTINGS_TABS) }
+            SettingsDivider()
+            // Settings → Recipe cards: the one place for how the library's cards look (docs/ARCHITECTURE.md §4.7).
+            val cardPrefs by container.cutouts.cardPrefs.collectAsStateWithLifecycle()
+            val cardDesign by container.cardDesigns.stored.collectAsStateWithLifecycle()
+            SettingsNavRow(
+                stringResource(R.string.settings_cards_title), Icons.Outlined.Dashboard,
+                value = if (cardPrefs.cardPhotos == com.panko.core.Cutout.CardPhotos.CUTOUT) cardDesignName(cardDesign.preset)
+                else stringResource(R.string.settings_card_photos_full),
+            ) { onOpen(Routes.SETTINGS_CARDS) }
         }
         SettingsGroup {
             SettingsNavRow(stringResource(R.string.settings_import_export), Icons.Outlined.SwapVert) { onOpen(Routes.SETTINGS_DATA) }

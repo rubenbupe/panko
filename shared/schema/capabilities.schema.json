@@ -5,7 +5,7 @@
   "description": "Response of GET /v1/me/capabilities (and the `capabilities` field of GET /v1/me and of login). Clients cache it and HIDE every AI import option if `ai.enabled` is false, if there is no session or if the cache has expired. See docs/ARCHITECTURE.md §6.6.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "fetchedAt", "ttlSec", "import", "ai", "mcp", "push"],
+  "required": ["version", "fetchedAt", "ttlSec", "import", "ai", "mcp", "push", "cutout"],
   "properties": {
     "version": { "const": 1 },
     "fetchedAt": { "description": "Server time when the response was generated.", "$ref": "common.schema.json#/$defs/epochMs" },
@@ -62,6 +62,19 @@
         "url": { "description": "MCP server URL for connecting Claude (null if disabled).", "type": ["string", "null"] }
       }
     },
+    "cutout": {
+      "description": "Cutout cards with AI (docs/ARCHITECTURE.md §4.6). Clients offer the AI cutout methods only with a session and `ai` true; otherwise they show them disabled with a one-line reason.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ai", "reason", "priceUsd", "batchPriceUsd", "quota"],
+      "properties": {
+        "ai": { "type": "boolean" },
+        "reason": { "description": "Why AI cutouts are off (null when `ai`).", "type": ["string", "null"], "enum": ["not_configured", "ai_disabled", null] },
+        "priceUsd": { "description": "Approximate list price in USD of one image made one by one (AI_IMAGE_PRICE_USD); null = unknown, clients show only the count.", "type": ["number", "null"], "minimum": 0 },
+        "batchPriceUsd": { "description": "Approximate price of one image in a batch (AI_IMAGE_BATCH_PRICE_USD); null = unknown.", "type": ["number", "null"], "minimum": 0 },
+        "quota": { "description": "Images per UTC calendar month (`resetAt` = start of the next month).", "$ref": "#/$defs/quota" }
+      }
+    },
     "push": {
       "type": "object",
       "additionalProperties": false,
@@ -83,7 +96,7 @@
         "limit": { "description": "null = unlimited.", "type": ["integer", "null"], "minimum": 0 },
         "used": { "type": "integer", "minimum": 0 },
         "remaining": { "type": ["integer", "null"], "minimum": 0 },
-        "resetAt": { "description": "Start of the next UTC day.", "$ref": "common.schema.json#/$defs/epochMs" }
+        "resetAt": { "description": "Start of the next UTC day (next UTC month for `cutout.quota`).", "$ref": "common.schema.json#/$defs/epochMs" }
       }
     }
   }

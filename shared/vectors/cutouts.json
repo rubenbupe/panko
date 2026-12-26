@@ -1,0 +1,1225 @@
+{
+ "$comment": "Cutout card rules (core/src/domain/cutout.ts, docs/ARCHITECTURE.md §4.6). Every client must give the same results.",
+ "constants": {
+  "keepPrevious": 2,
+  "maxEntries": 12,
+  "maxSide": 768,
+  "minCoverage": 0.02,
+  "maxBorderRun": 0.15,
+  "floodTolerance": 18,
+  "floodFeather": 24,
+  "edgeSolid": 250,
+  "edgeBleed": 3,
+  "auraOverscan": 0.3,
+  "auraBlur": 0.08,
+  "auraSaturation": 1.5,
+  "auraBrightness": 0.85,
+  "auraBaseShare": 0.6
+ },
+ "select": [
+  {
+   "name": "noCover",
+   "recipe": {
+    "images": [],
+    "cutouts": []
+   },
+   "expect": {
+    "state": "none"
+   }
+  },
+  {
+   "name": "none",
+   "recipe": {
+    "images": [
+     {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ],
+    "cutouts": []
+   },
+   "expect": {
+    "state": "none"
+   }
+  },
+  {
+   "name": "oldCoverOnly",
+   "recipe": {
+    "images": [
+     {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ],
+    "cutouts": [
+     {
+      "source": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "method": "device",
+      "status": "ready",
+      "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "raw": null,
+      "tint": "#806040",
+      "at": 5
+     }
+    ]
+   },
+   "expect": {
+    "state": "none"
+   }
+  },
+  {
+   "name": "deviceReady",
+   "recipe": {
+    "images": [
+     {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ],
+    "cutouts": [
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "device",
+      "status": "ready",
+      "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "raw": null,
+      "tint": "#806040",
+      "at": 5
+     }
+    ]
+   },
+   "expect": {
+    "state": "ready",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   }
+  },
+  {
+   "name": "newestWins",
+   "recipe": {
+    "images": [
+     {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ],
+    "cutouts": [
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "device",
+      "status": "ready",
+      "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "raw": null,
+      "tint": "#806040",
+      "at": 9
+     },
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "ai",
+      "status": "ready",
+      "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "raw": null,
+      "tint": "#806040",
+      "at": 5
+     }
+    ]
+   },
+   "expect": {
+    "state": "ready",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111"
+   }
+  },
+  {
+   "name": "aiNewer",
+   "recipe": {
+    "images": [
+     {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ],
+    "cutouts": [
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "device",
+      "status": "ready",
+      "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "raw": null,
+      "tint": "#806040",
+      "at": 5
+     },
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "ai",
+      "status": "ready",
+      "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "raw": null,
+      "tint": "#806040",
+      "at": 9
+     }
+    ]
+   },
+   "expect": {
+    "state": "ready",
+    "hash": "2222222222222222222222222222222222222222222222222222222222222222"
+   }
+  },
+  {
+   "name": "rejected",
+   "recipe": {
+    "images": [
+     {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ],
+    "cutouts": [
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "device",
+      "status": "rejected",
+      "hash": null,
+      "raw": null,
+      "tint": null,
+      "at": 5
+     }
+    ]
+   },
+   "expect": {
+    "state": "none"
+   }
+  },
+  {
+   "name": "rejectedPending",
+   "recipe": {
+    "images": [
+     {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ],
+    "cutouts": [
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "device",
+      "status": "rejected",
+      "hash": null,
+      "raw": null,
+      "tint": null,
+      "at": 5
+     },
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "ai",
+      "status": "pending",
+      "hash": null,
+      "raw": null,
+      "tint": null,
+      "at": 6
+     }
+    ]
+   },
+   "expect": {
+    "state": "pending"
+   }
+  },
+  {
+   "name": "raw",
+   "recipe": {
+    "images": [
+     {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ],
+    "cutouts": [
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "ai",
+      "status": "raw",
+      "hash": null,
+      "raw": "3333333333333333333333333333333333333333333333333333333333333333",
+      "tint": null,
+      "at": 6
+     }
+    ]
+   },
+   "expect": {
+    "state": "pending"
+   }
+  },
+  {
+   "name": "failedAi",
+   "recipe": {
+    "images": [
+     {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ],
+    "cutouts": [
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "device",
+      "status": "rejected",
+      "hash": null,
+      "raw": null,
+      "tint": null,
+      "at": 5
+     },
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "ai",
+      "status": "failed",
+      "hash": null,
+      "raw": null,
+      "tint": null,
+      "at": 6
+     }
+    ]
+   },
+   "expect": {
+    "state": "none"
+   }
+  },
+  {
+   "name": "discarded",
+   "recipe": {
+    "images": [
+     {
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ],
+    "cutouts": [
+     {
+      "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method": "device",
+      "status": "discarded",
+      "hash": null,
+      "raw": null,
+      "tint": null,
+      "at": 7
+     }
+    ]
+   },
+   "expect": {
+    "state": "off"
+   }
+  }
+ ],
+ "needs": [
+  {
+   "name": "noCover",
+   "method": "device",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "noCover",
+   "method": "device+ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "noCover",
+   "method": "ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "none",
+   "method": "device",
+   "device": true,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "none",
+   "method": "device+ai",
+   "device": true,
+   "aiBatch": true,
+   "aiAuto": false,
+   "aiAutoNoDevice": true,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": true
+  },
+  {
+   "name": "none",
+   "method": "ai",
+   "device": false,
+   "aiBatch": true,
+   "aiAuto": true,
+   "aiAutoNoDevice": true,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": true
+  },
+  {
+   "name": "oldCoverOnly",
+   "method": "device",
+   "device": true,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "oldCoverOnly",
+   "method": "device+ai",
+   "device": true,
+   "aiBatch": true,
+   "aiAuto": false,
+   "aiAutoNoDevice": true,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": true
+  },
+  {
+   "name": "oldCoverOnly",
+   "method": "ai",
+   "device": false,
+   "aiBatch": true,
+   "aiAuto": true,
+   "aiAutoNoDevice": true,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": true
+  },
+  {
+   "name": "deviceReady",
+   "method": "device",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "deviceReady",
+   "method": "device+ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "deviceReady",
+   "method": "ai",
+   "device": false,
+   "aiBatch": true,
+   "aiAuto": true,
+   "aiAutoNoDevice": true,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": true
+  },
+  {
+   "name": "newestWins",
+   "method": "device",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "newestWins",
+   "method": "device+ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "newestWins",
+   "method": "ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "aiNewer",
+   "method": "device",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "aiNewer",
+   "method": "device+ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "aiNewer",
+   "method": "ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "rejected",
+   "method": "device",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "rejected",
+   "method": "device+ai",
+   "device": false,
+   "aiBatch": true,
+   "aiAuto": true,
+   "aiAutoNoDevice": true,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": true
+  },
+  {
+   "name": "rejected",
+   "method": "ai",
+   "device": false,
+   "aiBatch": true,
+   "aiAuto": true,
+   "aiAutoNoDevice": true,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": true
+  },
+  {
+   "name": "rejectedPending",
+   "method": "device",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "rejectedPending",
+   "method": "device+ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "rejectedPending",
+   "method": "ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "raw",
+   "method": "device",
+   "device": true,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "raw",
+   "method": "device+ai",
+   "device": true,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "raw",
+   "method": "ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "failedAi",
+   "method": "device",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "failedAi",
+   "method": "device+ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "failedAi",
+   "method": "ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "discarded",
+   "method": "device",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "discarded",
+   "method": "device+ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  },
+  {
+   "name": "discarded",
+   "method": "ai",
+   "device": false,
+   "aiBatch": false,
+   "aiAuto": false,
+   "aiAutoNoDevice": false,
+   "aiAutoOldCover": false,
+   "aiAutoNewCover": false
+  }
+ ],
+ "put": [
+  {
+   "name": "replace same source and method",
+   "list": [
+    {
+     "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "method": "device",
+     "status": "rejected",
+     "hash": null,
+     "raw": null,
+     "tint": null,
+     "at": 5
+    },
+    {
+     "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "method": "ai",
+     "status": "pending",
+     "hash": null,
+     "raw": null,
+     "tint": null,
+     "at": 6
+    }
+   ],
+   "entry": {
+    "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "method": "ai",
+    "status": "ready",
+    "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+    "raw": null,
+    "tint": "#806040",
+    "at": 9
+   },
+   "cover": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "expect": [
+    {
+     "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "method": "ai",
+     "status": "ready",
+     "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+     "raw": null,
+     "tint": "#806040",
+     "at": 9
+    },
+    {
+     "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "method": "device",
+     "status": "rejected",
+     "hash": null,
+     "raw": null,
+     "tint": null,
+     "at": 5
+    }
+   ]
+  },
+  {
+   "name": "ready clears discarded",
+   "list": [
+    {
+     "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "method": "device",
+     "status": "discarded",
+     "hash": null,
+     "raw": null,
+     "tint": null,
+     "at": 5
+    }
+   ],
+   "entry": {
+    "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "method": "ai",
+    "status": "ready",
+    "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+    "raw": null,
+    "tint": "#806040",
+    "at": 9
+   },
+   "cover": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "expect": [
+    {
+     "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "method": "ai",
+     "status": "ready",
+     "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+     "raw": null,
+     "tint": "#806040",
+     "at": 9
+    }
+   ]
+  },
+  {
+   "name": "keep two previous covers",
+   "list": [
+    {
+     "source": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "method": "device",
+     "status": "ready",
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "raw": null,
+     "tint": "#806040",
+     "at": 1
+    },
+    {
+     "source": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "method": "device",
+     "status": "ready",
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "raw": null,
+     "tint": "#806040",
+     "at": 2
+    },
+    {
+     "source": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+     "method": "device",
+     "status": "ready",
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "raw": null,
+     "tint": "#806040",
+     "at": 3
+    }
+   ],
+   "entry": {
+    "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "method": "device",
+    "status": "ready",
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+    "raw": null,
+    "tint": "#806040",
+    "at": 9
+   },
+   "cover": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "expect": [
+    {
+     "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "method": "device",
+     "status": "ready",
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "raw": null,
+     "tint": "#806040",
+     "at": 9
+    },
+    {
+     "source": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+     "method": "device",
+     "status": "ready",
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "raw": null,
+     "tint": "#806040",
+     "at": 3
+    },
+    {
+     "source": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "method": "device",
+     "status": "ready",
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "raw": null,
+     "tint": "#806040",
+     "at": 2
+    }
+   ]
+  },
+  {
+   "name": "discard replaces the source's entries",
+   "list": [
+    {
+     "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "method": "device",
+     "status": "ready",
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "raw": null,
+     "tint": "#806040",
+     "at": 5
+    },
+    {
+     "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "method": "ai",
+     "status": "ready",
+     "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+     "raw": null,
+     "tint": "#806040",
+     "at": 6
+    },
+    {
+     "source": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "method": "device",
+     "status": "ready",
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "raw": null,
+     "tint": "#806040",
+     "at": 1
+    }
+   ],
+   "entry": {
+    "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "method": "device",
+    "status": "discarded",
+    "hash": null,
+    "raw": null,
+    "tint": null,
+    "at": 9
+   },
+   "cover": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "expect": [
+    {
+     "source": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "method": "device",
+     "status": "discarded",
+     "hash": null,
+     "raw": null,
+     "tint": null,
+     "at": 9
+    },
+    {
+     "source": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "method": "device",
+     "status": "ready",
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "raw": null,
+     "tint": "#806040",
+     "at": 1
+    }
+   ]
+  }
+ ],
+ "judge": [
+  {
+   "name": "centred disc",
+   "rows": [
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "................#########...............",
+    "...............###########..............",
+    ".............###############............",
+    ".............###############............",
+    "............#################...........",
+    "...........###################..........",
+    "...........###################..........",
+    "...........###################..........",
+    "...........###################..........",
+    "...........###################..........",
+    "...........###################..........",
+    "...........###################..........",
+    "...........###################..........",
+    "...........###################..........",
+    "............#################...........",
+    ".............###############............",
+    ".............###############............",
+    "...............###########..............",
+    "................#########...............",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................"
+   ],
+   "expect": null
+  },
+  {
+   "name": "empty",
+   "rows": [
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................"
+   ],
+   "expect": "no_subject"
+  },
+  {
+   "name": "tiny speck",
+   "rows": [
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "....................#...................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................"
+   ],
+   "expect": "no_subject"
+  },
+  {
+   "name": "flat bottom (cut off)",
+   "rows": [
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "................#########...............",
+    "..............#############.............",
+    ".............###############............",
+    "............#################...........",
+    "...........###################..........",
+    "...........###################..........",
+    "..........#####################.........",
+    "..........#####################.........",
+    "..........#####################.........",
+    "..........#####################.........",
+    "..........#####################.........",
+    "..........#####################.........",
+    "..........#####################.........",
+    "..........#####################.........",
+    "..........#####################........."
+   ],
+   "expect": "cut_off"
+  },
+  {
+   "name": "touches bottom briefly",
+   "rows": [
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "..................#####.................",
+    "...............###########..............",
+    "..............#############.............",
+    "............#################...........",
+    "............#################...........",
+    "...........###################..........",
+    "..........#####################.........",
+    "..........#####################.........",
+    "..........#####################.........",
+    ".........#######################........",
+    ".........#######################........",
+    ".........#######################........",
+    ".........#######################........",
+    ".........#######################........",
+    "..........#####################.........",
+    "..........#####################.........",
+    "..........#####################.........",
+    "...........###################..........",
+    "............#################...........",
+    "............#################...........",
+    "..............#############.............",
+    "...............###########..............",
+    "..................#####................."
+   ],
+   "expect": null
+  },
+  {
+   "name": "full width band",
+   "rows": [
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "########################################",
+    "########################################",
+    "########################################",
+    "########################################",
+    "########################################",
+    "########################################",
+    "########################################",
+    "########################################",
+    "########################################",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................"
+   ],
+   "expect": "cut_off"
+  }
+ ],
+ "flood": {
+  "w": 48,
+  "h": 40,
+  "recipe": "pixel (x,y): distance d to (24,20); d<4 → #e6e6e6; 13.5≤d<14.5 → #d79187; d<14 → #c83c28; else #e6e6e6",
+  "points": [
+   {
+    "x": 0,
+    "y": 0,
+    "alpha": 0
+   },
+   {
+    "x": 47,
+    "y": 39,
+    "alpha": 0
+   },
+   {
+    "x": 24,
+    "y": 20,
+    "alpha": 255
+   },
+   {
+    "x": 24,
+    "y": 10,
+    "alpha": 255
+   },
+   {
+    "x": 30,
+    "y": 20,
+    "alpha": 255
+   },
+   {
+    "x": 24,
+    "y": 34,
+    "alpha": 170
+   },
+   {
+    "x": 10,
+    "y": 20,
+    "alpha": 170
+   },
+   {
+    "x": 38,
+    "y": 20,
+    "alpha": 170
+   },
+   {
+    "x": 5,
+    "y": 5,
+    "alpha": 0
+   }
+  ],
+  "opaqueShare": 0.346,
+  "tint": "#cb4a38",
+  "bounds": {
+   "x": 8,
+   "y": 4,
+   "w": 33,
+   "h": 33
+  }
+ },
+ "mix": [
+  {
+   "tint": "#806040",
+   "card": "#ffffff",
+   "share": 0.22,
+   "expect": "#e3dcd5"
+  },
+  {
+   "tint": "#806040",
+   "card": "#1c1c1e",
+   "share": 0.22,
+   "expect": "#322b25"
+  },
+  {
+   "tint": "#ff0000",
+   "card": "#000000",
+   "share": 0.22,
+   "expect": "#380000"
+  }
+ ],
+ "edges": {
+  "w": 10,
+  "h": 8,
+  "comment": "rows of rrggbbaa pixels (straight alpha)",
+  "input": [
+   "e6e6e600e6e6e600e6e6e600e6e6e600e6e6e68ce6e6e68ce6e6e600e6e6e600e6e6e600e6e6e600",
+   "e6e6e600e6e6e600e6e6e68ce1e1e1ffe1e1e1ffe1e1e1ffe1e1e1ffe6e6e68ce6e6e600e6e6e600",
+   "e6e6e600e6e6e600e1e1e1ffc8281effc8281effc8281effc8281effe1e1e1ffe6e6e600e6e6e600",
+   "e6e6e600e6e6e68ce1e1e1ffc8281effc8281effc8281effc8281effe1e1e1ffe6e6e68ce6e6e600",
+   "e6e6e600e6e6e68ce1e1e1ffc8281effc8281effc8281effc8281effe1e1e1ffe6e6e68ce6e6e600",
+   "e6e6e600e6e6e600e1e1e1ffc8281effc8281effc8281effc8281effe1e1e1ffe6e6e600e6e6e600",
+   "e6e6e600e6e6e600e6e6e68ce1e1e1ffe1e1e1ffe1e1e1ffe1e1e1ffe6e6e68ce6e6e600e6e6e600",
+   "e6e6e600e6e6e600e6e6e600e6e6e600e6e6e68ce6e6e68ce6e6e600e6e6e600e6e6e600e6e6e600"
+  ],
+  "expect": [
+   "e6e6e600e6e6e600e6e6e600e6e6e600c8281e60c8281e60e6e6e600e6e6e600e6e6e600e6e6e600",
+   "e6e6e600e6e6e600c8281e60c8281e60c8281eecc8281eecc8281e60c8281e60e6e6e600e6e6e600",
+   "e6e6e600e6e6e600c8281e60c8281effc8281effc8281effc8281effc8281e60e6e6e600e6e6e600",
+   "e6e6e600c8281e60c8281eecc8281effc8281effc8281effc8281effc8281eecc8281e60e6e6e600",
+   "e6e6e600c8281e60c8281eecc8281effc8281effc8281effc8281effc8281eecc8281e60e6e6e600",
+   "e6e6e600e6e6e600c8281e60c8281effc8281effc8281effc8281effc8281e60e6e6e600e6e6e600",
+   "e6e6e600e6e6e600c8281e60c8281e60c8281eecc8281eecc8281e60c8281e60e6e6e600e6e6e600",
+   "e6e6e600e6e6e600e6e6e600e6e6e600c8281e60c8281e60e6e6e600e6e6e600e6e6e600e6e6e600"
+  ]
+ },
+ "aura": {
+  "comment": "base: fallback colour under the aura; matrix: 4x5 row-major colour matrix (offsets on a 0-1 scale), compare to 6 decimals",
+  "base": [
+   {
+    "tint": "#806040",
+    "expect": "#4d3a26"
+   },
+   {
+    "tint": "#957e6c",
+    "expect": "#594c41"
+   },
+   {
+    "tint": "#d49782",
+    "expect": "#7f5b4e"
+   },
+   {
+    "tint": "#ffffff",
+    "expect": "#999999"
+   },
+   {
+    "tint": "#000000",
+    "expect": "#000000"
+   }
+  ],
+  "matrix": [
+   1.184475,
+   -0.303875,
+   -0.0306,
+   0,
+   0,
+   -0.090525,
+   0.971125,
+   -0.0306,
+   0,
+   0,
+   -0.090525,
+   -0.303875,
+   1.2444,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ]
+ }
+}

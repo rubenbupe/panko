@@ -37,6 +37,7 @@ current tests). The table below is the full index.
 | `unit-convert.json` | `kitchenRound`, `convertText`, `convertDraftUnits`, `defaultUnitsForLocale` (measurement system on import, AR §8.7) | ✓ | ✓ | ✓ |
 | `sync-server.json` | sync server (push/pull, validation, pagination, epoch) | ✓ (server) | — | — |
 | `shopping-recipes.json` | recipes of a shopping item: `effective` (legacy fallback) and `adding` (dedupe) | ✓ | ✓ | ✓ |
+| `cutouts.json` | cutout cards: `coverCutout`, `needsDeviceCutout` / `needsAiCutout`, `putCutout` (prune), `judgeMask` (border rule), `floodFillBackground`, `cutoutTint`, `alphaBounds`, `mixHex` | ✓ | ✓ | ✓ |
 | `crouton.json` | Crouton importer (`croutonRecipe`, IMPORTERS §2) | ✓ | ✓ | ✓ |
 | `import-detect.json` | `detectFormat(fileName, bytes)` (IMPORTERS §4.2) | ✓ | ✓ | ✓ |
 | `import-common.json` | `parseDurationText`, `parseServingsText`, `parseDate`, `melaDate`, `cleanIngredientLine`, `cleanStepLine`, `sourceUuid`, `NS_IMPORT` ids, `source`, `quantityText`, duplicates (IMPORTERS §1, §4.3–§4.6) | ✓ | ✓ | ✓ |

@@ -130,5 +130,7 @@
 	"library.pwa.updateHint": "Actualitza per fer servir l’última versió de Panko.",
 	"library.pwa.updateAction": "Actualitzar",
 	"library.db.blocked": "Una altra pestanya bloqueja la base de dades",
-	"library.db.aborted": "S’ha avortat la transacció"
+	"library.db.aborted": "S’ha avortat la transacció",
+	"library.cutout.preparing": "Preparant el plat",
+	"library.cutout.pending": "Retall en camí"
 }
