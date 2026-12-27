@@ -329,3 +329,37 @@ describe("batch candidates", () => {
   });
 });
 
+
+describe("cutouts merge across writers", () => {
+  const entry = (cover: string, method: "device" | "ai", status: string, at: number, hash: string | null = null) => ({ source: cover, method, status, hash, raw: null, tint: hash ? "#884422" : null, at });
+  const push = (ana: Session, space: string, value: unknown, t: string) =>
+    srv.req("POST", `/v1/spaces/${space}/sync`, { token: ana.token, body: { cursor: 0, epoch: null, changes: [{ type: "recipe", id: RID, fields: { cutouts: { v: value, t } } }] } });
+
+  test("a device that was behind can't drop an AI result written meanwhile, and keeps its own entry", async () => {
+    const { ana, space, cover } = await setup();
+    const ai = entry(cover, "ai", "ready", 2_000, "b".repeat(64));
+    srv.services.records.write(space, "recipe", RID, { cutouts: [ai] }, { updatedBy: null });
+    // The offline phone only knew its own rejected device cutout, and writes later (newer clock).
+    const device = entry(cover, "device", "rejected", 1_000);
+    const t = `${String(Date.now() + 1000).padStart(13, "0")}-0000-00000000000000aa`;
+    const r = await push(ana, space, [device], t);
+    expect(r.body.accepted).toBe(1);
+    const stored = cutouts(space);
+    expect(stored.map((c) => `${c.method}:${c.status}`).sort()).toEqual(["ai:ready", "device:rejected"]);
+    // The pushing device gets the merged list back with a newer clock, so it takes it.
+    const back = r.body.changes.find((c: any) => c.id === RID);
+    expect(back.fields.cutouts.v.length).toBe(2);
+    expect(back.fields.cutouts.t > t).toBe(true);
+  });
+
+  test("an older push still adds the device's entry; a newer discard still turns the cutout off", async () => {
+    const { ana, space, cover } = await setup();
+    srv.services.records.write(space, "recipe", RID, { cutouts: [entry(cover, "ai", "ready", 2_000, "b".repeat(64))] }, { updatedBy: null });
+    const old = `${String(1).padStart(13, "0")}-0000-00000000000000aa`;
+    await push(ana, space, [entry(cover, "device", "ready", 1_500, "c".repeat(64))], old);
+    expect(cutouts(space).map((c) => `${c.method}:${c.status}`).sort()).toEqual(["ai:ready", "device:ready"]);
+    const later = `${String(Date.now() + 2000).padStart(13, "0")}-0000-00000000000000aa`;
+    await push(ana, space, [entry(cover, "device", "discarded", 3_000)], later);
+    expect(cutouts(space).map((c) => `${c.method}:${c.status}`)).toEqual(["device:discarded"]);
+  });
+});

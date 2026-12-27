@@ -505,19 +505,32 @@ enum CardPlateImages {
     }()
 
     /// The cutout, decoded off the main thread (the aura card's own cache), with its outline when `share` > 0.
-    static func plate(_ ref: CardImageRef, share: Double, color: String) async -> UIImage? {
+    /// `maxPixel` is the long side it is decoded at: 600 for cards, more for the recipe page's cover.
+    static func plate(_ ref: CardImageRef, share: Double, color: String, maxPixel: CGFloat = 600) async -> UIImage? {
         let cutoutKey = "cutout-\(ref.key)"
-        var base = ImageCache.shared.cached(key: cutoutKey, maxPixel: 600)
+        var base = ImageCache.shared.cached(key: cutoutKey, maxPixel: maxPixel)
         if base == nil {
             guard let data = await Task.detached(priority: .userInitiated, operation: { ref.data() }).value else { return nil }
-            base = await ImageCache.shared.load(key: cutoutKey, maxPixel: 600, data: data)
+            base = await ImageCache.shared.load(key: cutoutKey, maxPixel: maxPixel, data: data)
         }
         guard let base, share > 0 else { return base }
-        let key = "\(ref.key)|\(String(format: "%.4f", share))|\(color)" as NSString
+        let key = stickerKey(ref, share: share, color: color, maxPixel: maxPixel)
         if let hit = stickers.object(forKey: key) { return hit }
         let made = await Task.detached(priority: .userInitiated) { sticker(base, share: share, color: color) }.value
         if let made { stickers.setObject(made, forKey: key) }
         return made ?? base
+    }
+
+    /// The plate if it is already decoded (and outlined), without waiting: what the recipe page shows on its first frame.
+    static func cachedPlate(_ ref: CardImageRef, share: Double, color: String, maxPixel: CGFloat = 600) -> UIImage? {
+        guard let base = ImageCache.shared.cached(key: "cutout-\(ref.key)", maxPixel: maxPixel) else { return nil }
+        guard share > 0 else { return base }
+        return stickers.object(forKey: stickerKey(ref, share: share, color: color, maxPixel: maxPixel))
+    }
+
+    private static func stickerKey(_ ref: CardImageRef, share: Double, color: String, maxPixel: CGFloat) -> NSString {
+        let size = maxPixel == 600 ? "" : "@\(Int(maxPixel))"
+        return "\(ref.key)|\(String(format: "%.4f", share))|\(color)\(size)" as NSString
     }
 
     /// The cutout with a solid outline following its silhouette: the silhouette in the outline colour stamped around

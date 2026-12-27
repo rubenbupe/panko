@@ -41,6 +41,8 @@ struct RecipeDetailView: View {
     /// Global frame of the cover, where the photo viewer flies out from and back to. Kept in a plain box (not
     /// observed): it changes on every scroll frame, and storing it as state re-rendered the whole page while scrolling.
     @State private var heroFrame = FrameBox()
+    /// Height of the status and navigation bars over the cover (where a cut-out dish must not go).
+    @State private var barsHeight: CGFloat = 0
     /// Mac: window showing this recipe (menu bar commands act on the key window only).
     @State private var hostWindow: UIWindow?
 
@@ -98,6 +100,7 @@ struct RecipeDetailView: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { barsHeight = $0 }
         .background(Color.screenBackground)
         .navigationTitle("")  // the title is already on screen
         // Not `.inline`: popping from an inline-title page back to a large-title list makes its search bar flash.
@@ -224,10 +227,12 @@ struct RecipeDetailView: View {
         .frame(height: heroHeight)
         .frame(maxWidth: .infinity)
         .overlay(alignment: .top) {
-            // So the bar and the clock are readable over any photo.
-            LinearGradient(colors: [.black.opacity(0.45), .black.opacity(0)], startPoint: .top, endPoint: .bottom)
-                .frame(height: 130)
-                .allowsHitTesting(false)
+            // So the bar and the clock are readable over any photo (a cut-out dish's design is its own backdrop).
+            if !(heroPage == 0 && cutoutCover != nil) {
+                LinearGradient(colors: [.black.opacity(0.45), .black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 130)
+                    .allowsHitTesting(false)
+            }
         }
         .clipped()
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { heroFrame.value = $0 }
@@ -235,10 +240,21 @@ struct RecipeDetailView: View {
         .accessibilityLabel("Fotos de la receta")
     }
 
+    /// Cut-out dish mode and a ready cutout of the current cover: the cover is the dish on the library's card design.
+    private var cutoutCover: (hash: String, tint: String?, style: LibraryCardStyle)? {
+        let style = LibraryCardStyle.current
+        guard style != .photo, recipe.imageHash != nil, !CutoutService.shared.isBusy(recipe.id),
+              case .ready(let entry) = RecipeCutouts.state(recipe), let hash = entry.hash else { return nil }
+        return (hash, entry.tint, style)
+    }
+
     private func heroPhoto(index: Int, hash: String) -> some View {
         Button { withoutAnimation { photoIndex = index } } label: {
             Group {
-                if index == 0, hash == recipe.imageHash {
+                if index == 0, hash == recipe.imageHash, let cover = cutoutCover {
+                    DetailCutoutCover(ref: .blob(cover.hash), tint: cover.tint, style: cover.style,
+                                      topInset: barsHeight, bottomInset: 28)
+                } else if index == 0, hash == recipe.imageHash {
                     RecipeImage(recipe: recipe, cornerRadius: 0, maxPixel: 1600)
                 } else {
                     StoredPhoto(hash: hash, maxPixel: 1600)

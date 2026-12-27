@@ -176,7 +176,7 @@ struct MealPlanView: View {
         GeometryReader { geometry in
             let grid = Self.showsWeekGrid(width: geometry.size.width, accessibility: dynamicTypeSize.isAccessibilitySize)
             let wide = !grid && isRegular && geometry.size.width >= 820
-            layout(wide: wide, grid: grid, bottomInset: geometry.safeAreaInsets.bottom)
+            layout(wide: wide, grid: grid, bottomInset: geometry.safeAreaInsets.bottom, width: geometry.size.width)
                 .onAppear { sideBySide = wide }
                 .onChange(of: wide) { _, value in sideBySide = value }
         }
@@ -196,7 +196,7 @@ struct MealPlanView: View {
         return column >= weekGridMinColumn
     }
 
-    @ViewBuilder private func layout(wide: Bool, grid: Bool, bottomInset: CGFloat) -> some View {
+    @ViewBuilder private func layout(wide: Bool, grid: Bool, bottomInset: CGFloat, width: CGFloat) -> some View {
         let byDay = entriesByDay
         if wide {
             // iPad: calendar in a fixed column on the left and the list of days on the right.
@@ -206,7 +206,7 @@ struct MealPlanView: View {
                         .padding(16)
                 }
                 .frame(width: 360)
-                dayList(byDay, bottomInset: bottomInset)
+                dayList(byDay, bottomInset: bottomInset, width: width)
             }
         } else {
             VStack(spacing: 0) {
@@ -218,10 +218,10 @@ struct MealPlanView: View {
                     .background {
                         Color.cardBackground
                             .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
-                            .ignoresSafeArea(edges: .top)
+                            .ignoresSafeArea(edges: [.top, .horizontal])
                     }
                     .zIndex(1)
-                dayList(byDay, bottomInset: bottomInset, grid: grid)
+                dayList(byDay, bottomInset: bottomInset, width: width, grid: grid)
             }
         }
     }
@@ -252,7 +252,7 @@ struct MealPlanView: View {
 
     /// Weeks in horizontal pages (following the finger); each page is the vertical list of its 7 days.
     /// `grid`: each page is the week calendar instead of the list of days.
-    private func dayList(_ byDay: [String: [MealPlanEntry]], bottomInset: CGFloat, grid: Bool = false) -> some View {
+    private func dayList(_ byDay: [String: [MealPlanEntry]], bottomInset: CGFloat, width: CGFloat, grid: Bool = false) -> some View {
         // Paged horizontal carousel (native SwiftUI): each page is a week's vertical list.
         // Extends to the bottom (goes behind the tab bar) with the inset as content margin.
         ScrollView(.horizontal) {
@@ -279,8 +279,14 @@ struct MealPlanView: View {
             guard weekPagerReady else { return }
             weekSwiped(to: index)
         })
-        .ignoresSafeArea(.container, edges: .bottom)
+        // Pages as wide as the screen: with the side safe areas of a phone in landscape as content insets, the
+        // paging would stop short and show a slice of the next week. Each page still keeps them as padding.
+        .ignoresSafeArea(.container, edges: [.bottom, .horizontal])
+        // A new width (rotation, split view) keeps the old offset in points, which lands between pages and
+        // reads as a week years away: rebuild the carousel so it opens on the week shown.
+        .id(width.rounded())
         .onAppear {
+            weekPagerReady = false
             weekScrollID = weekIndex(listWeek)
             Task { @MainActor in
                 // On load, the list goes to today (after the first layout).
@@ -1088,15 +1094,26 @@ private struct WeekPagingTracker: ViewModifier {
     let fallbackID: Int?
     let onSettle: (Int) -> Void
     @State private var page: CGFloat = 0
+    @State private var width: CGFloat = 0
+    /// The user is dragging or the carousel is decelerating: only then can it settle on another week.
+    @State private var moving = false
 
     func body(content: Content) -> some View {
         if #available(iOS 18, *) {
             content
-                .onScrollGeometryChange(for: CGFloat.self) { geo in
-                    geo.contentOffset.x / max(geo.containerSize.width, 1)
-                } action: { _, value in page = value }
+                .onScrollGeometryChange(for: CGSize.self) { geo in
+                    CGSize(width: geo.contentOffset.x, height: geo.containerSize.width)
+                } action: { _, value in
+                    // A new width keeps the old offset for a moment: that ratio isn't a page.
+                    guard value.height == width else { width = value.height; return }
+                    page = value.width / max(value.height, 1)
+                }
                 .onScrollPhaseChange { _, phase in
-                    if phase == .idle { onSettle(range.lowerBound + Int(page.rounded())) }
+                    if phase == .interacting || phase == .decelerating { moving = true }
+                    if phase == .idle, moving {
+                        moving = false
+                        onSettle(range.lowerBound + Int(page.rounded()))
+                    }
                 }
         } else {
             content.onChange(of: fallbackID) { _, id in if let id { onSettle(id) } }

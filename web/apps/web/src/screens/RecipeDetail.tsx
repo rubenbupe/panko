@@ -78,6 +78,7 @@ import { coverHash, ingredientLines, nutritionToText, servingsOf, sourceHost, st
 import { href } from "../router";
 import { PhotoViewer, RecipeImage, relativeDay } from "../parts/common";
 import { heroStyle } from "../motion";
+import { DetailCutoutCover, useDetailCutout } from "../parts/DetailCutoutCover";
 import { formatNumber, t } from "../i18n";
 import { TagIcon } from "../parts/tags";
 import { AdjustableLine, ScaleControls } from "../parts/Scale";
@@ -229,6 +230,7 @@ function RecipePage({ recipe, startCooking: cookOnOpen }: { recipe: Recipe; star
 	const recipeActions = useRecipeActions();
 	const [photo, setPhoto] = React.useState(0);
 	const [viewing, setViewing] = React.useState<string | null>(null);
+	const cutout = useDetailCutout(recipe);
 
 	React.useEffect(() => setUnits(settings.units), [settings.units]);
 
@@ -283,7 +285,12 @@ function RecipePage({ recipe, startCooking: cookOnOpen }: { recipe: Recipe; star
 					<Stack gap="item">
 						{(images[photo]?.hash ?? coverHash(recipe)) ? (
 							<button type="button" onClick={() => setViewing(images[photo]?.hash ?? coverHash(recipe))} aria-label={t("recipe.viewPhoto")} className="group cursor-zoom-in rounded-2xl">
-								<RecipeImage hash={images[photo]?.hash ?? coverHash(recipe)} title={recipe.title} ratio={4 / 3} alt={recipe.title} size="medium" style={heroStyle(recipe.id, "page")} />
+								{/* Cut-out dish mode: the cover is the dish on the library's card design; other photos as they are */}
+								{cutout && (images[photo]?.hash ?? coverHash(recipe)) === coverHash(recipe) ? (
+									<DetailCutoutCover key={cutout.hash} {...cutout} alt={recipe.title} dishStyle={heroStyle(recipe.id, "page")} />
+								) : (
+									<RecipeImage hash={images[photo]?.hash ?? coverHash(recipe)} title={recipe.title} ratio={4 / 3} alt={recipe.title} size="medium" style={heroStyle(recipe.id, "page")} />
+								)}
 							</button>
 						) : (
 							<RecipeImage hash={null} title={recipe.title} ratio={4 / 3} alt={recipe.title} style={heroStyle(recipe.id, "page")} />

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { measureDish } from "./parts/dishBounds";
 
 /**
  * Motion helpers shared by the screens: the recipe photo's shared-element name (card → page and back),
@@ -19,10 +20,15 @@ let hero: { id: string; slot: string } | null = null;
 
 export const heroName = (id: string) => `recipe-${id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
-/** remembers the clicked card and names its photo right away, so the old snapshot already has it */
+/**
+ * remembers the clicked card and names its photo right away, so the old snapshot already has it. A card showing a cut-out
+ * dish shares only the dish (the recipe page shows the same dish on the card's design, parts/DetailCutoutCover.tsx).
+ */
 export function markHero(id: string, slot: string, el: Element | null) {
 	hero = { id, slot };
-	const photo = el?.querySelector<HTMLElement>("[data-hero]");
+	const dish = el?.querySelector<HTMLImageElement>("img[data-hero-dish]");
+	if (dish) measureDish(dish);
+	const photo = dish ?? el?.querySelector<HTMLElement>("[data-hero]");
 	if (photo) photo.style.viewTransitionName = heroName(id);
 }
 

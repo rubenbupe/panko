@@ -585,14 +585,15 @@ private object PlateCache {
     fun put(key: String, base: String, value: PlateImages) { cache.put(key, value); seen += base }
 }
 
+/** [maxPixel]: the long side the cutout is decoded at (600 for cards, more for the recipe page's cover). */
 @Composable
-internal fun rememberPlate(image: CardImage, share: Double, color: String): PlateImages? {
-    val key = "${image.key}|${"%.4f".format(java.util.Locale.ROOT, share)}|$color"
+internal fun rememberPlate(image: CardImage, share: Double, color: String, maxPixel: Int = 600): PlateImages? {
+    val key = "${image.key}|${"%.4f".format(java.util.Locale.ROOT, share)}|$color" + if (maxPixel == 600) "" else "@$maxPixel"
     val plate by produceState(PlateCache.cache.get(key), key) {
         // The PNG may still be downloading after the record synced: look again until it's there.
         while (value == null) {
             value = withContext(Dispatchers.Default) {
-                image.read()?.let { bytes -> makePlate(bytes, share, color) }
+                image.read()?.let { bytes -> makePlate(bytes, share, color, maxPixel) }
             }?.also { PlateCache.put(key, image.key, it) }
             if (value == null) delay(2_000)
         }
@@ -600,11 +601,11 @@ internal fun rememberPlate(image: CardImage, share: Double, color: String): Plat
     return plate
 }
 
-private fun makePlate(bytes: ByteArray, share: Double, color: String): PlateImages? {
+private fun makePlate(bytes: ByteArray, share: Double, color: String, maxPixel: Int = 600): PlateImages? {
     val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
     android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
     var sample = 1
-    while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 600) sample *= 2
+    while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxPixel) sample *= 2
     val base = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
         ?: return null
     val full = if (share > 0) sticker(base, share, color) else base

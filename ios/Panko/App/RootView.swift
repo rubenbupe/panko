@@ -87,12 +87,14 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if ProcessInfo.isMac || sizeClass == .regular {
+            if ProcessInfo.isMac || (sizeClass == .regular && !Self.isPhone) {
                 SidebarRootView()
             } else {
                 TabRootView()
             }
         }
+        // Large iPhones report a regular width in landscape: keep the phone layout everywhere below.
+        .modifier(PhoneCompactWidth(active: Self.isPhone))
         .modifier(RouteHost())
         .modifier(FeedOfferHost())
         #if DEBUG
@@ -100,6 +102,15 @@ struct RootView: View {
         #endif
         // Outermost so sheets and covers opened from anywhere get it too.
         .modifier(MacControlStyle())
+    }
+
+    private static let isPhone = UIDevice.current.userInterfaceIdiom == .phone
+}
+
+private struct PhoneCompactWidth: ViewModifier {
+    let active: Bool
+    func body(content: Content) -> some View {
+        if active { content.environment(\.horizontalSizeClass, .compact) } else { content }
     }
 }
 

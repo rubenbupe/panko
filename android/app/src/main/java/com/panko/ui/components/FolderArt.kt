@@ -74,6 +74,16 @@ private val FolderDishSize = 56.dp
 private const val FolderDishTop = 4f
 private const val FolderDishPixels = 200
 
+/** Where a dish goes: x offset and tilt, and its box side (dp). */
+private class FolderDishSpot(val x: Float, val tilt: Float, val side: Float)
+
+/** One in the middle; two side by side; three with the first in the middle and two smaller ones to its sides. */
+private fun folderDishSpots(n: Int): List<FolderDishSpot> = when (n) {
+    1 -> listOf(FolderDishSpot(0f, 0f, FolderDishSize.value))
+    2 -> listOf(FolderDishSpot(-12f, -6f, 48f), FolderDishSpot(12f, 6f, 48f))
+    else -> listOf(FolderDishSpot(0f, 0f, FolderDishSize.value), FolderDishSpot(-18f, -9f, 44f), FolderDishSpot(18f, 9f, 44f))
+}
+
 /** The sticker outline's share of the dish's width (web `FOLDER_STICKER_SHARE`). */
 private const val FolderStickerShare = 0.045
 
@@ -165,11 +175,12 @@ private fun FolderInside(cards: List<RecipeEntity>, dishes: List<FolderDish>, co
             )
         }
 
-        // Dishes: the first in the middle, on top; the others to its sides, a little lower and tilted outwards.
-        val sides = if (dishes.size == 2) listOf(-12f to -6f, 12f to 6f) else listOf(0f to 0f, -17f to -9f, 17f to 9f)
+        // Dishes: the first in the middle, on top; the others to its sides, smaller, lower and tilted outwards, sized so
+        // even a wide dish stays inside the folder (same spots as iOS and web).
+        val spots = folderDishSpots(dishes.size)
         dishes.forEachIndexed { index, dish ->
-            val (x, tilt) = sides[index]
-            FolderDishView(dish, xDp = x, yDp = if (x == 0f) -3f else 0f, rotation = tilt, modifier = Modifier.zIndex(if (x == 0f) 1f else 0f))
+            val spot = spots[index]
+            FolderDishView(dish, xDp = spot.x, yDp = if (spot.x == 0f) -3f else 0f, rotation = spot.tilt, sideDp = spot.side, modifier = Modifier.zIndex(if (spot.x == 0f) 1f else 0f))
         }
 
         fan.forEachIndexed { index, recipe ->
@@ -259,17 +270,18 @@ private fun decodeDish(bytes: ByteArray): FolderDish? {
  * tilted about the box's bottom, over a small drop shadow.
  */
 @Composable
-private fun BoxScope.FolderDishView(dish: FolderDish, xDp: Float, yDp: Float, rotation: Float, modifier: Modifier = Modifier) {
+private fun BoxScope.FolderDishView(dish: FolderDish, xDp: Float, yDp: Float, rotation: Float, sideDp: Float, modifier: Modifier = Modifier) {
     val drop = with(LocalDensity.current) { 1.dp.toPx() }
     Canvas(
         modifier
             .align(Alignment.TopCenter)
-            .offset(x = xDp.dp, y = (FolderDishTop + yDp).dp)
+            // every box shares the middle dish's bottom, so the smaller side dishes sit a little lower
+            .offset(x = xDp.dp, y = (FolderDishTop + FolderDishSize.value - sideDp + yDp).dp)
             .graphicsLayer {
                 rotationZ = rotation
                 transformOrigin = TransformOrigin(0.5f, 1f)
             }
-            .size(FolderDishSize),
+            .size(sideDp.dp),
     ) {
         val bmp = dish.bitmap
         val shadow = dish.shadow

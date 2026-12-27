@@ -50,6 +50,8 @@ import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material3.ButtonDefaults
@@ -283,6 +285,7 @@ fun RecipeDetailScreen(
                         hidden = coverHidden,
                         frame = heroFrame,
                         onOpen = { viewerPage = heroPager.currentPage },
+                        cutout = rememberDetailCutout(recipe),
                     )
                     Column(Modifier.padding(horizontal = 20.dp)) {
                         TitleBlock(recipe, onOpenSource = { url?.let { com.panko.core.InAppBrowser.open(context, it, surfaceArgb) } })
@@ -566,6 +569,8 @@ private fun Hero(
     hidden: Boolean,
     frame: HeroFrame,
     onOpen: () -> Unit,
+    /** Cut-out dish mode with a ready cutout of the cover: the cover's page shows the dish on the library's card design. */
+    cutout: DetailCutout? = null,
 ) {
     val corner = MaterialTheme.shapes.extraLargeIncreased.bottomStart
     val shape = RoundedCornerShape(bottomStart = corner, bottomEnd = corner, topStart = CornerSize(0.dp), topEnd = CornerSize(0.dp))
@@ -581,18 +586,25 @@ private fun Hero(
         Modifier.fillMaxWidth().height(heroHeight)
             .onGloballyPositioned { frame.rect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize()) }
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            // a cut-out cover fades into the page: nothing behind it
+            .then(if (cutout == null) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest) else Modifier)
             .clickable(onClickLabel = openLabel, interactionSource = null, indication = null, onClick = onOpen),
     ) {
+        val systemDark = com.panko.ui.theme.PankoTints.isDark()
+        val barsHeight = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp
         HorizontalPager(pager, Modifier.fillMaxSize().graphicsLayer { alpha = if (hidden) 0f else 1f }) { page ->
+            if (page == 0 && cutout != null) {
+                DetailCutoutCover(cutout, systemDark, topInset = barsHeight, modifier = Modifier.fillMaxSize())
+                return@HorizontalPager
+            }
             val context = LocalContext.current
             val request = remember(photos[page]) {
                 coil3.request.ImageRequest.Builder(context).data(photos[page]).memoryCacheKey(coverCacheKey(photos[page])).build()
             }
             AsyncImage(model = request, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
-        // Top scrim so the status bar icons are readable over the photo.
-        Box(
+        // Top scrim so the status bar icons are readable over the photo (a cut-out dish's design is its own backdrop).
+        if (!(cutout != null && pager.currentPage == 0)) Box(
             Modifier.fillMaxWidth().height(96.dp)
                 .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent))),
         )

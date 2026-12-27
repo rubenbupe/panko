@@ -22,6 +22,7 @@ export function CutoutCard({
 	badge,
 	className,
 	style,
+	dishStyle,
 	children,
 }: {
 	entry: CutoutEntry | null;
@@ -34,6 +35,8 @@ export function CutoutCard({
 	badge?: React.ReactNode;
 	className?: string;
 	style?: React.CSSProperties;
+	/** the dish's own style (its view-transition-name when it is the shared one) */
+	dishStyle?: React.CSSProperties;
 	/** the caption (title and meta) */
 	children?: React.ReactNode;
 }) {
@@ -63,7 +66,7 @@ export function CutoutCard({
 						</svg>
 					</span>
 				) : entry ? (
-					cut && <img src={cut.src} onError={cut.fail} alt="" decoding="async" loading="lazy" className={cn(arrive && "cutout-arrive")} />
+					cut && <img src={cut.src} onError={cut.fail} alt="" decoding="async" loading="lazy" className={cn(arrive && "cutout-arrive")} style={dishStyle} data-hero-dish="" />
 				) : (
 					<span className="cutout-tile">{src ? <img src={src.src} onError={src.fail} alt="" decoding="async" loading="lazy" /> : <RecipeArt title={title} />}</span>
 				)}

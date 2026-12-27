@@ -55,6 +55,14 @@ export function RecipeCardView({
 	overlay?: React.ReactNode;
 	selecting?: boolean;
 }) {
+	// a card showing a ready dish shares the dish with the recipe page (motion.ts), not the whole card
+	const dishShown = design.kind !== "photo" && !recipe.busy && recipe.cut?.state === "ready";
+	let dishStyle: React.CSSProperties | undefined;
+	if (dishShown && style?.viewTransitionName) {
+		const { viewTransitionName, ...rest } = style;
+		dishStyle = { viewTransitionName };
+		style = rest;
+	}
 	if (size !== "large") return <SmallRecipeCard recipe={recipe} design={design} dark={dark} shape={size === "square" ? "square" : "row"} className={className} />;
 	// a designed list leaves the room the dish rises into above every card (photo ones too, so the rows line up)
 	const rise = design.kind === "designed" ? designOverflow(design) : 0;
@@ -81,7 +89,7 @@ export function RecipeCardView({
 		const badge = !selecting && !busy && cut?.state === "pending" ? <CutoutPendingBadge /> : null;
 		if (design.kind === "aura")
 			return (
-				<CutoutCard entry={ready} photo={recipe.cover} title={recipe.title} reveal={busy} badge={badge} style={style} className={className}>
+				<CutoutCard entry={ready} photo={recipe.cover} title={recipe.title} reveal={busy} badge={badge} style={style} dishStyle={dishStyle} className={className}>
 					{overlay}
 					{caption("text-xs font-semibold opacity-90")}
 				</CutoutCard>
@@ -96,6 +104,7 @@ export function RecipeCardView({
 					design={design}
 					dark={design.scheme === "system" ? dark : design.scheme === "dark"}
 					style={style}
+					dishStyle={dishStyle}
 					className={className}
 				>
 					{overlay}
@@ -262,6 +271,7 @@ function DesignedCard({
 	dark,
 	className,
 	style,
+	dishStyle,
 	children,
 }: {
 	hash: string | null;
@@ -274,6 +284,8 @@ function DesignedCard({
 	dark: boolean;
 	className?: string;
 	style?: React.CSSProperties;
+	/** the dish's own style (its view-transition-name when it is the shared one) */
+	dishStyle?: React.CSSProperties;
 	children?: React.ReactNode;
 }) {
 	const img = useImageUrl(tile ? tile.cover : hash);
@@ -388,7 +400,8 @@ function DesignedCard({
 				alt=""
 				decoding="async"
 				className="design-plate"
-				style={plateStyle}
+				style={{ ...plateStyle, ...dishStyle }}
+				data-hero-dish=""
 				onLoad={(e) => setShape(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))}
 				onError={img?.fail}
 			/>
@@ -531,6 +544,8 @@ export function SmallRecipeCard({
 /* ── sticker outline: computed once per cutout, width and colour, on a canvas (nothing is filtered while scrolling) ── */
 
 const stickers = new Map<string, Promise<string>>();
+/** the stickers already made, so a card (or the recipe page's cover) shows one on its first frame */
+const madeStickers = new Map<string, string>();
 const STICKER_CACHE = 120;
 
 /** the cutout with a solid outline following its silhouette; `share` = outline width ÷ the plate's width */
@@ -548,6 +563,7 @@ export function useSticker(src: string | null, share: number, color: string): st
 				const [oldest] = stickers.keys();
 				const old = stickers.get(oldest!);
 				stickers.delete(oldest!);
+				madeStickers.delete(oldest!);
 				void old?.then(
 					(u) => URL.revokeObjectURL(u),
 					() => {},
@@ -555,7 +571,10 @@ export function useSticker(src: string | null, share: number, color: string): st
 			}
 		}
 		p.then(
-			(u) => live && setUrl({ key, url: u }),
+			(u) => {
+				madeStickers.set(key, u);
+				if (live) setUrl({ key, url: u });
+			},
 			() => live && setUrl({ key, url: src }),
 		);
 		return () => {
@@ -564,7 +583,7 @@ export function useSticker(src: string | null, share: number, color: string): st
 	}, [key, src, share, color]);
 	if (!src) return null;
 	if (!key) return src;
-	return url?.key === key ? url.url : null;
+	return url?.key === key ? url.url : (madeStickers.get(key) ?? null);
 }
 
 async function makeSticker(src: string, share: number, color: string): Promise<string> {

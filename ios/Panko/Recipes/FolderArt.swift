@@ -135,6 +135,15 @@ struct FolderArt: View {
     nonisolated private static let dishSide: CGFloat = 56
     nonisolated private static let dishTop: CGFloat = 4
     nonisolated private static let dishPixels: CGFloat = 200
+    /// Where each dish goes (x offset, tilt, box side; same on Android and web): one in the middle; two side by side;
+    /// three with the first in the middle and two smaller ones to its sides.
+    nonisolated private static func dishSpots(_ n: Int) -> [(x: CGFloat, tilt: CGFloat, side: CGFloat)] {
+        switch n {
+        case 1: [(0, 0, dishSide)]
+        case 2: [(-12, -6, 48), (12, 6, 48)]
+        default: [(0, 0, dishSide), (-18, -9, 44), (18, 9, 44)]
+        }
+    }
     /// The sticker outline's share of the dish's width (web `FOLDER_STICKER_SHARE`).
     nonisolated private static let stickerShare = 0.045
 
@@ -190,11 +199,11 @@ struct FolderArt: View {
             }
             // A dish: fitted in its box, hung from the box's top (every dish rises to the same height, whatever its
             // shape), tilted about the box's bottom, with a small drop shadow.
-            func dish(_ image: UIImage, x: CGFloat, y: CGFloat, tilt: CGFloat) {
+            func dish(_ image: UIImage, x: CGFloat, y: CGFloat, tilt: CGFloat, side: CGFloat) {
                 ctx.saveGState()
                 defer { ctx.restoreGState() }
-                let side = dishSide
-                ctx.translateBy(x: bounds.midX + x, y: dishTop + side + y)
+                // Every box shares the middle dish's bottom, so the smaller side dishes sit a little lower.
+                ctx.translateBy(x: bounds.midX + x, y: dishTop + dishSide + y)
                 ctx.rotate(by: tilt * .pi / 180)
                 let fit = side / max(image.size.width, image.size.height)
                 let w = image.size.width * fit, h = image.size.height * fit
@@ -203,10 +212,12 @@ struct FolderArt: View {
             }
             let shown = dishes.compactMap { $0 }
             if !shown.isEmpty {
-                // The first dish in the middle, on top; the others to its sides, a little lower and tilted outwards.
-                let sides: [(x: CGFloat, tilt: CGFloat)] = shown.count == 2 ? [(-12, -6), (12, 6)] : [(0, 0), (-17, -9), (17, 9)]
+                // The first dish in the middle, on top; the others to its sides, smaller, lower and tilted outwards,
+                // sized so even a wide dish stays inside the folder (the art is drawn into its own bounds).
+                let spots = Self.dishSpots(shown.count)
                 for i in (shown.count == 3 ? [1, 2, 0] : Array(shown.indices)) {
-                    dish(shown[i], x: sides[i].x, y: sides[i].x == 0 ? -3 : 0, tilt: sides[i].tilt)
+                    let spot = spots[i]
+                    dish(shown[i], x: spot.x, y: spot.x == 0 ? -3 : 0, tilt: spot.tilt, side: spot.side)
                 }
             }
             for i in images.indices.reversed() where i >= 3 {

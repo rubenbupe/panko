@@ -208,15 +208,29 @@
 	object-position: 50% 0;
 	filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
 }
+/* side dishes are smaller (and, sharing the middle box's bottom, sit lower), so even a wide one stays inside the
+   folder; same spots as iOS and Android */
+.folder-art .folder-dish:is([data-spot="left"], [data-spot="right"]) {
+	top: 1rem;
+	width: 2.75rem;
+	height: 2.75rem;
+	margin-left: -1.375rem;
+}
+.folder-art .folder-dish:is([data-spot="pair-left"], [data-spot="pair-right"]) {
+	top: 0.75rem;
+	width: 3rem;
+	height: 3rem;
+	margin-left: -1.5rem;
+}
 .folder-art .folder-dish[data-spot="middle"] {
 	z-index: 1;
 	transform: translateY(-0.1875rem);
 }
 .folder-art .folder-dish[data-spot="left"] {
-	transform: translateX(-1.0625rem) rotate(-9deg);
+	transform: translateX(-1.125rem) rotate(-9deg);
 }
 .folder-art .folder-dish[data-spot="right"] {
-	transform: translateX(1.0625rem) rotate(9deg);
+	transform: translateX(1.125rem) rotate(9deg);
 }
 /* two dishes: side by side, closer and less tilted */
 .folder-art .folder-dish[data-spot="pair-left"] {
@@ -1619,6 +1633,28 @@ svg.search-row-icon {
 .recipe-tile:focus-visible > .design-card {
 	outline: 2px solid var(--color-accent);
 	outline-offset: 3px;
+}
+/* the recipe page's cover in Cut-out dish mode (parts/DetailCutoutCover.tsx): the photo's box with the library's card
+   design behind the dish, fading out top to bottom into the page (only the background: the dish stays opaque), and no
+   key style. The dish's box and shadow are set inline, in cqw of the cover's width. */
+.detail-cover {
+	position: relative;
+	display: block;
+	aspect-ratio: 4 / 3;
+	container-type: inline-size;
+	border-radius: var(--radius-2xl);
+	corner-shape: var(--corner);
+}
+.detail-cover-bg {
+	mask-image: linear-gradient(to bottom, #000 0%, #000 19%, rgb(0 0 0 / 0.93) 33%, rgb(0 0 0 / 0.6) 55%, rgb(0 0 0 / 0.2) 76%, transparent 96%);
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
+}
+.detail-cover-dish {
+	position: absolute;
+	max-width: none;
+	user-select: none;
+	-webkit-user-drag: none;
 }
 /* the customiser's preview: its own light or dark page behind the cards */
 /* the customiser's preview: docked at the top of the scroll while the controls below change it; the light/dark

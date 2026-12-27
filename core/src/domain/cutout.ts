@@ -128,6 +128,28 @@ export function discardCutout(list: readonly CutoutEntry[], source: string, cove
   return putCutout(list, { source, method: "device", status: "discarded", hash: null, raw: null, tint: null, at: now }, cover);
 }
 
+/**
+ * Merges two versions of a recipe's `cutouts` (the server's and a device's), so a device that was offline or behind
+ * never drops entries another writer added meanwhile (an AI result, another device's cutout). Every entry of both is
+ * replayed through `putCutout` from oldest to newest `at` (same `at`: canonical order), so per source and method the
+ * newest entry wins and a newer `discarded` mark still turns the cutout off (and a newer real entry turns it on again).
+ */
+export function mergeCutouts(a: readonly CutoutEntry[] | null | undefined, b: readonly CutoutEntry[] | null | undefined, cover: string | null): CutoutEntry[] {
+  const key = (c: CutoutEntry) => JSON.stringify([c.source, c.method, c.status, c.hash, c.raw, c.tint, c.at]);
+  const seen = new Set<string>();
+  const all: CutoutEntry[] = [];
+  for (const c of [...(a ?? []), ...(b ?? [])]) {
+    const k = key(c);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    all.push(c);
+  }
+  all.sort((x, y) => x.at - y.at || (key(x) < key(y) ? -1 : key(x) > key(y) ? 1 : 0));
+  let out: CutoutEntry[] = [];
+  for (const c of all) out = putCutout(out, c, cover);
+  return out;
+}
+
 export function pruneCutouts(list: readonly CutoutEntry[], cover: string | null): CutoutEntry[] {
   const latest = new Map<string, number>();
   for (const c of list) if (c.source !== cover) latest.set(c.source, Math.max(latest.get(c.source) ?? 0, c.at));

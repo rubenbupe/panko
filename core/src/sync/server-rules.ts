@@ -6,7 +6,8 @@
 import { validateRecord } from "../schema/index";
 import { RECORD_INFO, cloneJson, isRecordType, type RecordType } from "../schema/records";
 import { HLC_ZERO, isHlc, parseHlc, type Hlc } from "./hlc";
-import { remoteWins, type FieldMap, type FieldValue } from "./merge";
+import { canon, remoteWins, type FieldMap, type FieldValue } from "./merge";
+import { coverHash, mergeCutouts, type CutoutEntry } from "../domain/cutout";
 
 export type Role = "owner" | "editor" | "viewer";
 export type RejectionReason =
@@ -139,7 +140,14 @@ function issueFields(issues: { path: string; keyword: string; message: string }[
 export function evaluateChange(
   stored: FieldMap | null,
   change: PushChange,
-  opts: { writer: "client" | "server"; now: number; maxSkewMs: number; isPersonalSpace: boolean },
+  opts: {
+    writer: "client" | "server";
+    now: number;
+    maxSkewMs: number;
+    isPersonalSpace: boolean;
+    /** A fresh server clock, newer than the change's: stamps a value the server merged (see recipe `cutouts`). */
+    stamp?: () => string;
+  },
 ): ChangeOutcome {
   const reject = (reason: RejectionReason, fields?: string[], detail?: string): ChangeOutcome => ({
     ok: false,
@@ -169,6 +177,20 @@ export function evaluateChange(
     if (remoteWins(next[f], rv)) {
       next[f] = { v: rv.v, t: rv.t };
       changed.push(f);
+    }
+  }
+  // A recipe's `cutouts` is a list several writers add to (each device, the server's AI): merged entry by entry instead
+  // of last-writer-wins, so a device that was offline can't drop an AI result written meanwhile (or lose its own).
+  // When the merge differs from what the writer sent, it gets a fresh server clock so the writer takes it on its pull.
+  const storedCutouts = stored?.cutouts;
+  const sentCutouts = change.fields.cutouts;
+  if (type === "recipe" && storedCutouts && sentCutouts && opts.stamp) {
+    const cover = coverHash({ images: next.images?.v as { hash?: string | null }[] | undefined });
+    const merged = mergeCutouts(storedCutouts.v as CutoutEntry[] | null, sentCutouts.v as CutoutEntry[] | null, cover);
+    const current = canon(next.cutouts!.v);
+    if (canon(merged) !== current) {
+      next.cutouts = { v: merged, t: opts.stamp() };
+      if (!changed.includes("cutouts")) changed.push("cutouts");
     }
   }
   if (isNew) {
@@ -252,6 +274,10 @@ export function handleSync(
         now: ctx.now,
         maxSkewMs: ctx.maxSkewMs,
         isPersonalSpace: spaceId === ctx.personalSpaceId,
+        stamp: () => {
+          for (const f of Object.values(change.fields)) if (isHlc(f.t)) ctx.clock.observe(f.t);
+          return ctx.clock.now(ctx.now);
+        },
       });
       if (!outcome.ok) {
         rejected.push(outcome.rejection);
@@ -312,6 +338,7 @@ export function serverWrite(
       now: opts.now,
       maxSkewMs: Number.MAX_SAFE_INTEGER,
       isPersonalSpace: opts.personalSpaceId === undefined ? true : spaceId === opts.personalSpaceId,
+      stamp: () => opts.clock.now(opts.now),
     });
     if (!outcome.ok) return { ok: false, record: null, rejection: outcome.rejection };
     const rec = commit(backend, spaceId, change, outcome, previous, opts.updatedBy, opts.now);
