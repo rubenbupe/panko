@@ -106,6 +106,8 @@
   "plan.recipeMissing": "Dieses Rezept gibt es nicht mehr",
   "plan.changeRecipe": "Rezept ändern",
   "plan.clearDay": "Tag leeren",
+  "plan.dayOptions": "Optionen für {day}",
+  "plan.openDay": "Tag öffnen",
   "plan.dayCleared": "Tag geleert",
   "plan.clearWeek": "Woche leeren",
   "plan.clearWeek.title": "Woche leeren?",

@@ -6,6 +6,7 @@ import { t } from "../i18n";
 import { minutesLabel } from "../core";
 import { PHOTO_DESIGN, PLATE_INSET, designOverflow, useCardDesign, type CardDesign } from "../state/cardDesign";
 import { useCardPrefs } from "../data/cutouts";
+import { auraBase } from "@panko/core/domain";
 import { CREAM, NIGHT, cardPalette, hexToOklch, mix, oklchToHex, readableOn, textOn, titleTint } from "../state/cardPalette";
 import { CutoutCard, CutoutPendingBadge } from "./CutoutCard";
 import { RecipeArt, RecipePhotoCard, relativeDay, useImageUrl } from "./common";
@@ -37,9 +38,15 @@ export function RecipeCardView({
 	style,
 	overlay,
 	selecting,
+	size = "large",
 }: {
 	recipe: CardRecipe;
 	design: CardDesign;
+	/**
+	 * large: the library's card; square: the same design in the meal plan's week calendar (≈198:160, the dish large at
+	 * the top-right); small: the same design as a row (the plan's agenda)
+	 */
+	size?: "large" | "square" | "small";
 	/** the app's resolved theme (a design with its own scheme ignores it) */
 	dark: boolean;
 	className?: string;
@@ -48,6 +55,7 @@ export function RecipeCardView({
 	overlay?: React.ReactNode;
 	selecting?: boolean;
 }) {
+	if (size !== "large") return <SmallRecipeCard recipe={recipe} design={design} dark={dark} shape={size === "square" ? "square" : "row"} className={className} />;
 	// a designed list leaves the room the dish rises into above every card (photo ones too, so the rows line up)
 	const rise = design.kind === "designed" ? designOverflow(design) : 0;
 	const card = renderCard();
@@ -161,9 +169,10 @@ export function CardMeta({ servings, minutes, cookedAt, className }: { servings:
 						</span>
 					)}
 					{minutes > 0 && (
-						<span className="flex items-center gap-1 truncate">
+						<span className="flex min-w-0 items-center gap-1">
 							<IconClock className="size-3.5 shrink-0" aria-hidden="true" />
-							{minutesLabel(minutes)}
+							{/* its own box, so a narrow card ends it with an ellipsis instead of cutting it */}
+							<span className="truncate">{minutesLabel(minutes)}</span>
 						</span>
 					)}
 				</span>
@@ -415,13 +424,117 @@ function DesignedCard({
 	);
 }
 
+/* ── the meal plan's sizes: the same design, square or as a row ── */
+
+/**
+ * The library card's plan sizes (docs/ARCHITECTURE.md §4.8), in the same design (the photo card, the aura card or the
+ * designed card: background, pattern, colours, key style, border, outline, shadow, text), radius 15 px:
+ * - square (the web week calendar): ≈198:160, the dish large at the top-right, partly out of the frame and rotated −10°
+ *   (a photo card: the photo fills it under a dark fade), the title (two lines) and meta at the bottom-left;
+ * - row (everywhere else): the dish (or the photo, or the no-photo art) on the left, the title and meta beside it, the
+ *   pattern fading out towards the text.
+ * Nothing here makes a cutout.
+ */
+export function SmallRecipeCard({
+	recipe,
+	design: d,
+	dark: appDark,
+	shape = "row",
+	className,
+}: {
+	recipe: CardRecipe;
+	design: CardDesign;
+	dark: boolean;
+	shape?: "row" | "square";
+	className?: string;
+}) {
+	const kind = d.kind;
+	const ready = kind !== "photo" && !recipe.busy && recipe.cut?.state === "ready" ? recipe.cut.entry : null;
+	const dark = kind === "designed" ? (d.scheme === "system" ? appDark : d.scheme === "dark") : appDark;
+	const tint = ready ? ready.tint : titleTint(recipe.title);
+	const c = React.useMemo(() => designColors(d, tint, dark), [d, tint, dark]);
+	const cut = useImageUrl(ready?.hash);
+	const photo = useImageUrl(ready && cut ? null : recipe.cover);
+	const outline = kind === "designed" && d.outline ? d.outlineWidth / Math.max(d.size, 1) : 0;
+	const plate = useSticker(ready && cut ? cut.src : null, outline, d.outlineColor);
+	const designed = kind === "designed";
+	const shadow =
+		kind === "aura"
+			? "drop-shadow(0 4px 5px rgb(0 0 0 / 0.35))"
+			: !designed || d.shadow === "none"
+				? "none"
+				: d.shadow === "hard"
+					? `drop-shadow(3px 4px 0 rgb(0 0 0 / ${(0.15 + 0.35 * d.shadowStrength).toFixed(2)}))`
+					: `drop-shadow(0 5px 7px rgb(0 0 0 / ${(0.1 + 0.35 * d.shadowStrength).toFixed(2)}))`;
+	const vars: Record<string, string | number> = { "--small-dish-shadow": shadow };
+	if (designed)
+		Object.assign(vars, {
+			"--card-bg": c.bg,
+			"--card-base": c.base,
+			"--card-checks": c.checks,
+			"--card-pattern-opacity": c.patternOpacity,
+			// the pattern's period as on a library card about 12rem wide, so the small card keeps the big one's checks
+			"--card-pattern-size": `calc(12rem * ${d.patternScale} / 100)`,
+			"--card-pattern-fade": `${d.patternFade}%`,
+			"--card-key": c.key,
+			"--card-key-ink": c.keyInk,
+			"--card-key-rgb": c.keyRgb,
+			"--card-title": c.title,
+			"--card-meta": c.meta,
+			"--card-text-scale": d.textScale,
+			"--card-text-shadow": c.shadowText ? "0 1px 8px rgb(0 0 0 / 0.3)" : "none",
+		});
+	if (kind === "aura" && ready?.tint) vars["--cutout-base"] = auraBase(ready.tint);
+	const auraSrc = kind === "aura" || (designed && d.background === "aura") ? (cut ?? photo) : null;
+	return (
+		<span
+			className={cn("small-card", designed && "design-card", className)}
+			data-look={kind}
+			data-shape={shape}
+			data-key={designed && d.cardStyle === "key" ? "" : undefined}
+			data-border={designed && d.border ? "" : undefined}
+			data-dark={dark ? "" : undefined}
+			style={vars as React.CSSProperties}
+		>
+			{designed && (
+				<span className="design-bg" aria-hidden="true">
+					{auraSrc && <span className="design-aura" style={{ backgroundImage: `url("${auraSrc.src}")` }} />}
+					{d.pattern !== "none" && <span className={cn("design-pattern", shape === "row" && "small-pattern")} data-pattern={d.pattern} />}
+				</span>
+			)}
+			{kind === "aura" && (
+				<span className="cutout-aura" aria-hidden="true">
+					{auraSrc && <span style={{ backgroundImage: `url("${auraSrc.src}")` }} />}
+				</span>
+			)}
+			<span className="small-card-media" aria-hidden="true">
+				{ready && cut && plate ? (
+					<img src={plate} onError={cut.fail} alt="" decoding="async" loading="lazy" className="small-card-dish" />
+				) : (
+					<span className="small-card-tile">{photo ? <img src={photo.src} onError={photo.fail} alt="" decoding="async" loading="lazy" /> : <RecipeArt title={recipe.title} />}</span>
+				)}
+			</span>
+			<span className="small-card-text">
+				<span className="small-card-title font-bold leading-snug">
+					<span className="text-clamp-2">{recipe.title || t("common.untitled")}</span>
+				</span>
+				<CardMeta
+					servings={!designed || d.showServings ? recipe.servings : 0}
+					minutes={!designed || d.showTime ? recipe.minutes : 0}
+					className="small-card-meta font-semibold"
+				/>
+			</span>
+		</span>
+	);
+}
+
 /* ── sticker outline: computed once per cutout, width and colour, on a canvas (nothing is filtered while scrolling) ── */
 
 const stickers = new Map<string, Promise<string>>();
 const STICKER_CACHE = 120;
 
 /** the cutout with a solid outline following its silhouette; `share` = outline width ÷ the plate's width */
-function useSticker(src: string | null, share: number, color: string): string | null {
+export function useSticker(src: string | null, share: number, color: string): string | null {
 	const key = src && share > 0 ? `${src}|${share.toFixed(4)}|${color}` : null;
 	const [url, setUrl] = React.useState<{ key: string; url: string } | null>(null);
 	React.useEffect(() => {

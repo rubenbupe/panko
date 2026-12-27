@@ -106,6 +106,8 @@
   "plan.recipeMissing": "Errezeta jada ez dago",
   "plan.changeRecipe": "Aldatu errezeta",
   "plan.clearDay": "Hustu eguna",
+  "plan.dayOptions": "{day}: aukerak",
+  "plan.openDay": "Ireki eguna",
   "plan.dayCleared": "Eguna hustu da",
   "plan.clearWeek": "Hustu astea",
   "plan.clearWeek.title": "Astea hustu?",

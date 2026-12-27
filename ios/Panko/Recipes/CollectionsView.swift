@@ -232,8 +232,13 @@ private struct LibraryContent: View {
         .padding(.vertical, 24)
     }
 
-    /// Recipes with a photo first, so the folder's cards look nice.
+    /// In Cut-out dish mode the recipes with a ready cutout, when the folder has any (the tile shows only their dishes);
+    /// otherwise recipes with a photo first, so the folder's cards look nice.
     private func previews(_ list: [RecipeLibrary.Entry]) -> [RecipeLibrary.Entry] {
+        if LibraryCardStyle.current != .photo {
+            let dishes = list.lazy.filter { $0.cutout != nil }.prefix(FolderArt.maxDishes)
+            if !dishes.isEmpty { return Array(dishes) }
+        }
         var covers: [RecipeLibrary.Entry] = []
         var placeholders: [RecipeLibrary.Entry] = []
         for recipe in list {

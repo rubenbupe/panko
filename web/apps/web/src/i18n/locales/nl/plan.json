@@ -106,6 +106,8 @@
 	"plan.recipeMissing": "Dit recept bestaat niet meer",
 	"plan.changeRecipe": "Ander recept kiezen",
 	"plan.clearDay": "Dag leegmaken",
+	"plan.dayOptions": "Opties voor {day}",
+	"plan.openDay": "Dag openen",
 	"plan.dayCleared": "Dag leeggemaakt",
 	"plan.clearWeek": "Week leegmaken",
 	"plan.clearWeek.title": "De week leegmaken?",

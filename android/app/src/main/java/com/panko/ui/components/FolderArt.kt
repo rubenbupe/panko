@@ -1,6 +1,7 @@
 package com.panko.ui.components
 
 import android.os.Build
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +28,9 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
@@ -32,15 +38,28 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import android.graphics.BitmapFactory
+import android.util.LruCache
+import com.panko.core.Cutout
 import com.panko.data.db.RecipeEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Cards drawn at most: three fanned on top plus a pile underneath (never more than the folder holds). */
 const val FolderMaxCards = 7
+
+/** Cut-out dishes drawn at most (Cut-out dish mode). */
+const val FolderMaxDishes = 3
 
 private val FolderArtWidth = 96.dp
 private val FolderArtHeight = 74.dp
@@ -50,18 +69,34 @@ private val FolderPhotoShape = RoundedCornerShape(6.dp)
 private val PileTilt = floatArrayOf(-5f, 6f, -2f, 3f)
 private val PileShift = floatArrayOf(-9f, 10f, 3f, -4f)
 
+/** A dish's square box, its top [FolderDishTop] below the art's top; the pocket hides its lower part. */
+private val FolderDishSize = 56.dp
+private const val FolderDishTop = 4f
+private const val FolderDishPixels = 200
+
+/** The sticker outline's share of the dish's width (web `FOLDER_STICKER_SHARE`). */
+private const val FolderStickerShare = 0.045
+
 /**
  * Folder illustration (same as iOS): the folder back in the accent color ([grey] = the "No folder" tile),
  * up to three recipe photos fanned out of it with a pile underneath, behind a front pocket that blurs
- * what's behind it. Recipes with a photo come first; empty folders show just the folder.
+ * what's behind it. Recipes with a photo come first; empty folders show just the folder. In Cut-out dish mode (the
+ * library grid's [libraryCardStyle] isn't Photo) a folder with ready cutouts shows up to three of its dishes instead, as
+ * stickers (white outline) standing behind the front pocket, fanned; never mixed with photos.
  */
 @Composable
 fun FolderArt(recipes: List<RecipeEntity>, modifier: Modifier = Modifier, grey: Boolean = false) {
     val color = if (grey) Color.Gray else MaterialTheme.colorScheme.primaryContainer
-    val previews = remember(recipes) {
+    val cutouts = libraryCardStyle() != LibraryCardStyle.Photo
+    val dishHashes = remember(recipes, cutouts) {
+        if (!cutouts) emptyList() else recipes.asSequence().mapNotNull(::readyCutoutHash).take(FolderMaxDishes).toList()
+    }
+    val previews = remember(recipes, dishHashes) {
+        if (dishHashes.isNotEmpty()) return@remember emptyList()
         val (withPhoto, withoutPhoto) = recipes.partition { it.imageHash != null }
         (withPhoto + withoutPhoto).take(FolderMaxCards)
     }
+    val dishes = rememberFolderDishes(dishHashes)
     val blurSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val pocketShape = remember { FolderPocketShape(FolderPocketHeight) }
 
@@ -70,7 +105,7 @@ fun FolderArt(recipes: List<RecipeEntity>, modifier: Modifier = Modifier, grey: 
             .size(FolderArtWidth, FolderArtHeight)
             .shadow(2.dp, FolderBackShape(), clip = false),
     ) {
-        FolderInside(previews, color, Modifier.matchParentSize())
+        FolderInside(previews, dishes, color, Modifier.matchParentSize())
 
         // Edge shadow cast on the photos by the pocket.
         Box(
@@ -85,7 +120,7 @@ fun FolderArt(recipes: List<RecipeEntity>, modifier: Modifier = Modifier, grey: 
         // Without RenderEffect (API < 31) it's a solid folder-color pocket.
         Box(Modifier.matchParentSize().clip(pocketShape).background(color)) {
             if (blurSupported) {
-                FolderInside(previews, color, Modifier.matchParentSize().blur(5.dp, BlurredEdgeTreatment.Rectangle))
+                FolderInside(previews, dishes, color, Modifier.matchParentSize().blur(5.dp, BlurredEdgeTreatment.Rectangle))
             }
             Box(Modifier.matchParentSize().background(color.copy(alpha = 0.30f)))
             // White highlight at the top of the pocket.
@@ -105,7 +140,7 @@ fun FolderArt(recipes: List<RecipeEntity>, modifier: Modifier = Modifier, grey: 
  * three fanned on top (what the front pocket blurs).
  */
 @Composable
-private fun FolderInside(cards: List<RecipeEntity>, color: Color, modifier: Modifier) {
+private fun FolderInside(cards: List<RecipeEntity>, dishes: List<FolderDish>, color: Color, modifier: Modifier) {
     val fan = cards.take(3)
     val pile = cards.drop(3)
     val backShape = remember { FolderBackShape() }
@@ -128,6 +163,13 @@ private fun FolderInside(cards: List<RecipeEntity>, color: Color, modifier: Modi
                 yDp = -14f + index * 2f,
                 rotation = PileTilt[index % PileTilt.size],
             )
+        }
+
+        // Dishes: the first in the middle, on top; the others to its sides, a little lower and tilted outwards.
+        val sides = if (dishes.size == 2) listOf(-12f to -6f, 12f to 6f) else listOf(0f to 0f, -17f to -9f, 17f to 9f)
+        dishes.forEachIndexed { index, dish ->
+            val (x, tilt) = sides[index]
+            FolderDishView(dish, xDp = x, yDp = if (x == 0f) -3f else 0f, rotation = tilt, modifier = Modifier.zIndex(if (x == 0f) 1f else 0f))
         }
 
         fan.forEachIndexed { index, recipe ->
@@ -166,6 +208,85 @@ private fun BoxScope.FolderPhoto(
             .clip(FolderPhotoShape)
             .border(1.5.dp, Color.White, FolderPhotoShape),
     )
+}
+
+/** The ready cutout of the recipe's current cover, if any (only parsed when the field holds a ready entry). */
+private fun readyCutoutHash(recipe: RecipeEntity): String? {
+    if (recipe.imageHash == null || !recipe.cutouts.contains("\"ready\"")) return null
+    return (Cutout.state(Cutout.parse(recipe.cutouts), recipe.imageHash) as? Cutout.State.Ready)?.entry?.hash
+}
+
+/** A cutout PNG, downsampled for the folder, as a sticker, with its soft shadow (made once, off the main thread). */
+internal class FolderDish(val bitmap: ImageBitmap, val shadow: SoftShadow)
+
+private val folderDishCache = LruCache<String, FolderDish>(40)
+
+/**
+ * The folder's dishes, decoded off the main thread and cached across tiles and scrolling; a PNG still downloading
+ * after the record synced is looked for again until it's there (like the cutout cards' plate).
+ */
+@Composable
+private fun rememberFolderDishes(hashes: List<String>): List<FolderDish> {
+    if (hashes.isEmpty()) return emptyList()
+    val container = rememberAppContainer()
+    val dishes by produceState(hashes.mapNotNull { folderDishCache.get(it) }, hashes) {
+        while (true) {
+            val loaded = withContext(Dispatchers.IO) {
+                hashes.map { hash ->
+                    folderDishCache.get(hash) ?: container.imageStore.readBlob(hash)?.let { bytes -> decodeDish(bytes) }?.also { folderDishCache.put(hash, it) }
+                }
+            }
+            value = loaded.filterNotNull()
+            if (loaded.all { it != null }) break
+            delay(2_000)
+        }
+    }
+    return dishes
+}
+
+private fun decodeDish(bytes: ByteArray): FolderDish? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= FolderDishPixels) sample *= 2
+    val cut = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+    val bmp = sticker(cut, FolderStickerShare, "#FFFFFF").also { cut.recycle() }
+    return FolderDish(bmp.asImageBitmap(), softShadow(bmp, long = 48, r = 1, pad = 4))
+}
+
+/**
+ * A dish fitted in its box and hung from the box's top (every dish rises to the same height, whatever its shape),
+ * tilted about the box's bottom, over a small drop shadow.
+ */
+@Composable
+private fun BoxScope.FolderDishView(dish: FolderDish, xDp: Float, yDp: Float, rotation: Float, modifier: Modifier = Modifier) {
+    val drop = with(LocalDensity.current) { 1.dp.toPx() }
+    Canvas(
+        modifier
+            .align(Alignment.TopCenter)
+            .offset(x = xDp.dp, y = (FolderDishTop + yDp).dp)
+            .graphicsLayer {
+                rotationZ = rotation
+                transformOrigin = TransformOrigin(0.5f, 1f)
+            }
+            .size(FolderDishSize),
+    ) {
+        val bmp = dish.bitmap
+        val shadow = dish.shadow
+        val k = minOf(size.width / bmp.width, size.height / bmp.height)
+        val w = bmp.width * k
+        val h = bmp.height * k
+        val left = (size.width - w) / 2
+        val sk = w / shadow.w
+        drawImage(
+            shadow.bitmap,
+            dstOffset = IntOffset((left - shadow.pad * sk).roundToInt(), (-shadow.pad * sk + drop).roundToInt()),
+            dstSize = IntSize(((shadow.w + 2 * shadow.pad) * sk).roundToInt(), ((shadow.h + 2 * shadow.pad) * sk).roundToInt()),
+            alpha = 0.3f,
+            filterQuality = FilterQuality.High,
+        )
+        drawImage(bmp, dstOffset = IntOffset(left.roundToInt(), 0), dstSize = IntSize(w.roundToInt(), h.roundToInt()), filterQuality = FilterQuality.High)
+    }
 }
 
 /** Folder back: tab on the left that slopes down with a smooth curve to the top edge. */

@@ -106,6 +106,8 @@
 	"plan.recipeMissing": "La recepta ja no existeix",
 	"plan.changeRecipe": "Canviar la recepta",
 	"plan.clearDay": "Buidar el dia",
+	"plan.dayOptions": "Opcions de {day}",
+	"plan.openDay": "Obre el dia",
 	"plan.dayCleared": "S’ha buidat el dia",
 	"plan.clearWeek": "Buidar la setmana",
 	"plan.clearWeek.title": "Vols buidar la setmana?",

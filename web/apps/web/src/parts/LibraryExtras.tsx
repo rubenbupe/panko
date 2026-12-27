@@ -16,6 +16,9 @@ import {
 import { useBlobUrl } from "../data/blobs";
 import { deleteCollection, deleteTag, useLibraryCounts, type Collection, type Tag } from "../data/library";
 import { coverHash, stepLines, type Recipe } from "../data/recipes";
+import { coverCutout } from "@panko/core/domain";
+import { useLibraryCards, useSticker } from "./DesignCard";
+import { useImageUrl } from "./common";
 import { isSectionLine } from "../core";
 import { href } from "../router";
 import { t } from "../i18n";
@@ -29,6 +32,18 @@ import { useApp } from "../shell/AppShell";
 
 /** recipes with a photo first, so the folder's art looks nice */
 const previews = (list: Recipe[]) => [...list.filter((r) => coverHash(r)), ...list.filter((r) => !coverHash(r))].slice(0, 3);
+
+/** in Cut-out dish mode, the ready cutouts of up to three of the folder's recipes (none: the tile keeps its photos) */
+function dishes(list: Recipe[]): string[] {
+	const out: string[] = [];
+	for (const r of list) {
+		if (!coverHash(r)) continue;
+		const cut = coverCutout(r);
+		if (cut.state === "ready" && cut.entry.hash) out.push(cut.entry.hash);
+		if (out.length === 3) break;
+	}
+	return out;
+}
 
 /** what a folder or a tag offers on a right click, as on iOS (and «Open in new tab», as a link's own menu would) */
 function scopeActions(path: string, edit: { label: string; onSelect: () => void }, remove: { label: string; onSelect: () => void }): MenuActionList {
@@ -49,6 +64,9 @@ export function FolderGrid({ recipes, folders, tags, divided }: { recipes: Recip
 	const [settings] = useSettings();
 	const counts = useLibraryCounts();
 	const { editFolder, editTag } = useApp();
+	// the library grid's own rule: Cut-out dish mode with a cutout design
+	const cutouts = useLibraryCards().design.kind !== "photo";
+	const art = (list: Recipe[]) => ({ photos: previews(list), dishes: cutouts ? dishes(list) : [] });
 	const known = new Set(folders.map((f) => f.id));
 	const unsorted = recipes.filter((r) => !r.collectionIds.some((id) => known.has(id)));
 	let i = 0;
@@ -60,7 +78,7 @@ export function FolderGrid({ recipes, folders, tags, divided }: { recipes: Recip
 						index={i++}
 						name={t("library.nav.all")}
 						count={recipes.length}
-						photos={previews(recipes)}
+						{...art(recipes)}
 						onClick={() => document.getElementById("all-recipes")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" })}
 					/>
 					{folders.map((f) => (
@@ -69,7 +87,7 @@ export function FolderGrid({ recipes, folders, tags, divided }: { recipes: Recip
 							index={i++}
 							name={f.name}
 							count={counts.byCollection.get(f.id) ?? 0}
-							photos={previews(recipes.filter((r) => r.collectionIds.includes(f.id)))}
+							{...art(recipes.filter((r) => r.collectionIds.includes(f.id)))}
 							to={`recipes/${f.id}`}
 							actions={scopeActions(
 								`recipes/${f.id}`,
@@ -78,7 +96,7 @@ export function FolderGrid({ recipes, folders, tags, divided }: { recipes: Recip
 							)}
 						/>
 					))}
-					{settings.showUnsorted && <FolderTile index={i++} name={t("library.nav.unsorted")} count={unsorted.length} photos={previews(unsorted)} to="recipes/unsorted" muted />}
+					{settings.showUnsorted && <FolderTile index={i++} name={t("library.nav.unsorted")} count={unsorted.length} {...art(unsorted)} to="recipes/unsorted" muted />}
 				</ul>
 			</Section>
 			{tags.length > 0 && (
@@ -114,6 +132,7 @@ function FolderTile({
 	name,
 	count,
 	photos,
+	dishes,
 	to,
 	onClick,
 	muted,
@@ -123,6 +142,8 @@ function FolderTile({
 	name: string;
 	count: number;
 	photos: Recipe[];
+	/** ready cutout hashes: when there are any the folder shows these dishes instead of the photos */
+	dishes: string[];
 	to?: string;
 	onClick?: () => void;
 	muted?: boolean;
@@ -132,7 +153,7 @@ function FolderTile({
 	const rise = riseIn(index);
 	const body = (
 		<>
-			<FolderArt photos={photos} muted={muted} />
+			<FolderArt photos={photos} dishes={dishes} muted={muted} />
 			<span className="grid gap-0.5">
 				<span className="truncate font-medium text-navy">{name}</span>
 				<span className="text-sm text-muted">{t("library.recipeCount", { count })}</span>
@@ -156,13 +177,16 @@ function FolderTile({
 	);
 }
 
-function FolderArt({ photos, muted }: { photos: Recipe[]; muted?: boolean }) {
+/** the dishes' places: the first in the middle, on top; the others to its sides */
+const dishSpots = (n: number): string[] => (n === 1 ? ["middle"] : n === 2 ? ["pair-left", "pair-right"] : ["middle", "left", "right"]);
+
+function FolderArt({ photos, dishes, muted }: { photos: Recipe[]; dishes: string[]; muted?: boolean }) {
 	return (
 		<span className="folder-art" data-muted={muted ? "" : undefined} aria-hidden="true">
 			<span className="folder-back" />
-			{photos.map((r, i) => (
-				<FolderPhoto key={r.id} hash={coverHash(r)} index={i} />
-			))}
+			{dishes.length > 0
+				? dishes.map((hash, i) => <FolderDish key={hash} hash={hash} spot={dishSpots(dishes.length)[i] ?? "middle"} />)
+				: photos.map((r, i) => <FolderPhoto key={r.id} hash={coverHash(r)} index={i} />)}
 			<span className="folder-front" />
 		</span>
 	);
@@ -171,6 +195,16 @@ function FolderArt({ photos, muted }: { photos: Recipe[]; muted?: boolean }) {
 function FolderPhoto({ hash, index }: { hash: string | null; index: number }) {
 	const url = useBlobUrl(hash, "thumb");
 	return <span className="folder-photo" data-i={index}>{url && <img src={url} alt="" />}</span>;
+}
+
+/** a folder dish's sticker outline: white, its share of the dish's width (same on iOS and Android) */
+const FOLDER_STICKER_SHARE = 0.045;
+
+/** a cutout dish as a sticker (white outline) standing in the folder behind the front pocket (Cut-out dish mode) */
+function FolderDish({ hash, spot }: { hash: string; spot: string }) {
+	const url = useImageUrl(hash);
+	const sticker = useSticker(url?.src ?? null, FOLDER_STICKER_SHARE, "#ffffff");
+	return <span className="folder-dish" data-spot={spot}>{sticker && <img src={sticker} onError={url?.fail} alt="" decoding="async" />}</span>;
 }
 
 /* ------------------------------------------------------------------ in-list tag filter */

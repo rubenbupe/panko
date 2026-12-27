@@ -174,14 +174,29 @@ struct MealPlanView: View {
 
     private var content: some View {
         GeometryReader { geometry in
-            let wide = isRegular && geometry.size.width >= 820
-            layout(wide: wide, bottomInset: geometry.safeAreaInsets.bottom)
+            let grid = Self.showsWeekGrid(width: geometry.size.width, accessibility: dynamicTypeSize.isAccessibilitySize)
+            let wide = !grid && isRegular && geometry.size.width >= 820
+            layout(wide: wide, grid: grid, bottomInset: geometry.safeAreaInsets.bottom)
                 .onAppear { sideBySide = wide }
                 .onChange(of: wide) { _, value in sideBySide = value }
         }
     }
 
-    @ViewBuilder private func layout(wide: Bool, bottomInset: CGFloat) -> some View {
+    /// The week calendar (docs/ARCHITECTURE.md §4.8) when the plan is at least 1000 pt wide (iPad in landscape or a big
+    /// one in portrait, Mac windows; it follows rotation, split view and resizing), each day column still at least
+    /// 130 pt, and the text isn't an accessibility size. Otherwise the agenda.
+    static let weekGridMinWidth: CGFloat = 1000
+    static let weekGridMinColumn: CGFloat = 130
+    static let weekGridPadding: CGFloat = 16
+    static let weekGridSpacing: CGFloat = 6
+
+    static func showsWeekGrid(width: CGFloat, accessibility: Bool) -> Bool {
+        guard !accessibility, width >= weekGridMinWidth else { return false }
+        let column = (width - 2 * weekGridPadding - 6 * weekGridSpacing) / 7
+        return column >= weekGridMinColumn
+    }
+
+    @ViewBuilder private func layout(wide: Bool, grid: Bool, bottomInset: CGFloat) -> some View {
         let byDay = entriesByDay
         if wide {
             // iPad: calendar in a fixed column on the left and the list of days on the right.
@@ -206,7 +221,7 @@ struct MealPlanView: View {
                             .ignoresSafeArea(edges: .top)
                     }
                     .zIndex(1)
-                dayList(byDay, bottomInset: bottomInset)
+                dayList(byDay, bottomInset: bottomInset, grid: grid)
             }
         }
     }
@@ -236,13 +251,20 @@ struct MealPlanView: View {
     }
 
     /// Weeks in horizontal pages (following the finger); each page is the vertical list of its 7 days.
-    private func dayList(_ byDay: [String: [MealPlanEntry]], bottomInset: CGFloat) -> some View {
+    /// `grid`: each page is the week calendar instead of the list of days.
+    private func dayList(_ byDay: [String: [MealPlanEntry]], bottomInset: CGFloat, grid: Bool = false) -> some View {
         // Paged horizontal carousel (native SwiftUI): each page is a week's vertical list.
         // Extends to the bottom (goes behind the tab bar) with the inset as content margin.
         ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 ForEach(Self.weekRange, id: \.self) { index in
-                    weekPage(weekStart(index), byDay: byDay)
+                    Group {
+                        if grid {
+                            weekGrid(weekStart(index), byDay: byDay)
+                        } else {
+                            weekPage(weekStart(index), byDay: byDay)
+                        }
+                    }
                         .contentMargins(.bottom, bottomInset + 16, for: .scrollContent)
                         .containerRelativeFrame(.horizontal)
                         .id(index)
@@ -319,6 +341,156 @@ struct MealPlanView: View {
                 if let request = scrollRequest, keys.contains(request.key) { proxy.scrollTo(request.key, anchor: .top) }
             }
         }
+    }
+
+    // MARK: - Week calendar (wide screens)
+
+    /// The week as a grid (docs/ARCHITECTURE.md §4.8, like the web's): the days as seven equal columns under a pinned
+    /// header (weekday, date, today badged, the day's "…"), the sections (custom ones included, "No section" last) as
+    /// rows with their name above, several entries per cell as square cards; an empty cell is a dashed slot with its
+    /// "+". Entries drag between cells.
+    private func weekGrid(_ week: Date, byDay: [String: [MealPlanEntry]]) -> some View {
+        let weekDays = days(of: week)
+        let rows: [PlanSection?] = sections.map { Optional($0) } + [nil]
+        let sections = sections
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 14, pinnedViews: [.sectionHeaders]) {
+                Section {
+                    ForEach(rows, id: \.self) { meal in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(meal?.name ?? String(localized: "Sin sección"))
+                                .font(.footnote.weight(.bold))
+                                .textCase(.uppercase)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .padding(.leading, 4)
+                                .accessibilityAddTraits(.isHeader)
+                            HStack(alignment: .top, spacing: Self.weekGridSpacing) {
+                                ForEach(weekDays, id: \.self) { day in
+                                    let list = (byDay[DayKey.key(day)] ?? []).filter {
+                                        PlanSections.effective($0.meal, in: sections) == meal?.ref
+                                    }
+                                    gridCell(day, meal: meal, list: list)
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                } header: {
+                    HStack(alignment: .center, spacing: Self.weekGridSpacing) {
+                        ForEach(weekDays, id: \.self) { day in
+                            gridDayHeader(day, list: byDay[DayKey.key(day)] ?? [])
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .padding(.vertical, 6)
+                    .background(Color.screenBackground)
+                }
+            }
+            .padding(.horizontal, Self.weekGridPadding)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
+        }
+    }
+
+    private func gridDayHeader(_ day: Date, list: [MealPlanEntry]) -> some View {
+        let isToday = calendar.isDateInToday(day)
+        let isPast = day < calendar.startOfDay(for: Date())
+        // Weekday in the system language (the `.weekday` index doesn't depend on the locale).
+        let weekday = Calendar.current.shortWeekdaySymbols[calendar.component(.weekday, from: day) - 1].capitalizedFirst
+        let number = Text(verbatim: "\(calendar.component(.day, from: day))")
+            .font(.title2.weight(.heavy))
+            .monospacedDigit()
+            .foregroundStyle(isToday ? AnyShapeStyle(.tint) : isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+        return HStack(alignment: .center, spacing: 2) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: weekday)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .lineLimit(1)
+                // the "Today" badge only when it fits beside the date
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) {
+                        number
+                        if isToday {
+                            Text("Hoy")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(Color.onBrand)
+                                .lineLimit(1)
+                                .fixedSize()
+                                .padding(.horizontal, 7).padding(.vertical, 2)
+                                .background(Color.brand, in: Capsule())
+                        }
+                    }
+                    number
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(isToday ? "\(Self.dayTitle(day)), \(String(localized: "Hoy"))" : Self.dayTitle(day)))
+            .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            Menu { dayMenu(day) } label: { headerDisc("ellipsis", dimmed: list.isEmpty) }
+                .tint(.primary)
+                .macIconMenu()
+                .disabled(list.isEmpty)
+                .accessibilityLabel("Más opciones del \(Self.dayTitle(day))")
+        }
+        .padding(.leading, 4)
+    }
+
+    /// A day's section: its entries as square cards (notes as note cards) and a "+"; empty, a dashed slot with the "+".
+    /// The whole cell is a drop target (to the end of the section); an entry is one too (before it).
+    private func gridCell(_ day: Date, meal: PlanSection?, list: [MealPlanEntry]) -> some View {
+        let isToday = calendar.isDateInToday(day)
+        return VStack(spacing: 6) {
+            ForEach(list) { entry in entryRow(entry, day: day, layout: .square) }
+            gridAddButton(day, meal: meal, empty: list.isEmpty)
+        }
+        .padding(4)
+        .frame(maxWidth: .infinity, alignment: .top)
+        .background {
+            if isToday { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.brand.opacity(0.08)) }
+        }
+        .contentShape(Rectangle())
+        .dropDestination(for: String.self) { items, _ in dropInCell(items, day: day, meal: meal?.ref) }
+    }
+
+    /// The cell's "+": Recipe, Random recipe and Note, straight into this day and section.
+    private func gridAddButton(_ day: Date, meal: PlanSection?, empty: Bool) -> some View {
+        let name = meal?.name ?? String(localized: "Sin sección")
+        return Menu {
+            Button { picker = .add(day: day, meal: meal?.ref, mealName: meal?.name) } label: { Label("Receta", systemImage: "plus.circle") }
+            Button { addRandom(day: day, meal: meal?.ref) } label: { Label("Receta aleatoria", systemImage: "dice") }
+                .disabled(recipes.isEmpty)
+            Button { noteEditor = .new(day: day, meal: meal?.ref) } label: { Label("Nota", systemImage: "square.and.pencil") }
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: empty ? 64 : 30)
+                .overlay {
+                    if empty {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Color.secondary.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .tint(.primary)
+        .menuIndicator(.hidden)
+        .accessibilityLabel(Text("Añadir a \(name)") + Text(verbatim: ", \(Self.dayTitle(day))"))
+    }
+
+    /// Dropped on a cell's free space: to the end of that day and section.
+    private func dropInCell(_ items: [String], day: Date, meal: String?) -> Bool {
+        guard let raw = items.first, let id = UUID(uuidString: raw),
+              let entry = entries.first(where: { $0.id == id }) else { return false }
+        withAnimation(.snappy) {
+            entry.meal = meal
+            move(entry, toDay: day, before: nil)
+        }
+        return true
     }
 
     // MARK: - Calendar ↔ list
@@ -442,8 +614,10 @@ struct MealPlanView: View {
         let isFirstOfMonth = false
         return VStack(alignment: .leading, spacing: 10) {
             dayHeader(day, list: list)
-            // Empty day: only the header (the "+" is already next to it), no "Add" button.
-            if !list.isEmpty {
+            // Empty day: a dashed slot with its "+" (the same menu as the header's).
+            if list.isEmpty {
+                emptyDayButton(day)
+            } else {
                 dayGroups(day, list: list)
             }
         }
@@ -550,10 +724,27 @@ struct MealPlanView: View {
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 6) {
-                        if group.meal != nil {
-                            sectionLabel(group.meal, day: day, first: group.entries.first)
-                                .padding(.leading, 6)
-                                .padding(.top, 2)
+                        if let meal = group.meal {
+                            // the section's name with its "+" on the right
+                            HStack(spacing: 6) {
+                                sectionLabel(group.meal, day: day, first: group.entries.first)
+                                Spacer(minLength: 4)
+                                Button {
+                                    picker = .add(day: day, meal: meal.ref, mealName: meal.name)
+                                } label: {
+                                    Image(systemName: "plus")
+                                        .font(.system(size: 12, weight: .bold))
+                                        .foregroundStyle(.secondary)
+                                        .frame(width: 28, height: 28)
+                                        .background(Color(.tertiarySystemFill), in: Circle())
+                                        .frame(width: 40, height: 32)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(Text("Añadir a \(meal.name)"))
+                            }
+                            .padding(.leading, 6)
+                            .padding(.top, 2)
                         }
                         entryStack(group.entries, day: day)
                     }
@@ -576,11 +767,19 @@ struct MealPlanView: View {
             }
     }
 
-    private func entryStack(_ list: [MealPlanEntry], day: Date) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(list) { entry in entryRow(entry, day: day) }
+    /// A section's entries, as the library's small (row) cards: one per line on phones; on wider screens (iPad, Mac) as
+    /// many side by side as fit.
+    @ViewBuilder private func entryStack(_ list: [MealPlanEntry], day: Date) -> some View {
+        if isRegular && !dynamicTypeSize.isAccessibilitySize {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 8, alignment: .top)], alignment: .leading, spacing: 8) {
+                ForEach(list) { entry in entryRow(entry, day: day) }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(list) { entry in entryRow(entry, day: day) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Day menus
@@ -629,80 +828,47 @@ struct MealPlanView: View {
 
     // MARK: - Entries
 
-    @ViewBuilder private func entryRow(_ entry: MealPlanEntry, day: Date) -> some View {
+    @ViewBuilder private func entryRow(_ entry: MealPlanEntry, day: Date, layout: SmallCardLayout = .row) -> some View {
         let recipe = entry.recipeID.flatMap { recipesByID[$0] }
         Group {
             if entry.isNote {
                 noteRow(entry)
+                    .lineLimit(layout == .square ? 5 : nil)
             } else {
-                recipeRow(entry, recipe: recipe)
+                recipeRow(entry, recipe: recipe, layout: layout)
             }
         }
         .neutralContextMenu { entryMenu(entry, recipe: recipe) }
         .draggable(entry.id.uuidString) {
+            // lifted: the entry with a light elevation
             HStack(spacing: 8) {
                 if let recipe { RecipeThumbnail(recipe: recipe, side: 32).clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous)) }
                 Text(recipe?.title ?? entry.title).lineLimit(1)
             }
             .padding(8)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
         }
         .dropDestination(for: String.self) { items, _ in drop(items, day: day, before: entry, meal: entry.meal) }
     }
 
-    private func recipeRow(_ entry: MealPlanEntry, recipe: Recipe?) -> some View {
-        let info = HStack(spacing: 12) {
-            RecipeThumbnail(recipe: recipe, side: 52)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(recipe?.title ?? entry.title)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                if let meta = Self.meta(entry, recipe: recipe) {
-                    Text(meta)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .contentShape(Rectangle())
-
-        return HStack(spacing: 8) {
-            if let recipe {
-                NavigationLink(value: recipe) { info }
-                    .buttonStyle(.plain)
-                    .recipeZoomSource(recipe)
-            } else {
-                info
+    /// The recipe as the library's small card (its design, the planned servings); a deleted one keeps its title.
+    @ViewBuilder private func recipeRow(_ entry: MealPlanEntry, recipe: Recipe?, layout: SmallCardLayout = .row) -> some View {
+        if let recipe {
+            NavigationLink(value: recipe) { SmallRecipeCard(recipe: recipe, servings: entry.servings, layout: layout) }
+                .buttonStyle(.plain)
+                .recipeZoomSource(recipe)
+        } else {
+            SmallRecipeCard(info: CardInfo(title: entry.title, servings: entry.servings, minutes: 0), plate: nil, tint: nil,
+                            style: .current, note: String(localized: "Receta eliminada"), layout: layout) {
+                RecipeArtwork(title: entry.title)
             }
         }
-        .padding(.leading, 10)
-        .padding(.trailing, 8)
-        .padding(.vertical, 10)
-        .cardBackground(radius: 16)
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private func noteRow(_ entry: MealPlanEntry) -> some View {
         Button { noteEditor = .edit(entry) } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: "pencil")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.tint)
-                Text(entry.title)
-                    .font(.subheadline)
-                    .foregroundStyle(.primary)
-                    .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(.tint.opacity(0.11), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            PlanNoteCard(text: entry.title)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Nota: \(entry.title)")
@@ -1197,4 +1363,27 @@ extension Date: @retroactive Identifiable {
 
 extension String {
     var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+}
+
+/// A note in the plan: a neutral card with the note icon.
+struct PlanNoteCard: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "note.text")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+    }
 }

@@ -218,4 +218,5 @@
     <string name="shopping_pick_deselect_all">Auswahl aufheben</string>
     <string name="cook_screen">Anzeige</string>
     <string name="cook_remove_recipe">„%1$s“ entfernen</string>
+    <string name="plan_add_to_section">Zu %1$s hinzufügen</string>
 </resources>

@@ -230,4 +230,5 @@
     <string name="shopping_pick_deselect_all">Tout désélectionner</string>
     <string name="cook_screen">Affichage</string>
     <string name="cook_remove_recipe">Retirer « %1$s »</string>
+    <string name="plan_add_to_section">Ajouter à %1$s</string>
 </resources>

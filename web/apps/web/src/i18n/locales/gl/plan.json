@@ -106,6 +106,8 @@
 	"plan.recipeMissing": "A receita xa non existe",
 	"plan.changeRecipe": "Cambiar receita",
 	"plan.clearDay": "Baleirar día",
+	"plan.dayOptions": "Opcións de {day}",
+	"plan.openDay": "Abrir día",
 	"plan.dayCleared": "Día baleirado",
 	"plan.clearWeek": "Baleirar semana",
 	"plan.clearWeek.title": "Baleirar a semana?",

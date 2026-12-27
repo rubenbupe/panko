@@ -15,10 +15,10 @@ import {
 	IconChevronRight,
 	IconDice5,
 	IconExternalLink,
+	IconNote,
 	IconPlus,
 	IconShoppingCartPlus,
 	IconTrash,
-	IconUsers,
 } from "@tabler/icons-react";
 import {
 	ActionContextMenu,
@@ -51,8 +51,6 @@ import {
 	ItemContent,
 	ItemDescription,
 	ItemGroup,
-	ItemHeader,
-	ItemMedia,
 	ItemTitle,
 	Page,
 	Section,
@@ -87,7 +85,10 @@ import { ScreenBar } from "../parts/ScreenBar";
 import { PlanMonth } from "../parts/PlanMonth";
 import { PlanEntryDialog, type PlanReplace } from "../parts/PlanEntryDialog";
 import { ShoppingPickDialog, type ShoppingPick } from "../parts/ShoppingPickDialog";
-import { RecipeImage, RecipeThumb } from "../parts/common";
+import { RecipeCardView, useLibraryCards } from "../parts/DesignCard";
+import { useCutoutBusy } from "../data/cutouts";
+import { coverCutout } from "@panko/core/domain";
+import { totalMinutes } from "../data/recipes";
 import { riseIn } from "../motion";
 import { useSettings } from "../state/settings";
 import { defaultMeal, effectiveMeal, mealArgs, mealName, mealSections, sectionName, useMealSections } from "../data/mealSections";
@@ -145,6 +146,10 @@ type PlanCtx = {
 	replace: (entry: Entry) => void;
 	/** removes every entry of a day, with Undo */
 	clearDay: (day: string) => void;
+	/** opens a day (its recipes or notes, per Settings › Plan) */
+	openDay: (day: Day) => void;
+	/** the recipe book's card design (the same renderer): square in the week grid, a row in the agenda (§4.8) */
+	cards: ReturnType<typeof useLibraryCards>;
 };
 
 /** removes entries in one edit; Undo brings them all back */
@@ -177,6 +182,7 @@ export function Plan() {
 	const [shopping, setShopping] = React.useState<ShoppingPick[] | null>(null);
 	// the month calendar, in a popover from the button next to the week
 	const [monthOpen, setMonthOpen] = React.useState(false);
+	const cards = useLibraryCards();
 
 	const days = React.useMemo(() => weekDays(settings.weekStart, offset), [settings.weekStart, offset]);
 	const keys = React.useMemo(() => new Set(days.map((d) => d.key)), [days]);
@@ -244,6 +250,8 @@ export function Plan() {
 		},
 		replace: (e) => setAdding({ replace: { id: e.id, recipeId: e.recipeId ?? null, title: titleOf(e), servings: e.servings } }),
 		clearDay: (day) => void removeEntries(entries.filter((e) => e.day === day), t("plan.dayCleared")),
+		openDay: setOpenDay,
+		cards,
 	};
 
 	const randomRecipe = () => {
@@ -371,13 +379,14 @@ export function Plan() {
 					</Stack>
 				</Stack>
 
-				<div key={offset} className={cn("grid", weekDir)}>
-				{/* wide screens: the week as a grid, meals going down and days across */}
-				<div className={cn("hidden lg:block", !weekDir && riseIn(0).className)}>
-					<div role="table" aria-label={t("plan.weekTable")} className="grid grid-cols-[auto_repeat(7,minmax(0,1fr))] gap-item">
+				<div key={offset} className={cn("plan-week grid", weekDir)}>
+				{/* wide plans (each day column at least 130 px, as in the apps): the week as a grid, days across and each
+				    section a row with its name above the cells; narrower, the agenda below (features.css › .plan-week) */}
+				<div className={cn("plan-week-grid", !weekDir && riseIn(0).className)}>
+					<div role="table" aria-label={t("plan.weekTable")} className="relative grid grid-cols-[repeat(7,minmax(0,1fr))] gap-x-item gap-y-1.5">
 						<div role="row" className="contents">
-							<span role="columnheader">
-								<span className="sr-only">{t("plan.meal")}</span>
+							<span role="columnheader" className="sr-only">
+								{t("plan.meal")}
 							</span>
 							{days.map((d) => (
 								<div key={d.key} role="columnheader" aria-current={d.today ? "date" : undefined}>
@@ -395,7 +404,7 @@ export function Plan() {
 						</div>
 						{meals.map((meal) => (
 							<div role="row" key={meal.id ?? "none"} className="contents">
-								<span role="rowheader" className="w-20 pt-2 text-xs font-bold tracking-wide text-muted uppercase">
+								<span role="rowheader" className="col-span-full px-1 pt-item text-xs font-bold tracking-wide text-muted uppercase">
 									{meal.label}
 								</span>
 								{days.map((d) => (
@@ -407,11 +416,13 @@ export function Plan() {
 				</div>
 
 				{/* mobile and tablet: one day below another, with its meals inside */}
-				<Stack gap="section" className="lg:hidden">
+				<Stack gap="section" className="plan-week-agenda">
 					{days.map((d, i) => (
 						<Section
 							key={d.key}
 							{...(weekDir ? {} : riseIn(i, false, 40))}
+							aria-current={d.today ? "date" : undefined}
+							actions={<DayMenu day={d} />}
 							title={
 								<button type="button" className="flex items-center gap-2 text-left" onClick={() => setOpenDay(d)}>
 									{d.long} {d.date.getDate()}
@@ -419,11 +430,15 @@ export function Plan() {
 								</button>
 							}
 						>
-							<div className="grid gap-item sm:grid-cols-2">
+							{/* each section: its name with a + on the right, then its entries as full-width rows */}
+							<div className="grid gap-group md:grid-cols-2">
 								{meals.map((m) => (
-									<div key={m.id ?? "none"} className="grid gap-1">
-										<p className="text-xs font-bold tracking-wide text-muted uppercase">{m.label}</p>
-										<Cell day={d} meal={m.id} compact />
+									<div key={m.id ?? "none"} className="grid content-start gap-1">
+										<div className="flex items-center justify-between gap-2">
+											<p className="text-xs font-bold tracking-wide text-muted uppercase">{m.label}</p>
+											<AddButton day={d} meal={m.id} subtle={false} />
+										</div>
+										<Cell day={d} meal={m.id} agenda />
 									</div>
 								))}
 							</div>
@@ -458,8 +473,8 @@ export function Plan() {
 
 /* ------------------------------------------------------------- a cell */
 
-/** a day's meal: a drop target; the line shows where the dragged item would land */
-function Cell({ day, meal, compact = false }: { day: Day; meal: Meal | null; compact?: boolean }) {
+/** a day's meal: a drop target; the line shows where the dragged item would land. Empty, a dashed slot with its +. */
+function Cell({ day, meal, agenda = false }: { day: Day; meal: Meal | null; agenda?: boolean }) {
 	const { entries, dragging, drop, setDrop, move, setDragging, add } = usePlan();
 	const here = entries.filter((e) => e.day === day.key && (e.meal ?? null) === meal);
 	const isTarget = drop && drop.day === day.key && drop.meal === meal;
@@ -474,6 +489,7 @@ function Cell({ day, meal, compact = false }: { day: Day; meal: Meal | null; com
 		return i === -1 ? items.length : i;
 	};
 	const shown = here.filter((e) => e.id !== dragging);
+	const size = agenda ? "small" : "square";
 
 	return (
 		<div
@@ -504,20 +520,26 @@ function Cell({ day, meal, compact = false }: { day: Day; meal: Meal | null; com
 				add(day.key, meal);
 			}}
 			className={cn(
-				"plan-cell group/cell grid cursor-pointer content-start gap-1.5 rounded-xl p-1 transition-[background-color,box-shadow]",
-				compact ? "min-h-12" : "min-h-24",
-				day.today ? "bg-accent-soft" : "bg-ink-soft",
+				"plan-cell group/cell grid cursor-pointer content-start gap-1.5 rounded-xl transition-[background-color,box-shadow]",
+				!agenda && "p-1",
+				!agenda && day.today && "bg-accent-soft",
 				isTarget && "bg-accent-pale outline-2 outline-offset-1 outline-accent outline-dashed",
 			)}
 		>
 			{shown.map((e, i) => (
 				<React.Fragment key={e.id}>
 					{isTarget && drop!.index === i && <DropLine />}
-					<EntryItem entry={e} compact={compact} />
+					<EntryItem entry={e} size={size} />
 				</React.Fragment>
 			))}
 			{isTarget && drop!.index >= shown.length && <DropLine />}
-			{!isTarget && <AddButton day={day} meal={meal} subtle={shown.length > 0} />}
+			{!isTarget && shown.length === 0 && (
+				// the agenda's section already has its + (next to its name): its slot is only a target to tap
+				<span className="plan-empty" data-today={day.today ? "" : undefined}>
+					{agenda ? <IconPlus className="size-4" aria-hidden="true" /> : <AddButton day={day} meal={meal} subtle={false} />}
+				</span>
+			)}
+			{!isTarget && shown.length > 0 && !agenda && <AddButton day={day} meal={meal} subtle />}
 		</div>
 	);
 }
@@ -538,73 +560,121 @@ function useFinePointer() {
 }
 
 /**
- * an entry in a cell: the recipe's photo (or the placeholder) and its title, or a note. Its actions (open, add to the
- * shopping list, move, remove) are in its context menu: right click, long press, or Shift+F10 / the menu key once
- * focused. With a mouse it can also be dragged to another cell.
+ * an entry in a cell: the recipe's card (the recipe book's design, square in the week grid and a row in the agenda)
+ * or a note. Its
+ * actions (open, add to the shopping list, move, remove) are in its context menu: right click, long press, or
+ * Shift+F10 / the menu key once focused. With a mouse it can also be dragged to another cell (lifted while held).
  */
-function EntryItem({ entry, compact }: { entry: Entry; compact: boolean }) {
-	const { setDragging, setDrop, dragging, titleOf, recipeOf } = usePlan();
+function EntryItem({ entry, size }: { entry: Entry; size: "square" | "small" }) {
+	const { setDragging, setDrop, dragging, titleOf, recipeOf, cards } = usePlan();
 	const actions = useEntryActions(entry);
 	const fine = useFinePointer();
+	const [lifted, setLifted] = React.useState(false);
 	const note = entry.kind === "note";
 	const recipe = recipeOf(entry);
 	const title = titleOf(entry);
 	const dragTimer = React.useRef<number | undefined>(undefined);
-	const servings = !note && entry.servings > 0 && (
-		<ItemDescription>
-			<span className="inline-flex items-center gap-1 whitespace-nowrap" title={t("plan.servings", { count: entry.servings })}>
-				<IconUsers className="size-3.5" aria-hidden />
-				<span aria-hidden>{entry.servings}</span>
-				<span className="sr-only">{t("plan.servings", { count: entry.servings })}</span>
-			</span>
-		</ItemDescription>
+	const cover = recipe ? coverHash(recipe) : null;
+	const busy = useCutoutBusy(recipe?.id ?? "");
+	// the planned servings, not the recipe's; never makes a cutout, only shows a ready one
+	const card = {
+		title,
+		cover,
+		cut: cards.design.kind !== "photo" && recipe && cover ? coverCutout(recipe) : null,
+		busy,
+		servings: entry.servings,
+		minutes: recipe ? (totalMinutes(recipe) ?? 0) : 0,
+	};
+	const face = note ? (
+		<PlanNote text={entry.title ?? ""} />
+	) : (
+		<RecipeCardView recipe={card} design={cards.design} dark={cards.dark} size={size} />
 	);
+	const props = {
+		"data-entry": entry.id,
+		"data-lifted": lifted ? "" : undefined,
+		draggable: fine,
+		onPointerDown: () => fine && setLifted(true),
+		onPointerUp: () => setLifted(false),
+		onPointerLeave: () => setLifted(false),
+		onDragStart: (e: React.DragEvent) => {
+			e.dataTransfer.setData("text/plain", entry.id);
+			e.dataTransfer.effectAllowed = "move";
+			// let the browser capture the drag image (lifted) before hiding the entry
+			dragTimer.current = window.setTimeout(() => setDragging(entry.id), 0);
+		},
+		onDragEnd: () => {
+			window.clearTimeout(dragTimer.current);
+			setLifted(false);
+			setDragging(null);
+			setDrop(null);
+		},
+		className: cn("plan-entry", fine && "cursor-grab active:cursor-grabbing", dragging === entry.id && "opacity-40"),
+	};
 	return (
 		<ActionContextMenu actions={actions}>
-			<Item
-				size="sm"
-				variant={note ? "muted" : "outline"}
-				data-entry={entry.id}
+			{entry.recipeId ? (
+				<a href={href(`recipe/${entry.recipeId}`)} {...props}>
+					{face}
+				</a>
+			) : (
 				// focusable so the keyboard can open its menu (Shift+F10, the menu key); a recipe's link already is
-				tabIndex={entry.recipeId ? undefined : 0}
-				draggable={fine}
-				onDragStart={(e) => {
-					e.dataTransfer.setData("text/plain", entry.id);
-					e.dataTransfer.effectAllowed = "move";
-					// let the browser capture the drag image before hiding the entry
-					dragTimer.current = window.setTimeout(() => setDragging(entry.id), 0);
-				}}
-				onDragEnd={() => {
-					window.clearTimeout(dragTimer.current);
-					setDragging(null);
-					setDrop(null);
-				}}
-				className={cn("group/entry", fine && "cursor-grab active:cursor-grabbing", dragging === entry.id && "opacity-40")}
-			>
-				{!note && !compact && (
-					<ItemHeader>
-						<RecipeImage hash={recipe ? coverHash(recipe) : null} title={recipe?.title} ratio={16 / 9} className="w-full rounded-lg" />
-					</ItemHeader>
-				)}
-				{!note && compact && (
-					<ItemMedia variant="thumb">
-						<RecipeThumb hash={recipe ? coverHash(recipe) : null} title={recipe?.title} />
-					</ItemMedia>
-				)}
-				<ItemContent className="min-w-0">
-					<ItemTitle className={cn("text-clamp-2", note && "font-normal whitespace-pre-line text-body italic")}>
-						{entry.recipeId ? (
-							<a href={href(`recipe/${entry.recipeId}`)} draggable={false} className="hover:text-accent-ink">
-								{title}
-							</a>
-						) : (
-							entry.title
-						)}
-					</ItemTitle>
-					{servings}
-				</ItemContent>
-			</Item>
+				<div tabIndex={0} {...props}>
+					{face}
+				</div>
+			)}
 		</ActionContextMenu>
+	);
+}
+
+/** a note in the plan: a neutral card with the note icon */
+function PlanNote({ text }: { text: string }) {
+	return (
+		<span className="plan-note">
+			<IconNote className="size-4 shrink-0" aria-hidden="true" />
+			<span className="min-w-0 break-words">{text}</span>
+		</span>
+	);
+}
+
+/** the agenda's day menu: open the day, cook it, send it to the shopping list, clear it */
+function DayMenu({ day }: { day: Day }) {
+	const { entries, recipeOf, cook, toShopping, clearDay, openDay } = usePlan();
+	const here = entries.filter((e) => e.day === day.key);
+	const recipes = here.filter((e) => e.kind === "recipe" && recipeOf(e));
+	const label = t("plan.dayOptions", { day: `${day.long} ${day.date.getDate()}` });
+	return (
+		<DropdownMenu>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<DropdownMenuTrigger asChild>
+						<Button variant="ghost" size="icon-sm" aria-label={label}>
+							<IconDotsVertical />
+						</Button>
+					</DropdownMenuTrigger>
+				</TooltipTrigger>
+				<TooltipContent>{label}</TooltipContent>
+			</Tooltip>
+			<DropdownMenuContent align="end">
+				<DropdownMenuItem onSelect={() => openDay(day)}>
+					<IconCalendarMonth />
+					{t("plan.openDay")}
+				</DropdownMenuItem>
+				<DropdownMenuItem disabled={!recipes.length} onSelect={() => cook(recipes, t("plan.dayNoRecipes"))}>
+					<IconChefHat />
+					{t("plan.cookDay")}
+				</DropdownMenuItem>
+				<DropdownMenuItem disabled={!recipes.length} onSelect={() => toShopping(recipes)}>
+					<IconShoppingCartPlus />
+					{t("plan.toShopping.dayAction")}
+				</DropdownMenuItem>
+				<DropdownMenuSeparator />
+				<DropdownMenuItem variant="destructive" disabled={!here.length} onSelect={() => clearDay(day.key)}>
+					<IconEraser />
+					{t("plan.clearDay")}
+				</DropdownMenuItem>
+			</DropdownMenuContent>
+		</DropdownMenu>
 	);
 }
 

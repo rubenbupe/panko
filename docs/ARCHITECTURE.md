@@ -608,6 +608,60 @@ footnote: signed in and synced, "card photos, the cutout method and the design f
 signed out, they're saved on this device"; device-only, "these settings are saved on this device only; your other
 devices keep following your account".
 
+### 4.8 Meal plan cards
+
+The plan has no card settings of its own: its entries are the recipe book's cards, in whatever the library shows
+(Card photos, §4.6, and the card design, §4.7: photo cards, the aura card, or the chosen design with its colours,
+background, pattern, cutout, outline, shadow, Flat or Key style, text and light/dark). Only the size changes, chosen
+by the layout. Reference: web `parts/DesignCard.tsx` (`RecipeCardView` `size`, `SmallRecipeCard`), `features.css`
+(`.small-card`, `.plan-*`), `screens/Plan.tsx`; iOS/Mac `Recipes/SmallRecipeCard.swift`, `Plan/MealPlanView.swift`;
+Android `ui/components/SmallRecipeCard.kt`, `ui/plan/PlanScreen.kt`. The small sizes share the library card's drawing
+code (`designColors` / `CardColors`, the background and pattern, the sticker outline, the aura, the key relief).
+
+**Sizes.** Both have radius 15 and the design's background, colours, border, key relief and text (title bold 14 ×
+textScale, two lines at most, in the row; meta semibold 12 × textScale). Meta: people icon + the entry's **planned** servings, then
+clock + the recipe's time (`totalTime`, else prep + cook), no separator; a missing value is left out, and the design's
+show-servings/time switches apply. A ready cutout of the cover is the dish (with the design's outline and soft or hard
+shadow; the aura card's own soft shadow); without one, the photo in a rounded square (corner 0.8 × the card's,
+hairline), or the app's no-photo art. Photo cards show the photo. Plan cards never make or request cutouts.
+- *Square* (the week calendar on wide screens, every platform): about 198 × 160 (aspect kept). **Nothing is drawn under
+  the text.** The text at the bottom-left, 12 px in: the title (bold 13 × textScale, three lines at most, hyphenated
+  where the platform can) in a left column T = min(0.6 W, 100) wide (padding included), the meta below it across the
+  card. The dish's box is a square of side s = min(W − T, H − R), R = 16 + 16 × textScale (the meta's band), centred at
+  (W − 0.419 s, 0.419 s) and rotated −10°: it leaves the card at its top-right (clipped by it) and its rotated bounds
+  stay right of the title column and above the meta. Without a cutout, and on photo cards, the photo (or the no-photo
+  art) is an upright rounded square in that corner, 10 px in, side min(W − T − 10, H − R − 10); photo cards keep the
+  surface colour and a hairline, like the row. The background runs top to bottom and the pattern fades towards the
+  title (the design's fade).
+- *Row* (everywhere else): at least 72 pt tall, the dish (or the tile) in a 60 pt square on the left, the title and
+  meta beside it, vertically centred. The gradient runs left to right and the pattern fades out to the right (opaque
+  to 22 %, gone at 62 %); its period is the design's share of a card 180–192 pt wide, so the row keeps the big card's
+  checks. Photo cards: the surface colour, a hairline and the photo as a rounded square; aura cards: the blurred dish
+  behind white text.
+- *Notes*: a neutral card (the surface's soft fill) with a note icon.
+
+**Layouts.** Web, when the plan's own width (not the window's: the sidebar counts) keeps each of the seven day columns at
+least 130 px (a container query, ≈ 60rem): the week grid, days as columns and sections as rows, each with its name above
+the cells (custom ones included, "No section" last), square cards, several entries per cell; an empty cell is a dashed slot with its accessible "+"; today's column is
+tinted and its header badged; entries drag between cells with a light lift while held, or move from their menu.
+Narrower: an agenda grouped by day (the day's name and date, a menu with open / start cooking / to shopping / clear), each
+section with its name and a "+" on the right, the entries as row cards (two sections side by side from `md`). iOS/Mac
+and Android show the same week grid, with no setting, when the plan's own width (not the device's: it follows
+rotation, split view, multi-window and Mac window resizing) is at least 1000 pt/dp and each of the seven columns keeps
+at least 130 pt/dp (columns = (width − 2 × 16 − 6 × 6) / 7), and the text isn't an accessibility size (iOS) or the
+font scale isn't above 1.3 (Android); otherwise their agenda. Grid there: seven equal columns under a pinned header
+(short weekday, the date, "Today" badged when it fits, the day's "…" with start cooking / to shopping / remove), each
+section (custom ones included, "No section" last) a row with its name above the cells, cells as tall as the row's
+tallest, today's column tinted; entries stacked as square cards (notes as note cards, at most five lines); an empty
+cell is a dashed slot whose "+" offers Recipe / Random recipe / Note for that day and section, a non-empty one a small
+"+" under its entries. The week pages and the calendar strip on top are the agenda's; the grid scrolls vertically.
+iOS/Mac: `MealPlanView.weekGrid`, `SmallRecipeCard(layout: .square)`; Android: `PlanScreen` `WeekGrid` /
+`WeekGridRow` (a two-layer `Layout`: today's tint measured at the row's height), `SmallRecipeCard(layout = SQUARE)`.
+The agenda: day header with "+" and "…", sections with a "+" on the right, an empty day as a dashed slot with "+",
+row cards; on iPad and Mac as many side by side as fit (at least 260 pt each; one column with accessibility text
+sizes), on Android windows 600 dp or wider two. Drag: web and iOS/Mac (a lifted drag preview; in the grid onto an
+entry, before it, or onto a cell, to the end of that day and section); Android moves entries from the menu.
+
 ## 5. Sync
 
 ### 5.1 Model

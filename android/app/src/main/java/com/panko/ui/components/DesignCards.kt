@@ -384,7 +384,7 @@ private fun DesignTile(
  * colour (light) or the dark drop shadow (dark, no coloured glow), shrinking when pressed, and the 1 px rim on top.
  * [press] runs 0 → 1.
  */
-private fun Modifier.keyRelief(shape: androidx.compose.ui.graphics.Shape, c: CardColors, dark: Boolean, press: Float): Modifier {
+internal fun Modifier.keyRelief(shape: androidx.compose.ui.graphics.Shape, c: CardColors, dark: Boolean, press: Float): Modifier {
     val glow = if (dark) Color.Black else hex(c.key)
     val rest = 1f - press
     fun sh(radius: Float, y: Float, spread: Float, alpha: Float, color: Color = glow) = androidx.compose.ui.graphics.shadow.Shadow(
@@ -401,7 +401,7 @@ private fun Modifier.keyRelief(shape: androidx.compose.ui.graphics.Shape, c: Car
  * A key card's face, over the background and the pattern: the lit top lip and the darker foot band inside the bottom
  * edge; pressed, the band flips to the top.
  */
-private fun Modifier.keyFace(shape: androidx.compose.ui.graphics.Shape, c: CardColors, dark: Boolean, press: Float): Modifier {
+internal fun Modifier.keyFace(shape: androidx.compose.ui.graphics.Shape, c: CardColors, dark: Boolean, press: Float): Modifier {
     val rest = 1f - press
     fun sh(radius: Float, y: Float, spread: Float, color: Color, alpha: Float) = androidx.compose.ui.graphics.shadow.Shadow(
         radius = radius.dp, color = color, spread = spread.dp, offset = androidx.compose.ui.unit.DpOffset(0.dp, y.dp), alpha = alpha,
@@ -476,7 +476,7 @@ private fun DesignCaption(
 }
 
 @Composable
-private fun MetaLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String?, text: String, style: TextStyle, scale: Float) {
+internal fun MetaLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String?, text: String, style: TextStyle, scale: Float) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = description, tint = style.color, modifier = Modifier.size((14 * scale).dp))
         Spacer(Modifier.width(3.dp))
@@ -488,7 +488,7 @@ private fun MetaLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, des
 internal fun hex(s: String): Color = Color(0xFF000000 or (s.removePrefix("#").toLongOrNull(16) ?: 0x808080L))
 
 /** `CardColors` is a few dozen OKLCH conversions: computed once per design, tint and scheme. */
-private object CardColorsCache {
+internal object CardColorsCache {
     private val cache = android.util.LruCache<Triple<CardDesign, String?, Boolean>, CardColors>(400)
     fun colors(d: CardDesign, tint: String?, dark: Boolean): CardColors {
         val key = Triple(d, tint, dark)
@@ -498,14 +498,22 @@ private object CardColorsCache {
 
 // ---------- Background and pattern ----------
 
+/**
+ * The design's background: its colours, the aura and the pattern fading out towards the title. [horizontal] (the meal
+ * plan's rows, §4.8): the gradient runs across and the pattern fades out to the right. [periodWidth] (px): the width
+ * the pattern's period is a share of (default the card's own; the plan uses a card about 200 dp wide).
+ */
 @Composable
-private fun CardDesignBackground(design: CardDesign, colors: CardColors, aura: CardImage?) {
+internal fun CardDesignBackground(design: CardDesign, colors: CardColors, aura: CardImage?, horizontal: Boolean = false, periodWidth: Float? = null) {
     val top = hex(colors.top)
     val bottom = hex(colors.bottom)
     val end = colors.gradientEnd
     Box(
         Modifier.fillMaxSize().then(
-            if (end != null) Modifier.background(Brush.verticalGradient(0f to top, end.toFloat() to bottom))
+            if (end != null) Modifier.background(
+                if (horizontal) Brush.horizontalGradient(0f to top, end.toFloat() to bottom)
+                else Brush.verticalGradient(0f to top, end.toFloat() to bottom),
+            )
             else Modifier.background(top),
         ),
     ) {
@@ -521,12 +529,13 @@ private fun CardDesignBackground(design: CardDesign, colors: CardColors, aura: C
                     drawContent()
                     // opaque down to `fade − 40 %`, transparent at `fade`
                     drawRect(
-                        Brush.verticalGradient(0f to Color.Black, max(0f, fade - 0.4f) to Color.Black, fade to Color.Transparent),
+                        if (horizontal) Brush.horizontalGradient(0f to Color.Black, 0.22f to Color.Black, 0.62f to Color.Transparent)
+                        else Brush.verticalGradient(0f to Color.Black, max(0f, fade - 0.4f) to Color.Black, fade to Color.Transparent),
                         blendMode = BlendMode.DstIn,
                     )
                 },
             ) {
-                val p = max(2f, size.width * (design.patternScale / 100).toFloat())
+                val p = max(2f, (periodWidth?.coerceAtMost(size.width) ?: size.width) * (design.patternScale / 100).toFloat())
                 val half = p / 2
                 when (design.pattern) {
                     CardDesign.Pattern.NONE -> {}
@@ -567,7 +576,7 @@ private fun CardDesignBackground(design: CardDesign, colors: CardColors, aura: C
 // ---------- Plate images (cutout, or cutout with its sticker outline), cached ----------
 
 /** A plate ready to draw: the image (with its outline, if any), its soft shadow and its aspect. */
-private class PlateImages(val bitmap: ImageBitmap, val shadow: SoftShadow, val aspect: Double)
+internal class PlateImages(val bitmap: ImageBitmap, val shadow: SoftShadow, val aspect: Double)
 
 private object PlateCache {
     val cache = android.util.LruCache<String, PlateImages>(120)
@@ -577,7 +586,7 @@ private object PlateCache {
 }
 
 @Composable
-private fun rememberPlate(image: CardImage, share: Double, color: String): PlateImages? {
+internal fun rememberPlate(image: CardImage, share: Double, color: String): PlateImages? {
     val key = "${image.key}|${"%.4f".format(java.util.Locale.ROOT, share)}|$color"
     val plate by produceState(PlateCache.cache.get(key), key) {
         // The PNG may still be downloading after the record synced: look again until it's there.
@@ -608,7 +617,7 @@ private fun makePlate(bytes: ByteArray, share: Double, color: String): PlateImag
  * The cutout with a solid outline following its silhouette: the silhouette in the outline colour stamped around a
  * circle of the outline's radius (a dilation), then the dish on top (web `makeSticker`).
  */
-private fun sticker(image: android.graphics.Bitmap, share: Double, color: String): android.graphics.Bitmap {
+internal fun sticker(image: android.graphics.Bitmap, share: Double, color: String): android.graphics.Bitmap {
     val w = image.width
     val h = image.height
     val r = max(1, (w * share).roundToInt())

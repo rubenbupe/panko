@@ -14,6 +14,14 @@ enum RecipeCutouts {
         r.cutoutsData.isEmpty ? [] : entries(r).filter { $0.status == "ready" }.compactMap(\.hash)
     }
 
+    /// The ready cutout of the recipe's current cover, if any (what a folder tile shows in Cut-out dish mode). Cheap
+    /// for recipes without one: the field is only parsed when it holds a ready entry.
+    nonisolated static func readyHash(_ r: Recipe) -> String? {
+        guard r.imageHash != nil, r.cutoutsData.contains("\"ready\"") else { return nil }
+        if case .ready(let entry) = Cutout.state(entries(r), cover: r.imageHash) { return entry.hash }
+        return nil
+    }
+
     static func state(_ r: Recipe) -> Cutout.State {
         r.cutoutsData.isEmpty ? .none : Cutout.state(entries(r), cover: r.imageHash)
     }

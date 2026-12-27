@@ -2,12 +2,17 @@ import CoreImage
 import SwiftData
 import SwiftUI
 
+/// Folder illustration: the folder back in the accent colour (grey for "No folder"), up to three recipe photos fanned
+/// out of it with a pile underneath, behind a frosted front pocket. In Cut-out dish mode (Card photos on Cut-out dish
+/// and a cutout design, as the library grid decides) a folder with ready cutouts shows up to three of its dishes
+/// instead, as stickers (white outline) standing behind the front pocket, fanned; never mixed with photos.
 struct FolderArt: View {
     let previews: [Recipe]
     let entries: [RecipeLibrary.Entry]?
     @Environment(\.modelContext) private var context
     var muted = false
     static let maxCards = 7
+    static let maxDishes = 3
     nonisolated static let size = CGSize(width: 96, height: 74)
     nonisolated private static let back = FolderBackShape().path(in: CGRect(origin: .zero, size: size))
 
@@ -26,19 +31,29 @@ struct FolderArt: View {
 
     private struct Key: Hashable {
         let cards: [Card]
+        /// Ready cutout hashes (Cut-out dish mode); when present the cards are empty.
+        let dishes: [String]
         let accent: AppAccent
         let dark: Bool
         let muted: Bool
         let scale: CGFloat
     }
 
+    /// The dishes this tile shows: only in Cut-out dish mode, the first ready cutouts of the previewed recipes.
+    private var dishes: [String] {
+        guard LibraryCardStyle.current != .photo else { return [] }
+        if let entries { return Array(entries.lazy.compactMap(\.cutout).prefix(Self.maxDishes)) }
+        return Array(previews.lazy.compactMap(RecipeCutouts.readyHash).prefix(Self.maxDishes))
+    }
+
     var body: some View {
-        let cards = entries?.prefix(Self.maxCards).map {
+        let dishes = dishes
+        let cards = !dishes.isEmpty ? [] : entries?.prefix(Self.maxCards).map {
             Card(id: $0.id, hash: $0.imageHash, initial: $0.initial)
         } ?? previews.prefix(Self.maxCards).map {
             Card(id: $0.id, hash: $0.imageHash, initial: RecipeArtwork.initial(of: $0.title))
         }
-        let key = Key(cards: cards, accent: accent, dark: scheme == .dark, muted: muted, scale: scale)
+        let key = Key(cards: cards, dishes: dishes, accent: accent, dark: scheme == .dark, muted: muted, scale: scale)
         return Group {
             if let rendered, rendered.0 == key {
                 Image(uiImage: rendered.1).resizable()
@@ -54,10 +69,10 @@ struct FolderArt: View {
             guard rendered?.0 != key || missing else { return }
             // Also listen while reading. A download can finish between fetching the
             // stored hashes and publishing the finished artwork.
-            missing = key.cards.contains { $0.hash != nil }
+            missing = key.cards.contains { $0.hash != nil } || !key.dishes.isEmpty
             let container = previews.first?.modelContext?.container ?? context.container
             var local: [UUID: Data] = [:]
-            for recipe in previews.prefix(Self.maxCards) where recipe.imageHash == nil || recipe.modelContext == nil || recipe.hasChanges {
+            for recipe in previews.prefix(key.cards.isEmpty ? 0 : Self.maxCards) where recipe.imageHash == nil || recipe.modelContext == nil || recipe.hasChanges {
                 local[recipe.id] = recipe.imageData
             }
             guard let result = await Renderer.shared.render(key, container: container, local: local) else { return }
@@ -87,6 +102,12 @@ struct FolderArt: View {
     /// arrival of another folder's photos needs to composite these layers again.
     nonisolated private static func render(_ key: Key, container: ModelContainer?, local: [UUID: Data]) -> (image: UIImage, missing: Bool) {
         let cache = ImageCache.shared
+        if !key.dishes.isEmpty {
+            // The cutout PNGs, through the same cache the cutout cards use (their own size here), as stickers.
+            let dishes = key.dishes.map { hash in cache.image(key: "cutout-\(hash)", maxPixel: dishPixels) { PhotoStore.data(hash) } }
+            let stickers = dishes.map { $0.map { CardPlateImages.sticker($0, share: stickerShare, color: "#FFFFFF") ?? $0 } }
+            return (draw(key, images: [], dishes: stickers), dishes.contains { $0 == nil })
+        }
         let needed = key.cards.filter { card in
             guard let hash = card.hash else { return local[card.id] == nil }
             return local[card.id] == nil && cache.cached(key: hash, maxPixel: 160) == nil
@@ -107,10 +128,17 @@ struct FolderArt: View {
             return image
         }
 
-        return (draw(key, images: images), missing)
+        return (draw(key, images: images, dishes: []), missing)
     }
 
-    nonisolated private static func draw(_ key: Key, images: [UIImage?]) -> UIImage {
+    /// A dish's box (pt): square, its top `dishTop` below the art's top; the pocket hides its lower part.
+    nonisolated private static let dishSide: CGFloat = 56
+    nonisolated private static let dishTop: CGFloat = 4
+    nonisolated private static let dishPixels: CGFloat = 200
+    /// The sticker outline's share of the dish's width (web `FOLDER_STICKER_SHARE`).
+    nonisolated private static let stickerShare = 0.045
+
+    nonisolated private static func draw(_ key: Key, images: [UIImage?], dishes: [UIImage?]) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = key.scale
         format.preferredRange = .standard
@@ -159,6 +187,27 @@ struct FolderArt: View {
                 UIColor.white.setStroke()
                 edge.lineWidth = 1.5
                 edge.stroke()
+            }
+            // A dish: fitted in its box, hung from the box's top (every dish rises to the same height, whatever its
+            // shape), tilted about the box's bottom, with a small drop shadow.
+            func dish(_ image: UIImage, x: CGFloat, y: CGFloat, tilt: CGFloat) {
+                ctx.saveGState()
+                defer { ctx.restoreGState() }
+                let side = dishSide
+                ctx.translateBy(x: bounds.midX + x, y: dishTop + side + y)
+                ctx.rotate(by: tilt * .pi / 180)
+                let fit = side / max(image.size.width, image.size.height)
+                let w = image.size.width * fit, h = image.size.height * fit
+                ctx.setShadow(offset: CGSize(width: 0, height: 1), blur: 2, color: UIColor.black.withAlphaComponent(0.3).cgColor)
+                image.draw(in: CGRect(x: -w / 2, y: -side, width: w, height: h))
+            }
+            let shown = dishes.compactMap { $0 }
+            if !shown.isEmpty {
+                // The first dish in the middle, on top; the others to its sides, a little lower and tilted outwards.
+                let sides: [(x: CGFloat, tilt: CGFloat)] = shown.count == 2 ? [(-12, -6), (12, 6)] : [(0, 0), (-17, -9), (17, 9)]
+                for i in (shown.count == 3 ? [1, 2, 0] : Array(shown.indices)) {
+                    dish(shown[i], x: sides[i].x, y: sides[i].x == 0 ? -3 : 0, tilt: sides[i].tilt)
+                }
             }
             for i in images.indices.reversed() where i >= 3 {
                 card(i, x: [-9, 10, 3, -4][i - 3], y: -14 + CGFloat(i - 3) * 2, tilt: [-5, 6, -2, 3][i - 3])

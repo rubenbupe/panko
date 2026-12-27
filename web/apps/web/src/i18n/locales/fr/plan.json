@@ -106,6 +106,8 @@
 	"plan.recipeMissing": "La recette n’existe plus",
 	"plan.changeRecipe": "Changer de recette",
 	"plan.clearDay": "Vider la journée",
+	"plan.dayOptions": "Options pour {day}",
+	"plan.openDay": "Ouvrir la journée",
 	"plan.dayCleared": "Journée vidée",
 	"plan.clearWeek": "Vider la semaine",
 	"plan.clearWeek.title": "Vider la semaine ?",

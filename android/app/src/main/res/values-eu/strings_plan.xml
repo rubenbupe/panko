@@ -218,4 +218,5 @@
     <string name="shopping_pick_deselect_all">Desautatu guztiak</string>
     <string name="cook_screen">Pantaila</string>
     <string name="cook_remove_recipe">Kendu «%1$s»</string>
+    <string name="plan_add_to_section">Gehitu hona: %1$s</string>
 </resources>

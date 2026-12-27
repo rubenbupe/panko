@@ -230,4 +230,5 @@
     <string name="shopping_pick_deselect_all">Desmarcar tudo</string>
     <string name="cook_screen">Tela</string>
     <string name="cook_remove_recipe">Remover “%1$s”</string>
+    <string name="plan_add_to_section">Adicionar a %1$s</string>
 </resources>

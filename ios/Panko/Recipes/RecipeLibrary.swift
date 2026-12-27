@@ -60,6 +60,8 @@ final class RecipeLibrary {
         let initial: String?
         let hasMainImage: Bool
         let lastViewedAt: Date?
+        /// The ready cutout of the cover (folder tiles in Cut-out dish mode).
+        var cutout: String?
     }
 
     struct Contents: Sendable {
@@ -71,7 +73,8 @@ final class RecipeLibrary {
             for recipe in recipes {
                 let entry = Entry(id: recipe.id, imageHash: recipe.imageHash,
                                   initial: RecipeArtwork.initial(of: recipe.title),
-                                  hasMainImage: recipe.hasMainImage, lastViewedAt: recipe.lastViewedAt)
+                                  hasMainImage: recipe.hasMainImage, lastViewedAt: recipe.lastViewedAt,
+                                  cutout: RecipeCutouts.readyHash(recipe))
                 all.append(entry)
                 let ids = recipe.collectionIDs
                 if ids.isEmpty { unsorted.append(entry) }

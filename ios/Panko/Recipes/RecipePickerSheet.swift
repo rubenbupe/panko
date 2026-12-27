@@ -110,7 +110,11 @@ struct RecipePickerSheet: View {
     }
 
     private func previews(_ list: [Recipe]) -> [Recipe] {
-        Array((list.filter(\.hasMainImage) + list.filter { !$0.hasMainImage }).prefix(FolderArt.maxCards))
+        if LibraryCardStyle.current != .photo {
+            let dishes = list.lazy.filter { RecipeCutouts.readyHash($0) != nil }.prefix(FolderArt.maxDishes)
+            if !dishes.isEmpty { return Array(dishes) }
+        }
+        return Array((list.filter(\.hasMainImage) + list.filter { !$0.hasMainImage }).prefix(FolderArt.maxCards))
     }
 
     private func name(of filter: RecipeFilter) -> String {

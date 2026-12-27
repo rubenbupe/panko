@@ -287,7 +287,7 @@ private struct CardHover: ViewModifier {
 /// The key's body behind the card: the 1 pt rim just outside it and the drop shadow (in the key's colour in light, the
 /// dark buttons' black one in dark), smaller when pressed and deeper on hover. SwiftUI's shadow radius is half the CSS
 /// blur; negative spreads are approximated with a smaller opacity.
-private struct KeyCardBody: View {
+struct KeyCardBody: View {
     let radius: CGFloat
     let colors: CardColors
     let dark: Bool
@@ -311,7 +311,7 @@ private struct KeyCardBody: View {
 
 /// Inside the card, over the background and its pattern: the lit lip at the top and the 2 pt foot band along the
 /// bottom edge; pressed, only the band, flipped to the top.
-private struct KeyCardFace: View {
+struct KeyCardFace: View {
     let shape: RoundedRectangle
     let colors: CardColors
     let dark: Bool
@@ -344,7 +344,7 @@ private struct KeyCardFace: View {
 }
 
 /// The plate's drop shadow: soft (blurred) or hard (offset, no blur), in shares of the card's width.
-private struct PlateShadow: ViewModifier {
+struct PlateShadow: ViewModifier {
     let shadow: (x: Double, y: Double, blur: Double, opacity: Double)?
     let unit: CGFloat
 
@@ -382,31 +382,53 @@ struct CardDesignBackground: View {
     /// The cutout to blur behind the card (background "aura").
     let aura: CardImageRef?
     let dark: Bool
+    /// The row card (the meal plan): the gradient runs across it and the pattern fades out to the right, towards the
+    /// text.
+    var horizontal = false
+    /// The row card: the pattern's period is the design's share of a card this wide, so a row keeps the big card's
+    /// checks.
+    var periodWidth: CGFloat?
 
     var body: some View {
+        if let periodWidth {
+            GeometryReader { geo in
+                layers(period: design.patternScale * Double(periodWidth / max(geo.size.width, 1)))
+            }
+            .accessibilityHidden(true)
+        } else {
+            layers(period: design.patternScale).accessibilityHidden(true)
+        }
+    }
+
+    private func layers(period: Double) -> some View {
         ZStack {
             if let end = colors.gradientEnd {
                 LinearGradient(stops: [.init(color: Color(cardHex: colors.top), location: 0),
                                        .init(color: Color(cardHex: colors.bottom), location: end)],
-                               startPoint: .top, endPoint: .bottom)
+                               startPoint: horizontal ? .leading : .top, endPoint: horizontal ? .trailing : .bottom)
             } else {
                 Color(cardHex: colors.top)
             }
             if let aura { CutoutAura(ref: aura) }
             if design.pattern != .none {
-                CardPattern(pattern: design.pattern, color: Color(cardHex: colors.checks), period: design.patternScale)
+                CardPattern(pattern: design.pattern, color: Color(cardHex: colors.checks), period: period)
                     .opacity(colors.patternOpacity)
                     .mask {
-                        // opaque down to `fade − 40 %`, transparent at `fade`
-                        let fade = design.patternFade / 100
-                        LinearGradient(stops: [.init(color: .black, location: 0),
-                                               .init(color: .black, location: max(0, fade - 0.4)),
-                                               .init(color: .clear, location: fade)],
-                                       startPoint: .top, endPoint: .bottom)
+                        if horizontal {
+                            LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.22),
+                                                   .init(color: .clear, location: 0.62)],
+                                           startPoint: .leading, endPoint: .trailing)
+                        } else {
+                            // opaque down to `fade − 40 %`, transparent at `fade`
+                            let fade = design.patternFade / 100
+                            LinearGradient(stops: [.init(color: .black, location: 0),
+                                                   .init(color: .black, location: max(0, fade - 0.4)),
+                                                   .init(color: .clear, location: fade)],
+                                           startPoint: .top, endPoint: .bottom)
+                        }
                     }
             }
         }
-        .accessibilityHidden(true)
     }
 }
 
@@ -500,7 +522,7 @@ enum CardPlateImages {
 
     /// The cutout with a solid outline following its silhouette: the silhouette in the outline colour stamped around
     /// a circle of the outline's radius (a dilation), then the dish on top (web `makeSticker`).
-    nonisolated private static func sticker(_ image: UIImage, share: Double, color: String) -> UIImage? {
+    nonisolated static func sticker(_ image: UIImage, share: Double, color: String) -> UIImage? {
         guard let cg = image.cgImage else { return nil }
         let w = cg.width, h = cg.height
         let r = max(1, Int((Double(w) * share).rounded()))
