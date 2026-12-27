@@ -16,6 +16,11 @@ struct DetailCutoutCover: View {
     /// dish is fitted between them.
     var topInset: CGFloat = 0
     var bottomInset: CGFloat = 0
+    /// The photo viewer is open: its copy of the dish is the one on screen.
+    var hidesDish = false
+    /// The decoded dish (the photo viewer's first page) and its global frame (where the viewer flies from and back to).
+    var onDish: (UIImage) -> Void = { _ in }
+    var onDishFrame: (CGRect) -> Void = { _ in }
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var image: UIImage?
@@ -58,11 +63,13 @@ struct DetailCutoutCover: View {
                     }
                 if let image {
                     dish(image, in: geo.size)
+                        .opacity(hidesDish ? 0 : 1)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .task(id: PlateKey(ref: ref, share: outlineShare, color: outlineColor)) { await load() }
+        .onChange(of: image, initial: true) { _, image in if let image { onDish(image) } }
         .onReceive(NotificationCenter.default.publisher(for: .pankoPhotosChanged)) { _ in
             if image == nil { Task { await load() } }
         }
@@ -108,6 +115,7 @@ struct DetailCutoutCover: View {
             .resizable()
             .interpolation(.high)
             .frame(width: displayW, height: displayH)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onDishFrame($0) }
             .modifier(DishShadow(design: design, unit: contentW / 100))
             .position(x: x, y: y)
             .accessibilityHidden(true)

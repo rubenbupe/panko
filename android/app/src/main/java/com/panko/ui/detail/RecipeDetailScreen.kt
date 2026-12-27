@@ -228,6 +228,9 @@ fun RecipeDetailScreen(
     var viewerPage by remember(recipeId) { mutableStateOf<Int?>(null) }
     var coverHidden by remember(recipeId) { mutableStateOf(false) }
     val heroFrame = remember { HeroFrame() }
+    // Cut-out dish mode: the cover's dish (the viewer's first page) and its frame in root coordinates.
+    var dishBitmap by remember(recipeId) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    val dishFrame = remember { HeroFrame() }
 
     if (recipe == null) {
         LaunchedEffect(everLoaded) { if (everLoaded) onBack() }
@@ -242,6 +245,9 @@ fun RecipeDetailScreen(
     val ingredientLines = remember(recipe.ingredientsText) { RecipeText.lines(recipe.ingredientsText) }
     val photos = remember(recipe.imageHash, recipe.extraImageHashes, recipe.id) { container.recipes.photoFiles(recipe) }
     val heroPager = rememberPagerState { photos.size }
+    val detailCutout = rememberDetailCutout(recipe)
+    // The viewer opens on the cut-out dish, with the photos after it.
+    val viewerDish = dishBitmap.takeIf { detailCutout != null }
 
     val exportPdf: () -> Unit = {
         scope.launch {
@@ -284,8 +290,13 @@ fun RecipeDetailScreen(
                         heroHeight = heroHeight,
                         hidden = coverHidden,
                         frame = heroFrame,
-                        onOpen = { viewerPage = heroPager.currentPage },
-                        cutout = rememberDetailCutout(recipe),
+                        onOpen = {
+                            val page = heroPager.currentPage
+                            viewerPage = if (viewerDish != null && page > 0) page + 1 else page
+                        },
+                        cutout = detailCutout,
+                        onDish = { dishBitmap = it },
+                        dishFrame = dishFrame,
                     )
                     Column(Modifier.padding(horizontal = 20.dp)) {
                         TitleBlock(recipe, onOpenSource = { url?.let { com.panko.core.InAppBrowser.open(context, it, surfaceArgb) } })
@@ -510,9 +521,21 @@ fun RecipeDetailScreen(
                     PhotoViewer(
                         photos = photos,
                         startPage = start,
-                        sourceRect = { heroFrame.rect },
+                        cutout = viewerDish,
+                        // The dish flies from the dish; the cover photo has no page of its own under a cut-out: it fades.
+                        sourceRect = { page ->
+                            when {
+                                viewerDish == null -> heroFrame.rect
+                                page == 0 -> dishFrame.rect
+                                page == 1 -> null
+                                else -> heroFrame.rect
+                            }
+                        },
                         sourceCorner = heroCorner(),
-                        onPage = { page -> if (page != heroPager.currentPage) scope.launch { heroPager.scrollToPage(page) } },
+                        onPage = { viewer ->
+                            val page = if (viewerDish == null) viewer else (viewer - 1).coerceAtLeast(0)
+                            if (page != heroPager.currentPage) scope.launch { heroPager.scrollToPage(page) }
+                        },
                         onFlightStart = { coverHidden = true },
                         onClosed = { viewerPage = null; coverHidden = false },
                     )
@@ -571,6 +594,8 @@ private fun Hero(
     onOpen: () -> Unit,
     /** Cut-out dish mode with a ready cutout of the cover: the cover's page shows the dish on the library's card design. */
     cutout: DetailCutout? = null,
+    onDish: (androidx.compose.ui.graphics.ImageBitmap) -> Unit = {},
+    dishFrame: HeroFrame? = null,
 ) {
     val corner = MaterialTheme.shapes.extraLargeIncreased.bottomStart
     val shape = RoundedCornerShape(bottomStart = corner, bottomEnd = corner, topStart = CornerSize(0.dp), topEnd = CornerSize(0.dp))
@@ -585,16 +610,21 @@ private fun Hero(
     Box(
         Modifier.fillMaxWidth().height(heroHeight)
             .onGloballyPositioned { frame.rect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize()) }
-            .clip(shape)
+            // Only a full photo has the rounded edge; a cut-out cover's design fades into the page, which sets its end.
+            .clip(if (cutout != null && pager.currentPage == 0) androidx.compose.ui.graphics.RectangleShape else shape)
             // a cut-out cover fades into the page: nothing behind it
             .then(if (cutout == null) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest) else Modifier)
             .clickable(onClickLabel = openLabel, interactionSource = null, indication = null, onClick = onOpen),
     ) {
         val systemDark = com.panko.ui.theme.PankoTints.isDark()
         val barsHeight = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp
-        HorizontalPager(pager, Modifier.fillMaxSize().graphicsLayer { alpha = if (hidden) 0f else 1f }) { page ->
+        // Under the viewer only the dish hides on a cut-out cover (its design stays).
+        HorizontalPager(pager, Modifier.fillMaxSize().graphicsLayer { alpha = if (hidden && !(cutout != null && pager.currentPage == 0)) 0f else 1f }) { page ->
             if (page == 0 && cutout != null) {
-                DetailCutoutCover(cutout, systemDark, topInset = barsHeight, modifier = Modifier.fillMaxSize())
+                DetailCutoutCover(
+                    cutout, systemDark, topInset = barsHeight, modifier = Modifier.fillMaxSize(),
+                    hidesDish = hidden, onDish = onDish, onDishRect = { dishFrame?.rect = it },
+                )
                 return@HorizontalPager
             }
             val context = LocalContext.current

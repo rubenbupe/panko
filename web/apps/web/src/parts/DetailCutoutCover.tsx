@@ -45,6 +45,7 @@ export function DetailCutoutCover({
 	dark,
 	dishStyle,
 	alt,
+	onDish,
 }: {
 	hash: string;
 	tint: string | null;
@@ -53,6 +54,8 @@ export function DetailCutoutCover({
 	/** the dish's view-transition-name (motion.ts heroStyle) */
 	dishStyle?: React.CSSProperties;
 	alt: string;
+	/** the dish shown (an image URL), the photo viewer's first page */
+	onDish?: (src: string) => void;
 }) {
 	// the card's copy at once (no blank first frame in the transition), then the recipe page's sharper one
 	const thumb = useImageUrl(hash);
@@ -67,6 +70,9 @@ export function DetailCutoutCover({
 	if (made && measuredMade) shown.current = { plate: made, bounds: measuredMade };
 	const plate = shown.current?.plate ?? null;
 	const bounds = shown.current?.bounds ?? null;
+	React.useEffect(() => {
+		if (plate) onDish?.(plate);
+	}, [plate, onDish]);
 
 	const c = React.useMemo(() => (aura ? null : designColors(d, tint, dark)), [aura, d, tint, dark]);
 	const vars: Record<string, string | number> = c

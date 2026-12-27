@@ -31,7 +31,11 @@ struct RecipeDetailView: View {
     @State private var showTimer = LaunchArgs.has("-showTimer")
     @State private var showActivity = false
     @State private var showRevisions = LaunchArgs.has("-openHistory")
+    /// The viewer's page (with the cut-out dish as its first page, `viewerPage(forHero:)`).
     @State private var photoIndex: Int?
+    /// The cut-out cover's dish (the viewer's first page) and where it sits on screen, for the flight.
+    @State private var dishImage: UIImage?
+    @State private var dishFrame = FrameBox()
     @State private var heroPage = 0
     @State private var confirmDelete = false
     @State private var pdfExport: RecipePDFExport?
@@ -70,7 +74,8 @@ struct RecipeDetailView: View {
                         .frame(maxWidth: 1100)
                         .frame(maxWidth: .infinity)
                         .background {
-                            if hasPhoto {
+                            // Only a full photo ends in the rounded sheet; a cut-out dish's design fades into the page.
+                            if hasPhoto && !showsCutoutCover {
                                 UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
                                     .fill(Color.screenBackground)
                             }
@@ -181,8 +186,14 @@ struct RecipeDetailView: View {
         }
         .fullScreenCover(item: Binding(get: { photoIndex.map(PhotoIndex.init) }, set: { photoIndex = $0?.value })) { p in
             // Presented and dismissed without the system animation: the viewer flies the photo itself.
-            PhotoViewer(recipe: recipe, index: p.value, sourceFrame: heroFrame.value,
-                        onPage: { page in withoutAnimation { heroPage = page } },
+            let dish = cutoutCover == nil ? nil : dishImage
+            PhotoViewer(recipe: recipe, index: p.value, cutout: dish,
+                        sourceFrame: { page in
+                            guard dish != nil else { return heroFrame.value }
+                            // The dish flies from the dish; the cover photo has no page of its own here: it fades.
+                            return page == 0 ? dishFrame.value : page == 1 ? .zero : heroFrame.value
+                        },
+                        onPage: { page in withoutAnimation { heroPage = dish == nil ? page : max(0, page - 1) } },
                         onClose: { withoutAnimation { photoIndex = nil } })
                 .presentationBackground(.clear)
         }
@@ -228,7 +239,7 @@ struct RecipeDetailView: View {
         .frame(maxWidth: .infinity)
         .overlay(alignment: .top) {
             // So the bar and the clock are readable over any photo (a cut-out dish's design is its own backdrop).
-            if !(heroPage == 0 && cutoutCover != nil) {
+            if !showsCutoutCover {
                 LinearGradient(colors: [.black.opacity(0.45), .black.opacity(0)], startPoint: .top, endPoint: .bottom)
                     .frame(height: 130)
                     .allowsHitTesting(false)
@@ -240,6 +251,9 @@ struct RecipeDetailView: View {
         .accessibilityLabel("Fotos de la receta")
     }
 
+    /// The cover on screen is the cut-out dish (not another photo of the recipe).
+    private var showsCutoutCover: Bool { heroPage == 0 && cutoutCover != nil }
+
     /// Cut-out dish mode and a ready cutout of the current cover: the cover is the dish on the library's card design.
     private var cutoutCover: (hash: String, tint: String?, style: LibraryCardStyle)? {
         let style = LibraryCardStyle.current
@@ -249,11 +263,16 @@ struct RecipeDetailView: View {
     }
 
     private func heroPhoto(index: Int, hash: String) -> some View {
-        Button { withoutAnimation { photoIndex = index } } label: {
+        Button {
+            // With the cut-out dish as the viewer's first page, the photos come after it.
+            let viewerPage = cutoutCover != nil && dishImage != nil && index > 0 ? index + 1 : index
+            withoutAnimation { photoIndex = viewerPage }
+        } label: {
             Group {
                 if index == 0, hash == recipe.imageHash, let cover = cutoutCover {
                     DetailCutoutCover(ref: .blob(cover.hash), tint: cover.tint, style: cover.style,
-                                      topInset: barsHeight, bottomInset: 28)
+                                      topInset: barsHeight, bottomInset: 28, hidesDish: photoIndex != nil,
+                                      onDish: { dishImage = $0 }, onDishFrame: { dishFrame.value = $0 })
                 } else if index == 0, hash == recipe.imageHash {
                     RecipeImage(recipe: recipe, cornerRadius: 0, maxPixel: 1600)
                 } else {

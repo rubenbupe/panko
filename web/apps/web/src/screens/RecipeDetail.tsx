@@ -76,7 +76,7 @@ import { touchViewed, useRecord, useRecords } from "../data/store";
 import { useTags } from "../data/library";
 import { coverHash, ingredientLines, nutritionToText, servingsOf, sourceHost, stepLines, totalMinutes, type Recipe } from "../data/recipes";
 import { href } from "../router";
-import { PhotoViewer, RecipeImage, relativeDay } from "../parts/common";
+import { PhotoViewer, RecipeImage, relativeDay, type ViewerPage } from "../parts/common";
 import { heroStyle } from "../motion";
 import { DetailCutoutCover, useDetailCutout } from "../parts/DetailCutoutCover";
 import { formatNumber, t } from "../i18n";
@@ -229,8 +229,11 @@ function RecipePage({ recipe, startCooking: cookOnOpen }: { recipe: Recipe; star
 	const resumable = !!resume?.entries.some((e) => e.recipeId === recipe.id);
 	const recipeActions = useRecipeActions();
 	const [photo, setPhoto] = React.useState(0);
-	const [viewing, setViewing] = React.useState<string | null>(null);
+	/** the photo viewer's page (null = closed) */
+	const [viewing, setViewing] = React.useState<number | null>(null);
 	const cutout = useDetailCutout(recipe);
+	/** the cut-out cover's dish, the viewer's first page */
+	const [dish, setDish] = React.useState<string | null>(null);
 
 	React.useEffect(() => setUnits(settings.units), [settings.units]);
 
@@ -250,6 +253,11 @@ function RecipePage({ recipe, startCooking: cookOnOpen }: { recipe: Recipe; star
 	const total = totalMinutes(recipe);
 	const host = sourceHost(recipe.source);
 	const images = recipe.images ?? [];
+	const photoHashes = images.length ? images.map((i) => i.hash) : [coverHash(recipe)].filter((h): h is string => !!h);
+	const viewerDish = cutout ? dish : null;
+	const viewerPages: ViewerPage[] = [...(viewerDish ? [{ dish: viewerDish }] : []), ...photoHashes.map((hash) => ({ hash }))];
+	const openViewer = (hash: string, onDish: boolean) =>
+		setViewing(onDish && viewerDish ? 0 : Math.max(0, photoHashes.indexOf(hash)) + (viewerDish ? 1 : 0));
 	const nutrition = nutritionToText(recipe.nutrition);
 
 	// #/recipe/<id>/cook (Cook from a card's menu) opens cook mode; the address goes back to the recipe's
@@ -284,10 +292,13 @@ function RecipePage({ recipe, startCooking: cookOnOpen }: { recipe: Recipe; star
 				<Grid cols={2} gap="section" className="print-hero items-center">
 					<Stack gap="item">
 						{(images[photo]?.hash ?? coverHash(recipe)) ? (
-							<button type="button" onClick={() => setViewing(images[photo]?.hash ?? coverHash(recipe))} aria-label={t("recipe.viewPhoto")} className="group cursor-zoom-in rounded-2xl">
+							<button type="button" onClick={() => {
+								const hash = images[photo]?.hash ?? coverHash(recipe);
+								if (hash) openViewer(hash, !!cutout && hash === coverHash(recipe));
+							}} aria-label={t("recipe.viewPhoto")} className="group cursor-zoom-in rounded-2xl">
 								{/* Cut-out dish mode: the cover is the dish on the library's card design; other photos as they are */}
 								{cutout && (images[photo]?.hash ?? coverHash(recipe)) === coverHash(recipe) ? (
-									<DetailCutoutCover key={cutout.hash} {...cutout} alt={recipe.title} dishStyle={heroStyle(recipe.id, "page")} />
+									<DetailCutoutCover key={cutout.hash} {...cutout} alt={recipe.title} dishStyle={heroStyle(recipe.id, "page")} onDish={setDish} />
 								) : (
 									<RecipeImage hash={images[photo]?.hash ?? coverHash(recipe)} title={recipe.title} ratio={4 / 3} alt={recipe.title} size="medium" style={heroStyle(recipe.id, "page")} />
 								)}
@@ -295,7 +306,19 @@ function RecipePage({ recipe, startCooking: cookOnOpen }: { recipe: Recipe; star
 						) : (
 							<RecipeImage hash={null} title={recipe.title} ratio={4 / 3} alt={recipe.title} style={heroStyle(recipe.id, "page")} />
 						)}
-						<PhotoViewer hash={viewing} alt={recipe.title} onClose={() => setViewing(null)} />
+						<PhotoViewer
+							pages={viewerPages}
+							index={viewing}
+							alt={recipe.title}
+							onIndex={(i) => {
+								setViewing(i);
+								// the page follows the viewer's photo (the dish and the cover's photo both show the cover)
+								const page = viewerPages[i];
+								const n = page && "hash" in page ? images.findIndex((img) => img.hash === page.hash) : -1;
+								setPhoto(n >= 0 ? n : 0);
+							}}
+							onClose={() => setViewing(null)}
+						/>
 						{images.length > 1 && (
 							<div className="flex gap-2 overflow-x-auto" role="tablist" aria-label={t("recipe.photos")}>
 								{images.map((img, i) => (

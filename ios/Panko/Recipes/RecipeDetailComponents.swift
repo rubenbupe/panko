@@ -251,9 +251,12 @@ struct ScalePanel: View {
 
 struct PhotoViewer: View {
     let recipe: Recipe
+    /// The page shown: with a [cutout], page 0 is the cut-out dish and page n + 1 the recipe's photo n.
     @State var index: Int
-    /// Global frame of the cover the photo flies out of (and back into). `.zero` = just fade.
-    var sourceFrame: CGRect = .zero
+    /// Cut-out dish mode: the dish the cover shows, as the first page (before every photo).
+    var cutout: UIImage? = nil
+    /// Global frame a page flies out of (and back into) on the page underneath. `.zero` = just fade.
+    var sourceFrame: (Int) -> CGRect = { _ in .zero }
     /// The page shown when closing, so the cover behind matches the photo flying back.
     var onPage: (Int) -> Void = { _ in }
     var onClose: () -> Void
@@ -264,13 +267,19 @@ struct PhotoViewer: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var hashes: [String] { recipe.allImageHashes }
+    private var pageCount: Int { hashes.count + (cutout == nil ? 0 : 1) }
     private var flySpring: Animation { reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.42, dampingFraction: 0.86) }
+    /// Back to the cover: quicker than the way out.
+    private var returnSpring: Animation { reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.3, dampingFraction: 0.9) }
+    /// Closing with nothing to fly back to: the viewer fades out.
+    @State private var fading = false
     /// 1 at rest, fading towards 0 as the photo is dragged down.
     private var dragFade: Double { max(0, 1 - Double(abs(drag.height)) / 400) }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             stage.ignoresSafeArea()
+                .opacity(fading ? 0 : 1)
             // Inside the safe area (below the clock).
             closeButton
                 .opacity(phase == .shown ? dragFade : 0)
@@ -298,7 +307,7 @@ struct PhotoViewer: View {
                     .ignoresSafeArea()
                 // Paging between photos once the photo has landed.
                 TabView(selection: $index) {
-                    ForEach(Array(hashes.enumerated()), id: \.offset) { i, _ in
+                    ForEach(0..<pageCount, id: \.self) { i in
                         Group {
                             if let image = image(i) {
                                 Image(uiImage: image).resizable().scaledToFit()
@@ -311,7 +320,7 @@ struct PhotoViewer: View {
                         .tag(i)
                     }
                 }
-                .tabViewStyle(.page(indexDisplayMode: hashes.count > 1 ? .always : .never))
+                .tabViewStyle(.page(indexDisplayMode: pageCount > 1 ? .always : .never))
                 .ignoresSafeArea()
                 .opacity(phase == .shown ? 1 : 0)
                 .simultaneousGesture(dismissDrag)
@@ -384,11 +393,15 @@ struct PhotoViewer: View {
     }
 
     private static let flightDuration: Duration = .milliseconds(480)
+    private static let returnDuration: Duration = .milliseconds(340)
+    /// The frame the flight starts from or lands on, fixed for the whole flight.
+    @State private var flightFrame: CGRect = .zero
 
     private func enter() {
         flyingImage = image(index)
+        flightFrame = sourceFrame(index)
         // No cover to fly from (or the photo isn't decoded yet): just show the viewer.
-        guard sourceFrame != .zero, !reduceMotion, flyingImage != nil else { phase = .shown; return }
+        guard flightFrame != .zero, !reduceMotion, flyingImage != nil else { phase = .shown; return }
         Task { @MainActor in
             // One frame at the cover first, so there's something to animate from.
             try? await Task.sleep(for: .milliseconds(16))
@@ -402,17 +415,26 @@ struct PhotoViewer: View {
     private func leave() {
         guard phase == .shown else { return }
         onPage(index)
-        guard sourceFrame != .zero, !reduceMotion else { close(); return }
+        flightFrame = sourceFrame(index)
         // The flying copy starts where the (possibly dragged) photo is and lands back on the cover.
         dragStart = drag
         flyingImage = image(index)
-        guard flyingImage != nil else { close(); return }
+        guard flightFrame != .zero, !reduceMotion, flyingImage != nil else { fadeOut(); return }
         returned = false
         phase = .leaving
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(16))
-            withAnimation(flySpring) { returned = true; drag = .zero }
-            try? await Task.sleep(for: Self.flightDuration)
+            withAnimation(returnSpring) { returned = true; drag = .zero }
+            try? await Task.sleep(for: Self.returnDuration)
+            close()
+        }
+    }
+
+    /// Nothing on the page shows this photo (or motion is reduced): a quick fade instead of a flight.
+    private func fadeOut() {
+        Task { @MainActor in
+            withAnimation(.easeOut(duration: 0.2)) { fading = true }
+            try? await Task.sleep(for: .milliseconds(200))
             close()
         }
     }
@@ -428,7 +450,7 @@ struct PhotoViewer: View {
 
     /// The cover's frame in this view's coordinates.
     private func source(in origin: CGPoint) -> CGRect {
-        sourceFrame.offsetBy(dx: -origin.x, dy: -origin.y)
+        flightFrame.offsetBy(dx: -origin.x, dy: -origin.y)
     }
 
     /// Where the photo rests in the viewer: aspect-fit, centered (offset by the drag when leaving).
@@ -454,7 +476,9 @@ struct PhotoViewer: View {
         }
     }
 
-    private func image(_ i: Int) -> UIImage? {
+    private func image(_ page: Int) -> UIImage? {
+        if let cutout, page == 0 { return cutout }
+        let i = cutout == nil ? page : page - 1
         guard hashes.indices.contains(i) else { return nil }
         let hash = hashes[i]
         if i == 0, recipe.imageHash == hash, let data = recipe.imageData { return UIImage(data: data) }

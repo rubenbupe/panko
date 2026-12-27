@@ -1,5 +1,5 @@
 import * as React from "react";
-import { IconToolsKitchen2 } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconToolsKitchen2 } from "@tabler/icons-react";
 import { AspectRatio, Dialog, DialogContent, DialogTitle, Doodle, cn } from "@panko/ui/react";
 import { releaseFull, useBlobUrl, type PhotoSize } from "../data/blobs";
 import { formatDate, formatTime, t, upperFirst } from "../i18n";
@@ -119,21 +119,67 @@ export function RecipePhotoCard({
 	);
 }
 
-/** the photo at full size, over everything; downloaded only while it is open and never kept in the browser */
-export function PhotoViewer({ hash, alt, onClose }: { hash: string | null; alt: string; onClose: () => void }) {
+/** a page of the photo viewer: the cut-out dish (an image URL already in memory) or a stored photo */
+export type ViewerPage = { dish: string } | { hash: string };
+
+/** the photos at full size, over everything, one page at a time (← → or the arrows); in Cut-out dish mode the cover's
+    dish comes first. Photos are downloaded only while shown and never kept in the browser */
+export function PhotoViewer({
+	pages,
+	index,
+	alt,
+	onIndex,
+	onClose,
+}: {
+	pages: ViewerPage[];
+	/** the page shown, or null when closed */
+	index: number | null;
+	alt: string;
+	onIndex: (index: number) => void;
+	onClose: () => void;
+}) {
+	const open = index !== null && pages.length > 0;
+	const at = open ? Math.min(Math.max(index, 0), pages.length - 1) : 0;
+	const page = open ? pages[at] : null;
+	const hash = page && "hash" in page ? page.hash : null;
 	const url = useBlobUrl(hash, "full");
 	React.useEffect(() => (hash ? () => releaseFull(hash) : undefined), [hash]);
+	const go = (step: number) => {
+		const next = at + step;
+		if (next >= 0 && next < pages.length) onIndex(next);
+	};
 	return (
-		<Dialog open={!!hash} onOpenChange={(o) => !o && onClose()}>
-			<DialogContent size="xl" closeLabel={t("common.close")}>
+		<Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+			<DialogContent
+				size="xl"
+				closeLabel={t("common.close")}
+				onKeyDown={(e) => {
+					if (e.key === "ArrowLeft") go(-1);
+					else if (e.key === "ArrowRight") go(1);
+				}}
+			>
 				<DialogTitle className="sr-only">{alt}</DialogTitle>
-				{url ? (
-					<img src={url} alt={alt} className="max-h-[80vh] w-full rounded-xl object-contain" />
-				) : (
-					<div className="grid aspect-4/3 w-full place-items-center text-muted" role="status">
-						{t("library.photo.loading")}
-					</div>
-				)}
+				<div className="relative">
+					{page && "dish" in page ? (
+						<img src={page.dish} alt={alt} className="max-h-[80vh] w-full object-contain" />
+					) : url ? (
+						<img src={url} alt={alt} className="max-h-[80vh] w-full rounded-xl object-contain" />
+					) : (
+						<div className="grid aspect-4/3 w-full place-items-center text-muted" role="status">
+							{t("library.photo.loading")}
+						</div>
+					)}
+					{pages.length > 1 && (
+						<>
+							<button type="button" className="viewer-step" data-side="start" disabled={at === 0} onClick={() => go(-1)} aria-label={t("common.previous")}>
+								<IconChevronLeft />
+							</button>
+							<button type="button" className="viewer-step" data-side="end" disabled={at === pages.length - 1} onClick={() => go(1)} aria-label={t("common.next")}>
+								<IconChevronRight />
+							</button>
+						</>
+					)}
+				</div>
 			</DialogContent>
 		</Dialog>
 	);

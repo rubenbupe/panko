@@ -100,7 +100,10 @@ import kotlin.math.min
 fun PhotoViewer(
     photos: List<File>,
     startPage: Int,
-    sourceRect: () -> Rect?,
+    /** Cut-out dish mode: the cover's dish as the first page (page n + 1 is then photo n). */
+    cutout: androidx.compose.ui.graphics.ImageBitmap? = null,
+    /** Where a page flies from and back to (root coordinates), or null to fade. */
+    sourceRect: (Int) -> Rect?,
     sourceCorner: Dp,
     onPage: (Int) -> Unit,
     onFlightStart: () -> Unit,
@@ -115,7 +118,8 @@ fun PhotoViewer(
     val currentOnClosed by rememberUpdatedState(onClosed)
     val currentOnPage by rememberUpdatedState(onPage)
 
-    val pager = rememberPagerState(initialPage = startPage.coerceIn(0, (photos.size - 1).coerceAtLeast(0))) { photos.size }
+    val pageCount = photos.size + if (cutout != null) 1 else 0
+    val pager = rememberPagerState(initialPage = startPage.coerceIn(0, (pageCount - 1).coerceAtLeast(0))) { pageCount }
     // 0 = photo sitting on the cover, 1 = landed full screen.
     val progress = remember { Animatable(0f) }
     val drag = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
@@ -132,10 +136,12 @@ fun PhotoViewer(
     val fadeDistance = with(density) { 400.dp.toPx() }
     val cornerPx = with(density) { sourceCorner.toPx() }
     val flySpec: AnimationSpec<Float> = if (reduceMotion) tween(200) else spring(dampingRatio = 0.86f, stiffness = 380f)
+    // back to the cover: quicker than the way out
+    val returnSpec: AnimationSpec<Float> = if (reduceMotion) tween(200) else spring(dampingRatio = 0.9f, stiffness = 700f)
     val dragSpec: AnimationSpec<Offset> = if (reduceMotion) tween(200) else spring(dampingRatio = 0.86f, stiffness = 380f)
 
     /** Source rect in overlay coordinates, or null to just fade (no cover, reduce motion). */
-    fun source(): Rect? = if (reduceMotion) null else sourceRect()?.takeIf { it.width > 0f && it.height > 0f }?.translate(-overlayOrigin)
+    fun source(): Rect? = if (reduceMotion) null else sourceRect(pager.currentPage)?.takeIf { it.width > 0f && it.height > 0f }?.translate(-overlayOrigin)
 
     fun leave() {
         if (leaving) return
@@ -148,7 +154,7 @@ fun PhotoViewer(
                     val z0 = zoom; val p0 = pan
                     animate(0f, 1f, animationSpec = tween(220)) { t, _ -> zoom = lerp(z0, 1f, t); pan = androidx.compose.ui.geometry.lerp(p0, Offset.Zero, t) }
                 }
-                progress.animateTo(0f, flySpec)
+                progress.animateTo(0f, returnSpec)
             } finally {
                 currentOnClosed()
             }
@@ -276,8 +282,10 @@ fun PhotoViewer(
                 },
         ) { page ->
             val isCurrent = page == pager.currentPage
+            val isDish = cutout != null && page == 0
             ViewerPage(
-                file = photos[page],
+                file = if (isDish) null else photos[if (cutout != null) page - 1 else page],
+                bitmap = if (isDish) cutout else null,
                 onSize = { s -> if (imageSizes.value[page] != s) imageSizes.value = imageSizes.value + (page to s) },
                 frame = {
                     val size = Size(overlaySize.width.toFloat(), overlaySize.height.toFloat())
@@ -290,7 +298,8 @@ fun PhotoViewer(
                     } else {
                         val p = progress.value
                         val crop = img?.let { cropRect(it, src) } ?: src
-                        PageFrame(lerp(src, screen, p), lerp(crop, fit, p), cornerPx * (1f - p))
+                        // the dish has no rounded cover edge of its own
+                        PageFrame(lerp(src, screen, p), lerp(crop, fit, p), if (isDish) 0f else cornerPx * (1f - p))
                     }
                 },
                 transform = {
@@ -305,13 +314,13 @@ fun PhotoViewer(
 
         // Page dots and ✕ fade with the backdrop.
         val chromeAlpha = { if (shown) dragFade() else 0f }
-        if (photos.size > 1) {
+        if (pageCount > 1) {
             Row(
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 20.dp)
                     .graphicsLayer { alpha = chromeAlpha() },
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                repeat(photos.size) { i ->
+                repeat(pageCount) { i ->
                     Box(
                         Modifier.size(7.dp).background(
                             if (i == pager.currentPage) Color.White else Color.White.copy(alpha = 0.4f),
@@ -342,7 +351,8 @@ private class PageTransform(val drag: Offset, val dragScale: Float, val zoom: Fl
  */
 @Composable
 private fun ViewerPage(
-    file: File,
+    file: File?,
+    bitmap: androidx.compose.ui.graphics.ImageBitmap?,
     onSize: (Size) -> Unit,
     frame: () -> PageFrame,
     transform: () -> PageTransform,
@@ -354,11 +364,14 @@ private fun ViewerPage(
     }
     // The cover's bitmap (already in memory) shows at once while the full-size one decodes.
     val request = remember(file, maxPx) {
-        ImageRequest.Builder(context).data(file).size(maxPx).placeholderMemoryCacheKey(coverCacheKey(file)).build()
+        ImageRequest.Builder(context).data(file).size(maxPx).apply { file?.let { placeholderMemoryCacheKey(coverCacheKey(it)) } }.build()
     }
-    val painter = rememberAsyncImagePainter(request)
-    val state by painter.state.collectAsState()
+    val photoPainter = rememberAsyncImagePainter(request)
+    val painter = if (bitmap != null) remember(bitmap) { androidx.compose.ui.graphics.painter.BitmapPainter(bitmap) } else photoPainter
+    val state by photoPainter.state.collectAsState()
+    LaunchedEffect(bitmap) { if (bitmap != null) onSize(Size(bitmap.width.toFloat(), bitmap.height.toFloat())) }
     LaunchedEffect(state) {
+        if (bitmap != null) return@LaunchedEffect
         val s = state
         // Only the aspect ratio matters (the placeholder is a scaled-down copy of the same photo).
         val intrinsic = when (s) {

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -20,6 +21,8 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -75,7 +78,18 @@ private const val BoxHeightCloseup = 0.94f
 private val PatternCardWidth = 180.dp
 
 @Composable
-fun DetailCutoutCover(cutout: DetailCutout, systemDark: Boolean, topInset: Dp, modifier: Modifier = Modifier) {
+fun DetailCutoutCover(
+    cutout: DetailCutout,
+    systemDark: Boolean,
+    topInset: Dp,
+    modifier: Modifier = Modifier,
+    /** The photo viewer is open: its copy of the dish is the one on screen. */
+    hidesDish: Boolean = false,
+    /** The decoded dish (the photo viewer's first page). */
+    onDish: (androidx.compose.ui.graphics.ImageBitmap) -> Unit = {},
+    /** The dish image's frame in root coordinates (where the viewer flies from and back to). */
+    onDishRect: (Rect) -> Unit = {},
+) {
     val container = rememberAppContainer()
     val design = (cutout.style as? LibraryCardStyle.Designed)?.design
     val image = remember(cutout.hash) { CardImage("cutout-${cutout.hash}") { container.imageStore.readBlob(cutout.hash) } }
@@ -85,12 +99,16 @@ fun DetailCutoutCover(cutout: DetailCutout, systemDark: Boolean, topInset: Dp, m
     val low = rememberPlate(image, share, color)
     val high = rememberPlate(image, share, color, maxPixel = 1400)
     val plate = high ?: low
+    val currentOnDish by androidx.compose.runtime.rememberUpdatedState(onDish)
+    androidx.compose.runtime.LaunchedEffect(plate) { plate?.let { currentOnDish(it.bitmap) } }
+    val currentOnDishRect by androidx.compose.runtime.rememberUpdatedState(onDishRect)
+    var origin by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
     val dark = when (design?.scheme ?: CardDesign.Scheme.SYSTEM) {
         CardDesign.Scheme.SYSTEM -> systemDark
         CardDesign.Scheme.LIGHT -> false
         CardDesign.Scheme.DARK -> true
     }
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier.then(Modifier.onGloballyPositioned { origin = it.positionInRoot() })) {
         val periodPx = with(androidx.compose.ui.platform.LocalDensity.current) { PatternCardWidth.toPx() }
         // the background and its pattern, masked top to bottom; never the dish
         Box(
@@ -117,14 +135,17 @@ fun DetailCutoutCover(cutout: DetailCutout, systemDark: Boolean, topInset: Dp, m
             val closeup = design?.framing == CardDesign.Framing.CLOSEUP
             val bounds = remember(plate) { OpaqueBounds.of(plate) }
             val top = with(androidx.compose.ui.platform.LocalDensity.current) { topInset.toPx() }
-            Canvas(Modifier.fillMaxSize()) { drawDish(plate, bounds, design, top, if (closeup) BoxHeightCloseup else BoxHeight) }
+            val boxShare = if (closeup) BoxHeightCloseup else BoxHeight
+            val area = androidx.compose.ui.geometry.Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
+            val rect = dishRect(area, plate, bounds, top, boxShare)
+            androidx.compose.runtime.SideEffect { currentOnDishRect(rect.translate(origin)) }
+            if (!hidesDish) Canvas(Modifier.fillMaxSize()) { drawDish(plate, bounds, design, top, boxShare) }
         }
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDish(
-    img: PlateImages, b: Rect, design: CardDesign?, topInset: Float, boxShare: Float,
-) {
+/** Where the whole dish image (with its transparent margins) is drawn in a cover of [size]. */
+private fun dishRect(size: androidx.compose.ui.geometry.Size, img: PlateImages, b: Rect, topInset: Float, boxShare: Float): Rect {
     val w = size.width
     val top = min(topInset, size.height * 0.4f)
     val room = max(1f, size.height - top)
@@ -136,7 +157,18 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDish(
     val ph = pw / aspect
     val left = w / 2 - (b.left + b.width / 2) * pw
     val topY = top + room / 2 - (b.top + b.height / 2) * ph
-    val unit = contentW / 100f
+    return Rect(left, topY, left + pw, topY + ph)
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDish(
+    img: PlateImages, b: Rect, design: CardDesign?, topInset: Float, boxShare: Float,
+) {
+    val r = dishRect(size, img, b, topInset, boxShare)
+    val left = r.left
+    val topY = r.top
+    val pw = r.width
+    val ph = r.height
+    val unit = pw * b.width / 100f
     val shadow = design?.plateShadow ?: CardDesign.PlateShadow(0.0, 3.5, 3.5, 0.35).takeIf { design == null }
     shadow?.let { s ->
         val dx = (s.x * unit).toFloat()

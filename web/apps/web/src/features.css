@@ -1650,6 +1650,35 @@ svg.search-row-icon {
 	border-bottom-left-radius: 0;
 	border-bottom-right-radius: 0;
 }
+/* the photo viewer's previous / next buttons, over the photo's sides */
+.viewer-step {
+	position: absolute;
+	top: 50%;
+	translate: 0 -50%;
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 999px;
+	background: rgb(0 0 0 / 0.5);
+	color: #fff;
+	cursor: pointer;
+	transition: opacity 0.15s;
+}
+.viewer-step[data-side="start"] {
+	left: 0.5rem;
+}
+.viewer-step[data-side="end"] {
+	right: 0.5rem;
+}
+.viewer-step:disabled {
+	opacity: 0;
+	pointer-events: none;
+}
+.viewer-step svg {
+	width: 1.25rem;
+	height: 1.25rem;
+}
 .detail-cover-dish {
 	position: absolute;
 	max-width: none;
