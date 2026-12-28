@@ -422,6 +422,8 @@ private struct SearchScreen: View {
                         .neutralContextMenu { RecipeContextMenuItems(recipe: recipe, sheet: $sheet, deleting: $deleting) } preview: { RecipeMenuPreview(recipe: recipe) }
                     }
                 }
+                // The library's cards (photo, aura or the chosen design), as in every recipe grid.
+                .environment(\.cutoutCards, true)
             }
         }
     }

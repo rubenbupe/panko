@@ -1,29 +1,51 @@
 import * as React from "react";
 import { IconClock, IconLeaf, IconUsers } from "@tabler/icons-react";
 import { fold, minutesLabel } from "../core";
+import { coverCutout } from "@panko/core/domain";
+import { useCardPrefs, useCutoutBusy } from "../data/cutouts";
 import { coverHash, servingsOf, totalMinutes, type Recipe } from "../data/recipes";
 import { RecipePhotoCard } from "./common";
+import { RecipeCardView, useLibraryCards } from "./DesignCard";
 import { t } from "../i18n";
 
 /**
- * a search result: the library's photo card (screens/Recipes.tsx RecipeCard) with the query underlined in the title
- * and the ingredient that matched on the photo. Used by the ⌘K palette and the search page.
+ * a search result: the library's card (screens/Recipes.tsx RecipeCard: photo, aura or the chosen design) with the
+ * ingredient that matched in a chip at the top; the photo card also underlines the query in the title. Used by the ⌘K
+ * palette and the search page, whose grids take the library's grid class (useLibraryCards).
  */
 export function SearchPhotoCard({ recipe, ingredient, q, className, style }: { recipe: Recipe; ingredient?: string; q: string; className?: string; style?: React.CSSProperties }) {
 	const minutes = totalMinutes(recipe) ?? 0;
 	const servings = servingsOf(recipe);
 	const title = recipe.title || t("common.untitled");
+	const cards = useLibraryCards();
+	const prefs = useCardPrefs();
+	const busy = useCutoutBusy(recipe.id);
+	const chip = ingredient && (
+		<span className="search-card-chip">
+			<IconLeaf className="size-3.5 shrink-0" aria-hidden="true" />
+			<span className="sr-only">{t("library.search.fromIngredient", { line: ingredient })}</span>
+			<span className="truncate" aria-hidden="true">
+				{ingredient}
+			</span>
+		</span>
+	);
+	if (cards.design.kind !== "photo") {
+		const cover = coverHash(recipe);
+		const cut = prefs.cardPhotos === "cutout" && cover ? coverCutout(recipe) : null;
+		return (
+			<RecipeCardView
+				recipe={{ title: recipe.title, cover, cut, busy, servings, minutes }}
+				design={cards.design}
+				dark={cards.dark}
+				className={className}
+				style={style}
+				overlay={chip}
+			/>
+		);
+	}
 	return (
 		<RecipePhotoCard hash={coverHash(recipe)} title={recipe.title} className={className} style={style}>
-			{ingredient && (
-				<span className="search-card-chip">
-					<IconLeaf className="size-3.5 shrink-0" aria-hidden="true" />
-					<span className="sr-only">{t("library.search.fromIngredient", { line: ingredient })}</span>
-					<span className="truncate" aria-hidden="true">
-						{ingredient}
-					</span>
-				</span>
-			)}
+			{chip}
 			<span className="photo-caption">
 				<span className="text-clamp-2 text-sm font-bold leading-snug">
 					<Underlined text={title} q={q} />

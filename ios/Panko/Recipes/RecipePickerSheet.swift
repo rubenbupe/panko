@@ -149,6 +149,8 @@ struct RecipePickerSheet: View {
                     .disabled(isExcluded)
                 }
             }
+            // The library's cards (photo, aura or the chosen design), as in every recipe grid.
+            .environment(\.cutoutCards, true)
             .padding(.top, 8)
         }
     }

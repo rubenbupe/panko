@@ -20,6 +20,7 @@ import type { Recipe } from "../data/recipes";
 import { indexRecipes, resolveScope, scopeOfRoute, searchIndex, searchPath, type Indexed, type ScopeRef } from "../data/search";
 import { fold } from "../core";
 import { SearchPhotoCard } from "../parts/SearchPhotoCard";
+import { useLibraryCards } from "../parts/DesignCard";
 import { TagIcon } from "../parts/tags";
 import { go, type Route } from "../router";
 import { clearSearches, rememberSearch, useRecentSearches, useRecentlyOpened } from "../state/recents";
@@ -52,6 +53,7 @@ const tagScope = (x: Tag): Scope => ({ ref: { kind: "tag", id: x.id }, key: `t:$
  */
 export function SearchDialog({ open, onOpenChange, route }: { open: boolean; onOpenChange: (open: boolean) => void; route: Route }) {
 	const recipes = useRecords("recipe");
+	const cards = useLibraryCards();
 	const folders = useCollections();
 	const tags = useTags();
 	const routeScope = React.useMemo<Scope | null>(() => {
@@ -381,7 +383,7 @@ export function SearchDialog({ open, onOpenChange, route }: { open: boolean; onO
 											) : undefined
 										}
 									>
-										<div className="search-cards">
+										<div className={cn("search-cards", cards.gridClass)} style={cards.gridStyle}>
 											{sections.cards.map((entry) =>
 												entry.kind === "recipe" ? (
 													<SearchCard key={entry.key} recipe={entry.recipe} ingredient={entry.ingredient} q={q} selected={option(entry)} />

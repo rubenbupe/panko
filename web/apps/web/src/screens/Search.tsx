@@ -32,6 +32,7 @@ import { indexRecipes, resolveScope, scopeOfQuery, searchIndex, searchPath, type
 import { clearSearches, rememberSearch, useRecentSearches, useRecentlyOpened } from "../state/recents";
 import { ScreenBar } from "../parts/ScreenBar";
 import { SearchPhotoCard } from "../parts/SearchPhotoCard";
+import { useLibraryCards } from "../parts/DesignCard";
 import { TagIcon } from "../parts/tags";
 import { LoadMore } from "../parts/LoadMore";
 import { useRecipeActions } from "../parts/RecipeActions";
@@ -301,7 +302,13 @@ export function Search({ query }: { query?: URLSearchParams }) {
 }
 
 function CardGrid({ children }: { children: React.ReactNode }) {
-	return <div className="grid grid-cols-2 gap-group sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]">{children}</div>;
+	// the library's grid (the room above designed and aura cards)
+	const cards = useLibraryCards();
+	return (
+		<div className={cn("grid grid-cols-2 gap-group sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]", cards.gridClass)} style={cards.gridStyle}>
+			{children}
+		</div>
+	);
 }
 
 /** a result: the search's photo card as a link to the recipe, with the recipe's actions on right click / long press */

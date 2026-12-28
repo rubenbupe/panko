@@ -137,7 +137,9 @@ struct RecipeShareItems: View {
 struct RecipeMenuPreview: View {
     let recipe: Recipe
     var body: some View {
+        // The library's card (the context menu preview doesn't inherit the grid's environment).
         RecipeCard(recipe: recipe, height: 280).frame(width: 300)
+            .environment(\.cutoutCards, true)
     }
 }
 

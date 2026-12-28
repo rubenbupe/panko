@@ -222,7 +222,15 @@ private fun LazyGridScope.pickerCards(list: List<RecipeEntity>, excludeIds: Set<
                     }
                 },
         ) {
-            RecipeOverlayCard(r, onClick = { if (!excluded) onPick(r) }, height = 150.dp)
+            // The library's card (photo, aura or the chosen design), as in every recipe grid.
+            val style = libraryCardStyle()
+            if (style == LibraryCardStyle.Photo) {
+                RecipeOverlayCard(r, onClick = { if (!excluded) onPick(r) }, height = 150.dp)
+            } else {
+                Box(Modifier.padding(top = if (style == LibraryCardStyle.Aura) CutoutOverflow else 0.dp)) {
+                    LibraryGridCard(r, onClick = { if (!excluded) onPick(r) }, onLongClick = null, selected = null, sharedOrigin = null, style = style)
+                }
+            }
         }
     }
 }
