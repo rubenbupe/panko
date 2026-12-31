@@ -90,6 +90,9 @@ class CutoutService(
     /** Covers whose AI request failed in this run of the app (quota, network…): not retried automatically. */
     private val gaveUp = HashSet<String>()
     @Volatile private var aiStopped = false
+    /** When the service started: the on-device pass waits for a sync after it, so it never works from what was stored
+     *  before (a device closed for days would cut out again covers that got a cutout elsewhere meanwhile). */
+    private val startedAt = System.currentTimeMillis()
 
     /** The account's card settings are the ones shown (signed in, and not "only on this device"). */
     private fun followAccount(): Boolean = account.state.value.signedIn && !prefs.cardsDeviceOnly.value
@@ -111,6 +114,17 @@ class CutoutService(
                         prefsChanged()
                     }
                 }
+        }
+        scope.launch {
+            db.recipeDao().observeAll().collect { all ->
+                // Mid-pass, a sync may bring cutouts for covers still in the queue: they leave it at once.
+                val q = _queued.value
+                if (q.isNotEmpty()) {
+                    val method = _prefs.value.method
+                    val done = all.filter { it.id in q && !Cutout.needsDevice(Cutout.parse(it.cutouts), it.imageHash, method) }.map { it.id }
+                    if (done.isNotEmpty()) _queued.value = _queued.value - done.toSet()
+                }
+            }
         }
         scope.launch { db.recipeDao().observeAll().debounce(3_000).collect { kick(0) } }
         scope.launch { sync.status.collect { if (!it.running) kick() } }
@@ -191,15 +205,27 @@ class CutoutService(
     private suspend fun passLocked() {
         val p = _prefs.value
         if (p.cardPhotos != Cutout.CardPhotos.CUTOUT) return
+        // Signed in: only once this run has synced (the pass runs again when the sync ends), or after a minute without
+        // one (offline).
+        val grace = 60_000L
+        val fresh = !account.state.value.signedIn || sync.status.value.lastSyncAt > startedAt ||
+            System.currentTimeMillis() - startedAt > grace
+        if (!fresh) kick(grace)
         // 1. On-device cutouts of covers that don't have one.
-        if (p.method != Cutout.Method.AI && _deviceAvailable.value != false) {
+        if (fresh && p.method != Cutout.Method.AI && _deviceAvailable.value != false) {
             val todo = writable().filter { Cutout.needsDevice(Cutout.parse(it.cutouts), it.imageHash, p.method) }
             _queued.value = todo.mapTo(HashSet()) { it.id }
             if (todo.isNotEmpty()) _aiLeft.value = 0
             try {
                 for (r in todo) {
                     if (_prefs.value.cardPhotos != Cutout.CardPhotos.CUTOUT) return
-                    runDevice(r)
+                    // Checked again right before: a sync may have brought its cutout since the list was made.
+                    val now = db.recipeDao().get(r.id)
+                    if (r.id !in _queued.value || now == null || !Cutout.needsDevice(Cutout.parse(now.cutouts), now.imageHash, p.method)) {
+                        _queued.value = _queued.value - r.id
+                        continue
+                    }
+                    runDevice(now)
                     _queued.value = _queued.value - r.id
                     if (_deviceAvailable.value == false) break
                 }

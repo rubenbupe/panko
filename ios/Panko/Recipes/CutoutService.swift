@@ -77,13 +77,21 @@ final class CutoutService {
     /// (their entry arrives with the next pull): not requested again automatically.
     @ObservationIgnored private var gaveUp: Set<String> = []
     @ObservationIgnored private var aiStopped = false
+    /// When the app attached: the on-device pass waits for a sync after it, so it never works from what was stored
+    /// before (a device that was closed for days would cut out again covers that got a cutout elsewhere meanwhile).
+    @ObservationIgnored private var attachedAt = Date()
 
     private var account: AccountStore { .shared }
 
     func attach(_ container: ModelContainer) {
         self.container = container
+        attachedAt = Date()
         NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.kick() }
+            Task { @MainActor in
+                // Mid-pass, a sync may bring cutouts for covers still in the queue: they leave it at once.
+                self?.pruneQueued()
+                self?.kick()
+            }
         }
         kick(after: 5)
     }
@@ -132,13 +140,24 @@ final class CutoutService {
             refreshAILeft()
         }
         let method = account.cutoutMethod
+        // Signed in: only once this launch has synced (the pass runs again after the sync's save), or after a minute
+        // without one (offline).
+        let grace: TimeInterval = 60
+        let fresh = !account.isSignedIn || (SyncEngine.shared.lastSyncAt ?? .distantPast) > attachedAt
+            || Date().timeIntervalSince(attachedAt) > grace
+        if !fresh { kick(after: grace) }
         // 1. On-device cutouts of covers that don't have one.
-        if method != .ai, deviceAvailable != false {
+        if method != .ai, deviceAvailable != false, fresh {
             let todo = recipesWithCover().filter { Cutout.needsDevice(RecipeCutouts.entries($0), cover: $0.imageHash, method: method) }
             queued = Set(todo.map(\.id))
             if !todo.isEmpty { setAILeft(0) }
             for r in todo {
                 guard account.cardPhotos == .cutout else { return }
+                // Checked again right before: a sync may have brought its cutout since the list was made.
+                guard queued.contains(r.id), Cutout.needsDevice(RecipeCutouts.entries(r), cover: r.imageHash, method: method) else {
+                    queued.remove(r.id)
+                    continue
+                }
                 await runDevice(r, inPass: true)
                 queued.remove(r.id)
                 if deviceAvailable == false { break }
@@ -188,6 +207,16 @@ final class CutoutService {
 
     /// The card shows the "reveal" placeholder: an AI request in flight, or queued for an on-device cutout.
     func isBusy(_ id: UUID) -> Bool { inFlight.contains(id) || queued.contains(id) }
+
+    /// Drops from the on-device queue the covers that no longer need a cutout (one arrived with a sync).
+    private func pruneQueued() {
+        guard !queued.isEmpty, let context else { return }
+        let method = account.cutoutMethod
+        let ids = queued
+        let recipes = (try? context.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { ids.contains($0.id) }))) ?? []
+        let done = recipes.filter { !Cutout.needsDevice(RecipeCutouts.entries($0), cover: $0.imageHash, method: method) }.map(\.id)
+        if !done.isEmpty { queued.subtract(done) }
+    }
 
     // MARK: Device
 
